@@ -15,10 +15,37 @@ export function databaseConfigured() {
   return Boolean(process.env.DATABASE_URL);
 }
 
+function refreshLegacyDepartments(data: SiteData): SiteData {
+  const previous = [
+    { id: "planning", name: "기획팀", description: "아이디어를 활동으로 바꾸고 현장을 준비해요." },
+    { id: "design", name: "디자인팀", description: "하이하이의 이야기를 보기 좋게 전해요." },
+    { id: "operation", name: "운영팀", description: "일정과 참여 과정을 매끄럽게 연결해요." },
+  ];
+  const renamed = new Map<string, string>();
+  const departments = data.departments.map((department) => {
+    const old = previous.find((item) => item.id === department.id && item.name === department.name);
+    const current = seed.departments.find((item) => item.id === department.id);
+    if (!old || !current) return department;
+    renamed.set(old.name, current.name);
+    return {
+      ...department,
+      name: current.name,
+      description: department.description === old.description ? current.description : department.description,
+    };
+  });
+  if (!renamed.size) return data;
+  return {
+    ...data,
+    departments,
+    activities: data.activities.map((activity) => ({ ...activity, department: renamed.get(activity.department) ?? activity.department })),
+    members: data.members.map((member) => ({ ...member, department: renamed.get(member.department) ?? member.department })),
+  };
+}
+
 export async function getSiteData(): Promise<SiteData> {
   if (!databaseConfigured()) return structuredClone(seed);
   const rows = await db()`SELECT content FROM site_state WHERE id = 1`;
-  return rows.length ? (rows[0].content as SiteData) : structuredClone(seed);
+  return rows.length ? refreshLegacyDepartments(rows[0].content as SiteData) : structuredClone(seed);
 }
 
 export async function saveSiteData(data: SiteData) {

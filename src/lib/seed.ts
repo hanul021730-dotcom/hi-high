@@ -8,9 +8,9 @@ export const seed: SiteData = {
   contactEmail: "hihigh0909@naver.com",
   heroNotice: "새로운 활동은 곧 공개됩니다. 함께할 다음 순간을 기대해 주세요!",
   departments: [
-    { id: "planning", name: "기획팀", description: "아이디어를 활동으로 바꾸고 현장을 준비해요.", color: "peach" },
-    { id: "design", name: "디자인팀", description: "하이하이의 이야기를 보기 좋게 전해요.", color: "lavender" },
-    { id: "operation", name: "운영팀", description: "일정과 참여 과정을 매끄럽게 연결해요.", color: "mint" },
+    { id: "planning", name: "봉사부", description: "봉사 활동을 기획하고 함께할 사람들을 이끌어요.", color: "peach" },
+    { id: "design", name: "문화부", description: "버킷 활동을 기획하고 즐거운 분위기를 만들어요.", color: "lavender" },
+    { id: "operation", name: "홍보부", description: "활동 카드뉴스를 만들고 기자단으로 현장의 이야기를 전해요.", color: "mint" },
   ],
   activities: [],
   ledger: [],

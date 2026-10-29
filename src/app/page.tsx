@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
 import { getSiteData } from "@/lib/db";
@@ -15,13 +14,13 @@ export default async function Home() {
       <div className="landing-hero-glow" aria-hidden />
       <div className="landing-hero-grid" aria-hidden />
       <div className="landing-hero-inner container">
-        <p className="landing-hero-eyebrow">UNIVERSITY VOLUNTEER CLUB · HI-HIGH</p>
+        <p className="landing-hero-eyebrow">VOLUNTEER CLUB <span aria-hidden>✳</span> HI-HIGH</p>
         <div className="landing-title-wrap">
           <h1 id="landing-title" className="landing-title"><span>HI</span><span className="landing-title-hyphen">-</span><span>HIGH</span></h1>
-          <div className="landing-title-hand" aria-hidden><Image src="/images/hihigh-hand-logo.png" alt="" width={112} height={112} priority /></div>
         </div>
         <p className="landing-hero-lead">{data.tagline}</p>
         <div className="landing-hero-actions"><a className="landing-primary-link" href="#about">하이하이 알아보기 <span aria-hidden>↓</span></a><Link className="landing-secondary-link" href="/dashboard">우리의 기록 보기 <span aria-hidden>↗</span></Link></div>
+        <div className="landing-hero-note" aria-hidden><span>SMALL ACTS,<br/>GOOD CHANGE.</span><i>↗</i></div>
       </div>
       <a href="#about" className="landing-scroll-cue" aria-label="동아리 소개로 스크롤"><span>SCROLL TO EXPLORE</span><span aria-hidden>↓</span></a>
     </section>
@@ -29,8 +28,8 @@ export default async function Home() {
     <section className="landing-about">
       <div className="container">
         <div id="about" className="landing-about-heading"><div><p className="eyebrow" data-reveal>ABOUT HI-HIGH</p><h2 data-reveal>마음을 모아,<br/><em>더 높이</em> 함께해요.</h2></div><div className="landing-about-copy"><p data-reveal>{data.introduction}</p><a href={APPLICATION_URL} data-reveal>활동 함께하기 <span aria-hidden>↗</span></a></div></div>
-        <div className="landing-team-heading"><div><p className="eyebrow" data-reveal>OUR TEAMS</p><h3 data-reveal>서로 다른 재능으로 함께</h3></div><span data-reveal>우리가 만들어 가는 하이하이</span></div>
-        <div className="landing-team-grid">{data.departments.map((department, index) => <article className="landing-team-card" data-reveal key={department.id}><span className="landing-team-number">0{index + 1}</span><Image src="/images/hihigh-hand-logo.png" alt="" width={66} height={66}/><h4>{department.name}</h4><p>{department.description}</p></article>)}</div>
+        <div className="landing-team-heading"><div><p className="eyebrow" data-reveal>OUR TEAMS</p><h3 data-reveal>서로 다른 재능으로 함께</h3></div></div>
+        <div className="landing-team-grid">{data.departments.map((department, index) => <article className="landing-team-card" data-reveal key={department.id}><span className="landing-team-number">0{index + 1}</span><div><h4>{department.name}</h4><p>{department.description}</p></div></article>)}</div>
       </div>
     </section>
 

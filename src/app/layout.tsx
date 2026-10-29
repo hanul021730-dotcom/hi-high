@@ -5,6 +5,7 @@ import "./globals.css";
 import "./brand.css";
 import "./site-refresh.css";
 import "./landing.css";
+import "./pastel.css";
 
 export const metadata: Metadata = {
   title: { default: "하이하이 | 함께하는 봉사 동아리", template: "%s | 하이하이" },
