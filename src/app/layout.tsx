@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { SiteNavigation } from "@/components/site-navigation";
+import { TopNavigation } from "@/components/top-navigation";
 import "./globals.css";
 import "./brand.css";
-import "./sidebar.css";
+import "./site-refresh.css";
 
 export const metadata: Metadata = {
   title: { default: "하이하이 | 함께하는 봉사 동아리", template: "%s | 하이하이" },
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko">
       <body>
         <div className="site-shell">
-          <SiteNavigation />
+          <TopNavigation />
           <div className="site-main">
             {children}
             <footer className="site-footer"><div className="container footer-inner"><div><strong><Image src="/images/hihigh-hand-logo.png" alt="" width={34} height={34}/> HI-HIGH</strong><p>작은 실천이 모여 큰 변화를 만듭니다.</p></div><div><span>© {new Date().getFullYear()} 하이하이</span><Link href="/admin">운영진</Link></div></div></footer>
