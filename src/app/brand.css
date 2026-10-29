@@ -1,10 +1,10 @@
 :root {
-  --ink: #2d4b38;
-  --muted: #708274;
-  --purple: #4c8560;
-  --deep: #3f7653;
-  --line: #e1ebe0;
-  --paper: #fbfcf8;
+  --ink: #263f2f;
+  --muted: #5d7363;
+  --purple: #3d7650;
+  --deep: #326a48;
+  --line: #d5e3d5;
+  --paper: #f7f9f4;
   --peach: #eef4df;
   --mint: #eaf4ec;
   --lavender: #dcebd8;
@@ -62,25 +62,25 @@ body { background: var(--paper); }
 .feature-card > a { color: var(--deep); }
 .feature-symbol { color: #97cba2; }
 .feature-hand { position: absolute; right: 15px; top: 10px; object-fit: contain; opacity: .55; transform: scale(1.35); }
-.site-footer { background: #e5f0e5; color: #375c43; }
-.footer-inner p, .footer-inner > div:last-child { color: #688571; }
+.site-footer { background: #dcebdd; color: #2e563c; }
+.footer-inner p, .footer-inner > div:last-child { color: #55715d; }
 .footer-inner strong { display: flex; align-items: center; gap: 12px; }
 .footer-inner strong img { object-fit: contain; transform: scale(1.5); }
 
 /* Public interior pages */
-.page-heading { margin-top: 28px; padding: 66px 60px; border: 0; border-radius: 28px; background: #f0f6ef; }
+.page-heading { margin-top: 28px; padding: 66px 60px; border: 0; border-radius: 28px; background: #e5f0e6; }
 .page-heading h1 { color: var(--deep); }
-.lead { color: #56705d; }
-.department-card.peach { background: #f1f5e5; }
-.department-card.mint { background: #eaf5ed; }
-.department-card.lavender { background: #e9f1e5; }
+.lead { color: #4f6b57; }
+.department-card.peach { background: #e9f0d7; }
+.department-card.mint { background: #def0e4; }
+.department-card.lavender { background: #e2eddb; }
 .department-icon { color: #93c8a0; }
 .timeline-date { color: var(--deep); }
 .calendar-cell a { color: var(--deep); background: #e4f2dc; }
 .calendar-weekday { background: #eaf2e7; }
-.stat-card.violet { background: #eaf4ec; }
-.stat-card.peach { background: #f4f5e8; }
-.stat-card.mint { background: #e4f1e7; }
+.stat-card.violet { background: #dceee1; }
+.stat-card.peach { background: #eaf0d8; }
+.stat-card.mint { background: #d7eadc; }
 .panel-heading > span, .rank, .leader-list li b { color: var(--deep); }
 .bar i { background: #418b62; }
 th { background: #f0f5ee; }
