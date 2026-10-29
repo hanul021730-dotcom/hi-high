@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Activity, LedgerEntry } from "@/lib/types";
 
 export function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
@@ -6,7 +7,7 @@ export function PageHeader({ eyebrow, title, description }: { eyebrow: string; t
 }
 
 export function EmptyState({ title, description }: { title: string; description: string }) {
-  return <div className="empty-state"><div className="empty-icon">✳</div><h3>{title}</h3><p>{description}</p></div>;
+  return <div className="empty-state"><div className="empty-icon"><Image src="/images/hihigh-hand-logo.png" alt="" width={28} height={28}/></div><h3>{title}</h3><p>{description}</p></div>;
 }
 
 export function ActivityCard({ activity }: { activity: Activity }) {
