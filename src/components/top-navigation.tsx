@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { APPLICATION_URL } from "@/lib/links";
 
 const links = [
   { label: "대시보드", href: "/dashboard" },
@@ -27,9 +28,9 @@ export function TopNavigation() {
           const active = pathname.startsWith(item.href);
           return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={active ? "is-active" : ""} onClick={() => setOpen(false)}>{item.label}</Link>;
         })}
-        <Link className={`topbar-mobile-apply${pathname.startsWith("/apply") ? " is-active" : ""}`} href="/apply" aria-current={pathname.startsWith("/apply") ? "page" : undefined} onClick={() => setOpen(false)}>활동 신청 <span aria-hidden>↗</span></Link>
+        <a className="topbar-mobile-apply" href={APPLICATION_URL} onClick={() => setOpen(false)}>활동 신청 <span aria-hidden>↗</span></a>
       </nav>
-      <Link className={`topbar-apply${pathname.startsWith("/apply") ? " is-active" : ""}`} href="/apply" aria-current={pathname.startsWith("/apply") ? "page" : undefined}>활동 신청 <span aria-hidden>↗</span></Link>
+      <a className="topbar-apply" href={APPLICATION_URL}>활동 신청 <span aria-hidden>↗</span></a>
       <button className="topbar-toggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} aria-controls="topbar-menu" onClick={() => setOpen(!open)}>
         <span/><span/><span/>
       </button>
