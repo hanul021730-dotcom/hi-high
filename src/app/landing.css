@@ -74,13 +74,7 @@
 .landing-faq-button:hover { background: #fff; transform: translateY(-2px); }
 .landing-faq-button span { font-size: 19px; font-weight: 500; }
 
-.landing-page [data-reveal] { transition: opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1), filter .85s ease; }
-.landing-page.is-reveal-ready [data-reveal]:not(.is-revealed) { opacity: 0; transform: translateY(34px); filter: blur(7px); }
-.landing-about-heading h2, .landing-team-heading h3, .landing-faq-card h2 { transition-delay: .11s; }
-.landing-about-copy p, .landing-faq-description { transition-delay: .2s; }
-.landing-about-copy a, .landing-faq-button { transition-delay: .3s; }
-.landing-team-card:nth-child(2) { transition-delay: .13s; }
-.landing-team-card:nth-child(3) { transition-delay: .26s; }
+.landing-page [data-reveal] { will-change: opacity, transform; }
 
 .faq-intro { margin: 0 0 27px; color: #607366; font-size: 14px; line-height: 1.7; }
 .faq-list { display: grid; gap: 12px; max-width: 900px; }
