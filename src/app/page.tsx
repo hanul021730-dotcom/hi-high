@@ -39,7 +39,7 @@ export default async function Home() {
           <p className="eyebrow" data-reveal="text">MORE ABOUT HI-HIGH</p>
           <h2 id="landing-faq-title" data-reveal="text">하이하이가 더 궁금한가요?</h2>
           <p className="landing-faq-description" data-reveal="text">처음 함께하는 방법부터 활동 일정까지,<br/>궁금한 이야기를 한곳에 모았습니다.</p>
-          <Link className="landing-faq-button" href="/faq" data-reveal="text">자주 묻는 질문 <span aria-hidden>↗</span></Link>
+          <Link className="landing-faq-button" href="/faq" data-reveal="text">자주 묻는 질문</Link>
         </div>
       </div>
     </section>

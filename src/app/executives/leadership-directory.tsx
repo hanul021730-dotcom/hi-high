@@ -81,7 +81,7 @@ export function LeadershipDirectory() {
           <span className="executive-role">{member.role}</span>
           <h3>{member.name}</h3>
           <p>{member.message}</p>
-          <span className="executive-card-footer">HI-HIGH · {generation.label} <span aria-hidden="true">✳</span></span>
+          <span className="executive-card-footer">HI-HIGH · {generation.label}</span>
         </article>)}
       </div>
     </section>

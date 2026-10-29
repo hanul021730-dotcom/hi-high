@@ -72,7 +72,6 @@
 .landing-faq-description { margin: 21px 0 0; color: #d7e9da; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.75; }
 .landing-faq-button { display: inline-flex; align-items: center; justify-content: center; gap: 20px; margin-top: 32px; padding: 15px 20px; min-width: 210px; border: 1px solid #c6e9c9; border-radius: 11px; background: #eaf7e9; color: #245438; font-size: 15px; font-weight: 800; transition: transform .2s, background .2s; }
 .landing-faq-button:hover { background: #fff; transform: translateY(-2px); }
-.landing-faq-button span { font-size: 19px; font-weight: 500; }
 
 .landing-page [data-reveal] { will-change: opacity, transform; }
 
