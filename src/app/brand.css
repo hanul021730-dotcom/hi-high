@@ -1,10 +1,10 @@
 :root {
-  --ink: #19382b;
-  --muted: #68766e;
-  --purple: #245c45;
-  --deep: #194a35;
-  --line: #dfe8df;
-  --paper: #f7f7f2;
+  --ink: #2d4b38;
+  --muted: #708274;
+  --purple: #4c8560;
+  --deep: #3f7653;
+  --line: #e1ebe0;
+  --paper: #fbfcf8;
   --peach: #eef4df;
   --mint: #eaf4ec;
   --lavender: #dcebd8;
@@ -62,24 +62,25 @@ body { background: var(--paper); }
 .feature-card > a { color: var(--deep); }
 .feature-symbol { color: #97cba2; }
 .feature-hand { position: absolute; right: 15px; top: 10px; object-fit: contain; opacity: .55; transform: scale(1.35); }
-.site-footer { background: #163c2c; }
+.site-footer { background: #e5f0e5; color: #375c43; }
+.footer-inner p, .footer-inner > div:last-child { color: #688571; }
 .footer-inner strong { display: flex; align-items: center; gap: 12px; }
-.footer-inner strong img { object-fit: contain; filter: brightness(0) invert(1); transform: scale(1.5); }
+.footer-inner strong img { object-fit: contain; transform: scale(1.5); }
 
 /* Public interior pages */
-.page-heading { margin-top: 28px; padding: 66px 60px; border: 0; border-radius: 28px; background: #eaf4ec; }
+.page-heading { margin-top: 28px; padding: 66px 60px; border: 0; border-radius: 28px; background: #f0f6ef; }
 .page-heading h1 { color: var(--deep); }
 .lead { color: #56705d; }
-.department-card.peach { background: #eaf4d7; }
-.department-card.mint { background: #e5f3e8; }
-.department-card.lavender { background: #dcebd8; }
+.department-card.peach { background: #f1f5e5; }
+.department-card.mint { background: #eaf5ed; }
+.department-card.lavender { background: #e9f1e5; }
 .department-icon { color: #93c8a0; }
 .timeline-date { color: var(--deep); }
 .calendar-cell a { color: var(--deep); background: #e4f2dc; }
 .calendar-weekday { background: #eaf2e7; }
-.stat-card.violet { background: #e2f0e4; }
-.stat-card.peach { background: #eff2da; }
-.stat-card.mint { background: #d8ebdb; }
+.stat-card.violet { background: #eaf4ec; }
+.stat-card.peach { background: #f4f5e8; }
+.stat-card.mint { background: #e4f1e7; }
 .panel-heading > span, .rank, .leader-list li b { color: var(--deep); }
 .bar i { background: #418b62; }
 th { background: #f0f5ee; }
@@ -93,8 +94,8 @@ th { background: #f0f5ee; }
 /* Operations screens share the same identity */
 .admin-login, .admin-shell { background: #f4f6f0; }
 .admin-logo { color: var(--deep); }
-.admin-sidebar { background: #183d2d; }
-.admin-sidebar nav button:hover, .admin-sidebar nav button.active { background: #337c57; }
+.admin-sidebar { background: #e6f0e4; color: #365c42; }
+.admin-sidebar nav button:hover, .admin-sidebar nav button.active { background: #cfe5d1; color: #2c6040; }
 .admin-stat.purple-stat { background: #245c45; }
 .quick-actions button { background: #f0f5ee; }
 .quick-actions button:hover { background: #dcebd8; color: var(--deep); }
