@@ -8,9 +8,8 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const data = await getSiteData();
 
-  return <main className="landing-page is-reveal-ready">
+  return <main className="landing-page">
     <LandingScrollReveal />
-    <noscript><style>{".landing-page [data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}"}</style></noscript>
     <section className="landing-hero" aria-labelledby="landing-title">
       <div className="landing-hero-planes" aria-hidden><span/><span/><span/></div>
       <div className="landing-hero-grid" aria-hidden />
