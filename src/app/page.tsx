@@ -32,6 +32,15 @@ export default async function Home() {
       </div>
     </section>
 
-    <section className="landing-next"><div className="container landing-next-inner"><div><p className="eyebrow">GOOD THINGS HAPPEN TOGETHER</p><h2>다음 활동에서<br/>만나요.</h2><p>작은 실천이 모여 큰 변화를 만듭니다.</p><div className="landing-next-actions"><Link href="/activities">활동 살펴보기 <span aria-hidden>↗</span></Link><a href={APPLICATION_URL}>활동 신청하기 <span aria-hidden>↗</span></a></div></div><Image src="/images/high-five-hands.png" alt="" width={430} height={287} className="landing-next-art"/></div></section>
+    <section className="landing-next" aria-labelledby="landing-faq-title">
+      <div className="container">
+        <div className="landing-faq-card">
+          <p className="eyebrow">MORE ABOUT HI-HIGH</p>
+          <h2 id="landing-faq-title">하이하이가 더 궁금한가요?</h2>
+          <p className="landing-faq-description">처음 함께하는 방법부터 활동 일정까지,<br/>궁금한 이야기를 한곳에 모았어요.</p>
+          <Link className="landing-faq-button" href="/faq">자주 묻는 질문 <span aria-hidden>↗</span></Link>
+        </div>
+      </div>
+    </section>
   </main>;
 }

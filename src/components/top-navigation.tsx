@@ -11,6 +11,7 @@ const links = [
   { label: "임원진", href: "/admin" },
   { label: "활동", href: "/activities" },
   { label: "일정", href: "/calendar" },
+  { label: "FAQ", href: "/faq" },
 ];
 
 export function TopNavigation() {
