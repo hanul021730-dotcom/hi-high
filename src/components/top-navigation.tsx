@@ -3,12 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { APPLICATION_URL } from "@/lib/links";
 
 const links = [
   { label: "대시보드", href: "/dashboard" },
-  { label: "동아리 소개", href: "/about" },
+  { label: "임원진", href: "/admin" },
   { label: "활동", href: "/activities" },
   { label: "일정", href: "/calendar" },
 ];
@@ -16,10 +16,20 @@ const links = [
 export function TopNavigation() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const isLanding = pathname === "/";
 
-  return <header className="topbar">
+  useEffect(() => {
+    if (!isLanding) return;
+    const updateScroll = () => setScrolled(window.scrollY > 80);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  }, [isLanding]);
+
+  return <header className={`topbar${isLanding ? " is-landing" : ""}${scrolled && isLanding ? " is-scrolled" : ""}`}>
     <div className="topbar-inner">
-      <Link className="topbar-brand" href="/dashboard" onClick={() => setOpen(false)} aria-label="하이하이 대시보드">
+      <Link className="topbar-brand" href="/" onClick={() => setOpen(false)} aria-label="하이하이 첫 화면">
         <span className="topbar-logo"><Image src="/images/hihigh-hand-logo.png" alt="" width={44} height={44} priority /></span>
         <span className="topbar-brand-text"><strong>HI-HIGH</strong><small>함께하는 봉사 동아리</small></span>
       </Link>
