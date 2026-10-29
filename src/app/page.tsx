@@ -45,18 +45,5 @@ export default async function Home() {
       </div>
     </section>
 
-    <section className="landing-contact" aria-labelledby="landing-contact-title">
-      <div className="container landing-contact-inner">
-        <div>
-          <p className="eyebrow" data-reveal>CONTACT</p>
-          <h2 id="landing-contact-title" data-reveal>하이하이와<br/>이야기 나눠요.</h2>
-          <p data-reveal>궁금한 점이나 함께하고 싶은 이야기가 있다면 편하게 연락해 주세요.</p>
-        </div>
-        <div className="landing-contact-links">
-          <a href="mailto:hihigh0909@naver.com" data-reveal><span>EMAIL</span><strong>hihigh0909@naver.com</strong><span aria-hidden>↗</span></a>
-          <a href="https://www.instagram.com/hihigh__official/" target="_blank" rel="noopener noreferrer" data-reveal><span>INSTAGRAM</span><strong>@hihigh__official</strong><span aria-hidden>↗</span></a>
-        </div>
-      </div>
-    </section>
   </main>;
 }
