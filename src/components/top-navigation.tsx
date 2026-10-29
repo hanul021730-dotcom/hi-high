@@ -8,7 +8,7 @@ import { APPLICATION_URL } from "@/lib/links";
 
 const links = [
   { label: "대시보드", href: "/dashboard" },
-  { label: "임원진", href: "/admin" },
+  { label: "임원진", href: "/executives" },
   { label: "활동", href: "/activities" },
   { label: "일정", href: "/calendar" },
   { label: "FAQ", href: "/faq" },
