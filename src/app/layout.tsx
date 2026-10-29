@@ -23,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             {children}
             <footer className="site-footer">
               <div className="container footer-inner">
-                <div className="footer-brand"><strong><Image src="/images/hihigh-hand-logo.png" alt="" width={34} height={34}/> HI-HIGH</strong><p>작은 실천이 모여 큰 변화를 만듭니다.</p></div>
+                <div className="footer-brand"><strong><Image src="/images/hihigh-original-hand.png" alt="" width={52} height={52}/> HI-HIGH</strong><p>작은 실천이 모여 큰 변화를 만듭니다.</p></div>
                 <div className="footer-right">
                   <div className="footer-contact">
                     <div><span>CONTACT</span><span className="footer-email">hihigh0909@naver.com</span></div>
@@ -31,6 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   </div>
                 </div>
               </div>
+              <p className="footer-copyright">© 2026 Hi-High. All rights reserved.</p>
             </footer>
           </div>
         </div>

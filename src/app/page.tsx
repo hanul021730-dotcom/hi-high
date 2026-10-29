@@ -19,7 +19,7 @@ export default async function Home() {
           <h1 id="landing-title" className="landing-title"><span>HI</span><span className="landing-title-hyphen">-</span><span>HIGH</span></h1>
         </div>
         <p className="landing-hero-lead">{data.tagline}</p>
-        <div className="landing-hero-actions"><a className="landing-primary-link" href="#about">하이하이 알아보기 <span aria-hidden>↓</span></a><Link className="landing-secondary-link" href="/dashboard">우리의 기록 보기 <span aria-hidden>↗</span></Link></div>
+        <div className="landing-hero-actions"><a className="landing-primary-link" href="#about">하이하이 알아보기</a><Link className="landing-secondary-link" href="/dashboard">우리의 기록 보기 <span aria-hidden>→</span></Link></div>
         <div className="landing-hero-note" aria-hidden><span>SMALL ACTS,<br/>GOOD CHANGE.</span><i>↗</i></div>
       </div>
       <a href="#about" className="landing-scroll-cue" aria-label="동아리 소개로 스크롤"><span>SCROLL TO EXPLORE</span><span aria-hidden>↓</span></a>
@@ -38,7 +38,7 @@ export default async function Home() {
         <div className="landing-faq-card">
           <p className="eyebrow" data-reveal="text">MORE ABOUT HI-HIGH</p>
           <h2 id="landing-faq-title" data-reveal="text">하이하이가 더 궁금한가요?</h2>
-          <p className="landing-faq-description" data-reveal="text">처음 함께하는 방법부터 활동 일정까지,<br/>궁금한 이야기를 한곳에 모았어요.</p>
+          <p className="landing-faq-description" data-reveal="text">처음 함께하는 방법부터 활동 일정까지,<br/>궁금한 이야기를 한곳에 모았습니다.</p>
           <Link className="landing-faq-button" href="/faq" data-reveal="text">자주 묻는 질문 <span aria-hidden>↗</span></Link>
         </div>
       </div>

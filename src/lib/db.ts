@@ -23,6 +23,9 @@ function refreshLegacyDepartments(data: SiteData): SiteData {
   ];
   const renamed = new Map<string, string>();
   const departments = data.departments.map((department) => {
+    if (department.id === "operation" && department.name === "홍보부" && department.description === "활동 카드뉴스를 만들고 기자단으로 현장의 이야기를 전해요.") {
+      return { ...department, description: seed.departments.find((item) => item.id === "operation")?.description ?? department.description };
+    }
     const old = previous.find((item) => item.id === department.id && item.name === department.name);
     const current = seed.departments.find((item) => item.id === department.id);
     if (!old || !current) return department;
@@ -33,7 +36,7 @@ function refreshLegacyDepartments(data: SiteData): SiteData {
       description: department.description === old.description ? current.description : department.description,
     };
   });
-  if (!renamed.size) return data;
+  if (!renamed.size && departments.every((department, index) => department === data.departments[index])) return data;
   return {
     ...data,
     departments,

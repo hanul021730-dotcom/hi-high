@@ -10,7 +10,7 @@ export const seed: SiteData = {
   departments: [
     { id: "planning", name: "봉사부", description: "봉사 활동을 기획하고 함께할 사람들을 이끌어요.", color: "peach" },
     { id: "design", name: "문화부", description: "버킷 활동을 기획하고 즐거운 분위기를 만들어요.", color: "lavender" },
-    { id: "operation", name: "홍보부", description: "활동 카드뉴스를 만들고 기자단으로 현장의 이야기를 전해요.", color: "mint" },
+    { id: "operation", name: "홍보부", description: "카드뉴스와 기자단으로 활동을 전해요.", color: "mint" },
   ],
   activities: [],
   ledger: [],

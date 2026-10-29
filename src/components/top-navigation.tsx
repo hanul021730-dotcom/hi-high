@@ -39,9 +39,9 @@ export function TopNavigation() {
           const active = pathname.startsWith(item.href);
           return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={active ? "is-active" : ""} onClick={() => setOpen(false)}>{item.label}</Link>;
         })}
-        <a className="topbar-mobile-apply" href={APPLICATION_URL} onClick={() => setOpen(false)}>활동 신청 <span aria-hidden>↗</span></a>
+        <a className="topbar-mobile-apply" href={APPLICATION_URL} onClick={() => setOpen(false)}>활동 신청</a>
       </nav>
-      <a className="topbar-apply" href={APPLICATION_URL}>활동 신청 <span aria-hidden>↗</span></a>
+      <a className="topbar-apply" href={APPLICATION_URL}>활동 신청</a>
       <button className="topbar-toggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} aria-controls="topbar-menu" onClick={() => setOpen(!open)}>
         <span/><span/><span/>
       </button>
