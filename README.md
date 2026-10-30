@@ -25,7 +25,13 @@ Copy-Item .env.example .env.local
 
 명령 프롬프트가 `PS C:\Users\seong\Documents\GitHub\hihigh>`로 바뀐 뒤 실행해야 합니다. 다른 위치에 저장소를 받았다면 첫 줄의 경로를 실제 프로젝트 폴더로 바꾸세요.
 
-공개 화면만 볼 때는 `.env.local`의 값을 비워 둬도 됩니다. 운영진 로그인을 사용하려면 `ADMIN_PASSWORD`와 32자 이상의 `SESSION_SECRET`을 입력하세요. 활동·사진 저장을 사용하려면 실제 `DATABASE_URL`을 입력하고 PostgreSQL 콘솔에서 [`db/schema.sql`](db/schema.sql)을 **한 번** 실행합니다. 그다음:
+공개 화면만 볼 때는 `.env.local`의 값을 비워 둬도 됩니다. 운영진 로그인을 사용하려면 `ADMIN_PASSWORD`와 32자 이상의 `SESSION_SECRET`을 입력하세요. 활동·사진 저장을 사용하려면 실제 PostgreSQL 연결 주소를 `DATABASE_URL`에 입력한 뒤 아래 명령으로 [`db/schema.sql`](db/schema.sql)의 테이블을 만듭니다. 연결 주소는 GitHub나 채팅에 올리지 마세요.
+
+```powershell
+npm run db:setup
+```
+
+그다음:
 
 ```powershell
 npm run dev
@@ -47,6 +53,12 @@ npm run dev
 2. 배포 환경변수에 `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`을 설정합니다.
 3. PostgreSQL에 `db/schema.sql`을 적용합니다.
 4. 배포가 정상 동작한 뒤 호스팅 서비스에 `hihigh.kr`을 추가하고, 그 서비스가 안내하는 DNS 레코드를 도메인 관리업체에 설정합니다.
+
+### 다음 기수로 권한 넘기기
+
+Neon의 `hihigh` 프로젝트는 조직에 속하며 현재 운영진 계정 두 개에 **Admin** 권한이 있습니다. `production`과 `planning-redesign-preview` DB 브랜치를 분리했고, Vercel의 `DATABASE_URL`도 운영 배포와 `codex/planning-redesign` 미리보기에 각각 연결했습니다. 다음 기수 담당자가 정해지면 먼저 그 사람의 개인 계정을 Neon 조직 관리자에 초대한 뒤 기존 운영진 권한을 정리합니다. 데이터베이스 연결 주소와 운영진 비밀번호는 인수인계 때 새로 발급·변경하세요.
+
+현재 GitHub 저장소 `SHK500/hihigh`는 개인 계정 소유의 비공개 저장소입니다. Vercel Hobby의 비공개 저장소 배포는 팀 공동 작업에 제한이 있으므로, 웹사이트 전체의 공동 소유까지 원하면 GitHub 조직과 Vercel 팀/프로젝트의 소유 구조도 별도로 정리해야 합니다. 데이터베이스 조직에 관리자를 추가하는 것만으로 GitHub와 Vercel 권한이 함께 넘어가지는 않습니다.
 
 현재 기능 작업본은 `codex/planning-redesign` 브랜치에서 작업합니다. `main`과 프로덕션 사이트에 반영하려면 PR을 검토한 뒤 병합해야 합니다. `hihigh.kr` 연결은 Vercel의 도메인 설정에서 별도로 진행합니다.
 
@@ -77,5 +89,6 @@ src/app/            공개 페이지, 운영진 화면, API
 src/lib/            데이터 타입, 기본 콘텐츠, DB·인증 코드
 src/components/     공통 UI
 db/schema.sql       PostgreSQL 테이블
+scripts/setup-db.mjs  DB 테이블 설치·확인 명령
 .env.example        환경변수 예시
 ```
