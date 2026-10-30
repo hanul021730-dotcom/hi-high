@@ -42,6 +42,7 @@ export function TopNavigation({ applicationUrl, financeOn, notice }: { applicati
         <a className="topbar-mobile-apply" href={applicationUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>활동 신청</a>
       </nav>
       <a className="topbar-apply" href={applicationUrl} target="_blank" rel="noopener noreferrer">활동 신청</a>
+      <Link className="topbar-admin" href="/admin" aria-current={pathname.startsWith("/admin") ? "page" : undefined} onClick={() => setOpen(false)}>운영진 로그인</Link>
       <button className="topbar-toggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} aria-controls="topbar-menu" onClick={() => setOpen(!open)}>
         <span/><span/><span/>
       </button>

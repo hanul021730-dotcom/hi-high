@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { Activity, Application, SiteData } from "@/lib/types";
 
@@ -123,7 +124,7 @@ export default function AdminClient({ initialData, authenticated, databaseReady,
     if (response.ok) setApplications((items) => items.map((a) => a.id === id ? { ...a, status } : a));
   }
 
-  if (!authed) return <main className="admin-login"><div className="login-card"><span className="admin-logo">✳ hihigh.</span><p className="eyebrow">OPERATIONS SPACE</p><h1>운영진 공간</h1><p>하이하이의 활동과 기록을 함께 관리해요.</p>{!passwordReady && <div className="admin-alert">운영진 비밀번호가 아직 설정되지 않았습니다. README의 환경변수 설정을 먼저 완료해 주세요.</div>}<form onSubmit={login}><label>운영진 비밀번호<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호 입력"/></label>{message && <p className="form-error" role="alert">{message}</p>}<button className="button button-dark submit-button" disabled={busy || !passwordReady}>{busy ? "확인 중..." : "들어가기 →"}</button></form><a href="/">← 사이트로 돌아가기</a></div></main>;
+  if (!authed) return <main className="admin-login"><div className="login-card"><span className="admin-login-brand"><Image src="/images/hihigh-original-hand.png" alt="" width={36} height={36}/> HI-HIGH</span><p className="eyebrow">OPERATIONS SPACE</p><h1>운영진 로그인</h1><p>하이하이의 활동과 기록을 함께 관리해요.</p>{!passwordReady && <div className="admin-alert">운영진 비밀번호가 아직 설정되지 않았습니다. README의 환경변수 설정을 먼저 완료해 주세요.</div>}<form onSubmit={login}><label>운영진 비밀번호<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호 입력"/></label>{message && <p className="form-error" role="alert">{message}</p>}<button className="button button-dark submit-button" disabled={busy || !passwordReady}>{busy ? "확인 중..." : "로그인"}</button></form><a href="/">← 사이트로 돌아가기</a></div></main>;
 
   if (!data) return null;
   const balance = data.ledger.reduce((sum, e) => sum + e.amount, 0);
