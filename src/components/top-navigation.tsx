@@ -32,7 +32,6 @@ export function TopNavigation({ applicationUrl, financeOn, notice }: { applicati
     <div className="topbar-inner">
       <Link className="topbar-brand" href="/" onClick={() => setOpen(false)} aria-label="하이하이 첫 화면">
         <span className="topbar-logo"><Image src="/images/hihigh-original-hand.png" alt="" width={50} height={50} priority /></span>
-        <span className="topbar-brand-text"><strong>HI-HIGH</strong><small>함께하는 봉사 동아리</small></span>
       </Link>
       <nav id="topbar-menu" className={`topbar-nav${open ? " is-open" : ""}`} aria-label="주 메뉴">
         {menu.map((item) => {
