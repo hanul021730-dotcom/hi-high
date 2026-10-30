@@ -18,11 +18,14 @@
 Node.js 20 이상이 필요합니다. 공개 화면의 기본 디자인은 데이터베이스 없이도 볼 수 있습니다. 운영진 저장 기능을 사용하려면 PostgreSQL이 필요합니다.
 
 ```powershell
+Set-Location "C:\Users\seong\Documents\GitHub\hihigh"
 npm install
 Copy-Item .env.example .env.local
 ```
 
-`.env.local`에 `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`을 실제 값으로 바꿉니다. PostgreSQL 콘솔에서 [`db/schema.sql`](db/schema.sql)을 **한 번** 실행한 뒤:
+명령 프롬프트가 `PS C:\Users\seong\Documents\GitHub\hihigh>`로 바뀐 뒤 실행해야 합니다. 다른 위치에 저장소를 받았다면 첫 줄의 경로를 실제 프로젝트 폴더로 바꾸세요.
+
+공개 화면만 볼 때는 `.env.local`의 값을 비워 둬도 됩니다. 운영진 로그인을 사용하려면 `ADMIN_PASSWORD`와 32자 이상의 `SESSION_SECRET`을 입력하세요. 활동·사진 저장을 사용하려면 실제 `DATABASE_URL`을 입력하고 PostgreSQL 콘솔에서 [`db/schema.sql`](db/schema.sql)을 **한 번** 실행합니다. 그다음:
 
 ```powershell
 npm run dev
