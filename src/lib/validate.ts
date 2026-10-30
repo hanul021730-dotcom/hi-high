@@ -3,6 +3,7 @@ import type { SiteData } from "./types";
 const str = (value: unknown, max = 500) => String(value ?? "").trim().slice(0, max);
 const id = (value: unknown) => str(value, 80).replace(/[^a-zA-Z0-9_-]/g, "");
 const number = (value: unknown) => Math.max(0, Math.min(1000000, Number(value) || 0));
+const money = (value: unknown) => Math.max(-1000000000, Math.min(1000000000, Math.trunc(Number(value) || 0)));
 const url = (value: unknown) => {
   const raw = str(value, 500);
   if (!raw) return "";
@@ -24,6 +25,11 @@ const instagramPostUrl = (value: unknown) => {
 const thumbnailUrl = (value: unknown, activityId: string) => {
   const raw = str(value, 500);
   if (raw === `/api/media/${activityId}` && activityId) return raw;
+  return url(raw);
+};
+const staffImageUrl = (value: unknown, staffId: string) => {
+  const raw = str(value, 500);
+  if (raw === `/api/staff-media/${staffId}` && staffId) return raw;
   return url(raw);
 };
 
@@ -60,8 +66,8 @@ export function sanitizeSiteData(value: unknown): SiteData {
       sourceUrl: url(x.sourceUrl), folderUrl: url(x.folderUrl),
       thumbnailUrl: thumbnailUrl(x.thumbnailUrl, id(x.id)), instagramUrl: instagramPostUrl(x.instagramUrl),
     })),
-    financeReports: list("financeReports").map((x) => ({ id: id(x.id), month: str(x.month, 7), income: number(x.income), expense: number(x.expense), balance: Math.max(-1000000000, Math.min(1000000000, Number(x.balance) || 0)), report: str(x.report, 10000), published: x.published === true })),
-    staff: list("staff").map((x) => ({ id: id(x.id), term: str(x.term, 30), name: str(x.name, 80), role: str(x.role, 80), message: str(x.message, 300), imageUrl: url(x.imageUrl), active: x.active === true })),
+    financeReports: list("financeReports").map((x) => ({ id: id(x.id), month: str(x.month, 7), income: Math.max(0, money(x.income)), expense: Math.max(0, money(x.expense)), balance: money(x.balance), report: str(x.report, 10000), published: x.published === true })),
+    staff: list("staff").map((x) => ({ id: id(x.id), term: str(x.term, 30), name: str(x.name, 80), role: str(x.role, 80), message: str(x.message, 300), imageUrl: staffImageUrl(x.imageUrl, id(x.id)), active: x.active === true })),
     history: list("history").map((x) => ({ id: id(x.id), year: str(x.year, 4), text: str(x.text, 300), order: number(x.order) })),
     ledger: list("ledger").map((x) => ({
       id: id(x.id), date: str(x.date, 10), category: str(x.category, 80), description: str(x.description, 300),

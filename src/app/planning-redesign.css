@@ -108,6 +108,26 @@
 .activity-related { margin-top: 100px; }
 
 /* Calendar and monthly finance */
+.finance-trend { margin-top: 18px; }
+.finance-trend .panel-heading { gap: 20px; }
+.finance-trend-legend { display: flex; gap: 18px; align-items: center; color: #536c57; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.finance-trend-legend span { display: flex; align-items: center; gap: 7px; }
+.finance-trend-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.finance-trend-legend .income-key, .income-point { fill: #58936a; background: #58936a; }
+.finance-trend-legend .expense-key, .expense-point { fill: #d48e80; background: #d48e80; }
+.finance-trend-scroll { overflow-x: auto; }
+.finance-trend svg { display: block; width: 100%; min-width: 600px; }
+.finance-axis { stroke: #bdcbbd; stroke-width: 1.5; }
+.finance-gridline { stroke: #e7eee3; stroke-width: 1; stroke-dasharray: 5 6; }
+.finance-line { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.income-line { stroke: #58936a; }
+.expense-line { stroke: #d48e80; }
+.finance-point { stroke: #fff; stroke-width: 2; }
+.finance-y-label, .finance-month-label { fill: #728575; font-size: 12px; font-weight: 700; }
+.finance-trend-empty { margin: 20px 0 0; padding: 42px 20px; border-radius: 15px; background: #f4f8ee; color: #637565; text-align: center; font-size: 14px; }
+.staff-photo-preview { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.staff-photo-preview img { width: 72px; height: 72px; object-fit: cover; border-radius: 50%; border: 1px solid #dce8d7; }
+.staff-photo-preview button { border: 1px solid #dce8d7; border-radius: 9px; background: white; color: #48644d; padding: 8px 12px; }
 .schedule-toolbar, .schedule-toolbar-actions, .schedule-list-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
 .schedule-toolbar h2 { margin: 0; font-size: clamp(28px, 3vw, 40px); color: #294332; letter-spacing: -.04em; }
 .schedule-toolbar-actions { align-items: center; }

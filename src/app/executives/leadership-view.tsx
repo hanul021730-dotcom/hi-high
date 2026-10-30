@@ -9,7 +9,7 @@ function Portrait({ member, tone }: { member: StaffMember; tone: string }) {
 }
 
 export function LeadershipView({ staff, currentTerm }: { staff: StaffMember[]; currentTerm: string }) {
-  const terms = [...new Set(staff.map((member) => member.term).filter(Boolean))].sort((a, b) => a === currentTerm ? -1 : b === currentTerm ? 1 : Number.parseInt(b) - Number.parseInt(a));
+  const terms = [...new Set(staff.map((member) => member.term).filter(Boolean))].sort((a, b) => (Number.parseInt(b, 10) || 0) - (Number.parseInt(a, 10) || 0) || b.localeCompare(a, "ko"));
   const [selected, setSelected] = useState(0);
   const term = terms[selected];
   const members = staff.filter((member) => member.term === term && (term !== currentTerm || member.active));
