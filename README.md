@@ -28,6 +28,12 @@ npm run dev
 
 브라우저에서 `http://localhost:3000`을 열면 메뉴와 `HI-HIGH` 타이틀이 나타나고, 아래로 스크롤하면 동아리 소개가 이어집니다. 데이터베이스 없이도 공개 화면의 기본 디자인은 볼 수 있지만 운영진 저장 기능은 작동하지 않습니다.
 
+### 활동 카드 등록
+
+`/admin`의 **활동·일정**에서 활동을 추가하고, **인스타그램 활동 게시글 주소**를 입력합니다. 해당 게시글의 대표 이미지를 JPG·PNG·WebP 파일로 저장한 뒤 **대표 사진 업로드**에서 한 장(2MB 이하)을 선택하세요. **변경사항 저장**을 누르고 **활동 검수**에서 공개하면 활동 목록과 홈의 최근 활동에 사진 카드가 나타납니다. 카드를 클릭하면 입력한 인스타그램 게시글이 새 탭에서 열립니다. 주소를 비우면 기존 활동 상세 페이지로 연결됩니다. 인스타그램 주소만 입력해서 사진을 자동 수집하지는 않습니다.
+
+이미지 업로드는 PostgreSQL의 `activity_media` 테이블을 사용합니다. 기존 데이터베이스에도 최신 [`db/schema.sql`](db/schema.sql)을 다시 실행해야 합니다. `CREATE TABLE IF NOT EXISTS`로 기존 활동 데이터는 유지됩니다.
+
 현재 **활동 신청** 버튼과 `/apply`는 별도의 신청 사이트 `https://dqdah6kfngwp0.cloudfront.net/`로 이동합니다. 나중에 주소를 바꿀 때는 [`src/lib/links.ts`](src/lib/links.ts)의 `APPLICATION_URL` 한 곳을 수정하면 됩니다. 외부 신청 사이트의 접수 내역은 이 저장소의 `/admin` 신청 목록과 자동으로 동기화되지 않습니다.
 
 ## 배포와 도메인
@@ -37,19 +43,19 @@ npm run dev
 3. PostgreSQL에 `db/schema.sql`을 적용합니다.
 4. 배포가 정상 동작한 뒤 호스팅 서비스에 `hihigh.kr`을 추가하고, 그 서비스가 안내하는 DNS 레코드를 도메인 관리업체에 설정합니다.
 
-현재 디자인 작업본은 `codex/green-brand` 브랜치의 Vercel 미리보기로 배포됩니다. `main`과 프로덕션 사이트에 반영하려면 PR을 검토한 뒤 병합해야 합니다. `hihigh.kr` 연결은 Vercel의 도메인 설정에서 별도로 진행합니다.
+현재 기능 작업본은 `codex/planning-redesign` 브랜치에서 작업합니다. `main`과 프로덕션 사이트에 반영하려면 PR을 검토한 뒤 병합해야 합니다. `hihigh.kr` 연결은 Vercel의 도메인 설정에서 별도로 진행합니다.
 
 ## 친구와 협업하기
 
 ```powershell
 git clone https://github.com/SHK500/hihigh.git
 cd hihigh
-git switch codex/green-brand
+git switch codex/planning-redesign
 npm install
 npm run dev
 ```
 
-이 브랜치가 현재 디자인 작업본입니다. 친구가 이어서 수정할 때는 이 브랜치에서 새 작업 브랜치를 만들고 Pull Request로 변경 사항을 제안하면 됩니다. 웹 미리보기 주소는 `https://hihigh-git-codex-green-brand-hihigh.vercel.app`이며, 외부인에게 보여주려면 Vercel의 Share에서 복사한 공유 전용 링크가 필요합니다. `.env.local`은 Git에서 제외됩니다. 각자 로컬 환경변수를 따로 만들고, 배포용 값은 호스팅 서비스의 환경변수 설정에 입력하세요.
+이 브랜치가 현재 디자인·기능 작업본입니다. 친구가 이어서 수정할 때는 이 브랜치에서 새 작업 브랜치를 만들고 Pull Request로 변경 사항을 제안하면 됩니다. 웹 미리보기 주소는 Vercel의 해당 브랜치 배포에서 확인하고, 외부인에게 보여주려면 Vercel의 Share에서 공유 전용 링크를 복사하세요. `.env.local`은 Git에서 제외됩니다. 각자 로컬 환경변수를 따로 만들고, 배포용 값은 호스팅 서비스의 환경변수 설정에 입력하세요.
 
 ## 데이터와 운영 주의사항
 

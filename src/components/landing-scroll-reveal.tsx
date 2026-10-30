@@ -24,7 +24,7 @@ export function LandingScrollReveal() {
         let progress = rect.bottom <= 0 ? 1 : clamp((start - rect.top) / (start - end));
 
         if (item.dataset.reveal === "card") {
-          progress = clamp((progress - cards.indexOf(item) * 0.055) / 0.89);
+          progress = clamp((progress - (cards.indexOf(item) % 3) * 0.055) / 0.89);
         }
 
         item.style.setProperty("--reveal-opacity", Math.pow(progress, 0.7).toFixed(3));

@@ -17,3 +17,10 @@ CREATE TABLE IF NOT EXISTS activity_applications (
 
 CREATE INDEX IF NOT EXISTS activity_applications_created_at_idx
   ON activity_applications (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS activity_media (
+  activity_id TEXT PRIMARY KEY,
+  content_type TEXT NOT NULL CHECK (content_type IN ('image/jpeg', 'image/png', 'image/webp')),
+  image_bytes BYTEA NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

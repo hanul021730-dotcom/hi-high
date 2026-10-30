@@ -11,7 +11,9 @@ export function EmptyState({ title, description }: { title: string; description:
 }
 
 export function ActivityCard({ activity }: { activity: Activity }) {
-  return <article className="activity-card"><div className="activity-date"><strong>{activity.date ? new Date(`${activity.date}T00:00:00`).getDate() : "—"}</strong><span>{activity.date ? new Date(`${activity.date}T00:00:00`).toLocaleDateString("ko-KR", { month: "long" }) : "일정 미정"}</span></div><div className="activity-content"><div className="tag-row"><span className="tag">{activity.department || "하이하이"}</span><span className={activity.status === "open" ? "tag tag-green" : "tag tag-gray"}>{activity.status === "open" ? "신청 가능" : "마감"}</span></div><h3>{activity.title}</h3><p>{activity.description}</p><div className="activity-meta"><span>⌖ {activity.place || "장소 미정"}</span><span>◷ {activity.time || "시간 미정"}</span></div></div><Link className="round-arrow" href={`/apply?activity=${encodeURIComponent(activity.id)}`} aria-label={`${activity.title} 신청하기`}>↗</Link></article>;
+  const href = activity.instagramUrl || `/activities/${encodeURIComponent(activity.id)}`;
+  const cover = activity.thumbnailUrl || activity.images?.[0];
+  return <Link className="archive-card" href={href} target={activity.instagramUrl ? "_blank" : undefined} rel={activity.instagramUrl ? "noopener noreferrer" : undefined} aria-label={`${activity.title} ${activity.instagramUrl ? "인스타그램 게시글 보기" : "활동 자세히 보기"}`}><div className="archive-cover">{cover ? <img src={cover} alt="" loading="lazy"/> : <span>HI-HIGH <small>OUR MOMENTS</small></span>}</div><div className="archive-card-body"><div className="archive-card-meta"><span className="tag">{activity.department || "하이하이"}</span><time dateTime={activity.date}>{activity.date || "일정 미정"}</time></div><h3>{activity.title}</h3><p>{activity.description || activity.review || "함께 만든 순간을 기록했습니다."}</p><span className="archive-card-link">{activity.instagramUrl ? "인스타그램에서 보기" : "활동 자세히 보기"} <span aria-hidden>→</span></span></div></Link>;
 }
 
 export function Money({ amount }: { amount: number }) {

@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { APPLICATION_URL } from "@/lib/links";
 
 const links = [
   { label: "대시보드", href: "/dashboard" },
@@ -14,7 +13,7 @@ const links = [
   { label: "FAQ", href: "/faq" },
 ];
 
-export function TopNavigation() {
+export function TopNavigation({ applicationUrl, financeOn, notice }: { applicationUrl: string; financeOn: boolean; notice?: { text: string; url: string } }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -28,6 +27,7 @@ export function TopNavigation() {
     return () => window.removeEventListener("scroll", updateScroll);
   }, [isLanding]);
 
+  const menu = financeOn ? [...links.slice(0, 4), { label: "회비 내역", href: "/finance" }, ...links.slice(4)] : links;
   return <header className={`topbar${isLanding ? " is-landing" : ""}${scrolled && isLanding ? " is-scrolled" : ""}`}>
     <div className="topbar-inner">
       <Link className="topbar-brand" href="/" onClick={() => setOpen(false)} aria-label="하이하이 첫 화면">
@@ -35,16 +35,17 @@ export function TopNavigation() {
         <span className="topbar-brand-text"><strong>HI-HIGH</strong><small>함께하는 봉사 동아리</small></span>
       </Link>
       <nav id="topbar-menu" className={`topbar-nav${open ? " is-open" : ""}`} aria-label="주 메뉴">
-        {links.map((item) => {
+        {menu.map((item) => {
           const active = pathname.startsWith(item.href);
           return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={active ? "is-active" : ""} onClick={() => setOpen(false)}>{item.label}</Link>;
         })}
-        <a className="topbar-mobile-apply" href={APPLICATION_URL} onClick={() => setOpen(false)}>활동 신청</a>
+        <a className="topbar-mobile-apply" href={applicationUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>활동 신청</a>
       </nav>
-      <a className="topbar-apply" href={APPLICATION_URL}>활동 신청</a>
+      <a className="topbar-apply" href={applicationUrl} target="_blank" rel="noopener noreferrer">활동 신청</a>
       <button className="topbar-toggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} aria-controls="topbar-menu" onClick={() => setOpen(!open)}>
         <span/><span/><span/>
       </button>
     </div>
+    {notice?.text && <div className="site-notice">{notice.url ? <a href={notice.url} target="_blank" rel="noopener noreferrer">{notice.text}</a> : <span>{notice.text}</span>}</div>}
   </header>;
 }

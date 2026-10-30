@@ -48,7 +48,9 @@ function refreshLegacyDepartments(data: SiteData): SiteData {
 export async function getSiteData(): Promise<SiteData> {
   if (!databaseConfigured()) return structuredClone(seed);
   const rows = await db()`SELECT content FROM site_state WHERE id = 1`;
-  return rows.length ? refreshLegacyDepartments(rows[0].content as SiteData) : structuredClone(seed);
+  if (!rows.length) return structuredClone(seed);
+  const stored = rows[0].content as Partial<SiteData>;
+  return refreshLegacyDepartments({ ...structuredClone(seed), ...stored });
 }
 
 export async function saveSiteData(data: SiteData) {
@@ -57,6 +59,21 @@ export async function saveSiteData(data: SiteData) {
     VALUES (1, ${db().json(data)}, NOW())
     ON CONFLICT (id) DO UPDATE SET content = EXCLUDED.content, updated_at = NOW()
   `;
+}
+
+export async function saveActivityThumbnail(activityId: string, contentType: string, bytes: Uint8Array) {
+  await db()`
+    INSERT INTO activity_media (activity_id, content_type, image_bytes, updated_at)
+    VALUES (${activityId}, ${contentType}, ${Buffer.from(bytes)}, NOW())
+    ON CONFLICT (activity_id) DO UPDATE SET content_type = EXCLUDED.content_type,
+      image_bytes = EXCLUDED.image_bytes, updated_at = NOW()
+  `;
+}
+
+export async function getActivityThumbnail(activityId: string) {
+  const rows = await db()`SELECT content_type, image_bytes FROM activity_media WHERE activity_id = ${activityId}`;
+  if (!rows.length) return null;
+  return { contentType: String(rows[0].content_type), bytes: rows[0].image_bytes as Uint8Array };
 }
 
 export async function createApplication(input: {
