@@ -23,7 +23,7 @@ export default async function Home() {
       <div className="landing-hero-inner container">
         <p className="landing-hero-eyebrow">VOLUNTEER CLUB <span aria-hidden>✳</span> HI-HIGH</p>
         <div className="landing-title-wrap">
-          <h1 id="landing-title" className="landing-title">{data.bannerTitle === "HI-HIGH" ? <><span>HI</span><span className="landing-title-hyphen">-</span><span>HIGH</span></> : <span>{data.bannerTitle || "HI-HIGH"}</span>}</h1>
+          <h1 id="landing-title" className={`landing-title${data.bannerTitle === "HI-HIGH" ? " landing-title--brand" : ""}`}>{data.bannerTitle === "HI-HIGH" ? <><span>HI</span><span className="landing-title-hyphen">-</span><span>HIGH</span></> : <span>{data.bannerTitle || "HI-HIGH"}</span>}</h1>
         </div>
         <p className="landing-hero-lead">{data.bannerSubtitle || data.tagline}</p>
         <div className="landing-hero-actions"><a className="landing-primary-link" href="#about">하이하이 알아보기</a><Link className="landing-secondary-link" href="/dashboard">우리의 기록 보기 <span aria-hidden>→</span></Link></div>
