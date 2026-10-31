@@ -1,5 +1,20 @@
+// SCR-C01 404 (FN-C02)
 import Link from "next/link";
+import { COPY } from "@/lib/copy";
 
 export default function NotFound() {
-  return <main className="container state-page"><p className="eyebrow">PAGE NOT FOUND</p><h1>찾는 페이지가 없어요.</h1><p>주소를 다시 확인하거나 하이하이의 활동을 둘러보세요.</p><div><Link className="landing-primary-link" href="/">첫 화면으로</Link><Link className="landing-secondary-link" href="/activities">활동 보러 가기 →</Link></div></main>;
+  return (
+    <main className="container section">
+      <div className="empty-state">
+        <div className="empty-icon">✳</div>
+        <h3>{COPY.notFoundTitle}</h3>
+        <p>{COPY.notFoundHint}</p>
+        <p>
+          <Link href="/" className="text-link">
+            홈으로 →
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
 }

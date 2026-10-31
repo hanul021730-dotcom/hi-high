@@ -1,41 +1,138 @@
-import type { SiteData } from "./types";
+// 시트가 연결되지 않았을 때(CI · 첫 배포 · 환경변수 없는 로컬) 보여주는 예시 데이터.
+// 실제 운영 값은 전부 스프레드시트 club-data에 있다(DSGN-02). 여기 값을 운영 데이터로 쓰지 않는다.
+import type { AdminActivity } from "./schemas/activity";
+import type { SiteConfig } from "./schemas/config";
+import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
+import type { ScheduleItem } from "./schemas/schedule";
 
-export const seed: SiteData = {
-  siteName: "하이하이",
-  tagline: "서로의 하루에 좋은 일을 더해요.",
-  introduction:
-    "하이하이는 작은 실천을 함께 이어 가는 봉사 동아리입니다. 기획하고, 만들고, 참여하며 우리가 사는 곳에 다정한 변화를 남깁니다.",
-  contactEmail: "hihigh0909@naver.com",
-  heroNotice: "새로운 활동은 곧 공개됩니다. 함께할 다음 순간을 기대해 주세요!",
-  bannerTitle: "HI-HIGH",
-  bannerSubtitle: "서로의 하루에 좋은 일을 더해요.",
-  memberCount: 0,
-  foundedYear: 0,
-  noticeOn: false,
-  noticeText: "",
-  noticeUrl: "",
-  applicationUrl: "https://dqdah6kfngwp0.cloudfront.net/",
-  instagramUrl: "https://www.instagram.com/hihigh__official/",
-  financeOn: true,
-  currentTerm: "11기",
-  departments: [
-    { id: "planning", name: "봉사부", description: "봉사 활동을 기획하고 함께할 사람들을 이끌어요.", color: "peach" },
-    { id: "design", name: "문화부", description: "버킷 활동을 기획하고 즐거운 분위기를 만들어요.", color: "lavender" },
-    { id: "operation", name: "홍보부", description: "카드뉴스와 기자단으로 활동을 전해요.", color: "mint" },
-  ],
-  activities: [],
-  financeReports: [],
-  staff: [
-    { id: "sample-1", term: "11기", name: "김하이", role: "회장", message: "작은 실천을 함께 이어 가는 한 해를 만들어요.", imageUrl: "", active: true },
-    { id: "sample-2", term: "11기", name: "이다정", role: "봉사부장", message: "마음이 닿는 봉사를 함께 기획해요.", imageUrl: "", active: true },
-    { id: "sample-3", term: "11기", name: "박이음", role: "홍보부장", message: "우리의 따뜻한 순간을 기록하고 전해요.", imageUrl: "", active: true },
-    { id: "sample-4", term: "10기", name: "최하나", role: "회장", message: "함께하는 즐거움이 오래 남기를 바라요.", imageUrl: "", active: false },
-    { id: "sample-5", term: "10기", name: "정온유", role: "문화부장", message: "서로 가까워지는 시간을 만들었어요.", imageUrl: "", active: false },
-  ],
-  history: [],
-  ledger: [],
-  members: [],
-  forms: [],
-  docs: [],
-  externalLinks: [],
+export const seedConfig: SiteConfig = {
+  club_name: "HI-HIGH",
+  banner_title: "함께하면, 더 높이 닿을 수 있어요.",
+  banner_subtitle: "서로 하이파이브하는 봉사 동아리",
+  banner_file_id: "",
+  member_count: 170,
+  founded_year: 2009,
+  notice_on: false,
+  notice_text: "11/15(토) 하반기 총회 안내",
+  notice_url: "",
+  mvp_month: "2026-10",
+  mvp_name: "홍길동",
+  mvp_dept: "봉사부",
+  mvp_reason: "한 달 동안 봉사 4회 참여",
+  apply_url: "https://dqdah6kfngwp0.cloudfront.net/",
+  instagram_url: "https://www.instagram.com/hihigh__official/",
+  contact_email: "hihigh0909@naver.com",
+  finance_on: true,
+  current_term: 18,
+  about_text:
+    "하이하이는 작은 실천을 함께 이어 가는 봉사 동아리입니다. 기획하고, 만들고, 참여하며 우리가 사는 곳에 다정한 변화를 남깁니다.\n\n홍보부 · 문화부 · 봉사부 세 부서가 각자의 재능으로 활동을 만들고, 그 기록을 이 사이트에 남깁니다.",
+  dept_promo_desc: "카드뉴스 · SNS 운영으로 하이하이의 이야기를 전해요.",
+  dept_culture_desc: "버킷 활동 · 행사 기획으로 함께하는 순간을 만들어요.",
+  dept_volunteer_desc: "정기 · 외부 봉사로 우리 동네에 다정한 변화를 남겨요.",
+  recruit_on: false,
+  recruit_term: "19",
+  recruit_period: "",
+  recruit_text: "",
+  recruit_form_url: "",
+  recruit_file_url: "",
 };
+
+export const seedActivities: AdminActivity[] = [
+  {
+    id: "A-20261024-1a2b",
+    dept: "홍보부",
+    type: "카드뉴스",
+    title: "10월 카드뉴스",
+    date: "2026-10-24",
+    author: "김OO",
+    coverFileName: null,
+    coverFileId: null,
+    participants: 3,
+    body: "10월 한 달 동안의 활동을 카드뉴스로 정리했어요.\n\n봉사부의 플로깅, 문화부의 가을 소풍 이야기를 담았습니다.",
+    folderId: "seed-folder-promo",
+    createdAt: "2026-10-25 21:00",
+    updatedAt: "",
+    source: "manual",
+    published: true,
+    deleted: false,
+    note: "",
+    folderUrl: "",
+  },
+  {
+    id: "A-20261002-7f3a",
+    dept: "봉사부",
+    type: "봉사",
+    title: "등촌마을 플로깅 봉사",
+    date: "2026-10-02",
+    author: "이OO",
+    coverFileName: null,
+    coverFileId: null,
+    participants: 12,
+    body: "비 온 다음 날이라 길이 미끄러웠지만 12명이 모여 두 시간 동안 쓰레기 봉투 8개를 채웠어요.\n\n다음 달에는 하천 쪽으로 가 보기로 했습니다.",
+    folderId: "seed-folder-volunteer",
+    createdAt: "2026-10-03 21:14",
+    updatedAt: "",
+    source: "manual",
+    published: true,
+    deleted: false,
+    note: "",
+    folderUrl: "",
+  },
+  {
+    id: "A-20260905-c0de",
+    dept: "문화부",
+    type: "버킷",
+    title: "가을 소풍 버킷",
+    date: "2026-09-05",
+    author: "박OO",
+    coverFileName: null,
+    coverFileId: null,
+    participants: 20,
+    body: "",
+    folderId: "seed-folder-culture",
+    createdAt: "2026-09-06 10:00",
+    updatedAt: "",
+    source: "manual",
+    published: false,
+    deleted: false,
+    note: "후기 보완 필요",
+    folderUrl: "",
+  },
+];
+
+export const seedStaff: Staff[] = [
+  { id: "S-018-01", term: 18, name: "김OO", role: "회장", dept: "공통", photoFileId: null, intro: "즐겁게 봉사해요", order: 1 },
+  { id: "S-018-02", term: 18, name: "이OO", role: "부회장", dept: "공통", photoFileId: null, intro: "", order: 2 },
+  { id: "S-018-03", term: 18, name: "박OO", role: "총무", dept: "공통", photoFileId: null, intro: "", order: 3 },
+  { id: "S-018-04", term: 18, name: "최OO", role: "봉사부장", dept: "봉사부", photoFileId: null, intro: "", order: 4 },
+  { id: "S-017-01", term: 17, name: "정OO", role: "회장", dept: "공통", photoFileId: null, intro: "", order: 1 },
+];
+
+export const seedHistory: HistoryItem[] = [
+  { id: "H-001", year: 2009, month: 3, title: "HI-HIGH 창립", description: "", order: 1 },
+  { id: "H-002", year: 2026, month: 7, title: "활동 아카이브 시작", description: "구글 드라이브에 활동 사진을 모으기 시작", order: 2 },
+];
+
+export const seedLedger: LedgerEntry[] = [
+  {
+    month: "2026-10",
+    income: 3180106,
+    expense: 1801470,
+    balance: 3107447,
+    reportText: "10월 회비 정산 안내입니다.\n\n수입 3,180,106원 · 지출 1,801,470원 · 월말 잔액 3,107,447원.\n주요 지출: 플로깅 물품 구입, 가을 소풍 간식.",
+    updatedAt: "2026-11-01 09:00",
+    author: "18기 총무",
+  },
+];
+
+export const seedTemplates: TemplateItem[] = [
+  { id: "T-001", category: "운영", title: "회의록", description: "매주 운영진 회의", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 1 },
+  { id: "T-002", category: "회계", title: "모임통장 정산 프로그램", description: "월말 정산 → 공지문 생성", kind: "link", url: "https://example.com/", copyUrl: null, ownerDept: "총무", order: 2 },
+  { id: "T-003", category: "에이전트", title: "월말 MVP 양식", description: "Claude에게 붙여넣는 프롬프트", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 3 },
+];
+
+export const seedSchedule: ScheduleItem[] = [
+  { id: "ACT-20261108-A1", title: "보육원 운동회", date: "2026-11-08", startTime: "10:00", place: "강북 보육원", kind: "봉사", recruiting: true },
+  { id: "ACT-20261115-B2", title: "하반기 총회", date: "2026-11-15", startTime: "18:00", place: "학생회관", kind: "버킷", recruiting: true },
+  { id: "ACT-20261122-C3", title: "플로깅", date: "2026-11-22", startTime: "14:00", place: "등촌마을", kind: "봉사", recruiting: false },
+];

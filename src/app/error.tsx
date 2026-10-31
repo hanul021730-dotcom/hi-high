@@ -1,5 +1,20 @@
 "use client";
+// SCR-C02 오류 (FN-C02). 자세한 원인은 서버 로그에만.
+import { COPY } from "@/lib/copy";
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
-  return <main className="container state-page"><p className="eyebrow">TRY AGAIN</p><h1>잠시 후 다시 시도해 주세요.</h1><p>페이지를 불러오지 못했습니다.</p><button className="landing-primary-link" type="button" onClick={() => reset()}>다시 불러오기</button></main>;
+export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  return (
+    <main className="container section">
+      <div className="empty-state">
+        <div className="empty-icon">!</div>
+        <h3>{COPY.errorTitle}</h3>
+        <p>{COPY.errorHint}</p>
+        <p>
+          <button className="button button-dark" onClick={() => reset()}>
+            다시 시도
+          </button>
+        </p>
+      </div>
+    </main>
+  );
 }

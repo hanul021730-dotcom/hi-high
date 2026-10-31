@@ -1,0 +1,38 @@
+// SCR-C03 개인정보 · 사진 게시 안내 (02_설계/05_보안_개인정보정책서.md 6장 원문)
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/common";
+import { getSiteConfig } from "@/lib/repo/config";
+
+export const metadata: Metadata = { title: "개인정보 · 사진 게시 안내" };
+
+export default async function Privacy() {
+  const config = await getSiteConfig();
+  const contact = config.contact_email || "운영진";
+  return (
+    <main>
+      <PageHeader eyebrow="PRIVACY" title="HI-HIGH 사이트의 개인정보 · 사진 게시 안내" />
+      <section className="container section compact privacy">
+        <ol>
+          <li>
+            <strong>게시하는 정보</strong>: 활동 사진 · 후기 · 작성자 이름, 운영진의 이름 · 직책 · 사진 · 한 줄 소개, 월별 회비 수입 · 지출 · 잔액.
+          </li>
+          <li>
+            <strong>게시하지 않는 정보</strong>: 학번 · 연락처 · 계좌 · 지원서 · 장부 상세. 이 사이트는 이런 정보를 수집하지 않습니다.
+          </li>
+          <li>
+            <strong>사진 게시 동의</strong>: 활동 사진은 게시에 동의한 부원의 모습만 공개하며, 동의하지 않은 부원 · 미성년자 · 외부 기관 인원은 가림 처리합니다.
+          </li>
+          <li>
+            <strong>삭제 요청</strong>: 본인이 나온 사진이나 글의 삭제를 원하면 {contact} 또는 운영진에게 알려 주세요. <strong>24시간 안에 비공개</strong>로 바꾸고, 7일 안에 파일을 처리한 뒤 답장드립니다. 탈퇴 후에도 요청할 수 있습니다.
+          </li>
+          <li>
+            <strong>방문 통계</strong>: 쿠키 없이 페이지 방문 수만 집계합니다.
+          </li>
+          <li>
+            <strong>문의</strong>: {config.contact_email ? <a href={`mailto:${config.contact_email}`}>{config.contact_email}</a> : "운영진"}
+          </li>
+        </ol>
+      </section>
+    </main>
+  );
+}
