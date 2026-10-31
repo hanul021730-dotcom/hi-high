@@ -26,6 +26,9 @@ export default async function Privacy() {
             <strong>삭제 요청</strong>: 본인이 나온 사진이나 글의 삭제를 원하면 {contact} 또는 운영진에게 알려 주세요. <strong>24시간 안에 비공개</strong>로 바꾸고, 7일 안에 파일을 처리한 뒤 답장드립니다. 탈퇴 후에도 요청할 수 있습니다.
           </li>
           <li>
+            <strong>모집 알림 이메일</strong>: 모집 페이지에서 직접 남긴 이메일만 모집 안내 발송에 씁니다. 그 모집이 끝나면 삭제하고, 다른 용도로 쓰거나 외부에 넘기지 않습니다.
+          </li>
+          <li>
             <strong>방문 통계</strong>: 쿠키 없이 페이지 방문 수만 집계합니다.
           </li>
           <li>

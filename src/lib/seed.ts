@@ -4,6 +4,7 @@ import type { AdminActivity } from "./schemas/activity";
 import type { SiteConfig } from "./schemas/config";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
 import type { ScheduleItem } from "./schemas/schedule";
+import type { Voice } from "./schemas/voice";
 
 export const seedConfig: SiteConfig = {
   club_name: "HI-HIGH",
@@ -35,6 +36,8 @@ export const seedConfig: SiteConfig = {
   recruit_text: "",
   recruit_form_url: "",
   recruit_file_url: "",
+  recruit_next_notice: "다음 지원서 접수: 2027년 3월 첫째 주 예정",
+  voice_on: true,
 };
 
 export const seedActivities: AdminActivity[] = [
@@ -136,3 +139,11 @@ export const seedSchedule: ScheduleItem[] = [
   { id: "ACT-20261115-B2", title: "하반기 총회", date: "2026-11-15", startTime: "18:00", place: "학생회관", kind: "버킷", recruiting: true },
   { id: "ACT-20261122-C3", title: "플로깅", date: "2026-11-22", startTime: "14:00", place: "등촌마을", kind: "봉사", recruiting: false },
 ];
+
+export const seedVoices: Voice[] = [
+  { id: "V-20261003-9c2e", createdAt: "2026-10-03 21:14", kind: "칭찬", scope: "public", body: "지난주 플로깅 때 비 맞으면서도 끝까지 함께해 준 봉사부 모두 고마워요. 덕분에 끝까지 할 수 있었어요.", hidden: false, note: "", month: "2026-10" },
+  { id: "V-20261001-4f1a", createdAt: "2026-10-01 09:02", kind: "건의", scope: "public", body: "총회 공지는 일주일 전에 올려 주면 일정 조정이 훨씬 편할 것 같아요.", hidden: false, note: "", month: "2026-10" },
+  { id: "V-20260928-b7d3", createdAt: "2026-09-28 18:40", kind: "불편한 일", scope: "staff", body: "회식 자리에서 늦게 온 사람한테 벌주 분위기가 있었는데, 다음엔 안 했으면 좋겠어요.", hidden: false, note: "10/15 회의에서 논의", month: "2026-09" },
+  { id: "V-20260920-1e2f", createdAt: "2026-09-20 12:11", kind: "봉사/버킷 후기", scope: "public", body: "보육원 운동회 준비하면서 아이들이 먼저 이름 불러 줘서 뭉클했어요. 다음에도 꼭 가고 싶어요.", hidden: false, note: "", month: "2026-09" },
+];
+

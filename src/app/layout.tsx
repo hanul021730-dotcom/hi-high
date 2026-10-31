@@ -29,6 +29,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   ];
   if (config.finance_on) links.push({ label: "회비 내역", href: "/finance" });
   if (config.recruit_on) links.push({ label: "모집", href: "/recruit" });
+  if (config.voice_on) links.push({ label: "한마디", href: "/voice" });
   const notice = config.notice_on && config.notice_text ? { text: config.notice_text, url: config.notice_url } : undefined;
 
   return (

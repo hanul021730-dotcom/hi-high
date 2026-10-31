@@ -13,6 +13,7 @@ export const TAGS = {
   ledger: "ledger",
   templates: "templates",
   schedule: "schedule",
+  voices: "voices",
 } as const;
 
 export type Tag = (typeof TAGS)[keyof typeof TAGS];

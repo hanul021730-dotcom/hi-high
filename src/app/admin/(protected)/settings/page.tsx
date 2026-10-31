@@ -120,6 +120,9 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           <label className="checkbox-label">
             <input type="checkbox" name="finance_on" defaultChecked={c.finance_on} /> 월별 회비 내역 공개 (총회 승인 후)
           </label>
+          <label className="checkbox-label">
+            <input type="checkbox" name="voice_on" defaultChecked={c.voice_on} /> 한마디(대나무숲) 받기 (메뉴에 “한마디” 표시, 끄면 제출도 막혀요)
+          </label>
         </section>
 
         <section className="admin-panel">
@@ -144,11 +147,16 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               지원서 제출 구글폼 링크
               <input name="recruit_form_url" defaultValue={c.recruit_form_url} placeholder="https://forms.gle/…" />
             </label>
+            <label>
+              다음 접수 일정 안내 (80자, 마감 상태와 알림 메일에 표시)
+              <input name="recruit_next_notice" defaultValue={c.recruit_next_notice} placeholder="다음 지원서 접수: 2027년 3월 첫째 주 예정" maxLength={80} />
+            </label>
           </div>
           <label>
             모집 안내문 (빈 줄로 문단 구분)
             <textarea name="recruit_text" defaultValue={c.recruit_text} rows={5} maxLength={1000} />
           </label>
+          <p className="muted">모집 페이지의 “모집 소식 미리 받기”로 들어온 이메일은 시트 RecruitAlerts 탭에 쌓여요. 모집을 열 때 그 주소로 안내 메일을 보내고, 모집이 끝나면 탭을 비워 주세요.</p>
         </section>
 
         <div className="admin-top-actions">

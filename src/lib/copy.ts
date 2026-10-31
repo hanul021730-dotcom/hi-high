@@ -12,4 +12,7 @@ export const COPY = {
   notFoundHint: "주소가 바뀌었거나 비공개로 전환된 활동일 수 있어요.",
   errorTitle: "문제가 생겼어요",
   errorHint: "잠시 후 다시 시도해 주세요. 계속 그러면 운영진에게 알려 주세요.",
+  voiceOff: "지금은 한마디를 받지 않아요.",
+  emptyVoices: "아직 올라온 한마디가 없어요",
+  emptyVoicesHint: "첫 한마디를 남겨 보세요.",
 } as const;

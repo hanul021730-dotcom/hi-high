@@ -14,7 +14,8 @@
 | --- | --- | --- | --- |
 | 데이터 함수(repo) | 서버 컴포넌트가 데이터를 읽는 유일한 통로 | — (서버 전용) | `src/lib/repo/*` |
 | Server Action | 운영진 쓰기(로그인 · 공개 전환 · 설정 저장 · 즉시 반영 · 한마디 관리) | 액션마다 `requireAdmin()` | `src/app/admin/**/actions.ts` |
-| Server Action(공개) | 한마디 제출 — **인증 없는 유일한 쓰기** | 없음 (봇 방지 3중) | `src/app/voice/actions.ts` |
+| Server Action(공개) | 한마디 제출 — 인증 없는 쓰기 | 없음 (봇 방지 3중) | `src/app/voice/actions.ts` |
+| Server Action(공개) | 모집 소식 알림 신청 — 이메일 1개를 `RecruitAlerts`에 추가 | 없음 (봇 방지 3중) | `src/app/(public)/recruit/actions.ts` |
 | Route Handler | 이미지 중계 · 외부 재검증 훅 | 없음 / 비밀 헤더 | `src/app/api/**/route.ts` |
 | 외부 API | Google Sheets · Drive · HI-HIGH | 서비스 계정 / 없음 | `src/lib/google/*` · `src/lib/hihigh.ts` |
 
@@ -83,6 +84,15 @@ type ActionResult<T = undefined> =
 | 처리 | zod `VoiceInput` → `appendVoice({ id, created_at(KST), kind, scope, body, hidden:'FALSE', note:'', month })` → 쿠키 설정 → `scope=public`이면 `invalidate('voices')` |
 | 성공 | `{ ok:true, data:{ id, scope } }` |
 | 실패 | 시트 오류 → `UPSTREAM` “잠시 후 다시 시도해 주세요” |
+
+### 2.5a `subscribeRecruitAlertAction(input)` — FN-P15 사전 알림 (인증 없음)
+
+| 입력 | `email`(이메일 형식, ≤120자, 소문자 정규화) · `website`(honeypot, 비어 있어야 함) |
+| --- | --- |
+| 봇 방지 | ① `website`에 값 → `{ ok:true }`만 반환(저장 안 함) ② 쿠키 `hh_recruit_ts`(60초, path `/recruit`) 있으면 `CONFLICT` ③ 모듈 메모리 IP당 10분 5건 초과면 `CONFLICT` (`lib/rate-limit.ts`, 한마디와 공유) |
+| 처리 | zod → 시트 미연결이면 `UPSTREAM` “예시 데이터 모드” → `addRecruitAlert({ email, term: Config.recruit_term })`(같은 이메일 있으면 `added:false`) → 쿠키 설정 |
+| 성공 | `{ ok:true, data:{ added } }`. 폼 어댑터 `subscribeRecruitAlertFormAction`은 `/recruit?alert=ok|dup`로 리다이렉트 |
+| 실패 | `VALIDATION`(이메일 형식) · `UPSTREAM`(시트 오류) → `/recruit?alert=error&msg=…` |
 
 ### 2.6 `setVoiceHiddenAction({ id, hidden })` · `saveVoiceNoteAction({ id, note })` — FN-A09
 `requireAdmin()` → `id` 형식 `V-YYYYMMDD-xxxx` → 행 재조회(`NOT_FOUND`) → `hidden` 또는 `note` 셀만 갱신 → `invalidate('voices')`.
@@ -200,3 +210,4 @@ type ScheduleItem = {
 | v2.0 | 2026-10-29 | 최초 작성 | 유승연 |
 | v2.1 | 2026-11-01 | `/apply` 리다이렉트(3.2), 모집 키 6개 허용, 환경변수 없을 때 예시 데이터 동작으로 변경 | 유승연 |
 | v2.2 | 2026-11-01 | 한마디: `submitVoiceAction`(인증 없음) · `setVoiceHiddenAction` · `saveVoiceNoteAction`, repo 3개, `voices` 태그, `voice_on` | 유승연 |
+| v2.4 | 2026-11-01 | 2.5a `subscribeRecruitAlertAction`(모집 소식 알림 신청) 추가 | 유승연 |

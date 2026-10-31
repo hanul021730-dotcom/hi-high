@@ -45,6 +45,8 @@ export const SiteConfigSchema = z.object({
   recruit_text: text(1000),
   recruit_form_url: url(""),
   recruit_file_url: url(""),
+  recruit_next_notice: text(80),
+  voice_on: bool,
 });
 
 export type SiteConfig = z.infer<typeof SiteConfigSchema>;
@@ -75,6 +77,8 @@ export const SettingsInputSchema = z.object({
   recruit_text: z.string().trim().max(1000),
   recruit_form_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_file_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  recruit_next_notice: z.string().trim().max(80),
+  voice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
 });
 
 export type SettingsInput = z.infer<typeof SettingsInputSchema>;
