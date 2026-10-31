@@ -7,108 +7,62 @@
 
 | 무엇 | 어디 | 상태 |
 | --- | --- | --- |
-| 친구 작업본(파스텔 연두 첫 화면 · 임원진 · FAQ) | GitHub `SHK500/hihigh` 브랜치 `codex/green-brand` | Vercel 미리보기 동작, `main`에는 아직 안 합침 |
+| 친구 최종 작업본(파스텔 연두 첫 화면 · 임원진 · FAQ) | GitHub `SHK500/hihigh` 브랜치 **`codex/planning-redesign`** (그 전 단계가 `codex/green-brand`) | Vercel 미리보기 동작, `main`에는 아직 안 합침 |
 | 우리 설계 · 규칙 문서 (v2.3) | 이 폴더 `01_기획` ~ `05_일정관리` | 완성 |
-| 레포에 올릴 변경 3개 (PR #1 · #2 · #3) | 이 폴더 `repo-seed/patches/` | **빌드 · 테스트까지 통과한 패치 파일** — 적용만 하면 됨 |
+| 레포에 올릴 변경 3개 (PR #1 · #2 · #3) | 이 폴더 `repo-seed/patches/` | `codex/green-brand` 위에서 **빌드 · 테스트 통과한 패치**. 친구 최신 브랜치에는 Claude Code가 3-way로 올린다 |
 
 ```mermaid
 flowchart LR
-  S1[1 친구: green-brand를 main에 합침] --> S2[2 나: 패치 3개 적용 · PR 3개 생성]
-  S2 --> S3[3 리뷰 · 머지 → hihigh.vercel.app 확인]
-  S3 --> S4[4 계정 · 시트 · 환경변수]
-  S4 --> S5[5 Claude Code 첫 세션 → BL-02부터]
-  S5 --> S6[6 매주 반복]
+  S1[1 내 계정에 포크 · 클론] --> S2[2 Claude Code: 친구 최종본 위에 패치 적용 · 충돌 해결 · 검사]
+  S2 --> S3[3 내 포크에 푸시 → 내 Vercel로 확인]
+  S3 --> S4[4 친구 레포로 PR → 머지]
+  S4 --> S5[5 계정 · 시트 · 환경변수]
+  S5 --> S6[6 Claude Code로 BL-02부터 · 매주 반복]
 ```
 
 | 단계 | 누가 | 걸리는 시간 | 끝났다는 증거 |
 | --- | --- | --- | --- |
-| 1 브랜치 합치기 | 친구 | 5분 | `main`에 `codex/green-brand`가 들어감 |
-| 2 패치 적용 · PR | 유승연 | 20분 | GitHub에 PR 3개, CI 초록 |
-| 3 리뷰 · 머지 | 둘 다 | 1시간 | hihigh.vercel.app에 "예시 데이터" 띠가 보임 |
-| 4 계정 · 시트 | 유승연 · 회장 | 반나절 | 띠가 사라지고 시트 값이 보임 |
-| 5 Claude Code | 둘 다 | 1시간 | 이슈 27개, BL-02 PR |
+| 1 포크 · 클론 | 유승연 | 5분 | `C:\dev\hihigh`에 `upstream/codex/planning-redesign`이 보임 |
+| 2 패치 적용 (Claude Code) | 유승연 + Claude Code | 30분~1시간 | typecheck · lint · test · build 통과, 경로 응답표 |
+| 3 내 Vercel 확인 | 유승연 | 15분 | 내 `hihigh-….vercel.app`에 친구 첫 화면 + "예시 데이터" 띠 |
+| 4 친구 레포 PR · 머지 | 둘 다 | 1시간 | 친구 레포 `codex/planning-redesign`(또는 `main`)에 들어감 |
+| 5 계정 · 시트 | 유승연 · 회장 | 반나절 | 띠가 사라지고 시트 값이 보임 |
+| 6 Claude Code | 둘 다 | 1시간 | 이슈 27개, BL-02 PR |
+
+> 원칙: **홈 첫 화면 디자인만 친구 것 그대로, 나머지 화면 · 데이터 · 운영진 영역은 이 폴더의 기획서대로.**
 
 ---
 
-## 1. 친구가 할 것 — `codex/green-brand`를 `main`에 합치기 (5분)
+## 1 ~ 3. 포크 → Claude Code로 패치 적용 → 내 Vercel 확인
 
-- [ ] GitHub → **Pull requests → New** → base `main` ← compare `codex/green-brand` → Create → **Merge** (충돌 없음, 이 브랜치가 `main`보다 앞서 있음)
-- [ ] 합쳐지면 Vercel이 `main`을 자동 배포한다 → hihigh.vercel.app에 연두색 첫 화면이 뜨는지 확인
-
-> 왜 먼저? 우리 패치 3개가 **이 브랜치 위에서** 만들어졌다. `main`에 먼저 들어가야 충돌 없이 올라간다.
-> (친구가 바로 못 하면 2단계에서 `git switch codex/green-brand`로 시작해도 된다. 그러면 PR의 base를 `codex/green-brand`로 잡는다.)
-
-## 2. 내가 할 것 — 패치 적용하고 PR 3개 올리기 (20분)
-
-### 2-1. 한 번만: PC 준비
-
-PowerShell(관리자 아님)에서. 이미 있으면 건너뜀.
+**`repo-seed/patches/CLAUDE_CODE_통합_프롬프트.md`** 를 열고 1 → 6 순서대로 따라간다. 요약:
 
 ```powershell
-winget install Git.Git
-winget install OpenJS.NodeJS.LTS        # Node 22
-winget install GitHub.cli
-irm https://claude.ai/install.ps1 | iex # Claude Code
-# PowerShell을 새로 열고
-git config --global user.name "유승연"
-git config --global user.email "hanul021730@gmail.com"
-gh auth login                            # 브라우저로 GitHub 로그인 (콜라보레이터 계정)
-node -v; git -v; gh --version; claude --version
-```
-
-### 2-2. 클론 + 패치 적용 + 푸시
-
-```powershell
+gh auth login
 mkdir C:\dev -Force; cd C:\dev
-git clone https://github.com/SHK500/hihigh.git
-cd hihigh
-# 1단계가 끝났으면 main, 아니면: git switch codex/green-brand
-git pull
-
+gh repo fork SHK500/hihigh --clone --default-branch-only=false
+cd hihigh; git fetch upstream
 $P = "%USERPROFILE%\OneDrive\유승연\하이하이 웹\repo-seed\patches"
-
-# PR #1 — 문서 · 규칙 · CI · CLAUDE.md (코드 변경 없음)
-git switch -c chore/docs-and-rules
-git am "$P\01-docs-and-rules.patch"
-git push -u origin chore/docs-and-rules
-
-# PR #2 — 자체 신청 폼 · 승인 관리 삭제
-git switch main            # (또는 codex/green-brand)
-git switch -c refactor/remove-apply-form
-git am "$P\02-remove-apply-form.patch"
-git push -u origin refactor/remove-apply-form
-
-# PR #3 — 데이터 계층을 Postgres → 구글 시트로 (PR #2 위에 쌓임)
-git switch -c feat/sheets-data-layer
-git am "$P\03-sheets-data-layer.patch"
-npm ci
-npm run typecheck; npm run lint; npm test; npm run build   # 네 개 다 통과해야 정상
-git push -u origin feat/sheets-data-layer
+git fetch "$P\hihigh-branches.bundle" "refs/heads/*:refs/remotes/patch/*"
+git switch -c preview/all upstream/codex/planning-redesign
+npm install
+claude            # → 프롬프트 파일 4장의 텍스트를 붙여넣는다
 ```
 
-`git am`이 "patch does not apply"라고 하면 → `git am --abort` 후 8장 Q1.
+Claude Code가 끝내면 `git push -u origin preview/all` → vercel.com에서 내 포크 임포트 → Production Branch를 `preview/all`로 → 확인.
 
-### 2-3. PR 만들기
+- [ ] 첫 화면이 친구 최신 디자인 그대로인가 (hero · 스크롤 소개 · 부서 카드 · FAQ 카드)
+- [ ] 맨 위 "예시 데이터로 표시 중" 띠, 메뉴 = 활동 · 일정 · 임원진 · FAQ · 회비 내역
+- [ ] `/activities` 카드 2장 · `/activities/A-20261002-7f3a` 상세 · `/executives` 기수 탭 · `/schedule` 달력
+- [ ] `/admin` → 로그인 화면("환경변수를 먼저" 안내는 정상)
 
-GitHub에서 **Compare & pull request** 버튼 3번, 또는:
+## 4-A. 친구 레포로 PR (확인 끝난 뒤)
 
-```powershell
-gh pr create --base main --head chore/docs-and-rules      --title "docs: 기획·설계 문서, Claude Code 지침, 팀 규칙" --body-file "$P\PR1.md"
-gh pr create --base main --head refactor/remove-apply-form --title "refactor(apply): 자체 신청 폼 제거 (신청은 HI-HIGH 신청 사이트에서)" --body-file "$P\PR2.md"
-gh pr create --base refactor/remove-apply-form --head feat/sheets-data-layer --title "feat(data): Postgres → 구글 시트 데이터 계층" --body-file "$P\PR3.md"
-```
-
-(PR #3의 base는 **PR #2 브랜치**다. PR #2가 머지되면 GitHub가 base를 `main`으로 자동으로 바꿔 준다.)
-
-## 3. 둘이 할 것 — 리뷰 · 머지 · 확인 (1시간)
-
-- [ ] 친구가 PR #1 → #2 → #3 순서로 읽고 승인 (설명은 각 PR 본문 + `docs/03_개발/06_기존레포_분석_병합계획.md`)
-- [ ] **Squash merge** 순서대로 3개
-- [ ] hihigh.vercel.app 확인: 첫 화면은 그대로, 위에 "예시 데이터로 표시 중" 띠, 메뉴에 활동 · 일정 · 임원진 · FAQ · 회비 내역
-- [ ] `/admin` → 로그인 화면이 뜨면 정상 (아직 비밀번호 미설정이라 "환경변수를 먼저" 안내가 보임)
-- [ ] GitHub → Settings → Branches → `main` 보호 규칙: PR 필수 · CI 통과 필수 (Git 규칙 4장)
+프롬프트 파일 6장. PR 1개(`preview/all` 통째)로 보내거나, Claude Code에게 커밋 단위로 브랜치 3개를 나눠 PR 3개로 만들게 한다. 친구가 리뷰 · **Squash merge** → 친구 레포의 Vercel(hihigh.vercel.app)에서 같은 화면 확인 → GitHub `main` 보호 규칙(PR 필수 · CI 필수).
 
 ## 4. 계정 · 시트 · 환경변수 (반나절, `05_일정관리/03_착수전_체크리스트_D0.md` 2~4장)
+
+포크에 붙인 내 Vercel에 먼저 넣어 보고, 친구 레포 쪽 Vercel에도 같은 값을 넣는다.
 
 - [ ] 구글 공용 계정 개설 (2단계 인증 = 회장 폰)
 - [ ] 드라이브 `하이하이 활동 아카이브` 소유권 이전 → 공용 계정에서 수락
@@ -212,8 +166,8 @@ gh CLI로 만드는 명령 목록을 먼저 보여줘. BL-01은 이미 PR로 끝
 
 | 날 | A 유승연 | B 친구 | 회장 · 운영진 |
 | --- | --- | --- | --- |
-| 1일차 | 패치 적용 · PR 3개 (2장) | green-brand 합치기(1장) · PR 리뷰 | — |
-| 2일차 | 머지 · 공용 계정 · GCP · 시트 (4장) | 온보딩 프롬프트 ① · BL-07 | 공용 계정 2단계 인증 |
+| 1일차 | 포크 · Claude Code로 패치 적용 · 내 Vercel 확인 (1~3) · PR (4-A) | PR 리뷰 · 머지 | — |
+| 2일차 | 공용 계정 · GCP · 시트 (4장) | 온보딩 프롬프트 ① · BL-07 | 공용 계정 2단계 인증 |
 | 3일차 | 환경변수 · Redeploy · 이슈 생성(프롬프트 ②) | BL-07 · 08 | 드라이브 소유권 이전 수락 |
 | 4일차 | BL-02 · 03 | BL-09 | 기준 수치 3개(총무) |
 | 5일차 | BL-04 시작 · HI-HIGH 코드 확보(BL-19) | BL-10 | 인터뷰 섭외 |
@@ -221,7 +175,7 @@ gh CLI로 만드는 명령 목록을 먼저 보여줘. BL-01은 이미 PR로 끝
 ## 8. 자주 묻는 질문
 
 **Q1. `git am`이 실패하면?**
-`git am --abort`. 보통 `main`이 `codex/green-brand`와 다를 때다. `git switch codex/green-brand`로 바꿔서 다시 시도하고, PR base도 그 브랜치로. 그래도 안 되면 `repo-seed/patches/hihigh-branches.bundle`로: `git fetch "$P\hihigh-branches.bundle" "refs/heads/*:refs/remotes/patch/*"` 후 `git switch -c feat/sheets-data-layer patch/feat/sheets-data-layer`.
+친구 최신 브랜치가 `codex/green-brand`에서 더 바뀌었기 때문이다. 번들을 받은 상태(`git fetch … bundle …`)에서 `git am -3`로 적용하면 git이 3-way로 합치고, 남는 충돌은 Claude Code가 프롬프트 파일 2단계 규칙(첫 화면 · CSS = 친구 최신, 그 외 = 우리 패치)으로 푼다. 완전히 꼬이면 `git am --abort` 후 `git switch -c preview/all-2 upstream/codex/planning-redesign`에서 다시.
 
 **Q2. 친구 코드가 또 바뀌어 있으면?**
 패치 적용 전 `git pull`. 충돌 나는 파일은 `git am --show-current-patch=diff`로 보고 고친 뒤 `git add` → `git am --continue`. 막히면 그 상태에서 `claude`를 열고 "git am 충돌 해결 도와줘"로.
