@@ -1,6 +1,6 @@
 import postgres from "postgres";
 import { seed } from "./seed";
-import type { Application, SiteData } from "./types";
+import type { SiteData } from "./types";
 
 let client: ReturnType<typeof postgres> | undefined;
 
@@ -76,37 +76,3 @@ export async function getActivityThumbnail(activityId: string) {
   return { contentType: String(rows[0].content_type), bytes: rows[0].image_bytes as Uint8Array };
 }
 
-export async function createApplication(input: {
-  activityId: string;
-  activityTitle: string;
-  applicantName: string;
-  contact: string;
-  note: string;
-}) {
-  await db()`
-    INSERT INTO activity_applications (activity_id, activity_title, applicant_name, contact, note)
-    VALUES (${input.activityId}, ${input.activityTitle}, ${input.applicantName}, ${input.contact}, ${input.note})
-  `;
-}
-
-export async function getApplications(): Promise<Application[]> {
-  const rows = await db()`
-    SELECT id, activity_id, activity_title, applicant_name, contact, note, status, created_at
-    FROM activity_applications ORDER BY created_at DESC LIMIT 500
-  `;
-  return rows.map((row) => ({
-    id: Number(row.id),
-    activityId: row.activity_id,
-    activityTitle: row.activity_title,
-    applicantName: row.applicant_name,
-    contact: row.contact,
-    note: row.note,
-    status: row.status,
-    createdAt: new Date(row.created_at).toISOString(),
-  }));
-}
-
-export async function setApplicationStatus(id: number, status: "pending" | "approved" | "rejected") {
-  const rows = await db()`UPDATE activity_applications SET status = ${status} WHERE id = ${id} RETURNING id`;
-  return rows.length > 0;
-}

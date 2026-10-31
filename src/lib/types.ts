@@ -65,14 +65,3 @@ export type SiteData = {
   docs: LinkItem[];
   externalLinks: LinkItem[];
 };
-
-export type Application = {
-  id: number;
-  activityId: string;
-  activityTitle: string;
-  applicantName: string;
-  contact: string;
-  note: string;
-  status: "pending" | "approved" | "rejected";
-  createdAt: string;
-};
