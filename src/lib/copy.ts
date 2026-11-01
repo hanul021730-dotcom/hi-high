@@ -13,6 +13,8 @@ export const COPY = {
   errorTitle: "문제가 생겼어요",
   errorHint: "잠시 후 다시 시도해 주세요. 계속 그러면 운영진에게 알려 주세요.",
   voiceOff: "지금은 한마디를 받지 않아요.",
+  linkCopied: "링크를 복사했어요",
+  linkCopyFailed: "복사하지 못했어요. 주소창의 링크를 직접 복사해 주세요.",
   emptyVoices: "아직 올라온 한마디가 없어요",
   emptyVoicesHint: "첫 한마디를 남겨 보세요.",
 } as const;
