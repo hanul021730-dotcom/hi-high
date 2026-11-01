@@ -41,7 +41,7 @@ export const sheetDate = z
   .string()
   .trim()
   .transform((v, ctx) => {
-    const m = /^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?$/.exec(v);
+    const m = /^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?$/.exec(v.replace(/^'/, "")); // 붙여넣기로 들어온 텍스트 접두 따옴표(')도 무시
     const mm = m ? Number(m[2]) : 0;
     const dd = m ? Number(m[3]) : 0;
     if (!m || mm < 1 || mm > 12 || dd < 1 || dd > 31) {
