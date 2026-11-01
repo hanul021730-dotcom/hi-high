@@ -10,6 +10,7 @@ describe("sheetDate", () => {
     expect(sheetDate.parse("2026. 1. 5.")).toBe("2026-01-05");
     expect(sheetDate.parse("2026/10/28")).toBe("2026-10-28");
     expect(sheetDate.parse(" 2026-1-5 ")).toBe("2026-01-05");
+    expect(sheetDate.parse("'2026-09-11")).toBe("2026-09-11");
   });
   it("날짜가 아니면 거부", () => {
     expect(sheetDate.safeParse("10/28/2026").success).toBe(false);
