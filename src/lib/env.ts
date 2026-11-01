@@ -51,6 +51,11 @@ export function isAuthConfigured(): boolean {
   return Boolean(e.ADMIN_PASSWORD_HASH_B64 && e.SESSION_SECRET);
 }
 
+/** 운영(배포) 환경인가. 쿠키 secure 같은 분기에만 쓴다 — process.env는 이 파일 밖에서 읽지 않는다(DEV-01 §11). */
+export function isProduction(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
 /** 브라우저에 공개해도 되는 값만. */
 export const publicEnv = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",

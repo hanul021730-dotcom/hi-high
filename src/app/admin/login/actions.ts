@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { passwordVersion, verifyPassword } from "@/lib/auth/password";
 import { safeNextPath, SESSION_COOKIE, sessionCookieOptions, signSession } from "@/lib/auth/session";
-import { env, isAuthConfigured } from "@/lib/env";
+import { env, isAuthConfigured, isProduction } from "@/lib/env";
 
 export async function loginAction(formData: FormData): Promise<void> {
   const next = safeNextPath(formData.get("next"));
@@ -14,7 +14,7 @@ export async function loginAction(formData: FormData): Promise<void> {
   if (!password || !(await verifyPassword(password))) redirect(`/admin/login?error=1&next=${encodeURIComponent(next)}`);
   const secret = env().SESSION_SECRET!;
   const token = await signSession(secret, { role: "admin", pv: await passwordVersion() });
-  (await cookies()).set(SESSION_COOKIE, token, { ...sessionCookieOptions, secure: process.env.NODE_ENV === "production" });
+  (await cookies()).set(SESSION_COOKIE, token, { ...sessionCookieOptions, secure: isProduction() });
   redirect(next);
 }
 
