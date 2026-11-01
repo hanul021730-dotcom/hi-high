@@ -47,6 +47,7 @@ export function ActivityCarousel({ items }: { items: CarouselItem[] }) {
   const posRef = useRef(0);
   const targetRef = useRef(0);
   const rafRef = useRef(0);
+  const rafAtRef = useRef(0);
   const animateRef = useRef<() => void>(() => {});
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hoveringRef = useRef(false);
@@ -93,12 +94,21 @@ export function ActivityCarousel({ items }: { items: CarouselItem[] }) {
       }
       posRef.current += diff * (reduced ? 1 : 0.14);
       setPos(posRef.current);
+      rafAtRef.current = performance.now();
       rafRef.current = requestAnimationFrame(() => animateRef.current());
     };
   }, [reduced]);
 
   const kick = useCallback(() => {
-    if (!rafRef.current) rafRef.current = requestAnimationFrame(() => animateRef.current());
+    // 숨은 탭 등에서 프레임이 멈춘 채 남아 있으면(1초 이상) 버리고 새로 건다
+    if (rafRef.current && performance.now() - rafAtRef.current > 1000) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    if (!rafRef.current) {
+      rafAtRef.current = performance.now();
+      rafRef.current = requestAnimationFrame(() => animateRef.current());
+    }
   }, []);
 
   const go = useCallback(
@@ -153,25 +163,32 @@ export function ActivityCarousel({ items }: { items: CarouselItem[] }) {
   }, [go]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     drag.current = { x: e.clientX, pos: posRef.current, moved: false, active: true };
-    setDragging(true);
-    stageRef.current?.setPointerCapture(e.pointerId);
     stop();
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d.active) return;
     const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 6) d.moved = true;
+    if (!d.moved && Math.abs(dx) <= 6) return; // 6px까지는 클릭으로 본다
+    if (!d.moved) {
+      d.moved = true;
+      setDragging(true);
+      stageRef.current?.setPointerCapture(e.pointerId); // 드래그가 시작된 뒤에만 잡는다(클릭 대상 보호)
+    }
     posRef.current = d.pos - dx / 180;
     setPos(posRef.current);
   };
-  const endDrag = () => {
+  const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d.active) return;
     d.active = false;
-    setDragging(false);
-    go(Math.round(posRef.current));
+    if (d.moved) {
+      if (stageRef.current?.hasPointerCapture(e.pointerId)) stageRef.current.releasePointerCapture(e.pointerId);
+      setDragging(false);
+      go(Math.round(posRef.current));
+    }
     setTimeout(() => (drag.current.moved = false), 0);
     start();
   };
@@ -212,7 +229,15 @@ export function ActivityCarousel({ items }: { items: CarouselItem[] }) {
   if (n === 0) return null;
 
   return (
-    <div className="carousel-showcase">
+    <div
+      className="carousel-showcase"
+      onMouseLeave={() => {
+        hoveringRef.current = false;
+        setHovering(false);
+        if (!touch) setPanelIndex(null);
+        start();
+      }}
+    >
       <div
         className={`carousel-stage${dragging ? " is-dragging" : ""}${reduced ? " is-reduced" : ""}`}
         ref={stageRef}
@@ -227,12 +252,6 @@ export function ActivityCarousel({ items }: { items: CarouselItem[] }) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onMouseLeave={() => {
-          hoveringRef.current = false;
-          setHovering(false);
-          if (!touch) setPanelIndex(null);
-          start();
-        }}
       >
         <div className="carousel-dots" aria-hidden>
           {items.map((it, i) => (
@@ -276,14 +295,10 @@ export function ActivityCarousel({ items }: { items: CarouselItem[] }) {
               <span className="carousel-badge">
                 <DeptBadge dept={it.dept} />
               </span>
-              <span className="carousel-cap">
-                <b>{it.title}</b>
-                <span>{formatShortDate(it.date)}</span>
-              </span>
             </button>
           );
         })}
-        <div className="carousel-nav">
+        <div className="carousel-nav" onPointerDown={(e) => e.stopPropagation()}>
           <button type="button" onClick={() => go(Math.round(targetRef.current) - 1)} aria-label="이전 활동">
             ‹
           </button>
