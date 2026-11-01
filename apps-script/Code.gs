@@ -22,6 +22,7 @@ const QUESTION = {
   author: '작성자 이름',
   body: '후기 (300~800자 권장)',
   photos: '사진 (최대 10장, 긴 변 1600px 권장)',
+  instagram: '인스타그램 게시물 링크 (선택)', // 데이터정의서 4장 문항 9 → instagram_url (FN-P18)
 };
 
 const DEPT_FOLDER_PROP = {
@@ -105,6 +106,7 @@ function processResponse_(response) {
       folder_id: folder.getId(),
       folder_url: folder.getUrl(),
       cover_file_name: '',
+      instagram_url: a.instagramUrl,
       published: false,
       deleted: false,
       note: '',
@@ -148,7 +150,14 @@ function parse_(response) {
     author: author,
     body: String(get('body') || '').trim(),
     photoIds: Array.isArray(photos) ? photos : photos ? [String(photos)] : [],
+    instagramUrl: normalizeInstagram_(get('instagram')),
   };
+}
+
+/** 인스타그램 게시물 · 릴스 주소만 정규화(추적 파라미터 제거), 아니면 '' — 사이트 normalizeInstagramUrl과 같은 규칙 */
+function normalizeInstagram_(value) {
+  const m = /^https:\/\/(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)\/?(?:[?#].*)?$/.exec(String(value || '').trim());
+  return m ? 'https://www.instagram.com/' + m[1] + '/' + m[2] + '/' : '';
 }
 
 /** 부서 폴더 아래 "YYYY-MM-DD 활동명" 폴더. 같은 이름이 있으면 재사용 */
@@ -204,7 +213,7 @@ function hasResponse_(sheet, cols, responseId) {
 function appendRecord_(sheet, cols, record) {
   const row = new Array(cols.width).fill('');
   Object.keys(record).forEach((k) => {
-    row[cols.idx[k]] = record[k];
+    if (k in cols.idx) row[cols.idx[k]] = record[k]; // 선택 열(instagram_url 등)이 시트에 없으면 건너뛴다
   });
   sheet.appendRow(row);
 }

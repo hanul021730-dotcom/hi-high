@@ -4,6 +4,14 @@ import { ActivityType, Dept, sheetBool, sheetDate, sheetInt, sheetText } from ".
 
 export const ACTIVITY_ID_RE = /^A-\d{8}-[0-9a-f]{4}$/;
 
+/** 인스타그램 게시물 · 릴스 주소만. 추적 파라미터(utm 등)는 뗀다. 아니면 "". (FN-P18) */
+const INSTAGRAM_POST_RE = /^https:\/\/(?:www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)\/?(?:[?#].*)?$/;
+export function normalizeInstagramUrl(value: unknown): string {
+  const m = INSTAGRAM_POST_RE.exec(String(value ?? "").trim());
+  return m ? `https://www.instagram.com/${m[1]}/${m[2]}/` : "";
+}
+const instagramUrlCell = z.preprocess((v) => normalizeInstagramUrl(v), z.string());
+
 export const ActivityRowSchema = z.object({
   id: z.string().regex(ACTIVITY_ID_RE),
   created_at: sheetText,
@@ -20,6 +28,7 @@ export const ActivityRowSchema = z.object({
   folder_id: z.string().trim().min(10),
   folder_url: z.string().trim().default(""),
   cover_file_name: sheetText,
+  instagram_url: instagramUrlCell, // 열이 없거나 잘못된 링크면 "" (행은 살린다)
   published: sheetBool,
   deleted: sheetBool,
   note: sheetText,
@@ -39,7 +48,12 @@ export type ActivitySummary = {
   coverFileName: string | null;
   /** images repo가 폴더를 읽어 채운다. 아직 안 읽었으면 null. */
   coverFileId: string | null;
+  /** 인스타그램 게시물 주소(정규화됨). 없으면 null → 갤러리 카드는 활동 상세로 (FN-P18) */
+  instagramUrl: string | null;
 };
+
+/** 갤러리 카드(FN-P18): 사진은 대표 사진 먼저, 최대 4장. */
+export type GalleryActivity = ActivitySummary & { photos: { id: string; name: string }[] };
 
 export type ActivityDetail = ActivitySummary & {
   participants: number | null;
@@ -55,6 +69,17 @@ export type AdminActivity = ActivityDetail & {
   note: string;
   folderUrl: string;
 };
+
+export const SetInstagramUrlInputSchema = z.object({
+  id: z.string().regex(ACTIVITY_ID_RE),
+  instagramUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((v) => v === "" || normalizeInstagramUrl(v) !== "", "인스타그램 게시물 주소(https://www.instagram.com/p/…)만 넣을 수 있어요")
+    .transform(normalizeInstagramUrl),
+});
+export type SetInstagramUrlInput = z.infer<typeof SetInstagramUrlInputSchema>;
 
 export const SetPublishedInputSchema = z.object({
   id: z.string().regex(ACTIVITY_ID_RE),

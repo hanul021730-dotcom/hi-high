@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { ALL_TAGS, invalidate, TAGS } from "@/lib/cache";
-import { setActivityPublished } from "@/lib/repo/activities";
-import { SetPublishedInputSchema } from "@/lib/schemas/activity";
+import { setActivityInstagramUrl, setActivityPublished } from "@/lib/repo/activities";
+import { SetInstagramUrlInputSchema, SetPublishedInputSchema } from "@/lib/schemas/activity";
 import type { ActionResult } from "@/lib/types";
 
 export async function setActivityPublishedAction(input: unknown): Promise<ActionResult<{ id: string; published: boolean }>> {
@@ -34,6 +34,27 @@ export async function setPublishedFormAction(formData: FormData): Promise<void> 
   });
   const q = new URLSearchParams({ tab });
   if (result.ok) q.set("msg", result.data?.published ? "공개했어요. 사이트에 바로 반영돼요." : "비공개로 바꿨어요.");
+  else q.set("error", result.message);
+  redirect(`/admin/activities?${q.toString()}`);
+}
+
+/** FN-P18 인스타그램 게시물 링크 저장(빈 값 = 지우기). */
+export async function setActivityInstagramUrlAction(input: unknown): Promise<ActionResult<{ id: string; instagramUrl: string | null }>> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth;
+  const parsed = SetInstagramUrlInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "입력 값을 확인해 주세요." };
+  const result = await setActivityInstagramUrl(parsed.data);
+  if (!result.ok) return result;
+  invalidate(TAGS.activities);
+  return { ok: true, data: result.data };
+}
+
+export async function setInstagramUrlFormAction(formData: FormData): Promise<void> {
+  const tab = String(formData.get("tab") ?? "published");
+  const result = await setActivityInstagramUrlAction({ id: String(formData.get("id") ?? ""), instagramUrl: String(formData.get("instagramUrl") ?? "") });
+  const q = new URLSearchParams({ tab });
+  if (result.ok) q.set("msg", result.data?.instagramUrl ? "인스타그램 링크를 저장했어요. 갤러리에 바로 반영돼요." : "인스타그램 링크를 지웠어요.");
   else q.set("error", result.message);
   redirect(`/admin/activities?${q.toString()}`);
 }

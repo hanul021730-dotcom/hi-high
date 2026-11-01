@@ -5,7 +5,7 @@ import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
 import { nowKST } from "@/lib/format";
 import { readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
-import { ActivityRowSchema, type ActivityDetail, type ActivitySummary, type AdminActivity, type SetPublishedInput } from "@/lib/schemas/activity";
+import { ActivityRowSchema, type ActivityDetail, type ActivitySummary, type AdminActivity, type SetInstagramUrlInput, type SetPublishedInput } from "@/lib/schemas/activity";
 import type { Dept } from "@/lib/schemas/common";
 import { seedActivities } from "@/lib/seed";
 
@@ -29,6 +29,7 @@ function toAdmin(row: SheetRow): AdminActivity | null {
     folderId: r.folder_id,
     coverFileName: r.cover_file_name || null,
     coverFileId: null, // 대표 사진은 images repo의 withCovers()가 폴더에서 고른다
+    instagramUrl: r.instagram_url || null,
     participants: r.participants ?? null,
     body: r.body,
     folderUrl: r.folder_url,
@@ -67,7 +68,7 @@ const readPublished = cache(async (): Promise<AdminActivity[]> => {
   return items.filter((a) => a.published && !a.deleted).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 });
 
-const summary = (a: AdminActivity): ActivitySummary => ({ id: a.id, dept: a.dept, type: a.type, title: a.title, date: a.date, author: a.author, folderId: a.folderId, coverFileName: a.coverFileName, coverFileId: a.coverFileId });
+const summary = (a: AdminActivity): ActivitySummary => ({ id: a.id, dept: a.dept, type: a.type, title: a.title, date: a.date, author: a.author, folderId: a.folderId, coverFileName: a.coverFileName, coverFileId: a.coverFileId, instagramUrl: a.instagramUrl });
 
 /** 공개 활동 목록(최신순). 부서 · 연도 필터, 12건/페이지. */
 export async function getPublishedActivities(params: { dept?: Dept; year?: number; page?: number } = {}): Promise<{ items: ActivitySummary[]; total: number; years: number[]; page: number; pageCount: number }> {
@@ -84,6 +85,11 @@ export async function getPublishedActivity(id: string): Promise<ActivityDetail |
   const a = (await readPublished()).find((x) => x.id === id);
   if (!a) return null;
   return { ...summary(a), participants: a.participants, body: a.body };
+}
+
+/** 갤러리용: 최신 공개 활동 N건(FN-P18). 사진은 repo/gallery.ts가 붙인다. */
+export async function getRecentPublishedActivities(limit: number): Promise<ActivitySummary[]> {
+  return (await readPublished()).slice(0, Math.max(0, limit)).map(summary);
 }
 
 export async function getActivityStats(): Promise<{ publishedCount: number }> {
@@ -116,6 +122,20 @@ export async function setActivityPublished(input: SetPublishedInput): Promise<{ 
     { tab: TAB, rowNumber, column: "updated_at", value: nowKST() },
   ]);
   return { ok: true, data: { id: input.id, published: input.published } };
+}
+
+/** 인스타그램 링크 저장(FN-P18). 빈 값은 지우기. 쓰기 직전에 id로 행을 다시 찾는다. */
+export async function setActivityInstagramUrl(input: SetInstagramUrlInput): Promise<{ ok: true; data: { id: string; instagramUrl: string | null } } | { ok: false; code: "NOT_FOUND" | "UPSTREAM"; message: string }> {
+  if (!isSheetsConfigured()) return { ok: false, code: "UPSTREAM", message: "시트가 연결되지 않아 저장할 수 없어요." };
+  const { header, rowById } = await readAll({ cached: false });
+  if (!header.includes("instagram_url")) return { ok: false, code: "UPSTREAM", message: "Activities 탭에 'instagram_url' 열이 없어요. 시트 헤더에 열을 추가해 주세요." };
+  const rowNumber = rowById.get(input.id);
+  if (!rowNumber) return { ok: false, code: "NOT_FOUND", message: "시트가 바뀌었어요. 새로고침 후 다시 시도해 주세요." };
+  await updateCells({ [TAB]: header }, [
+    { tab: TAB, rowNumber, column: "instagram_url", value: input.instagramUrl },
+    { tab: TAB, rowNumber, column: "updated_at", value: nowKST() },
+  ]);
+  return { ok: true, data: { id: input.id, instagramUrl: input.instagramUrl || null } };
 }
 
 /** 이미지 중계 허용 목록: 공개 활동 폴더 ID 집합 (images repo가 파일 → 폴더 검사에 쓴다). */
