@@ -36,7 +36,20 @@ export const sheetInt = z
 /** 필수 숫자 셀 */
 export const sheetIntRequired = sheetInt.pipe(z.number().int());
 
-export const sheetDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD 형식이어야 해요");
+/** 날짜 셀. YYYY-MM-DD가 기본이지만, 시트가 날짜로 자동 변환해 "2026. 10. 28" · "2026/10/28" · "2026-1-5"로 내려와도 YYYY-MM-DD로 맞춘다. */
+export const sheetDate = z
+  .string()
+  .trim()
+  .transform((v, ctx) => {
+    const m = /^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?$/.exec(v);
+    const mm = m ? Number(m[2]) : 0;
+    const dd = m ? Number(m[3]) : 0;
+    if (!m || mm < 1 || mm > 12 || dd < 1 || dd > 31) {
+      ctx.addIssue({ code: "custom", message: "YYYY-MM-DD 형식이어야 해요" });
+      return z.NEVER;
+    }
+    return `${m[1]}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+  });
 export const sheetMonth = z.string().regex(/^\d{4}-\d{2}$/, "YYYY-MM 형식이어야 해요");
 export const sheetText = z.string().default("").transform((v) => v.trim());
 export const sheetUrl = z.string().trim().url();
