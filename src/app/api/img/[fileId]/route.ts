@@ -9,9 +9,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ file
   const w = Number(new URL(request.url).searchParams.get("w"));
   const width = WIDTHS.has(w) ? w : 800;
 
-  if (!(await isAllowedImage(fileId))) return new Response(null, { status: 404 });
+  if (!(await isAllowedImage(fileId))) {
+    console.warn("[api:img] denied: not in an allowed folder", { fileId });
+    return new Response(null, { status: 404 });
+  }
   const meta = await getFileMeta(fileId);
-  if (!meta || !meta.mimeType.startsWith("image/")) return new Response(null, { status: 404 });
+  if (!meta || !meta.mimeType.startsWith("image/")) {
+    console.warn("[api:img] denied: meta missing or not image", { fileId, mimeType: meta?.mimeType ?? null });
+    return new Response(null, { status: 404 });
+  }
 
   try {
     const image = await fetchImageBytes(meta, width);
