@@ -2,7 +2,7 @@
 // FN-P16 한마디 제출 — 인증 없는 쓰기. 봇 방지: ① honeypot ② 쿠키 1분 1건 ③ IP 10분 5건 ④ 전체 하루 500건. 이름 · IP는 저장하지 않는다.
 import { cookies, headers } from "next/headers";
 import { invalidate, TAGS } from "@/lib/cache";
-import { isSheetsConfigured } from "@/lib/env";
+import { isSheetsConfigured, isProduction } from "@/lib/env";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { getSiteConfig } from "@/lib/repo/config";
 import { appendVoice } from "@/lib/repo/voices";
@@ -33,7 +33,7 @@ export async function submitVoiceAction(input: unknown): Promise<ActionResult<{ 
 
   try {
     const { id } = await appendVoice(parsed.data);
-    jar.set(VOICE_COOKIE, "1", { httpOnly: true, sameSite: "lax", path: "/voice", maxAge: 60, secure: process.env.NODE_ENV === "production" });
+    jar.set(VOICE_COOKIE, "1", { httpOnly: true, sameSite: "lax", path: "/voice", maxAge: 60, secure: isProduction() });
     if (parsed.data.scope === "public") invalidate(TAGS.voices);
     return { ok: true, data: { id, scope: parsed.data.scope } };
   } catch (error) {
