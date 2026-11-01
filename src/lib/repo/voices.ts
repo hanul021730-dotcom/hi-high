@@ -6,10 +6,11 @@ import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
 import { formatShortDate, nowKST, todayKST } from "@/lib/format";
 import { appendRow, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
-import { VOICE_TAB, VoiceRowSchema, type Voice, type VoiceInput, type VoiceKind, type VoiceScope } from "@/lib/schemas/voice";
+import { VOICE_TAB, VoiceRowSchema, type Voice, type VoiceInput, type VoiceScope } from "@/lib/schemas/voice";
 import { seedVoices } from "@/lib/seed";
 
-export const VOICE_PAGE_SIZE = 50;
+/** 공개 벽에 내려보내는 최대 건수. 필터 · 더 보기는 브라우저에서 처리한다(components/voice/wall.tsx). */
+export const VOICE_PUBLIC_MAX = 200;
 
 function toVoice(row: SheetRow): Voice | null {
   const parsed = VoiceRowSchema.safeParse(row.cells);
@@ -44,11 +45,8 @@ const readPublic = cache(async (): Promise<Voice[]> => {
 });
 
 /** 공개 벽: 종류 필터, 50건씩 누적([더 보기]). */
-export async function getPublicVoicePage(params: { kind?: VoiceKind; page?: number } = {}): Promise<{ items: Voice[]; total: number; hasMore: boolean; page: number }> {
-  const all = (await readPublic()).filter((v) => !params.kind || v.kind === params.kind);
-  const page = Math.max(1, params.page ?? 1);
-  const items = all.slice(0, page * VOICE_PAGE_SIZE);
-  return { items, total: all.length, hasMore: items.length < all.length, page };
+export async function getPublicVoices(limit = VOICE_PUBLIC_MAX): Promise<Voice[]> {
+  return (await readPublic()).slice(0, limit);
 }
 
 /** 한마디 추가 — 인증 없는 유일한 쓰기. 호출자가 봇 방지 · zod 검증을 마친 뒤여야 한다. 이름 · IP는 받지 않는다. */
