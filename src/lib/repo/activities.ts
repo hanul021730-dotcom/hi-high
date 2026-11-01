@@ -92,6 +92,14 @@ export async function getRecentPublishedActivities(limit: number): Promise<Activ
   return (await readPublished()).slice(0, Math.max(0, limit)).map(summary);
 }
 
+/** 같은 부서의 다른 공개 활동(최신순, 자신 제외) — 상세 하단 "다른 활동" (FN-P10). */
+export async function getRelatedActivities(id: string, dept: Dept, limit = 3): Promise<ActivitySummary[]> {
+  return (await readPublished())
+    .filter((a) => a.id !== id && a.dept === dept)
+    .slice(0, limit)
+    .map(summary);
+}
+
 export async function getActivityStats(): Promise<{ publishedCount: number }> {
   return { publishedCount: (await readPublished()).length };
 }
