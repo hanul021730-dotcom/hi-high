@@ -1,6 +1,7 @@
 // SCR-A01 운영진 로그인 (FN-A01)
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PasswordInput } from "@/components/admin/password-input";
 import { COPY } from "@/lib/copy";
 import { isAdmin } from "@/lib/auth/require-admin";
 import { safeNextPath } from "@/lib/auth/session";
@@ -27,7 +28,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <input type="hidden" name="next" value={next} />
           <label>
             운영진 비밀번호
-            <input type="password" name="password" required autoComplete="current-password" placeholder="비밀번호 입력" maxLength={200} />
+            <PasswordInput name="password" placeholder="비밀번호 입력" />
           </label>
           {message && (
             <p className="form-error" role="alert">

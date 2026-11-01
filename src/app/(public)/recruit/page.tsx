@@ -1,18 +1,16 @@
 // SCR-P07 모집 · 지원 (FN-P15): 안내문 · 지원 방법 3단계 · 지원서 양식 다운로드 · 구글폼(파일 업로드) 제출 · 모집 소식 이메일 알림.
 // recruit_on이 아니면 "지금은 모집 기간이 아니에요" + 다음 접수 일정 + 알림 신청만.
+// 정적 페이지(ISR + config · templates 태그). 알림 결과(?alert=)는 components/recruit/alert-status.tsx가 브라우저에서 읽는다.
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/common";
+import { RecruitAlertStatus } from "@/components/recruit/alert-status";
 import { toParagraphs } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getTemplates } from "@/lib/repo/templates";
 import { subscribeRecruitAlertFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "모집 · 지원" };
-
-const ALERT_MESSAGES: Record<string, { tone: "ok" | "error"; text: string }> = {
-  ok: { tone: "ok", text: "신청했어요. 접수가 열리면 이메일로 알려드릴게요." },
-  dup: { tone: "ok", text: "이미 신청된 이메일이에요. 접수가 열리면 알려드릴게요." },
-};
 
 /** 양식 링크: Config.recruit_file_url → 없으면 자료함(Templates) 리크루팅 항목 중 '지원서' 양식. */
 async function resolveFormFileUrl(configUrl: string): Promise<string> {
@@ -26,12 +24,11 @@ async function resolveFormFileUrl(configUrl: string): Promise<string> {
   }
 }
 
-export default async function Recruit({ searchParams }: { searchParams: Promise<{ alert?: string; msg?: string }> }) {
-  const [config, sp] = await Promise.all([getSiteConfig(), searchParams]);
+export default async function Recruit() {
+  const config = await getSiteConfig();
   const open = config.recruit_on;
   const paragraphs = toParagraphs(config.recruit_text);
   const fileUrl = open ? await resolveFormFileUrl(config.recruit_file_url) : "";
-  const alert = sp.alert === "error" ? { tone: "error" as const, text: sp.msg || "저장하지 못했어요. 잠시 후 다시 시도해 주세요." } : sp.alert ? ALERT_MESSAGES[sp.alert] : undefined;
   const termLabel = config.recruit_term ? `${config.recruit_term}기 ` : "";
   const nextNotice = config.recruit_next_notice;
 
@@ -130,11 +127,9 @@ export default async function Recruit({ searchParams }: { searchParams: Promise<
               알림 신청
             </button>
           </form>
-          {alert && (
-            <p className={`recruit-alert-status ${alert.tone}`} role={alert.tone === "error" ? "alert" : "status"}>
-              {alert.text}
-            </p>
-          )}
+          <Suspense fallback={null}>
+            <RecruitAlertStatus />
+          </Suspense>
         </section>
 
         {(config.contact_email || config.instagram_url) && (
