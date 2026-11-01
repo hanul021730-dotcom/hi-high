@@ -33,9 +33,17 @@ export class UpstreamError extends Error {
   }
 }
 
-const RETRY_DELAYS_MS = [500, 1000, 2000];
+// 429(분당 읽기 한도)는 빌드 때 여러 페이지가 동시에 시트를 읽으면 쉽게 걸린다 → 길게 물러섰다 다시(최대 4회, 합계 ≈ 25초)
+const RETRY_DELAYS_MS = [1000, 2500, 6000, 15000];
 
-/** 인증 헤더를 붙인 fetch. 읽기(GET)는 429 · 5xx에서 최대 3회 재시도, 쓰기는 재시도하지 않는다. */
+/** Retry-After(초)가 오면 그 값을, 아니면 기본 간격을 쓴다. 60초를 넘기지 않는다. */
+function retryDelay(res: Response, attempt: number): number {
+  const header = Number(res.headers.get("retry-after"));
+  const fallback = RETRY_DELAYS_MS[attempt] ?? 2000;
+  return Number.isFinite(header) && header > 0 ? Math.min(header * 1000, 60_000) : fallback;
+}
+
+/** 인증 헤더를 붙인 fetch. 읽기(GET)는 429 · 5xx에서 최대 4회 재시도, 쓰기는 재시도하지 않는다. */
 export async function googleFetch(service: "sheets" | "drive", url: string, init: RequestInit = {}): Promise<Response> {
   const token = await accessToken();
   const method = (init.method ?? "GET").toUpperCase();
@@ -50,7 +58,7 @@ export async function googleFetch(service: "sheets" | "drive", url: string, init
     if (res.ok) return res;
     last = res;
     if (!(res.status === 429 || res.status >= 500) || i === attempts - 1) break;
-    await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[i] ?? 2000));
+    await new Promise((r) => setTimeout(r, retryDelay(res, i)));
   }
   const body = last ? await last.text().catch(() => "") : "";
   throw new UpstreamError(service, last?.status ?? 0, `${service} ${method} ${last?.status}: ${body.slice(0, 300)}`);
