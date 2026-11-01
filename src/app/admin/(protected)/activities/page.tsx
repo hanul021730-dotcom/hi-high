@@ -1,4 +1,4 @@
-// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기)
+// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크)
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeptBadge } from "@/components/common";
@@ -7,7 +7,7 @@ import { formatShortDate } from "@/lib/format";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { listActivitiesForAdmin } from "@/lib/repo/activities";
 import { DEPTS, type Dept } from "@/lib/schemas/common";
-import { setPublishedFormAction } from "./actions";
+import { setInstagramUrlFormAction, setPublishedFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "활동 검수", robots: { index: false, follow: false } };
 
@@ -97,6 +97,21 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                     </Link>
                   )}
                 </div>
+                {!a.deleted && (
+                  <form action={setInstagramUrlFormAction} className="review-instagram">
+                    <input type="hidden" name="id" value={a.id} />
+                    <input type="hidden" name="tab" value={tab} />
+                    <label>
+                      인스타그램 게시물 링크 (갤러리 카드에서 연결, 비우면 활동 상세로)
+                      <span className="review-instagram-row">
+                        <input type="url" name="instagramUrl" defaultValue={a.instagramUrl ?? ""} placeholder="https://www.instagram.com/p/…" maxLength={300} inputMode="url" />
+                        <button className="button button-white" type="submit">
+                          저장
+                        </button>
+                      </span>
+                    </label>
+                  </form>
+                )}
               </div>
               {!a.deleted && (
                 <form action={setPublishedFormAction} className="review-actions">

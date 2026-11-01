@@ -95,3 +95,5 @@
 
 /* SCR-A01 비밀번호 보기 토글 */
 .password-field{position:relative;display:block}.password-field input{padding-right:84px}.password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;padding:6px 8px;border-radius:6px;font-size:12px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:4px}.password-toggle:hover,.password-toggle:focus-visible{color:var(--brand);background:var(--paper)}
+/* SCR-A02 인스타그램 링크 (FN-P18) */
+.review-instagram{margin-top:12px}.review-instagram label{margin-bottom:0}.review-instagram-row{display:flex;gap:8px;align-items:center}.review-instagram-row input{flex:1;min-width:0}.review-instagram-row .button{padding:10px 14px;white-space:nowrap}

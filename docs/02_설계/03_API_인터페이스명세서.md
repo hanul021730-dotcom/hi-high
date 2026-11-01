@@ -29,6 +29,7 @@
 | `getPublishedActivities({ dept?, year?, page? })` | `{ items: ActivitySummary[]; total: number; years: number[] }` | 600초 · `activities` | 12건/페이지 |
 | `getPublishedActivity(id)` | `ActivityDetail \| null` | 600초 · `activities` | 비공개 · 삭제는 `null` |
 | `getActivityPhotos(folderId)` | `DrivePhoto[]` | 600초 · `drive` | 이미지만, 이름순, 최대 10 |
+| `getGalleryActivities(limit=12)` | `GalleryActivity[]` | 600초 · `activities`, `drive` | FN-P18. 사진 ≤4(대표 먼저) · `instagramUrl`. 사진 0장 활동 제외, 미연결이면 `[]` |
 | `getActivityStats()` | `{ publishedCount: number }` | 600초 · `activities` | |
 | `getUpcomingSchedule()` | `ScheduleItem[]` | 600초 · `schedule` | 실패 시 `throw` → 영역에서 처리 |
 | `getPublishedLedgerMonths()` / `getLedger(month)` | `string[]` / `LedgerEntry \| null` | 600초 · `ledger` | |
@@ -67,6 +68,13 @@ type ActionResult<T = undefined> =
 | --- | --- |
 | 처리 | `requireAdmin()` → Activities에서 `id` 행 재조회 → 없으면 `NOT_FOUND`(“시트가 바뀌었어요…”) → `published` · `updated_at` 셀만 `values.batchUpdate` → `revalidateTag('activities')`, `revalidateTag('drive')` |
 | 성공 | `{ ok:true, data:{ id, published } }` |
+
+### 2.3a `setActivityInstagramUrlAction({ id, instagramUrl })` — FN-P18
+
+| 입력 검증 | `id` 형식, `instagramUrl`은 빈 값(지우기) 또는 `https://www.instagram.com/p|reel/…` — 다른 주소는 `VALIDATION`. 추적 파라미터는 떼고 저장 |
+| --- | --- |
+| 처리 | `requireAdmin()` → Activities 헤더에 `instagram_url` 열이 없으면 `UPSTREAM`(열 추가 안내) → `id` 행 재조회 → `instagram_url` · `updated_at` 셀 갱신 → `invalidate(activities)` |
+| 성공 | `{ ok:true, data:{ id, instagramUrl } }`. 폼 어댑터 `setInstagramUrlFormAction`은 `/admin/activities?tab&msg|error`로 |
 
 ### 2.4 `saveSettingsAction(prevState, formData)` — FN-A06
 
