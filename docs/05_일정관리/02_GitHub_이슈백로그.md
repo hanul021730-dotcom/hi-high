@@ -45,6 +45,7 @@
 | BL-28 | FN-P18 활동 갤러리 데이터 — `instagram_url` 열 · zod · 운영진 입력 · 폼 문항 9 · `getGalleryActivities` | A | public P1 | M3 | 3h |
 | BL-29 | SCR-P03a 활동 갤러리 UI — 드래그 트랙 · 호버 펼침 · 안내 알약 · 홈 섹션 | B | public P1 | M3 | 8h |
 | BL-30 | 활동 갤러리 모바일 탭 · 키보드 · reduced-motion · 성능(48장 lazy) QA | B | public P1 | M3 | 3h |
+| BL-31 | 활동 아카이브 카드를 갤러리 카드로 통일(GalleryCard grid 변형 · 제목은 상세 링크) | B | public P1 | M3 | 3h |
 
 ## 상세
 
