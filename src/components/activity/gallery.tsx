@@ -1,28 +1,17 @@
 "use client";
-// SCR-P03a 활동 갤러리 (FN-P18): 드래그로 넘기는 가로 트랙 + 호버(데스크톱) · 첫 탭(모바일)에 뒤 사진이 펼쳐지는 카드.
+// SCR-P03a 활동 갤러리 (FN-P18): 드래그로 넘기는 가로 트랙. 카드는 gallery-card.tsx(track 변형).
 // 상태는 "열린 카드 id" · "드래그 중"뿐. 데이터는 서버(홈 페이지)가 props로 준다 — 홈은 정적 유지 (ADR-16).
-import Link from "next/link";
 import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { DeptBadge } from "@/components/common";
-import type { Dept } from "@/lib/schemas/common";
+import { GalleryCard } from "./gallery-card";
+import type { GalleryCardData } from "./gallery-data";
 
-export type GalleryCardData = {
-  id: string;
-  title: string;
-  dept: Dept;
-  type: string;
-  date: string;
-  dateLabel: string;
-  href: string;
-  external: boolean;
-  photos: { id: string; alt: string }[];
-};
+export type { GalleryCardData } from "./gallery-data";
 
 const DRAG_THRESHOLD = 8;
 
 export function ActivityGallery({ items }: { items: GalleryCardData[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; left: number; moved: boolean; pointerType: string } | null>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const lastPointerType = useRef("mouse");
@@ -32,7 +21,7 @@ export function ActivityGallery({ items }: { items: GalleryCardData[] }) {
     if (!track) return;
     lastPointerType.current = e.pointerType;
     if (e.pointerType !== "mouse" || e.button !== 0) return; // 터치 · 펜은 브라우저 스크롤이 더 자연스럽다
-    drag.current = { x: e.clientX, left: track.scrollLeft, moved: false, pointerType: e.pointerType };
+    drag.current = { x: e.clientX, left: track.scrollLeft, moved: false };
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
@@ -58,7 +47,7 @@ export function ActivityGallery({ items }: { items: GalleryCardData[] }) {
     }, 0);
   };
 
-  const onCardClick = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
+  const onActivate = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     if (drag.current?.moved) {
       e.preventDefault(); // 드래그로 넘긴 뒤 손을 뗀 것 — 이동하지 않는다
       return;
@@ -71,43 +60,9 @@ export function ActivityGallery({ items }: { items: GalleryCardData[] }) {
 
   return (
     <div className={`gallery-track${dragging ? " is-dragging" : ""}`} ref={trackRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={endDrag}>
-      {items.map((item, i) => {
-        const open = openId === item.id;
-        const [cover, ...rest] = item.photos;
-        if (!cover) return null; // repo가 사진 0장은 거르지만 타입상 방어
-        const linkProps = item.external ? { target: "_blank", rel: "noopener noreferrer" } : {};
-        const card = (
-          <>
-            <span className="gallery-stack" aria-hidden={rest.length === 0 ? undefined : false}>
-              {rest.map((p, n) => (
-                // eslint-disable-next-line @next/next/no-img-element -- 드라이브 중계 경로라 next/image 최적화 대상이 아님
-                <img key={p.id} className="gallery-trail" style={{ "--n": n + 1 } as React.CSSProperties} src={`/api/img/${p.id}?w=480`} alt={p.alt} loading="lazy" draggable={false} />
-              ))}
-              {/* eslint-disable-next-line @next/next/no-img-element -- 드라이브 중계 경로 */}
-              <img className="gallery-cover" src={`/api/img/${cover.id}?w=480`} alt={cover.alt} loading={i < 2 ? "eager" : "lazy"} draggable={false} />
-              <span className="gallery-pill">{item.external ? "인스타그램에서 더 보기 ↗" : "자세히 보기 →"}</span>
-            </span>
-            <span className="gallery-caption">
-              <span className="gallery-meta">
-                <time dateTime={item.date}>{item.dateLabel}</time>
-                <DeptBadge dept={item.dept} />
-                <span className="tag tag-gray">{item.type}</span>
-              </span>
-              <strong>{item.title}</strong>
-            </span>
-          </>
-        );
-        const className = `gallery-card${open ? " is-open" : ""}`;
-        return item.external ? (
-          <a key={item.id} className={className} data-open={open || undefined} href={item.href} {...linkProps} onClick={(e) => onCardClick(e, item.id)} draggable={false}>
-            {card}
-          </a>
-        ) : (
-          <Link key={item.id} className={className} data-open={open || undefined} href={item.href} onClick={(e) => onCardClick(e, item.id)} draggable={false}>
-            {card}
-          </Link>
-        );
-      })}
+      {items.map((item, i) => (
+        <GalleryCard key={item.id} item={item} variant="track" open={openId === item.id} priority={i < 2} onActivate={onActivate} />
+      ))}
     </div>
   );
 }

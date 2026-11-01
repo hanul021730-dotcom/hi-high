@@ -2,12 +2,13 @@
 // 그 사이에 활동 갤러리(FN-P18, SCR-P03a) · 지표 · 활동왕 · 다가오는 일정 · 최근 활동(FN-P02~P05)을 넣고, 데이터는 시트 · HI-HIGH에서 읽는다.
 import Link from "next/link";
 import { ActivityCard } from "@/components/activity/activity-card";
-import { ActivityGallery, type GalleryCardData } from "@/components/activity/gallery";
+import { ActivityGallery } from "@/components/activity/gallery";
+import { toGalleryCardData } from "@/components/activity/gallery-data";
 import { EmptyState, ErrorNotice } from "@/components/common";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
 import { COPY } from "@/lib/copy";
-import { formatMonth, formatShortDate, toParagraphs } from "@/lib/format";
+import { formatMonth, toParagraphs } from "@/lib/format";
 import { getUpcomingSchedule } from "@/lib/hihigh";
 import { getActivityStats, getPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
@@ -27,17 +28,7 @@ export default async function Home() {
     ),
   ]);
   const recentWithCover = await withCovers(recent.slice(0, 6));
-  const gallery: GalleryCardData[] = galleryItems.map((a) => ({
-    id: a.id,
-    title: a.title,
-    dept: a.dept,
-    type: a.type,
-    date: a.date,
-    dateLabel: formatShortDate(a.date),
-    href: a.instagramUrl ?? `/activities/${a.id}`,
-    external: Boolean(a.instagramUrl),
-    photos: a.photos.map((p, i) => ({ id: p.id, alt: `${a.title} 카드뉴스 ${i + 1}` })),
-  }));
+  const gallery = galleryItems.map(toGalleryCardData);
   const intro = toParagraphs(config.about_text)[0] ?? "";
   const showMvp = Boolean(config.mvp_month && config.mvp_name);
   const departments = [

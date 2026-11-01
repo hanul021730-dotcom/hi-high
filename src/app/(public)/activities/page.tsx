@@ -1,11 +1,12 @@
-// SCR-P03 활동 아카이브 (FN-P09): 부서 · 연도 필터는 URL searchParams, 12건/페이지
+// SCR-P03 활동 아카이브 (FN-P09): 부서 · 연도 필터는 URL searchParams, 12건/페이지. 카드는 갤러리 카드(FN-P18 펼침 · 인스타 연결)와 같다.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ActivityCard } from "@/components/activity/activity-card";
+import { toGalleryCardData } from "@/components/activity/gallery-data";
+import { GalleryGrid } from "@/components/activity/gallery-grid";
 import { EmptyState, PageHeader } from "@/components/common";
 import { COPY } from "@/lib/copy";
 import { getPublishedActivities } from "@/lib/repo/activities";
-import { withCovers } from "@/lib/repo/images";
+import { attachGalleryPhotos } from "@/lib/repo/gallery";
 import { DEPTS, type Dept } from "@/lib/schemas/common";
 
 export const metadata: Metadata = { title: "활동 아카이브" };
@@ -22,7 +23,7 @@ export default async function Activities({ searchParams }: { searchParams: Promi
   const year = /^\d{4}$/.test(sp.year ?? "") ? Number(sp.year) : undefined;
   const page = /^\d+$/.test(sp.page ?? "") ? Number(sp.page) : 1;
   const result = await getPublishedActivities({ dept, year, page });
-  const items = await withCovers(result.items);
+  const items = (await attachGalleryPhotos(result.items)).map(toGalleryCardData);
   const href = (patch: Partial<Search>) => {
     const q = new URLSearchParams();
     const next = { dept: sp.dept, year: sp.year, ...patch };
@@ -62,11 +63,7 @@ export default async function Activities({ searchParams }: { searchParams: Promi
         {items.length ? (
           <>
             <p className="muted">{result.total}건</p>
-            <div className="archive-grid">
-              {items.map((a, i) => (
-                <ActivityCard key={a.id} activity={a} priority={i < 2} />
-              ))}
-            </div>
+            <GalleryGrid items={items} />
             {result.pageCount > 1 && (
               <nav className="pager" aria-label="페이지">
                 {result.page > 1 && <Link href={href({ page: String(result.page - 1) })}>← 이전</Link>}
