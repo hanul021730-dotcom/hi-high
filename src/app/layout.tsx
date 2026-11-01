@@ -28,7 +28,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     { label: "FAQ", href: "/faq" },
   ];
   if (config.finance_on) links.push({ label: "회비 내역", href: "/finance" });
-  if (config.recruit_on) links.push({ label: "모집", href: "/recruit" });
+  links.push({ label: "모집", href: "/recruit" }); // 마감 중에도 다음 일정 · 알림 신청을 볼 수 있게 항상 표시
   if (config.voice_on) links.push({ label: "한마디", href: "/voice" });
   const notice = config.notice_on && config.notice_text ? { text: config.notice_text, url: config.notice_url } : undefined;
 
