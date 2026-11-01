@@ -131,6 +131,22 @@
 /* SCR-A06 정산 장부 (FN-A10, BL-33) */
 .ledger-notes ul{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#555b65}.ledger-notes li+li{margin-top:6px}.ledger-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}.ledger-frame iframe{display:block;width:100%;height:min(82vh,1100px);border:0}@media(max-width:640px){.ledger-frame iframe{height:78vh}}
 
+/* SCR-P04 활동 상세: 슬라이드 · 공유 · 같은 부서 (FN-P10 · P11, BL-34) */
+.detail-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.share{position:relative;display:inline-flex;align-items:center;gap:10px}.share-button{padding:10px 16px}.share-status{font-size:12px;font-weight:700;color:var(--brand);white-space:nowrap}
+.slider{position:relative;margin-bottom:28px}
+.slider-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px;background:var(--paper);outline:none;-webkit-overflow-scrolling:touch}
+.slider-track::-webkit-scrollbar{display:none}.slider-track:focus-visible{box-shadow:0 0 0 3px var(--brand)}
+.slider-item{flex:0 0 100%;scroll-snap-align:start;margin:0;aspect-ratio:4/3;display:grid;place-items:center}
+.slider-item img{width:100%;height:100%;object-fit:contain;display:block}
+.slider-arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:24px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 14px #1c203418;color:var(--ink)}
+.slider-arrow.prev{left:10px}.slider-arrow.next{right:10px}.slider-arrow:disabled{opacity:.35;cursor:default}.slider-arrow:not(:disabled):hover{background:var(--brand);border-color:var(--brand);color:#fff}
+.slider-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}.slider-dots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:var(--line)}.slider-dots button.active{background:var(--brand);width:18px;border-radius:99px}
+.slider-count{position:absolute;right:12px;top:12px;font-size:12px;font-weight:800;background:#000a;color:#fff;padding:4px 9px;border-radius:999px}
+.detail-credit{margin-top:22px;font-size:12px}
+.detail-related .section-head{margin-bottom:18px}
+.detail-footer{padding-top:0;text-align:center}
+@media(max-width:640px){.slider-item{aspect-ratio:4/5}.slider-arrow{display:none}}
 /* SCR-P03 ②③ 대표 사진 캐러셀 (FN-P09a, BL-35). 시안 activities-carousel.html의 그림자 · 모서리 값 */
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .carousel-section{margin:6px 0 40px}
