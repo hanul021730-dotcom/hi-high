@@ -133,7 +133,7 @@
 .gallery-card--grid .gallery-caption{opacity:1;transform:none}
 .gallery-card--grid .gallery-title{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.4;word-break:keep-all;color:inherit}
 .gallery-card--grid .gallery-title:hover{color:var(--brand)}
-.gallery-cover-empty{display:grid;place-items:center;font-size:48px;color:var(--brand);background:var(--paper);border:1px dashed var(--line)}
+.gallery-cover-empty{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;font-size:48px;color:var(--brand);background:var(--paper);border:1px dashed var(--line)}
 .gallery-card--grid:hover .gallery-cover,.gallery-card--grid:focus-within .gallery-cover,.gallery-card--grid.is-open .gallery-cover{transform:translateY(-6px)}
 .gallery-card--grid:hover .gallery-trail,.gallery-card--grid:focus-within .gallery-trail,.gallery-card--grid.is-open .gallery-trail{transform:translate(calc(var(--n) * 22px),calc(var(--n) * -14px)) rotate(calc(var(--n) * 5deg));opacity:1;transition-delay:calc(var(--n) * 60ms)}
 .gallery-card--grid:hover .gallery-pill,.gallery-card--grid:focus-within .gallery-pill,.gallery-card--grid.is-open .gallery-pill{opacity:1;transform:translate(-50%,0)}
