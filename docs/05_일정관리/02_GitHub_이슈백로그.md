@@ -42,6 +42,9 @@
 | BL-25 | `/apply` → HI-HIGH 리다이렉트 라우트 | B | public P0 | M0 | 0.5h |
 | BL-26 | 한마디 제출 액션 · 봇 방지 · repo · `/admin/voice` 관리 | A | admin data P0 | M2.5 | 8h |
 | BL-27 | SCR-P08 한마디 3단계 폼 UI · 공개 벽 | B | public P0 | M2.5 | 5h |
+| BL-28 | FN-P18 활동 갤러리 데이터 — `instagram_url` 열 · zod · 운영진 입력 · 폼 문항 9 · `getGalleryActivities` | A | public P1 | M3 | 3h |
+| BL-29 | SCR-P03a 활동 갤러리 UI — 드래그 트랙 · 호버 펼침 · 안내 알약 · 홈 섹션 | B | public P1 | M3 | 8h |
+| BL-30 | 활동 갤러리 모바일 탭 · 키보드 · reduced-motion · 성능(48장 lazy) QA | B | public P1 | M3 | 3h |
 
 ## 상세
 
@@ -136,6 +139,18 @@
 ### BL-27 한마디 — 3단계 폼 UI · 공개 벽
 - **기능**: FN-P16(UI) · FN-P17 — `VoiceForm`(말풍선 3단계, 글자 수, 거절 문구, 성공 말풍선) · `VoiceWall`(카드 · 종류 칩 필터 · 50건 · 더 보기) · `KindChip` · 헤더 메뉴 조건 노출 · 꺼짐 화면. 1주차는 seed, BL-26 후 실제 액션 연결.
 - **선행**: BL-06. **완료**: TC-21 ①, 카카오톡 인앱에서 3단계 완료까지 30초 이내.
+
+
+### BL-28 활동 갤러리 데이터 (FN-P18)
+- Activities 탭 `instagram_url` 열 추가(데이터정의서 2.4 · 폼 문항 9), `ActivityRowSchema`에 `url("")`, 운영진 활동 화면에 입력칸, `lib/repo/activities.ts`에 `getGalleryActivities(limit=12)`(사진 ≤4장 포함). Apps Script `QUESTION`에 문항 매핑.
+- 완료 조건: 시트에 링크를 넣으면 repo 결과에 `instagramUrl`이 실리고, 비면 `null`.
+
+### BL-29 활동 갤러리 UI (SCR-P03a)
+- `components/activity/gallery.tsx`(`'use client'`) + `gallery-card.tsx`, 홈 섹션 배치. CSS scroll-snap + pointer 드래그(8px 임계), `:hover` · `:focus-within` · `[data-open]` 펼침, 스태거 60ms. 라이브러리 금지(ADR-16).
+- 완료 조건: FN-P18 AC 전부, 홈 빌드 결과가 ○(정적) 유지.
+
+### BL-30 활동 갤러리 QA
+- 모바일 탭 2단계, 키보드 포커스 펼침, `prefers-reduced-motion`, 이미지 48장 lazy · 첫 2장 eager, 사진 1장 · 0장 · 활동 0건 상태.
 
 ## 변경 이력
 
