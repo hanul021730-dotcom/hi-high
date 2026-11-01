@@ -135,6 +135,8 @@ export const seedTemplates: TemplateItem[] = [
   { id: "T-001", category: "운영", title: "회의록", description: "매주 운영진 회의", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 1 },
   { id: "T-002", category: "회계", title: "모임통장 정산 프로그램", description: "월말 정산 → 공지문 생성", kind: "link", url: "https://example.com/", copyUrl: null, ownerDept: "총무", order: 2 },
   { id: "T-003", category: "에이전트", title: "월말 MVP 양식", description: "Claude에게 붙여넣는 프롬프트", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 3 },
+  { id: "T-004", category: "양식", title: "활동 제출 폼", description: "부서장이 활동 후기 · 사진을 올리는 구글폼", kind: "form", url: "https://forms.gle/", copyUrl: null, ownerDept: "", order: 4 },
+  { id: "T-005", category: "인수인계", title: "운영진 인수인계 문서", description: "기수별 할 일 · 계정 · 연락처 정리", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "", order: 5 },
 ];
 
 export const seedSchedule: ScheduleItem[] = [
