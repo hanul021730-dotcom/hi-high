@@ -48,6 +48,7 @@
 | BL-31 | 활동 아카이브 카드를 갤러리 카드로 통일(GalleryCard grid 변형 · 제목은 상세 링크) | B | public P1 | M3 | 3h |
 | BL-32 | 자료함 편집 — 양식함 · 인수인계 묶음, 화면에서 링크 추가 · 수정 · 보관(Templates 시트 쓰기) | A | admin P1 | M3 | 4h |
 | BL-33 | 정산 장부 — 모임통장 정산 프로그램을 /admin/ledger에 내장(운영진 전용, 브라우저 저장 + JSON 백업) | A | admin P1 | M3 | 3h |
+| BL-35 | SCR-P03 대표 사진 캐러셀 + 격자(FN-P09a, 승인 시안) — BL-31 격자 펼침 카드를 대체 | B | public P0 | M3 | 10h |
 
 ## 상세
 
