@@ -18,7 +18,7 @@ HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사�
 2. `src/lib/google/*` · `src/lib/auth/*`(session.ts 제외) · `src/lib/repo/*`는 첫 줄 `import 'server-only';`.
 3. `process.env`는 `src/lib/env.ts`(와 edge용 `src/proxy.ts`)에서만 읽는다. 브라우저 공개 값은 `NEXT_PUBLIC_SITE_URL` 하나.
 4. 운영진 Server Action: 첫 줄 `await requireAdmin()` → zod 검증 → repo 호출 → `invalidate(TAGS.…)`. `proxy.ts`만 믿지 않는다.
-5. 캐시 시간 · 태그는 `src/lib/cache.ts` 상수만 쓴다. Next 캐시 API(`updateTag` · `revalidateTag`) 호출도 `lib/cache.ts` 안에서만. 공개 페이지에서 `cookies()` · `headers()`를 부르면 캐시가 꺼지니 쓰지 않는다.
+5. 캐시 시간 · 태그는 `src/lib/cache.ts` 상수만 쓴다. Next 캐시 API(`updateTag` · `revalidateTag`) 호출도 `lib/cache.ts` 안에서만. 공개 페이지에서 `cookies()` · `headers()` · `searchParams`를 쓰면 정적 캐시가 꺼지니 쓰지 않는다(결과 문구 · 필터는 `useSearchParams`/상태를 가진 작은 클라이언트 조각으로).
 6. 시트는 **헤더 이름으로 열 위치를 찾는다**(열 번호 하드코딩 금지). 쓰기 직전에 `id`로 행을 다시 찾는다.
 7. 잘못된 시트 행은 건너뛰고 `console.warn`(id, 이유). 한 행 때문에 페이지가 죽으면 안 된다.
 8. 사용자 · 시트 입력을 HTML로 렌더링하지 않는다(`dangerouslySetInnerHTML` 금지). 후기는 `toParagraphs()`로 나눠 `<p>`.
