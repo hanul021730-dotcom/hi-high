@@ -1,0 +1,267 @@
+/**
+ * HI-HIGH 활동 제출 폼 처리 (FN-E01)
+ * 설계: docs/02_설계/04_자동화설계서_활동제출폼.md
+ *
+ * 설치: 스크립트 속성 입력 → installTrigger() 1회 실행 → 권한 승인
+ * 재처리: reprocessAll() — 이미 처리된 응답은 건너뛴다(멱등)
+ *
+ * 스크립트 속성: SHEET_ID, FORM_ID, FOLDER_PROMO, FOLDER_CULTURE,
+ *               FOLDER_VOLUNTEER, FOLDER_COMMON, NOTIFY_EMAIL, ADMIN_URL
+ */
+
+const TZ = 'Asia/Seoul';
+const TAB = 'Activities';
+
+/** 폼 문항 제목 (폼에서 제목을 바꾸면 여기와 데이터정의서 4장을 같이 바꾼다) */
+const QUESTION = {
+  dept: '부서',
+  type: '활동 유형',
+  title: '활동명 (40자 이내)',
+  date: '활동일',
+  participants: '참여 인원',
+  author: '작성자 이름',
+  body: '후기 (300~800자 권장)',
+  photos: '사진 (최대 10장, 긴 변 1600px 권장)',
+};
+
+const DEPT_FOLDER_PROP = {
+  홍보부: 'FOLDER_PROMO',
+  문화부: 'FOLDER_CULTURE',
+  봉사부: 'FOLDER_VOLUNTEER',
+  공통: 'FOLDER_COMMON',
+};
+
+const TYPES = ['카드뉴스', '기획', '봉사', '버킷', '기타'];
+
+const REQUIRED_COLUMNS = [
+  'id', 'created_at', 'updated_at', 'source', 'form_response_id', 'dept', 'type',
+  'title', 'date', 'participants', 'author', 'body', 'folder_id', 'folder_url',
+  'cover_file_name', 'published', 'deleted', 'note',
+];
+
+// ───────────────────────── 진입점 ─────────────────────────
+
+/** 1회 실행: 폼 제출 트리거 설치 (기존 트리거는 지우고 다시 만든다) */
+function installTrigger() {
+  const form = FormApp.openById(prop_('FORM_ID'));
+  ScriptApp.getProjectTriggers()
+    .filter((t) => t.getHandlerFunction() === 'onActivitySubmit')
+    .forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('onActivitySubmit').forForm(form).onFormSubmit().create();
+  console.log('트리거 설치 완료');
+}
+
+/** 폼 제출 트리거 */
+function onActivitySubmit(e) {
+  processResponse_(e.response);
+}
+
+/** 실패분 재처리: 모든 응답을 돌며 아직 시트에 없는 것만 처리 */
+function reprocessAll() {
+  const form = FormApp.openById(prop_('FORM_ID'));
+  let done = 0;
+  form.getResponses().forEach((response) => {
+    try {
+      if (processResponse_(response)) done += 1;
+    } catch (err) {
+      console.error('재처리 실패', response.getId(), String(err));
+    }
+  });
+  console.log('재처리 완료: ' + done + '건 새로 처리');
+}
+
+// ───────────────────────── 처리 ─────────────────────────
+
+/** @return {boolean} 새로 처리했으면 true, 이미 처리된 응답이면 false */
+function processResponse_(response) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30 * 1000);
+  try {
+    const sheet = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheetByName(TAB);
+    if (!sheet) throw new Error('탭이 없습니다: ' + TAB);
+    const cols = headerIndex_(sheet);
+    const responseId = response.getId();
+    if (hasResponse_(sheet, cols, responseId)) return false;
+
+    const a = parse_(response);
+    const id = uniqueId_(sheet, cols, a.date); // 부수 효과(폴더·이동) 전에 실패하도록 먼저
+    const folder = getOrCreateActivityFolder_(a.dept, a.date, a.title);
+    a.photoIds.forEach((fileId) => DriveApp.getFileById(fileId).moveTo(folder));
+
+    const now = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+    const record = {
+      id: id,
+      created_at: now,
+      updated_at: now,
+      source: 'form',
+      form_response_id: responseId,
+      dept: a.dept,
+      type: a.type,
+      title: a.title,
+      date: a.date,
+      participants: a.participants,
+      author: a.author,
+      body: a.body,
+      folder_id: folder.getId(),
+      folder_url: folder.getUrl(),
+      cover_file_name: '',
+      published: false,
+      deleted: false,
+      note: '',
+    };
+    appendRecord_(sheet, cols, record);
+    notify_(record, a.photoIds.length);
+    props_().setProperty('FAIL_COUNT', '0');
+    return true;
+  } catch (err) {
+    onFailure_(err, response);
+    throw err;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function parse_(response) {
+  const byTitle = {};
+  response.getItemResponses().forEach((ir) => {
+    byTitle[ir.getItem().getTitle().trim()] = ir.getResponse();
+  });
+  const get = (key) => byTitle[QUESTION[key]];
+
+  const deptRaw = String(get('dept') || '').trim();
+  const typeRaw = String(get('type') || '').trim();
+  const title = String(get('title') || '').trim().slice(0, 60);
+  const date = String(get('date') || '').trim();
+  const author = String(get('author') || '').trim();
+  if (!title) throw new Error('활동명이 비어 있습니다');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('활동일 형식 오류: ' + date);
+  if (!author) throw new Error('작성자 이름이 비어 있습니다');
+
+  const participantsNum = Number(get('participants'));
+  const photos = get('photos');
+  return {
+    dept: DEPT_FOLDER_PROP[deptRaw] ? deptRaw : '공통',
+    type: TYPES.indexOf(typeRaw) >= 0 ? typeRaw : '기타',
+    title: title,
+    date: date,
+    participants: Number.isFinite(participantsNum) && participantsNum > 0 ? Math.floor(participantsNum) : '',
+    author: author,
+    body: String(get('body') || '').trim(),
+    photoIds: Array.isArray(photos) ? photos : photos ? [String(photos)] : [],
+  };
+}
+
+/** 부서 폴더 아래 "YYYY-MM-DD 활동명" 폴더. 같은 이름이 있으면 재사용 */
+function getOrCreateActivityFolder_(dept, date, title) {
+  const parent = DriveApp.getFolderById(prop_(DEPT_FOLDER_PROP[dept] || 'FOLDER_COMMON'));
+  const name = (date + ' ' + title)
+    .replace(/[\/\\:*?"<>|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const found = parent.getFoldersByName(name);
+  return found.hasNext() ? found.next() : parent.createFolder(name);
+}
+
+/** 같은 날짜 id가 겹치지 않을 때까지 최대 5번 다시 만든다 */
+function uniqueId_(sheet, cols, date) {
+  const last = sheet.getLastRow();
+  const ids = last < 2 ? [] : sheet.getRange(2, cols.idx.id + 1, last - 1, 1).getValues().map((r) => String(r[0]));
+  for (let i = 0; i < 5; i += 1) {
+    const id = makeId_(date);
+    if (ids.indexOf(id) < 0) return id;
+  }
+  throw new Error('id 생성 실패(중복): ' + date);
+}
+
+function makeId_(date) {
+  const hex = Utilities.getUuid().replace(/-/g, '').slice(0, 4).toLowerCase();
+  return 'A-' + date.replace(/-/g, '') + '-' + hex;
+}
+
+// ───────────────────────── 시트 ─────────────────────────
+
+/** 헤더 이름 → 0부터 시작하는 열 위치. 필요한 열이 없으면 오류 */
+function headerIndex_(sheet) {
+  const width = sheet.getLastColumn();
+  const header = sheet.getRange(1, 1, 1, width).getValues()[0].map((h) => String(h).trim());
+  const idx = {};
+  header.forEach((h, i) => {
+    if (h) idx[h] = i;
+  });
+  REQUIRED_COLUMNS.forEach((k) => {
+    if (!(k in idx)) throw new Error('Activities 헤더에 열이 없습니다: ' + k);
+  });
+  return { idx: idx, width: width };
+}
+
+function hasResponse_(sheet, cols, responseId) {
+  const last = sheet.getLastRow();
+  if (last < 2) return false;
+  const values = sheet.getRange(2, cols.idx.form_response_id + 1, last - 1, 1).getValues();
+  return values.some((r) => String(r[0]) === responseId);
+}
+
+function appendRecord_(sheet, cols, record) {
+  const row = new Array(cols.width).fill('');
+  Object.keys(record).forEach((k) => {
+    row[cols.idx[k]] = record[k];
+  });
+  sheet.appendRow(row);
+}
+
+// ───────────────────────── 알림 · 실패 ─────────────────────────
+
+function notify_(record, photoCount) {
+  const to = props_().getProperty('NOTIFY_EMAIL');
+  if (!to) return;
+  const adminUrl = props_().getProperty('ADMIN_URL') || '';
+  MailApp.sendEmail({
+    to: to,
+    subject: '[HI-HIGH] 검수 대기: ' + record.dept + ' · ' + record.title,
+    body: [
+      '새 활동이 제출됐어요. 사이트 운영진 화면에서 확인 후 공개해 주세요.',
+      '',
+      '부서: ' + record.dept,
+      '활동명: ' + record.title,
+      '활동일: ' + record.date,
+      '작성자: ' + record.author,
+      '사진: ' + photoCount + '장',
+      '',
+      '검수: ' + adminUrl,
+      '사진 폴더: ' + record.folder_url,
+    ].join('\n'),
+  });
+}
+
+function onFailure_(err, response) {
+  const p = props_();
+  const count = Number(p.getProperty('FAIL_COUNT') || '0') + 1;
+  p.setProperty('FAIL_COUNT', String(count));
+  console.error('[activity-form] 처리 실패', {
+    responseId: response ? response.getId() : null,
+    error: String(err),
+    failCount: count,
+  });
+  if (count >= 3) {
+    const to = p.getProperty('NOTIFY_EMAIL');
+    if (to) {
+      MailApp.sendEmail(
+        to,
+        '[HI-HIGH] 활동 제출 자동화 오류 (' + count + '회 연속)',
+        String((err && err.stack) || err) + '\n\nscript.google.com → 실행 기록에서 확인 후 reprocessAll()을 실행하세요.',
+      );
+    }
+  }
+}
+
+// ───────────────────────── 유틸 ─────────────────────────
+
+function props_() {
+  return PropertiesService.getScriptProperties();
+}
+
+function prop_(key) {
+  const v = props_().getProperty(key);
+  if (!v) throw new Error('스크립트 속성이 없습니다: ' + key);
+  return v;
+}

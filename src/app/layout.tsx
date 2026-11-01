@@ -1,32 +1,90 @@
+// 루트 레이아웃 (FN-C01): 상단 메뉴 · 공지 띠 · 푸터. 디자인은 codex/planning-redesign 작업본, 데이터는 Config 탭.
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { SeedBanner } from "@/components/common";
+import { TopNavigation, type NavLink } from "@/components/top-navigation";
+import { isSheetsConfigured, publicEnv } from "@/lib/env";
+import { getSiteConfig } from "@/lib/repo/config";
 import "./globals.css";
+import "./brand.css";
+import "./site-refresh.css";
+import "./landing.css";
+import "./pastel.css";
+import "./planning-redesign.css";
 
 export const metadata: Metadata = {
   title: { default: "하이하이 | 함께하는 봉사 동아리", template: "%s | 하이하이" },
   description: "서로의 하루에 좋은 일을 더하는 봉사 동아리 하이하이",
-  metadataBase: new URL("https://hihigh.kr"),
+  metadataBase: new URL(publicEnv.siteUrl),
 };
 
-const links = [
-  ["소개", "/about"], ["대시보드", "/dashboard"], ["활동", "/activities"],
-  ["일정", "/calendar"], ["활동 신청", "/apply"],
-];
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const config = await getSiteConfig();
+  const links: NavLink[] = [
+    { label: "활동", href: "/activities" },
+    { label: "일정", href: "/schedule" },
+    { label: "임원진", href: "/executives" },
+    { label: "FAQ", href: "/faq" },
+  ];
+  if (config.finance_on) links.push({ label: "회비 내역", href: "/finance" });
+  links.push({ label: "모집", href: "/recruit" }); // 마감 중에도 다음 일정 · 알림 신청을 볼 수 있게 항상 표시
+  if (config.voice_on) links.push({ label: "한마디", href: "/voice" });
+  const notice = config.notice_on && config.notice_text ? { text: config.notice_text, url: config.notice_url } : undefined;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
       <body>
-        <header className="site-header">
-          <div className="header-inner">
-            <Link className="brand" href="/" aria-label="하이하이 홈"><span className="brand-mark">✳</span> hihigh<span className="brand-dot">.</span></Link>
-            <nav aria-label="주 메뉴">{links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
-            <Link className="header-cta" href="/apply">함께하기 <span aria-hidden>↗</span></Link>
+        <div className="site-shell">
+          <SeedBanner show={!isSheetsConfigured()} />
+          <TopNavigation links={links} applyUrl={config.apply_url} notice={notice} />
+          <div className="site-main">
+            {children}
+            <footer className="site-footer">
+              <div className="container footer-inner">
+                <div className="footer-brand">
+                  <strong>
+                    <Image src="/images/hihigh-original-hand.png" alt="" width={52} height={52} /> {config.club_name}
+                  </strong>
+                  <p>작은 실천이 모여 큰 변화를 만듭니다.</p>
+                </div>
+                <div className="footer-right">
+                  <div className="footer-contact">
+                    {config.contact_email && (
+                      <div>
+                        <span>CONTACT</span>
+                        <a className="footer-email" href={`mailto:${config.contact_email}`}>
+                          {config.contact_email}
+                        </a>
+                      </div>
+                    )}
+                    {config.instagram_url && (
+                      <div>
+                        <span>INSTAGRAM</span>
+                        <a href={config.instagram_url} target="_blank" rel="noopener noreferrer">
+                          {instagramHandle(config.instagram_url)} <span aria-hidden>↗</span>
+                        </a>
+                      </div>
+                    )}
+                    <div>
+                      <span>PRIVACY</span>
+                      <Link href="/privacy">개인정보 · 사진 안내</Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p className="footer-copyright">
+                © {new Date().getFullYear()} {config.club_name}. All rights reserved.
+              </p>
+            </footer>
           </div>
-        </header>
-        {children}
-        <footer className="site-footer"><div className="container footer-inner"><div><strong>hihigh<span className="brand-dot">.</span></strong><p>작은 실천이 모여 큰 변화를 만듭니다.</p></div><div><span>© {new Date().getFullYear()} 하이하이</span><Link href="/admin">운영진</Link></div></div></footer>
+        </div>
       </body>
     </html>
   );
+}
+
+function instagramHandle(url: string): string {
+  const m = /instagram\.com\/([A-Za-z0-9_.]+)/.exec(url);
+  return m?.[1] ? `@${m[1]}` : "Instagram";
 }

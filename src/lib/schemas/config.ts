@@ -1,0 +1,94 @@
+// Config 탭 (DSGN-02 §2.1) → SiteConfig. 없는 키는 기본값, 모르는 키는 무시.
+import { z } from "zod";
+import { Dept } from "./common";
+
+const bool = z.preprocess((v) => String(v ?? "").trim().toUpperCase() === "TRUE", z.boolean());
+const int = (fallback: number) =>
+  z.preprocess((v) => {
+    const n = Number(String(v ?? "").replace(/[,\s]/g, ""));
+    return Number.isFinite(n) && String(v ?? "").trim() !== "" ? n : fallback;
+  }, z.number().int());
+const text = (max: number, fallback = "") =>
+  z.preprocess((v) => (v == null ? fallback : String(v).trim()), z.string().max(max));
+const url = (fallback: string) =>
+  z.preprocess((v) => {
+    const s = String(v ?? "").trim();
+    return /^https?:\/\//.test(s) ? s : fallback;
+  }, z.string());
+
+export const SiteConfigSchema = z.object({
+  club_name: text(30, "HI-HIGH"),
+  banner_title: text(60, "함께하면, 더 높이 닿을 수 있어요."),
+  banner_subtitle: text(120, "서로 하이파이브하는 봉사 동아리"),
+  banner_file_id: text(80),
+  member_count: int(0),
+  founded_year: int(0),
+  notice_on: bool,
+  notice_text: text(80),
+  notice_url: url(""),
+  mvp_month: text(7),
+  mvp_name: text(20),
+  mvp_dept: z.preprocess((v) => String(v ?? "").trim(), Dept.or(z.literal(""))),
+  mvp_reason: text(80),
+  apply_url: url("https://dqdah6kfngwp0.cloudfront.net/"),
+  instagram_url: url(""),
+  contact_email: text(120),
+  finance_on: bool,
+  current_term: int(0),
+  about_text: text(4000),
+  dept_promo_desc: text(300, "카드뉴스 · SNS 운영"),
+  dept_culture_desc: text(300, "버킷 활동 · 행사 기획"),
+  dept_volunteer_desc: text(300, "정기 · 외부 봉사"),
+  recruit_on: bool,
+  recruit_term: text(10),
+  recruit_period: text(60),
+  recruit_text: text(1000),
+  recruit_form_url: url(""),
+  recruit_file_url: url(""),
+  recruit_next_notice: text(80),
+  voice_on: bool,
+});
+
+export type SiteConfig = z.infer<typeof SiteConfigSchema>;
+
+/** 운영진 화면에서 저장할 수 있는 키 (API 명세서 2.4). 그 외 키는 무시한다. */
+export const SettingsInputSchema = z.object({
+  banner_title: z.string().trim().max(40),
+  banner_subtitle: z.string().trim().max(80),
+  banner_file_id: z
+    .string()
+    .trim()
+    .max(200)
+    .transform((v) => extractDriveId(v)),
+  member_count: z.coerce.number().int().min(0).max(999),
+  notice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  notice_text: z.string().trim().max(60),
+  notice_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  mvp_month: z.string().trim().refine((v) => v === "" || /^\d{4}-\d{2}$/.test(v), "YYYY-MM 형식으로 적어 주세요"),
+  mvp_name: z.string().trim().max(20),
+  mvp_dept: Dept.or(z.literal("")),
+  mvp_reason: z.string().trim().max(60),
+  apply_url: z.string().trim().url().startsWith("https://"),
+  instagram_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  finance_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  recruit_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  recruit_term: z.string().trim().max(10),
+  recruit_period: z.string().trim().max(60),
+  recruit_text: z.string().trim().max(1000),
+  recruit_form_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  recruit_file_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  recruit_next_notice: z.string().trim().max(80),
+  voice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+});
+
+export type SettingsInput = z.infer<typeof SettingsInputSchema>;
+export const SETTINGS_KEYS = Object.keys(SettingsInputSchema.shape) as (keyof SettingsInput)[];
+
+/** 드라이브 링크(…/d/{id}/…, ?id={id}) 또는 ID 자체에서 파일 ID를 뽑는다. */
+export function extractDriveId(value: string): string {
+  const v = value.trim();
+  if (v === "") return "";
+  const m = /\/d\/([A-Za-z0-9_-]{20,})/.exec(v) ?? /[?&]id=([A-Za-z0-9_-]{20,})/.exec(v) ?? /folders\/([A-Za-z0-9_-]{20,})/.exec(v);
+  if (m?.[1]) return m[1];
+  return /^[A-Za-z0-9_-]{20,}$/.test(v) ? v : "";
+}

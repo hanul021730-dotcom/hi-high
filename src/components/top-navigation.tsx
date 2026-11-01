@@ -1,0 +1,72 @@
+"use client";
+// FN-C01 상단 메뉴 · FN-P06 공지 띠 (codex/planning-redesign 디자인). 메뉴 항목 · 신청 주소 · 공지는 서버(layout)가 Config에서 읽어 넘긴다.
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+export type NavLink = { label: string; href: string };
+export type NavNotice = { text: string; url?: string };
+
+export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; applyUrl: string; notice?: NavNotice }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const isLanding = pathname === "/";
+
+  useEffect(() => {
+    if (!isLanding) return;
+    const updateScroll = () => setScrolled(window.scrollY > 80);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  }, [isLanding]);
+
+  return (
+    <header className={`topbar${isLanding ? " is-landing" : ""}${scrolled && isLanding ? " is-scrolled" : ""}`}>
+      <div className="topbar-inner">
+        <Link className="topbar-brand" href="/" onClick={() => setOpen(false)} aria-label="하이하이 첫 화면">
+          <span className="topbar-logo">
+            <Image src="/images/hihigh-original-hand.png" alt="" width={50} height={50} priority />
+          </span>
+        </Link>
+        <nav id="topbar-menu" className={`topbar-nav${open ? " is-open" : ""}`} aria-label="주 메뉴">
+          {links.map((item) => {
+            const active = pathname.startsWith(item.href);
+            return (
+              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={active ? "is-active" : ""} onClick={() => setOpen(false)}>
+                {item.label}
+              </Link>
+            );
+          })}
+          <a className="topbar-mobile-apply" href={applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+            활동 신청
+          </a>
+        </nav>
+        <a className="topbar-apply" href={applyUrl} target="_blank" rel="noopener noreferrer">
+          활동 신청
+        </a>
+        <Link className="topbar-admin" href="/admin" aria-current={pathname.startsWith("/admin") ? "page" : undefined} onClick={() => setOpen(false)}>
+          운영진 로그인
+        </Link>
+        <button className="topbar-toggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} aria-controls="topbar-menu" onClick={() => setOpen(!open)}>
+          <span />
+          <span />
+          <span />
+        </button>
+      </div>
+      {notice?.text && (
+        <div className="site-notice">
+          {notice.url ? (
+            <a href={notice.url} target="_blank" rel="noopener noreferrer">
+              {notice.text}
+            </a>
+          ) : (
+            <span>{notice.text}</span>
+          )}
+        </div>
+      )}
+    </header>
+  );
+}

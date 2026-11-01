@@ -1,9 +1,11 @@
+# 타입 · 린트 · 단위 테스트 · 빌드. 환경변수가 없으면 사이트가 예시 데이터로 빌드되므로 CI에 비밀값을 두지 않는다.
+# main 보호 규칙에서 이 워크플로와 Vercel 배포를 필수 체크로 지정한다.
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
 
 jobs:
   check:
@@ -12,8 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint --if-present
+      - run: npm test --if-present
       - run: npm run build

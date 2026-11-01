@@ -1,0 +1,131 @@
+// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기)
+import type { Metadata } from "next";
+import Link from "next/link";
+import { DeptBadge } from "@/components/common";
+import { isSheetsConfigured } from "@/lib/env";
+import { formatShortDate } from "@/lib/format";
+import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
+import { listActivitiesForAdmin } from "@/lib/repo/activities";
+import { DEPTS, type Dept } from "@/lib/schemas/common";
+import { setPublishedFormAction } from "./actions";
+
+export const metadata: Metadata = { title: "활동 검수", robots: { index: false, follow: false } };
+
+type Tab = "pending" | "published" | "deleted";
+const TAB_LABEL: Record<Tab, string> = { pending: "검수 대기", published: "공개됨", deleted: "삭제됨" };
+
+export default async function AdminActivities({ searchParams }: { searchParams: Promise<{ tab?: string; dept?: string; msg?: string; error?: string }> }) {
+  const sp = await searchParams;
+  const tab: Tab = sp.tab === "published" || sp.tab === "deleted" ? sp.tab : "pending";
+  const dept = (DEPTS as readonly string[]).includes(sp.dept ?? "") ? (sp.dept as Dept) : undefined;
+  const { items, counts } = await listActivitiesForAdmin({ tab, dept });
+  const sheetLink = isSheetsConfigured() ? sheetUrl(await getSheetGid("Activities").catch(() => null)) : null;
+
+  return (
+    <>
+      <header className="admin-top">
+        <div>
+          <p className="eyebrow">HIHIGH ADMIN</p>
+          <h1>활동 검수</h1>
+        </div>
+        <div className="admin-top-actions">
+          {sheetLink && (
+            <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
+              시트에서 열기 ↗
+            </a>
+          )}
+        </div>
+      </header>
+      {sp.msg && (
+        <div className="admin-message" role="status">
+          {sp.msg}
+        </div>
+      )}
+      {sp.error && (
+        <div className="admin-alert" role="alert">
+          {sp.error}
+        </div>
+      )}
+      <div className="admin-content">
+        <div className="filter-row">
+          {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
+            <Link key={t} href={`/admin/activities?tab=${t}${dept ? `&dept=${dept}` : ""}`} className={`chip ${tab === t ? "active" : ""}`}>
+              {TAB_LABEL[t]} {counts[t]}
+            </Link>
+          ))}
+          <span className="filter-years">
+            <Link href={`/admin/activities?tab=${tab}`} className={`chip ${!dept ? "active" : ""}`}>
+              전체 부서
+            </Link>
+            {DEPTS.map((d) => (
+              <Link key={d} href={`/admin/activities?tab=${tab}&dept=${d}`} className={`chip ${dept === d ? "active" : ""}`}>
+                {d}
+              </Link>
+            ))}
+          </span>
+        </div>
+
+        {items.length === 0 ? (
+          <div className="admin-panel">
+            <p className="muted">{tab === "pending" ? "검수 대기 중인 활동이 없어요. 부서장이 구글폼으로 제출하면 여기에 나와요." : "해당하는 활동이 없어요."}</p>
+          </div>
+        ) : (
+          items.map((a) => (
+            <article key={a.id} className="admin-panel review-row">
+              <div className="review-main">
+                <div className="tag-row">
+                  <DeptBadge dept={a.dept} />
+                  <span className="tag tag-gray">{a.type}</span>
+                  <span className="tag tag-gray">{a.source}</span>
+                </div>
+                <h2>{a.title}</h2>
+                <p className="muted">
+                  {formatShortDate(a.date)} · {a.author}
+                  {a.participants != null ? ` · ${a.participants}명` : ""} · 제출 {a.createdAt || "—"}
+                </p>
+                {a.body && <p className="review-body">{a.body.length > 160 ? `${a.body.slice(0, 160)}…` : a.body}</p>}
+                {a.note && <p className="muted">메모: {a.note}</p>}
+                <div className="review-links">
+                  {a.folderUrl && (
+                    <a href={a.folderUrl} target="_blank" rel="noopener noreferrer" className="text-link">
+                      드라이브 폴더 ↗
+                    </a>
+                  )}
+                  {a.published && (
+                    <Link href={`/activities/${a.id}`} target="_blank" className="text-link">
+                      공개 화면 ↗
+                    </Link>
+                  )}
+                </div>
+              </div>
+              {!a.deleted && (
+                <form action={setPublishedFormAction} className="review-actions">
+                  <input type="hidden" name="id" value={a.id} />
+                  <input type="hidden" name="tab" value={tab} />
+                  {a.published ? (
+                    <>
+                      <input type="hidden" name="published" value="false" />
+                      <button className="button button-white" type="submit">
+                        비공개로
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <input type="hidden" name="published" value="true" />
+                      <label className="checkbox-label">
+                        <input type="checkbox" name="faceCheckConfirmed" required /> 사진 속 비동의자 · 외부인 얼굴을 확인했어요
+                      </label>
+                      <button className="button button-dark" type="submit">
+                        공개하기
+                      </button>
+                    </>
+                  )}
+                </form>
+              )}
+            </article>
+          ))
+        )}
+      </div>
+    </>
+  );
+}
