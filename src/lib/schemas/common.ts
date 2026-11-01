@@ -9,7 +9,7 @@ export const ACTIVITY_TYPES = ["카드뉴스", "기획", "봉사", "버킷", "�
 export const ActivityType = z.enum(ACTIVITY_TYPES);
 export type ActivityType = z.infer<typeof ActivityType>;
 
-export const TEMPLATE_CATEGORIES = ["운영", "에이전트", "리크루팅", "행사", "회계", "홍보"] as const;
+export const TEMPLATE_CATEGORIES = ["양식", "인수인계", "운영", "에이전트", "리크루팅", "행사", "회계", "홍보"] as const;
 export const TEMPLATE_KINDS = ["doc", "sheet", "form", "slide", "folder", "link"] as const;
 
 /** 체크박스 셀: "TRUE"/"FALSE"(빈칸은 FALSE) → boolean */
