@@ -143,3 +143,6 @@
 
 /* SCR-A04 자료함 편집 (FN-A08, BL-32) */
 .resource-list li{flex-wrap:wrap;align-items:flex-start}.resource-item{flex:1;min-width:240px}.resource-edit{margin-top:8px}.resource-edit summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);user-select:none}.resource-edit summary:hover{color:var(--brand)}.resource-form{display:grid;gap:10px;margin-top:10px}.resource-form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.resource-form label{margin-bottom:0}.resource-form-actions{display:flex;justify-content:flex-end}.resource-add{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}.resource-add h3{margin:0 0 4px;font-size:15px}.resource-actions form{display:inline}.resource-actions .danger-link{color:#b94b53}@media(max-width:640px){.resource-form .row{grid-template-columns:1fr}.resource-actions{width:100%}}
+
+/* SCR-A06 정산 장부 (FN-A10, BL-33) */
+.ledger-notes ul{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:#555b65}.ledger-notes li+li{margin-top:6px}.ledger-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}.ledger-frame iframe{display:block;width:100%;height:min(82vh,1100px);border:0}@media(max-width:640px){.ledger-frame iframe{height:78vh}}

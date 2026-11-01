@@ -9,6 +9,7 @@ const TABS = [
   ["/admin/activities", "활동 검수", "◫"],
   ["/admin/settings", "사이트 설정", "⚙"],
   ["/admin/resources", "자료함", "▤"],
+  ["/admin/ledger", "정산 장부", "₩"],
   ["/admin/voice", "한마디", "💬"],
 ] as const;
 
