@@ -1,29 +1,43 @@
 // SCR-P01 홈 (FN-P01~P06). 첫 화면 · 소개 · 부서 카드 · FAQ 카드는 codex/planning-redesign 디자인 그대로.
-// 그 사이에 지표 · 활동왕 · 다가오는 일정 · 최근 활동(FN-P02~P05)을 넣고, 데이터는 시트 · HI-HIGH에서 읽는다.
+// 그 사이에 활동 갤러리(FN-P18, SCR-P03a) · 지표 · 활동왕 · 다가오는 일정 · 최근 활동(FN-P02~P05)을 넣고, 데이터는 시트 · HI-HIGH에서 읽는다.
 import Link from "next/link";
 import { ActivityCard } from "@/components/activity/activity-card";
+import { ActivityGallery, type GalleryCardData } from "@/components/activity/gallery";
 import { EmptyState, ErrorNotice } from "@/components/common";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
 import { COPY } from "@/lib/copy";
-import { formatMonth, toParagraphs } from "@/lib/format";
+import { formatMonth, formatShortDate, toParagraphs } from "@/lib/format";
 import { getUpcomingSchedule } from "@/lib/hihigh";
 import { getActivityStats, getPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
+import { getGalleryActivities } from "@/lib/repo/gallery";
 import { withCovers } from "@/lib/repo/images";
 import type { ScheduleItem } from "@/lib/schemas/schedule";
 
 export default async function Home() {
   const config = await getSiteConfig();
-  const [{ items: recent }, stats, scheduleResult] = await Promise.all([
+  const [{ items: recent }, stats, galleryItems, scheduleResult] = await Promise.all([
     getPublishedActivities({ page: 1 }),
     getActivityStats(),
+    getGalleryActivities(),
     getUpcomingSchedule(3).then(
       (items) => ({ ok: true as const, items }),
       () => ({ ok: false as const, items: [] as ScheduleItem[] }),
     ),
   ]);
   const recentWithCover = await withCovers(recent.slice(0, 6));
+  const gallery: GalleryCardData[] = galleryItems.map((a) => ({
+    id: a.id,
+    title: a.title,
+    dept: a.dept,
+    type: a.type,
+    date: a.date,
+    dateLabel: formatShortDate(a.date),
+    href: a.instagramUrl ?? `/activities/${a.id}`,
+    external: Boolean(a.instagramUrl),
+    photos: a.photos.map((p, i) => ({ id: p.id, alt: `${a.title} 카드뉴스 ${i + 1}` })),
+  }));
   const intro = toParagraphs(config.about_text)[0] ?? "";
   const showMvp = Boolean(config.mvp_month && config.mvp_name);
   const departments = [
@@ -119,6 +133,26 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {gallery.length > 0 && (
+        <section className="landing-gallery" aria-labelledby="gallery-title">
+          <div className="container">
+            <div className="section-head" data-reveal="text">
+              <div>
+                <p className="eyebrow">GALLERY</p>
+                <h2 id="gallery-title">활동 갤러리</h2>
+                <p className="gallery-sub">카드뉴스로 보는 하이하이 · 끌어서 넘기고, 올려 보면 펼쳐져요</p>
+              </div>
+              <Link className="text-link" href="/activities">
+                활동 전체 보기 <span aria-hidden>→</span>
+              </Link>
+            </div>
+          </div>
+          <div className="container">
+            <ActivityGallery items={gallery} />
+          </div>
+        </section>
+      )}
 
       <section className="landing-records" aria-label="우리의 기록">
         <div className="container">
