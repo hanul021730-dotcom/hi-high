@@ -30,32 +30,46 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
   const rail = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const sharedPicture = useRef<HTMLElement | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [position, setPosition] = useState(0);
   const [overflowing, setOverflowing] = useState(false);
   const item = selected === null ? null : items[selected];
 
-  const transition = useCallback((update: () => void) => {
+  const transition = useCallback((update: () => void, complete?: () => void) => {
     if (
       document.startViewTransition &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      document.startViewTransition(update);
-    } else update();
+      const animation = document.startViewTransition(update);
+      if (complete) void animation.finished.catch(() => {}).then(complete);
+    } else {
+      update();
+      complete?.();
+    }
   }, []);
 
   const open = (index: number, trigger: HTMLButtonElement) => {
     returnFocus.current = trigger;
+    const picture = trigger.querySelector<HTMLElement>("[data-shared-photo]");
+    sharedPicture.current = picture;
+    if (picture) picture.style.viewTransitionName = "activity-photo";
     transition(() => {
+      if (picture) picture.style.viewTransitionName = "none";
       flushSync(() => setSelected(index));
       dialog.current?.showModal();
     });
   };
   const close = useCallback(() => {
+    const picture = sharedPicture.current;
     transition(() => {
       dialog.current?.close();
       flushSync(() => setSelected(null));
+      if (picture) picture.style.viewTransitionName = "activity-photo";
       returnFocus.current?.focus({ preventScroll: true });
+    }, () => {
+      if (picture) picture.style.viewTransitionName = "none";
+      if (sharedPicture.current === picture) sharedPicture.current = null;
     });
   }, [transition]);
 
@@ -141,12 +155,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
           >
             <span
               className={styles.picture}
-              style={
-                {
-                  viewTransitionName:
-                    selected === index ? "none" : `activity-photo-${index}`,
-                } as CSSProperties
-              }
+              data-shared-photo
             >
               {activity.photos[0] ? (
                 // 공개 사진은 이미지 중계 API로, 시트 미연결 시안은 로컬 공개 사진 사본으로 표시한다.
@@ -271,7 +280,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
                     style={
                       index === 0
                         ? ({
-                            viewTransitionName: `activity-photo-${selected}`,
+                            viewTransitionName: "activity-photo",
                           } as CSSProperties)
                         : undefined
                     }
