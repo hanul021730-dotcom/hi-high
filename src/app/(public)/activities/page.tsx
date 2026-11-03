@@ -76,8 +76,7 @@ export default async function Activities({
         <div>
           <p className="eyebrow">THE HI-HIGH ARCHIVE</p>
           <h1>
-            함께 만든
-            <br />
+            함께 만든{" "}
             <span>순간들.</span>
             <sup>
               {String(preview ? items.length : result.total).padStart(2, "0")}
