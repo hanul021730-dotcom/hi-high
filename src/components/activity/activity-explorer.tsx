@@ -1,5 +1,6 @@
 "use client";
 // SCR-P03 · SCR-P04 활동 가로 갤러리와 같은 화면에서 펼치는 상세 시안 (FN-P09 · P10).
+// 넓은 화면에서는 페이지를 한 화면에 고정하고, 휠 · 트랙패드 입력을 갤러리의 가로 이동으로만 바꾼다.
 import Link from "next/link";
 import { flushSync } from "react-dom";
 import {
@@ -26,28 +27,49 @@ export type ExplorerItem = {
   photos: { src: string; alt: string }[];
 };
 
-export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
+/** 페이지를 고정하고 휠을 가로 이동으로 쓰는 조건. archive-layout.css의 미디어 쿼리와 같아야 한다. */
+export const STAGE_QUERY =
+  "(min-width: 900px) and (min-height: 600px) and (hover: hover) and (pointer: fine)";
+
+const TINT: Record<Dept, string> = {
+  홍보부: "promo",
+  문화부: "culture",
+  봉사부: "volunteer",
+  공통: "common",
+};
+
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function ActivityExplorer({
+  items,
+  clubInstagram,
+}: {
+  items: ExplorerItem[];
+  clubInstagram?: string;
+}) {
   const rail = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const sharedPicture = useRef<HTMLElement | null>(null);
+  const glide = useRef<(left: number) => void>(() => {});
   const [selected, setSelected] = useState<number | null>(null);
   const [position, setPosition] = useState(0);
   const [overflowing, setOverflowing] = useState(false);
   const item = selected === null ? null : items[selected];
 
-  const transition = useCallback((update: () => void, complete?: () => void) => {
-    if (
-      document.startViewTransition &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      const animation = document.startViewTransition(update);
-      if (complete) void animation.finished.catch(() => {}).then(complete);
-    } else {
-      update();
-      complete?.();
-    }
-  }, []);
+  const transition = useCallback(
+    (update: () => void, complete?: () => void) => {
+      if (document.startViewTransition && !reducedMotion()) {
+        const animation = document.startViewTransition(update);
+        if (complete) void animation.finished.catch(() => {}).then(complete);
+      } else {
+        update();
+        complete?.();
+      }
+    },
+    [],
+  );
 
   const open = (index: number, trigger: HTMLButtonElement) => {
     returnFocus.current = trigger;
@@ -62,15 +84,18 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
   };
   const close = useCallback(() => {
     const picture = sharedPicture.current;
-    transition(() => {
-      dialog.current?.close();
-      flushSync(() => setSelected(null));
-      if (picture) picture.style.viewTransitionName = "activity-photo";
-      returnFocus.current?.focus({ preventScroll: true });
-    }, () => {
-      if (picture) picture.style.viewTransitionName = "none";
-      if (sharedPicture.current === picture) sharedPicture.current = null;
-    });
+    transition(
+      () => {
+        dialog.current?.close();
+        flushSync(() => setSelected(null));
+        if (picture) picture.style.viewTransitionName = "activity-photo";
+        returnFocus.current?.focus({ preventScroll: true });
+      },
+      () => {
+        if (picture) picture.style.viewTransitionName = "none";
+        if (sharedPicture.current === picture) sharedPicture.current = null;
+      },
+    );
   }, [transition]);
 
   useEffect(() => {
@@ -85,36 +110,95 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
   useEffect(() => {
     const el = rail.current;
     if (!el) return;
-    const onWheel = (event: WheelEvent) => {
+    const stage = window.matchMedia(STAGE_QUERY);
+    let target = el.scrollLeft;
+    let frame = 0;
+
+    const max = () => Math.max(0, el.scrollWidth - el.clientWidth);
+    const clamp = (value: number) => Math.min(max(), Math.max(0, value));
+    // 목표 위치를 향해 매 프레임 조금씩 다가가며 관성처럼 부드럽게 멈춘다.
+    const step = () => {
+      target = clamp(target);
+      const diff = target - el.scrollLeft;
+      if (Math.abs(diff) < 1) {
+        el.scrollLeft = target;
+        frame = 0;
+        return;
+      }
+      const before = el.scrollLeft;
+      el.scrollLeft += diff * 0.14;
+      // 더 움직일 수 없으면(끝 · 소수점 반올림) 멈춘다. 계속 돌면 다른 이동을 되돌린다.
+      if (el.scrollLeft === before) {
+        target = before;
+        frame = 0;
+        return;
+      }
+      frame = requestAnimationFrame(step);
+    };
+    const to = (left: number) => {
+      target = clamp(left);
+      if (reducedMotion()) {
+        el.scrollLeft = target;
+        return;
+      }
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+    glide.current = to;
+
+    const unit = (event: WheelEvent) =>
+      event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? el.clientWidth : 1;
+
+    // 고정 화면: 화면 어디서든 휠 · 트랙패드 입력을 가로 이동으로 바꾼다. 페이지는 움직이지 않는다.
+    const onStageWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || dialog.current?.open) return;
+      if (event.target instanceof Node && dialog.current?.contains(event.target))
+        return;
+      const dominant =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+          ? event.deltaX
+          : event.deltaY;
+      event.preventDefault();
+      if (max() <= 1) return;
+      if (!frame) target = el.scrollLeft;
+      to(target + dominant * unit(event));
+    };
+    // 작은 화면 · 낮은 화면: 갤러리 위에서만 세로 휠을 가로로, 양 끝에서는 페이지 스크롤로 넘긴다.
+    const onRailWheel = (event: WheelEvent) => {
+      if (stage.matches) return;
       if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY))
         return;
-      const delta =
-        event.deltaY *
-        (event.deltaMode === 1
-          ? 18
-          : event.deltaMode === 2
-            ? el.clientWidth
-            : 1);
+      const delta = event.deltaY * unit(event);
       const canMove =
-        delta > 0
-          ? el.scrollLeft < el.scrollWidth - el.clientWidth - 1
-          : el.scrollLeft > 1;
+        delta > 0 ? el.scrollLeft < max() - 1 : el.scrollLeft > 1;
       if (!canMove) return;
       event.preventDefault();
       el.scrollLeft += delta;
     };
     const onScroll = () => {
-      const max = el.scrollWidth - el.clientWidth;
-      setOverflowing(max > 1);
-      setPosition(max > 0 ? el.scrollLeft / max : 0);
+      // 터치 · 스크롤바 등 직접 이동한 경우에는 목표 위치를 현재 위치로 맞춘다.
+      if (!frame) target = el.scrollLeft;
+      const m = max();
+      setOverflowing(m > 1);
+      setPosition(m > 0 ? el.scrollLeft / m : 0);
     };
+    const bind = () => {
+      window.removeEventListener("wheel", onStageWheel);
+      if (stage.matches)
+        window.addEventListener("wheel", onStageWheel, { passive: false });
+    };
+
     const resize = new ResizeObserver(onScroll);
     resize.observe(el);
-    el.addEventListener("wheel", onWheel, { passive: false });
+    bind();
+    stage.addEventListener("change", bind);
+    el.addEventListener("wheel", onRailWheel, { passive: false });
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      cancelAnimationFrame(frame);
       resize.disconnect();
-      el.removeEventListener("wheel", onWheel);
+      stage.removeEventListener("change", bind);
+      window.removeEventListener("wheel", onStageWheel);
+      el.removeEventListener("wheel", onRailWheel);
       el.removeEventListener("scroll", onScroll);
     };
   }, [items]);
@@ -122,13 +206,14 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
   const move = (direction: number) => {
     const el = rail.current;
     if (!el) return;
-    el.scrollBy({
-      left: direction * el.clientWidth * 0.65,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
+    const card = el.querySelector<HTMLElement>("[data-card]");
+    const distance = card ? card.offsetWidth + 28 : el.clientWidth * 0.5;
+    glide.current(el.scrollLeft + direction * distance);
   };
+
+  const current =
+    items.length < 2 ? 1 : Math.round(position * (items.length - 1)) + 1;
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
     <div className={styles.explorer}>
@@ -145,55 +230,70 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
           }
         }}
       >
-        {items.map((activity, index) => (
-          <button
-            key={activity.id}
-            className={styles.card}
-            onClick={(event) => open(index, event.currentTarget)}
-            aria-haspopup="dialog"
-            aria-label={`${activity.title} 자세히 보기`}
-          >
-            <span
-              className={styles.picture}
-              data-shared-photo
+        {items.map((activity, index) => {
+          const excerpt = toParagraphs(activity.body)[0];
+          return (
+            <div
+              key={activity.id}
+              className={styles.card}
+              data-card
+              data-tint={TINT[activity.dept]}
             >
-              {activity.photos[0] ? (
-                // 공개 사진은 이미지 중계 API로, 시트 미연결 시안은 로컬 공개 사진 사본으로 표시한다.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={activity.photos[0].src}
-                  alt={activity.photos[0].alt}
-                  loading={index < 3 ? "eager" : "lazy"}
-                  draggable={false}
-                />
-              ) : (
-                <span className={styles.placeholder}>
-                  {activity.dept}
-                  <span>HI-HIGH ARCHIVE</span>
+              <button
+                type="button"
+                className={styles.hit}
+                onClick={(event) => open(index, event.currentTarget)}
+                aria-haspopup="dialog"
+                aria-label={`${activity.title} 자세히 보기`}
+              >
+                <span className={styles.picture} data-shared-photo>
+                  {activity.photos[0] ? (
+                    // 공개 사진은 이미지 중계 API로, 시트 미연결 시안은 로컬 공개 사진 사본으로 표시한다.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={activity.photos[0].src}
+                      alt={activity.photos[0].alt}
+                      loading={index < 4 ? "eager" : "lazy"}
+                      draggable={false}
+                    />
+                  ) : (
+                    <span className={styles.placeholder}>{activity.dept}</span>
+                  )}
                 </span>
+                <span className={styles.caption}>
+                  <span className={styles.meta}>
+                    <span>{activity.dept}</span>
+                    <time dateTime={activity.date}>
+                      {formatKoreanDate(activity.date)}
+                    </time>
+                  </span>
+                  <strong>{activity.title}</strong>
+                  {excerpt && <span className={styles.excerpt}>{excerpt}</span>}
+                </span>
+              </button>
+              {activity.instagramUrl && (
+                <a
+                  className={styles.cardInstagram}
+                  href={activity.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${activity.title} 인스타그램 게시물 열기`}
+                >
+                  Instagram <span aria-hidden="true">↗</span>
+                </a>
               )}
-              <span className={styles.openHint} aria-hidden="true">
-                자세히 보기 +
-              </span>
-            </span>
-            <span className={styles.caption}>
-              <span className={styles.category}>
-                {activity.dept} / {activity.type}
-              </span>
-              <strong>{activity.title}</strong>
-              <time dateTime={activity.date}>
-                {formatKoreanDate(activity.date)}
-              </time>
-            </span>
-          </button>
-        ))}
+            </div>
+          );
+        })}
       </div>
-      <div className={styles.controls}>
-        <span className={styles.hint}>스크롤하며 우리의 순간을 만나보세요</span>
+      <div className={styles.controls} data-overflowing={overflowing || undefined}>
+        <span className={styles.counter} aria-hidden="true">
+          <b>{pad(current)}</b> / {pad(items.length)}
+        </span>
         <span className={styles.progress} aria-hidden="true">
           <span
             style={{
-              transform: `scaleX(${items.length < 2 ? 1 : 0.12 + position * 0.88})`,
+              transform: `scaleX(${items.length < 2 ? 1 : 0.08 + position * 0.92})`,
             }}
           />
         </span>
@@ -202,7 +302,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
             type="button"
             aria-label="이전 활동 보기"
             onClick={() => move(-1)}
-            disabled={!overflowing || position <= 0}
+            disabled={!overflowing || position <= 0.001}
           >
             ←
           </button>
@@ -240,7 +340,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
             </button>
             <article className={styles.story}>
               <p className={styles.category}>
-                {item.dept} / {item.type}
+                {item.dept} · {item.type}
               </p>
               <h2 id="activity-detail-title">{item.title}</h2>
               <p className={styles.date}>
@@ -257,19 +357,36 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
                 ))}
               </div>
               <div className={styles.storyFoot}>
-                {item.instagramUrl && (
+                {item.instagramUrl ? (
                   <a
+                    className={styles.instagramButton}
                     href={item.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    인스타그램에서 보기 →
+                    인스타그램 게시물 보기 <span aria-hidden="true">↗</span>
                   </a>
+                ) : (
+                  clubInstagram && (
+                    <a
+                      className={styles.instagramButton}
+                      href={clubInstagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      하이하이 인스타그램 <span aria-hidden="true">↗</span>
+                    </a>
+                  )
                 )}
                 {!item.id.startsWith("preview-") && (
-                  <Link href={`/activities/${item.id}`}>활동 상세 주소 →</Link>
+                  <Link className={styles.textLink} href={`/activities/${item.id}`}>
+                    활동 상세 주소
+                  </Link>
                 )}
-                <small>© HI-HIGH{item.author ? ` · ${item.author}` : ""}</small>
+                <small>
+                  © HI-HIGH
+                  {item.author && item.author !== "HI-HIGH" ? ` · ${item.author}` : ""}
+                </small>
               </div>
             </article>
             <div className={styles.photos}>
@@ -291,10 +408,11 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
                       alt={photo.alt}
                       loading={index ? "lazy" : "eager"}
                     />
-                    <figcaption>
-                      {String(index + 1).padStart(2, "0")} /{" "}
-                      {String(item.photos.length).padStart(2, "0")}
-                    </figcaption>
+                    {item.photos.length > 1 && (
+                      <figcaption>
+                        {pad(index + 1)} / {pad(item.photos.length)}
+                      </figcaption>
+                    )}
                   </figure>
                 ))
               ) : (

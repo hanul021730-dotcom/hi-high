@@ -1,4 +1,4 @@
-// SCR-P03 활동 가로 아카이브 시안 (FN-P09 · P10): 휠 탐색 + 같은 화면에서 열리는 상세.
+// SCR-P03 활동 가로 아카이브 시안 (FN-P09 · P10): 한 화면 고정 갤러리 + 같은 화면에서 열리는 상세.
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -14,9 +14,11 @@ import {
   getPublishedActivity,
 } from "@/lib/repo/activities";
 import { getActivityPhotos } from "@/lib/repo/images";
+import { getSiteConfig } from "@/lib/repo/config";
 import { DEPTS, type Dept } from "@/lib/schemas/common";
 import styles from "./archive.module.css";
 import "./archive-transitions.css";
+import "./archive-layout.css";
 
 export const metadata: Metadata = { title: "활동 아카이브" };
 type Search = { dept?: string; year?: string; page?: string };
@@ -33,7 +35,10 @@ export default async function Activities({
   const year = /^\d{4}$/.test(sp.year ?? "") ? Number(sp.year) : undefined;
   const page = /^\d+$/.test(sp.page ?? "") ? Number(sp.page) : 1;
   const preview = !isSheetsConfigured();
-  const result = await getPublishedActivities({ dept, year, page });
+  const [result, config] = await Promise.all([
+    getPublishedActivities({ dept, year, page }),
+    getSiteConfig(),
+  ]);
   const items: ExplorerItem[] = preview
     ? activityPreview.filter(
         (a) =>
@@ -70,83 +75,85 @@ export default async function Activities({
     return `/activities${q.size ? `?${q}` : ""}`;
   };
 
+  const count = String(preview ? items.length : result.total).padStart(2, "0");
+  const deptLinks: { label: string; value?: Dept }[] = [
+    { label: "전체" },
+    ...DEPTS.filter((d) => d !== "공통").map((d) => ({ label: d, value: d })),
+  ];
+
   return (
-    <main className={styles.archive}>
+    <main className={`${styles.archive} activity-stage`}>
       <header className={styles.header}>
-        <div>
-          <p className="eyebrow">THE HI-HIGH ARCHIVE</p>
+        <div className={styles.titleBlock}>
+          <p className={styles.eyebrow}>HI-HIGH ARCHIVE</p>
           <h1>
-            함께 만든{" "}
-            <span>순간들.</span>
-            <sup>
-              {String(preview ? items.length : result.total).padStart(2, "0")}
-            </sup>
+            함께 만든 순간들<sup>{count}</sup>
           </h1>
-        </div>
-        <div className={styles.intro}>
-          <p>
-            좋은 사람들과, 좋은 일을.
-            <br />
-            우리가 함께 채워온 이야기를 펼쳐보세요.
+          <p className={styles.intro}>
+            좋은 사람들과, 좋은 일을. 사진을 누르면 이야기가 열려요.
           </p>
-          <span>사진을 누르면 이야기가 열려요</span>
         </div>
-      </header>
-      <section aria-label="활동 아카이브">
-        <div className={styles.filterBar}>
-          <div className="filter-row" aria-label="부서 필터">
-            <Link
-              href={href({ dept: undefined, page: "1" })}
-              className={`chip ${!dept ? "active" : ""}`}
-            >
-              전체
-            </Link>
-            {DEPTS.filter((d) => d !== "공통").map((d) => (
-              <Link
-                key={d}
-                href={href({ dept: d, page: "1" })}
-                className={`chip ${dept === d ? "active" : ""}`}
-              >
-                {d}
-              </Link>
-            ))}
-          </div>
-          {result.years.length > 1 && (
-            <div className="filter-row" aria-label="연도 필터">
-              <Link
-                href={href({ year: undefined, page: "1" })}
-                className={`chip ${!year ? "active" : ""}`}
-              >
-                모든 해
-              </Link>
-              {result.years.map((y) => (
+        <nav className={styles.side} aria-label="활동 분류">
+          <ul aria-label="부서 필터">
+            {deptLinks.map(({ label, value }) => (
+              <li key={label}>
                 <Link
-                  key={y}
-                  href={href({ year: String(y), page: "1" })}
-                  className={`chip ${year === y ? "active" : ""}`}
+                  href={href({ dept: value, page: "1" })}
+                  aria-current={dept === value ? "page" : undefined}
                 >
-                  {y}
+                  {label}
                 </Link>
+              </li>
+            ))}
+          </ul>
+          {result.years.length > 1 && (
+            <ul aria-label="연도 필터" className={styles.years}>
+              <li>
+                <Link
+                  href={href({ year: undefined, page: "1" })}
+                  aria-current={!year ? "page" : undefined}
+                >
+                  모든 해
+                </Link>
+              </li>
+              {result.years.map((y) => (
+                <li key={y}>
+                  <Link
+                    href={href({ year: String(y), page: "1" })}
+                    aria-current={year === y ? "page" : undefined}
+                  >
+                    {y}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
-          <span className={styles.index}>
-            OUR MOMENTS /{" "}
-            {String(preview ? items.length : result.total).padStart(2, "0")}
-          </span>
-        </div>
+          {config.instagram_url && (
+            <a
+              className={styles.instagram}
+              href={config.instagram_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Instagram <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </nav>
+      </header>
+      <section className={styles.gallery} aria-label="활동 아카이브">
         {preview && (
           <p className={styles.preview}>
-            디자인 시범 화면 · 기존 공개 활동 사진으로 구성했어요.
+            디자인 시범 화면 · 기존 공개 활동 사진과 임시 글로 구성했어요.
           </p>
         )}
         {items.length ? (
           <ActivityExplorer
             key={`${dept ?? "all"}-${year ?? "all"}-${result.page}`}
             items={items}
+            clubInstagram={config.instagram_url || undefined}
           />
         ) : (
-          <div className="container section">
+          <div className={styles.empty}>
             <EmptyState
               title={
                 dept || year
@@ -158,7 +165,7 @@ export default async function Activities({
           </div>
         )}
         {!preview && result.pageCount > 1 && (
-          <nav className="pager" aria-label="페이지">
+          <nav className={`pager ${styles.pager}`} aria-label="페이지">
             {result.page > 1 && (
               <Link href={href({ page: String(result.page - 1) })}>← 이전</Link>
             )}
