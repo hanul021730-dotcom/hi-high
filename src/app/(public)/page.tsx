@@ -7,7 +7,7 @@ import { EmptyState, ErrorNotice } from "@/components/common";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
 import { TeamBook, type Team } from "@/components/landing/team-book";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
-import { COPY } from "@/lib/copy";
+import { COPY, DEPT_STORY } from "@/lib/copy";
 import { formatMonth, toParagraphs } from "@/lib/format";
 import { getUpcomingSchedule } from "@/lib/hihigh";
 import { getActivityStats, getPublishedActivities } from "@/lib/repo/activities";
@@ -43,7 +43,7 @@ export default async function Home() {
       description: config.dept_volunteer_desc,
       count: volunteer.total,
       photos: photosOf(volunteerCovers),
-      photoCaption: "봉사부의 최근 활동",
+      story: DEPT_STORY.봉사부,
       link: { href: "/activities?dept=봉사부", label: "봉사부 활동 보기" },
     },
     {
@@ -52,7 +52,7 @@ export default async function Home() {
       description: config.dept_culture_desc,
       count: culture.total,
       photos: photosOf(cultureCovers),
-      photoCaption: "문화부의 최근 활동",
+      story: DEPT_STORY.문화부,
       link: { href: "/activities?dept=문화부", label: "문화부 활동 보기" },
     },
     {
@@ -62,7 +62,7 @@ export default async function Home() {
       count: null,
       // 활동 카드 표지는 홍보부가 만든 카드뉴스다
       photos: photosOf(recentWithCover.slice(0, 3)),
-      photoCaption: "홍보부가 만든 카드뉴스",
+      story: DEPT_STORY.홍보부,
       link: config.instagram_url ? { href: config.instagram_url, label: "인스타그램에서 보기", external: true } : null,
     },
   ];

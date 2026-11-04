@@ -1,8 +1,9 @@
 "use client";
-// SCR-P01 부서 소개 (FN-P01): 책상 위에 놓인 사진집. 표지를 열면 부서마다 한 펼침면(왼쪽 활동 사진 도판 · 오른쪽 챕터 제목 · 소개 · 기록 목록).
+// SCR-P01 부서 소개 (FN-P01): 책상 위에 놓인 동아리 잡지(진). 표지를 열면 부서마다 한 펼침면
+// (왼쪽 찢은 색종이 위에 테이프로 붙인 활동 사진 · 오른쪽 부서 이름 · 하는 일 · 했던 활동 · 혜택 티켓).
 // 넘기기: 책장을 잡고 끌기 · 페이지 클릭 · 이전/다음 · 키보드 좌우. 책 두께 · 넘길 때 그늘과 드리운 그림자 · 마우스 따라 기우는 카메라.
 // 넓은 화면은 CSS 3D(패키지 없음), 좁은 화면은 부서 카드를 옆으로 넘긴다.
-// 참고한 형식: Hello Monday "How to Talk to White Kids about Racism"(WebGL 책).
+// 참고한 형식: Hello Monday "How to Talk to White Kids about Racism"(WebGL 책), 하이하이 일일호프 포스터(콜라주 진).
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -14,7 +15,7 @@ export type Team = {
   description: string;
   count: number | null;
   photos: { id: string; title: string }[];
-  photoCaption: string;
+  story: { english: string; role: string; highlights: readonly string[]; perk: string };
   link: { href: string; label: string; external?: boolean } | null;
 };
 
@@ -43,80 +44,71 @@ function ActionLink({ link, className }: { link: NonNullable<Team["link"]>; clas
   );
 }
 
-function Photo({ id, alt }: { id: string; alt: string }) {
-  // 공개 활동 대표 사진(이미지 중계 API). 카드뉴스 글자가 잘리지 않게 원본 비율. 3D로 숨겨진 면은 지연 로딩이 안 깨어나서 바로 불러온다.
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/api/img/${id}?w=600`} alt={alt} draggable={false} />;
+/** 테이프로 붙인 사진 한 장. 원본 비율 그대로(카드뉴스 글자가 잘리지 않게). */
+function Print({ id, alt, className }: { id: string; alt: string; className?: string }) {
+  return (
+    <figure className={cx(styles.print, className)}>
+      <span className={styles.tape} aria-hidden="true" />
+      {/* 공개 활동 대표 사진(이미지 중계 API). 3D로 숨겨진 면은 지연 로딩이 안 깨어나서 바로 불러온다. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/api/img/${id}?w=600`} alt={alt} draggable={false} />
+    </figure>
+  );
+}
+
+function Meta({ left, right }: { left: ReactNode; right: ReactNode }) {
+  return (
+    <p className={styles.meta}>
+      <span>{left}</span>
+      <span>{right}</span>
+    </p>
+  );
 }
 
 function Folio({ n }: { n?: number }) {
-  return n === undefined ? null : <span className={styles.folio}>{two(n)}</span>;
+  return n === undefined ? null : <span className={styles.folio}>P. {two(n)}</span>;
 }
 
-/* ── 왼쪽: 사진 도판 ───────────────────── */
+/* ── 왼쪽: 콜라주 ───────────────────── */
 function PhotoPage({ team, chapter, folio }: { team: Team; chapter: number; folio?: number }) {
   const photos = team.photos.slice(0, 3);
   return (
-    <div className={styles.page} data-tint={team.tint} data-empty={photos.length ? undefined : ""}>
-      <p className={styles.running}>
-        <span>HI-HIGH</span>
-        <span>{team.name}</span>
-      </p>
-      {photos.length ? (
-        <div className={styles.plates} data-count={photos.length}>
-          {photos.map((photo, i) => (
-            <figure key={photo.id} className={styles.plate}>
-              <div className={styles.frame}>
-                <Photo id={photo.id} alt={photo.title} />
-              </div>
-              <figcaption>{two(i + 1)}</figcaption>
-            </figure>
-          ))}
-        </div>
-      ) : (
-        <div className={styles.emptyPlate}>
-          <span className={styles.bigNum}>{two(chapter)}</span>
-          <p>{team.name}의 사진을 모으고 있어요.</p>
-        </div>
-      )}
-      <p className={styles.note}>{team.photoCaption}</p>
+    <div className={cx(styles.page, styles.collagePage)} data-tint={team.tint} data-empty={photos.length ? undefined : ""}>
+      <Meta left={`Dept. ${two(chapter)}`} right={team.story.english} />
+      <div className={styles.collage} data-count={photos.length}>
+        <span className={styles.torn} aria-hidden="true" />
+        {photos.length ? (
+          photos.map((photo) => <Print key={photo.id} id={photo.id} alt={photo.title} />)
+        ) : (
+          <p className={styles.tornWord} aria-hidden="true">
+            {team.name}
+          </p>
+        )}
+      </div>
       <Folio n={folio} />
     </div>
   );
 }
 
-/* ── 오른쪽: 챕터 ───────────────────── */
+/* ── 오른쪽: 기사 ───────────────────── */
 function TextPage({ team, chapter, folio }: { team: Team; chapter: number; folio?: number }) {
-  const titles = team.photos.slice(0, 3).map((p) => p.title);
   return (
     <div className={styles.page} data-tint={team.tint}>
-      <p className={styles.running}>
-        <span>부서 이야기</span>
-        <span>HI-HIGH</span>
-      </p>
-      <p className={styles.chapter}>Chapter {two(chapter)}</p>
-      <h3 className={styles.title}>{team.name}</h3>
-      <p className={styles.lede}>{team.description}</p>
-      <div className={styles.facts}>
-        {team.count !== null && team.count > 0 && (
-          <p className={styles.stat}>
-            <strong>{team.count}</strong>
-            <span>번의 활동을 기록했어요</span>
-          </p>
-        )}
-        {titles.length > 0 && (
-          <div className={styles.toc}>
-            <p className={styles.tocLabel}>{team.photoCaption}</p>
-            <ol>
-              {titles.map((title, i) => (
-                <li key={title + i}>
-                  <span>{two(i + 1)}</span>
-                  {title}
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
+      <Meta left="HI-HIGH 부서 소개" right={team.count ? `활동 기록 ${team.count}건` : `No. ${two(chapter)}`} />
+      <h3 className={styles.display}>{team.name}</h3>
+      <p className={styles.english}>{team.story.english}</p>
+      <p className={styles.deck}>{team.description}</p>
+      <p className={styles.body}>{team.story.role}</p>
+      <ul className={styles.labels} aria-label={`${team.name}이 했던 활동`}>
+        {team.story.highlights.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      <div className={styles.ticket}>
+        <span className={styles.ticketSide} aria-hidden="true">
+          Perk
+        </span>
+        <p>{team.story.perk}</p>
       </div>
       {team.link && <ActionLink link={team.link} className={styles.action} />}
       <Folio n={folio} />
@@ -145,18 +137,19 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
     kind: "cover",
     front: (
       <div className={cx(styles.page, styles.cover)}>
-        <p className={styles.coverKicker}>HI-HIGH · 부서 소개</p>
-        {coverPhoto ? (
-          <figure className={styles.coverPhoto}>
-            <Photo id={coverPhoto.id} alt={coverPhoto.title} />
-          </figure>
-        ) : (
-          <Image loading="eager" className={styles.coverLogo} src="/images/hihigh-original-hand.png" alt="" width={160} height={150} />
-        )}
-        <div className={styles.coverFoot}>
-          <p className={styles.coverTitle}>우리 부서 이야기</p>
-          <p className={styles.coverSub}>{teams.map((t) => t.name).join(" · ")}</p>
+        <p className={styles.masthead}>HI-HIGH</p>
+        <p className={styles.tagline}>Intercollegiate Volunteer and Bucket List Club</p>
+        <Meta left="Vol. 01" right="Dept. Guide" />
+        <div className={cx(styles.collage, styles.coverCollage)} data-count={coverPhoto ? 1 : 0}>
+          <span className={styles.torn} aria-hidden="true" />
+          {coverPhoto ? (
+            <Print id={coverPhoto.id} alt={coverPhoto.title} />
+          ) : (
+            <Image loading="eager" className={styles.coverLogo} src="/images/hihigh-original-hand.png" alt="" width={160} height={150} />
+          )}
         </div>
+        <p className={styles.coverTitle}>우리 부서 이야기</p>
+        <p className={styles.coverSub}>{teams.map((t) => t.name).join(" · ")}</p>
       </div>
     ),
     back: <PhotoPage team={teams[0]!} chapter={1} folio={folio++} />,
@@ -171,13 +164,9 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
         <PhotoPage team={next} chapter={i + 2} folio={folio++} />
       ) : (
         <div className={cx(styles.page, styles.closing)}>
-          <p className={styles.running}>
-            <span>HI-HIGH</span>
-            <span>Epilogue</span>
-          </p>
-          <p className={styles.chapter}>Epilogue</p>
-          <p className={styles.title}>함께할래요?</p>
-          <p className={styles.lede}>{about}</p>
+          <Meta left="Epilogue" right="HI-HIGH" />
+          <p className={styles.display}>함께할래요?</p>
+          <p className={styles.body}>{about}</p>
           <Image loading="eager" className={styles.closingArt} src="/images/high-five-hands.png" alt="" width={360} height={203} />
           <Folio n={folio++} />
         </div>
@@ -189,26 +178,29 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
     kind: "last",
     front: (
       <div className={cx(styles.page, styles.closing)}>
-        <p className={styles.running}>
-          <span>부서 이야기</span>
-          <span>Next</span>
-        </p>
-        <p className={styles.chapter}>Next chapter</p>
-        <p className={styles.title}>
-          다음 페이지는
-          <br />
-          당신과 함께
-        </p>
-        <p className={styles.lede}>활동 신청은 HI-HIGH 신청 사이트에서 받아요. 처음이어도 괜찮아요.</p>
-        <ActionLink link={{ href: applyUrl, label: "활동 신청하기", external: true }} className={styles.action} />
-        <p className={styles.note}>기다리고 있을게요</p>
+        <Meta left="Next" right="Join us" />
+        <div className={cx(styles.ticket, styles.bigTicket)}>
+          <span className={styles.ticketSide} aria-hidden="true">
+            Admit one
+          </span>
+          <div>
+            <p className={styles.ticketTitle}>
+              다음 페이지는
+              <br />
+              당신과 함께
+            </p>
+            <p>활동 신청은 HI-HIGH 신청 사이트에서 받아요. 처음이어도 괜찮아요.</p>
+            <ActionLink link={{ href: applyUrl, label: "활동 신청하기", external: true }} className={styles.action} />
+          </div>
+        </div>
         <Folio n={folio++} />
       </div>
     ),
     back: (
       <div className={cx(styles.page, styles.cover, styles.backCover)}>
         <Image loading="eager" className={styles.backLogo} src="/images/hihigh-original-hand.png" alt="" width={70} height={66} />
-        <p className={styles.coverKicker}>HI-HIGH</p>
+        <p className={styles.masthead}>HI-HIGH</p>
+        <p className={styles.tagline}>다음 활동에서 만나요</p>
       </div>
     ),
   });
