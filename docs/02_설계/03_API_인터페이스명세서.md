@@ -34,6 +34,7 @@
 | `getUpcomingSchedule()` | `ScheduleItem[]` | 600초 · `schedule` | 실패 시 `throw` → 영역에서 처리 |
 | `getPublishedLedgerMonths()` / `getLedger(month)` | `string[]` / `LedgerEntry \| null` | 600초 · `ledger` | |
 | `getTemplates()` | `TemplateItem[]` | 없음 | 운영진 전용 |
+| `getFaq()` | `FaqItem[]` | 600초 · `faq` | `published=TRUE`, `order` 오름차순. `Faq` 탭이 없으면 기존 6문항 |
 | `listActivitiesForAdmin({ tab, dept? })` | `{ items: AdminActivity[]; counts: { pending; published; deleted } }` | 없음 | 운영진 전용 |
 | `getPublicVoices({ page?, kind? })` | `{ items: Voice[]; total: number }` | 600초 · `voices` | `scope=public` · `hidden=FALSE`, 최신순 50건 |
 | `listVoicesForAdmin({ scope, month })` | `{ items: AdminVoice[]; counts: { staff; public }; months: string[] }` | 없음 | 운영진 전용, 숨김 포함 |
@@ -106,7 +107,7 @@ type ActionResult<T = undefined> =
 `requireAdmin()` → `id` 형식 `V-YYYYMMDD-xxxx` → 행 재조회(`NOT_FOUND`) → `hidden` 또는 `note` 셀만 갱신 → `invalidate('voices')`.
 
 ### 2.7 `revalidateAllAction()` — FN-A07
-`requireAdmin()` → `config` · `staff` · `history` · `activities` · `drive` · `ledger` · `schedule` · `voices` 태그 전부 갱신.
+`requireAdmin()` → `config` · `staff` · `history` · `activities` · `drive` · `ledger` · `schedule` · `voices` · `faq` 태그 전부 갱신.
 
 ## 3. Route Handler
 
@@ -219,3 +220,4 @@ type ScheduleItem = {
 | v2.1 | 2026-11-01 | `/apply` 리다이렉트(3.2), 모집 키 6개 허용, 환경변수 없을 때 예시 데이터 동작으로 변경 | 유승연 |
 | v2.2 | 2026-11-01 | 한마디: `submitVoiceAction`(인증 없음) · `setVoiceHiddenAction` · `saveVoiceNoteAction`, repo 3개, `voices` 태그, `voice_on` | 유승연 |
 | v2.4 | 2026-11-01 | 2.5a `subscribeRecruitAlertAction`(모집 소식 알림 신청) 추가 | 유승연 |
+| v2.5 | 2026-11-04 | `getFaq()` · `faq` 태그(FN-P19) | 유승연 |

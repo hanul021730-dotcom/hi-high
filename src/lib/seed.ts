@@ -1,6 +1,7 @@
 // 시트가 연결되지 않았을 때(CI · 첫 배포 · 환경변수 없는 로컬) 보여주는 예시 데이터.
 // 실제 운영 값은 전부 스프레드시트 club-data에 있다(DSGN-02). 여기 값을 운영 데이터로 쓰지 않는다.
 import type { AdminActivity } from "./schemas/activity";
+import type { FaqItem } from "./schemas/faq";
 import type { SiteConfig } from "./schemas/config";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
 import type { ScheduleItem } from "./schemas/schedule";
@@ -137,6 +138,29 @@ export const seedTemplates: TemplateItem[] = [
   { id: "T-003", category: "에이전트", title: "월말 MVP 양식", description: "Claude에게 붙여넣는 프롬프트", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 3 },
   { id: "T-004", category: "양식", title: "활동 제출 폼", description: "부서장이 활동 후기 · 사진을 올리는 구글폼", kind: "form", url: "https://forms.gle/", copyUrl: null, ownerDept: "", order: 4 },
   { id: "T-005", category: "인수인계", title: "운영진 인수인계 문서", description: "기수별 할 일 · 계정 · 연락처 정리", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "", order: 5 },
+];
+
+/** 예시 데이터 모드의 FAQ(지원자 관점 9문항, 답은 자리만 — 지원서 확인 후 시트 Faq 탭에서 채운다). */
+export const seedFaq: FaqItem[] = [
+  { id: "F-001", question: "누가 지원할 수 있나요?", answer: "[지원서 확인 후 채움]", order: 1 },
+  { id: "F-002", question: "활동은 얼마나 자주 하나요? 요일이 정해져 있나요?", answer: "[지원서 확인 후 채움]", order: 2 },
+  { id: "F-003", question: "회비가 있나요? 얼마인가요?", answer: "[지원서 확인 후 채움]\n\n회비 사용 내역은 /finance 에서 볼 수 있어요.", order: 3 },
+  { id: "F-004", question: "부서는 어떻게 정해지나요? (봉사부 · 문화부 · 홍보부)", answer: "[지원서 확인 후 채움]", order: 4 },
+  { id: "F-005", question: "면접은 어떻게 진행되나요?", answer: "[지원서 확인 후 채움]", order: 5 },
+  { id: "F-006", question: "합격 발표는 언제, 어디서 하나요?", answer: "[지원서 확인 후 채움]", order: 6 },
+  { id: "F-007", question: "활동 신청은 어떻게 하나요?", answer: "사이트 위쪽의 ‘활동 신청’ 버튼을 누르면 활동 신청 사이트로 이동해요. /apply 로 들어가도 같아요.", order: 7 },
+  { id: "F-008", question: "활동 사진이 사이트에 올라가나요?", answer: "게시 동의를 받은 사진만 올려요. 내리고 싶으면 /privacy 에 적힌 대로 요청해 주세요.", order: 8 },
+  { id: "F-009", question: "중간에 그만둘 수 있나요?", answer: "[지원서 확인 후 채움]", order: 9 },
+];
+
+/** 시트에 Faq 탭이 아직 없을 때 보여 주는 기존 6문항(탭을 만들기 전에 배포돼도 /faq가 비지 않게). */
+export const legacyFaq: FaqItem[] = [
+  { id: "L-001", question: "하이하이는 어떤 동아리인가요?", answer: "함께 봉사하고, 각자의 재능으로 좋은 변화를 만들어 가는 동아리예요. 자세한 소개는 /about 과 /executives 에서 볼 수 있어요.", order: 1 },
+  { id: "L-002", question: "예정된 활동은 어디에서 확인하나요?", answer: "/schedule 에서 이달의 활동을, /activities 에서 지난 활동의 사진과 후기를 볼 수 있어요.", order: 2 },
+  { id: "L-003", question: "활동은 어떻게 신청하나요?", answer: "사이트의 ‘활동 신청’ 버튼을 누르면 신청 사이트로 이동해요. 모집 조건과 정원은 그곳에서 확인할 수 있어요. /apply 로 들어가도 같아요.", order: 3 },
+  { id: "L-004", question: "처음 참여할 때 준비할 것이 있나요?", answer: "활동마다 준비물과 장소가 달라요. 참여하려는 활동의 안내를 먼저 확인해 주세요. 세부 내용은 운영진이 확정하는 대로 신청 사이트에 올라와요.", order: 4 },
+  { id: "L-005", question: "회비는 어떻게 쓰이나요?", answer: "월별 수입 · 지출 · 잔액은 /finance 에서 볼 수 있어요. 아직 공개 전이면 문의 이메일로 물어봐 주세요.", order: 5 },
+  { id: "L-006", question: "사진이나 글을 내려 달라고 할 수 있나요?", answer: "네. /privacy 에 적힌 대로 요청하면 24시간 안에 비공개로 바꿔요.", order: 6 },
 ];
 
 export const seedSchedule: ScheduleItem[] = [
