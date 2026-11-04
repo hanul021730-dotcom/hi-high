@@ -1,0 +1,210 @@
+/* SCR-P01 부서 소개: 큰 이름 목록 + 펼침. 한 화면에서 가장 큰 글자가 이 이름들이다. */
+.index {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.row {
+  --accent: var(--brand);
+  border-bottom: 1px solid var(--line);
+}
+.row[data-tint="volunteer"] {
+  --accent: var(--dept-volunteer);
+}
+.row[data-tint="culture"] {
+  --accent: var(--dept-culture);
+}
+.row[data-tint="promo"] {
+  --accent: var(--dept-promo);
+}
+
+.head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  align-items: center;
+  gap: 32px;
+  padding: 22px 0 18px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.head:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  font-size: clamp(48px, 8.4vw, 116px);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  color: color-mix(in srgb, var(--ink) 26%, transparent);
+  transition: color 0.5s var(--ease);
+}
+/* 부서 색 점: 펼쳐진 줄에서만 커진다 */
+.name::before {
+  content: "";
+  width: 0.16em;
+  height: 0.16em;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0.4);
+  opacity: 0.5;
+  transition:
+    transform 0.5s var(--ease),
+    opacity 0.5s;
+}
+.summary {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.row[data-open] .name {
+  color: var(--ink);
+}
+.row[data-open] .name::before {
+  transform: none;
+  opacity: 1;
+}
+
+/* 펼침: 높이를 0fr → 1fr로(내용 높이를 몰라도 부드럽게) */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease);
+}
+.row[data-open] .reveal {
+  grid-template-rows: 1fr;
+}
+.revealInner {
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 32px;
+}
+.row[data-open] .revealInner {
+  padding-bottom: 28px;
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.count {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.count strong {
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-right: 3px;
+}
+.link {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--deep);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+  transition: filter 0.2s;
+}
+.link:hover {
+  filter: brightness(1.12);
+}
+.link:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.strip {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.photos {
+  display: flex;
+  gap: 10px;
+}
+.photos img {
+  width: clamp(92px, 10vw, 138px);
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--paper));
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.6s var(--ease);
+}
+.row[data-open] .photos img {
+  opacity: 1;
+  transform: none;
+}
+.row[data-open] .photos img:nth-child(2) {
+  transition-delay: 0.06s;
+}
+.row[data-open] .photos img:nth-child(3) {
+  transition-delay: 0.12s;
+}
+.strip figcaption {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 마우스가 없는 화면(휴대폰 · 태블릿): 모두 펼쳐서 보여 준다 */
+@media (hover: none), (max-width: 760px) {
+  .head {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+  .name {
+    color: var(--ink);
+  }
+  .name::before {
+    transform: none;
+    opacity: 1;
+  }
+  .reveal {
+    grid-template-rows: 1fr;
+  }
+  .revealInner {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding-bottom: 24px;
+  }
+  .strip {
+    align-items: flex-start;
+  }
+  .photos img {
+    opacity: 1;
+    transform: none;
+    width: clamp(86px, 27vw, 120px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .name,
+  .name::before,
+  .photos img {
+    transition: none;
+  }
+}

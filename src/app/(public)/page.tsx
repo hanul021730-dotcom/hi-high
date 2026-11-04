@@ -1,9 +1,11 @@
-// SCR-P01 홈 (FN-P01~P06). 첫 화면 · 소개 · 부서 카드 · FAQ 카드는 codex/planning-redesign 디자인 그대로.
-// 그 사이에 지표 · 활동왕 · 다가오는 일정 · 최근 활동(FN-P02~P05)을 넣고, 데이터는 시트 · HI-HIGH에서 읽는다.
+// SCR-P01 홈 (FN-P01~P06). 첫 화면 · 소개 · FAQ 카드는 codex/planning-redesign 디자인 그대로.
+// 부서 소개는 큰 이름 목록(TeamIndex), 그 아래 지표 · 활동왕 · 다가오는 일정 · 최근 활동(FN-P02~P05). 데이터는 시트 · HI-HIGH에서 읽는다.
+// 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
 import Link from "next/link";
 import { ActivityCard } from "@/components/activity/activity-card";
 import { EmptyState, ErrorNotice } from "@/components/common";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
+import { TeamIndex, type Team } from "@/components/landing/team-index";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
 import { COPY } from "@/lib/copy";
 import { formatMonth, toParagraphs } from "@/lib/format";
@@ -15,21 +17,54 @@ import type { ScheduleItem } from "@/lib/schemas/schedule";
 
 export default async function Home() {
   const config = await getSiteConfig();
-  const [{ items: recent }, stats, scheduleResult] = await Promise.all([
+  const [{ items: recent }, stats, volunteer, culture, scheduleResult] = await Promise.all([
     getPublishedActivities({ page: 1 }),
     getActivityStats(),
+    getPublishedActivities({ dept: "봉사부", page: 1 }),
+    getPublishedActivities({ dept: "문화부", page: 1 }),
     getUpcomingSchedule(3).then(
       (items) => ({ ok: true as const, items }),
       () => ({ ok: false as const, items: [] as ScheduleItem[] }),
     ),
   ]);
-  const recentWithCover = await withCovers(recent.slice(0, 6));
+  const [recentWithCover, volunteerCovers, cultureCovers] = await Promise.all([
+    withCovers(recent.slice(0, 6)),
+    withCovers(volunteer.items.slice(0, 3)),
+    withCovers(culture.items.slice(0, 3)),
+  ]);
   const intro = toParagraphs(config.about_text)[0] ?? "";
   const showMvp = Boolean(config.mvp_month && config.mvp_name);
-  const departments = [
-    { name: "봉사부", description: config.dept_volunteer_desc },
-    { name: "문화부", description: config.dept_culture_desc },
-    { name: "홍보부", description: config.dept_promo_desc },
+  const photosOf = (items: { coverFileId: string | null; title: string }[]) =>
+    items.filter((a) => a.coverFileId).map((a) => ({ id: a.coverFileId!, title: a.title }));
+  const teams: Team[] = [
+    {
+      name: "봉사부",
+      tint: "volunteer",
+      description: config.dept_volunteer_desc,
+      count: volunteer.total,
+      photos: photosOf(volunteerCovers),
+      photoCaption: "봉사부의 최근 활동",
+      link: { href: "/activities?dept=봉사부", label: "봉사부 활동 보기" },
+    },
+    {
+      name: "문화부",
+      tint: "culture",
+      description: config.dept_culture_desc,
+      count: culture.total,
+      photos: photosOf(cultureCovers),
+      photoCaption: "문화부의 최근 활동",
+      link: { href: "/activities?dept=문화부", label: "문화부 활동 보기" },
+    },
+    {
+      name: "홍보부",
+      tint: "promo",
+      description: config.dept_promo_desc,
+      count: null,
+      // 활동 카드 표지는 홍보부가 만든 카드뉴스다
+      photos: photosOf(recentWithCover.slice(0, 3)),
+      photoCaption: "홍보부가 만든 카드뉴스",
+      link: config.instagram_url ? { href: config.instagram_url, label: "인스타그램에서 보기", external: true } : null,
+    },
   ];
 
   return (
@@ -106,17 +141,7 @@ export default async function Home() {
               <h3 data-reveal="text">서로 다른 재능으로 함께</h3>
             </div>
           </div>
-          <div className="landing-team-grid">
-            {departments.map((department) => (
-              <article className="landing-team-card" data-reveal="card" key={department.name}>
-                <span className="landing-team-label">HI-HIGH TEAM</span>
-                <div>
-                  <h4>{department.name}</h4>
-                  <p>{department.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <TeamIndex teams={teams} />
         </div>
       </section>
 
