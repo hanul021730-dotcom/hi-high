@@ -26,7 +26,7 @@
 | `getSiteConfig()` | `SiteConfig` | 600초 · `config` | 없는 키는 기본값 |
 | `getStaff()` | `{ current: Staff[]; past: Record<number, Staff[]> }` | 600초 · `staff`, `config` | `current_term` 기준 분리 |
 | `getHistory()` | `HistoryItem[]` | 600초 · `history` | 연도 내림차순 |
-| `getPublishedActivities({ dept?, year?, page? })` | `{ items: ActivitySummary[]; total: number; years: number[] }` | 600초 · `activities` | 12건/페이지 |
+| `getPublishedActivities({ dept?, year? })` | `{ items: ActivitySummary[]; total: number; years: number[] }` | 600초 · `activities` | 페이지 없음 — 필터된 전체(캐러셀용). `ActivitySummary`에 `participants` · `excerpt`(후기 앞 120자) 포함 |
 | `getPublishedActivity(id)` | `ActivityDetail \| null` | 600초 · `activities` | 비공개 · 삭제는 `null` |
 | `getActivityPhotos(folderId)` | `DrivePhoto[]` | 600초 · `drive` | 이미지만, 이름순, 최대 10 |
 | `getGalleryActivities(limit=12)` | `GalleryActivity[]` | 600초 · `activities`, `drive` | FN-P18. 사진 ≤4(대표 먼저) · `instagramUrl`. 사진 0장 활동 제외, 미연결이면 `[]` |
@@ -219,3 +219,4 @@ type ScheduleItem = {
 | v2.1 | 2026-11-01 | `/apply` 리다이렉트(3.2), 모집 키 6개 허용, 환경변수 없을 때 예시 데이터 동작으로 변경 | 유승연 |
 | v2.2 | 2026-11-01 | 한마디: `submitVoiceAction`(인증 없음) · `setVoiceHiddenAction` · `saveVoiceNoteAction`, repo 3개, `voices` 태그, `voice_on` | 유승연 |
 | v2.4 | 2026-11-01 | 2.5a `subscribeRecruitAlertAction`(모집 소식 알림 신청) 추가 | 유승연 |
+| v2.5 | 2026-11-04 | `getPublishedActivities` 페이지 삭제(필터된 전체, 캐러셀만), 요약에 `participants` · `excerpt` | 유승연 |

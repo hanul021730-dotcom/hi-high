@@ -38,7 +38,8 @@ export function ErrorNotice({ title, description, href, linkLabel }: { title: st
   );
 }
 
-const DEPT_CLASS: Record<Dept, string> = { 홍보부: "dept-promo", 문화부: "dept-culture", 봉사부: "dept-volunteer", 공통: "dept-common" };
+/** 부서 → CSS 클래스(뱃지 · 캐러셀 색면이 같이 쓴다). */
+export const DEPT_CLASS: Record<Dept, string> = { 홍보부: "dept-promo", 문화부: "dept-culture", 봉사부: "dept-volunteer", 공통: "dept-common" };
 
 /** 부서 뱃지는 색 + 글자 (DEV-01 §8). */
 export function DeptBadge({ dept }: { dept: Dept }) {

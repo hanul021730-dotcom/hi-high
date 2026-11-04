@@ -1,296 +1,310 @@
 "use client";
-// SCR-P03 ②③ 대표 사진 캐러셀 + 설명 패널 (FN-P09a). 시안 activities-carousel.html의 render() 수식 · 동작을 그대로 옮겼다.
-// 데이터는 props로만. 상태: 위치(pos) · 패널 대상 · 호버 · 드래그. 애니메이션 루프는 ref로 돈다.
+// SCR-P03 활동 아카이브 — 대표 사진 캐러셀 (FN-P09a). 데이터는 props로만 받는다(fetch · repo 호출 없음).
+// 움직임(휠 · 드래그 · 키보드 · 자동 이동 · 호버 확대 · 터치 두 번 탭)은 승인 시안 activities-carousel.html의 render()를 옮긴 것.
+// 카드 위에는 제목 · 날짜를 겹쳐 쓰지 않는다(운영진 피드백, 기능명세서 v2.8). 설명은 호버 설명 카드 · 아래 패널에만.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { DeptBadge } from "@/components/common";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { DEPT_CLASS, DeptBadge } from "@/components/common";
 import { formatShortDate } from "@/lib/format";
-import type { Dept } from "@/lib/schemas/common";
+import type { ActivityType, Dept } from "@/lib/schemas/common";
+import { cardStyle, cardTabIndex, descLeft, nearestPos, normalizeIndex, spacingFor, visibleIndices, wrapDistance } from "./carousel-math";
 
 export type CarouselItem = {
   id: string;
   title: string;
   dept: Dept;
-  type: string;
+  type: ActivityType;
+  /** YYYY-MM-DD */
   date: string;
   author: string;
   participants: number | null;
-  bodyExcerpt: string;
+  /** 후기 앞 120자 */
+  excerpt: string;
   coverFileId: string | null;
   instagramUrl: string | null;
 };
 
 const AUTOPLAY_MS = 3800; // 0이면 자동 이동 없음
-const DEPT_VAR: Record<Dept, string> = { 홍보부: "var(--dept-promo)", 문화부: "var(--dept-culture)", 봉사부: "var(--dept-volunteer)", 공통: "var(--dept-common)" };
+const EASE = 0.14; // 프레임마다 남은 거리의 비율만큼 이동
+const DRAG_PX_PER_STEP = 180;
+const WHEEL_STEP = 60;
+const ARRIVED = 0.05; // 가운데 "도착" 판정 — 이때부터 호버 확대
+const DESC_MEDIA = "(min-width: 821px)"; // 이 폭부터 호버 설명 카드를 쓴다(globals.css .carousel-desc와 같은 기준)
 
-/** 거리 d에 따른 배치 (FN-P09a 배치 수식) */
-function place(d: number, spacing: number): CSSProperties {
-  const a = Math.abs(d);
-  const s = Math.sign(d);
-  const x = s * (Math.min(a, 1) * spacing + Math.max(a - 1, 0) * spacing * 0.62);
-  const scale = Math.max(0.5, 1.12 - a * 0.2);
-  const y = Math.min(a * a * 16, 120);
-  const rot = -Math.max(-48, Math.min(48, d * 26));
-  return {
-    transform: `translate3d(${x}px, ${y}px, ${-a * 150}px) rotateY(${rot}deg) scale(${scale})`,
-    filter: `blur(${Math.min(a * 2.2, 6)}px) brightness(${1 - Math.min(a * 0.12, 0.45)})`,
-    opacity: a > 3.2 ? 0 : Math.max(0.2, 1 - a * 0.22),
-    zIndex: 100 - Math.round(a * 10),
-  };
-}
+type Api = { go: (t: number) => void; center: (i: number) => void; hover: (i: number) => void; leave: () => void; start: () => void; stop: () => void };
 
 export function ActivityCarousel({ items }: { items: CarouselItem[] }) {
   const n = items.length;
   const router = useRouter();
   const stageRef = useRef<HTMLDivElement>(null);
-  const posRef = useRef(0);
-  const targetRef = useRef(0);
-  const rafRef = useRef(0);
-  const rafAtRef = useRef(0);
-  const animateRef = useRef<() => void>(() => {});
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const hoveringRef = useRef(false);
-  const drag = useRef({ x: 0, pos: 0, moved: false, active: false });
-  const wheelAcc = useRef(0);
-  const [pos, setPos] = useState(0);
-  const [panelIndex, setPanelIndex] = useState<number | null>(null);
-  const [hovering, setHovering] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const [narrow, setNarrow] = useState(false);
-  const [touch, setTouch] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const descRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef(new Map<number, HTMLButtonElement>());
+  const api = useRef<Api | null>(null);
 
-  // 기기 특성 (hover 없음 · 모션 줄임 · 좁은 화면) — 이벤트 때만 갱신
-  useEffect(() => {
-    const mqTouch = window.matchMedia("(hover: none)");
-    const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => {
-      setTouch(mqTouch.matches);
-      setReduced(mqReduced.matches);
-      setNarrow((stageRef.current?.clientWidth ?? 600) < 520);
-    };
-    const id = requestAnimationFrame(apply);
-    mqTouch.addEventListener("change", apply);
-    mqReduced.addEventListener("change", apply);
-    window.addEventListener("resize", apply);
-    return () => {
-      cancelAnimationFrame(id);
-      mqTouch.removeEventListener("change", apply);
-      mqReduced.removeEventListener("change", apply);
-      window.removeEventListener("resize", apply);
-    };
-  }, []);
+  // 움직임 상태는 ref에 둔다(매 프레임 setState 하지 않는다). React 상태는 가운데 항목 · 호버 표시 여부뿐.
+  const pos = useRef(0);
+  const target = useRef(0);
+  const hoverIdx = useRef<number | null>(null);
+  const hovering = useRef(false);
+  const dragging = useRef(false);
+  const dragMoved = useRef(false);
+  const dragStart = useRef({ x: 0, pos: 0 });
+  const raf = useRef(0);
+  const touch = useRef(false);
+  const reduced = useRef(false);
+  const wide = useRef(true); // 호버 설명을 붙일 만큼 넓은 화면인가
 
-  // 애니메이션 루프: target으로 14%씩 다가간다(모션 줄임이면 즉시)
-  useEffect(() => {
-    animateRef.current = () => {
-      rafRef.current = 0;
-      const diff = targetRef.current - posRef.current;
-      if (Math.abs(diff) < 0.002) {
-        posRef.current = targetRef.current;
-        setPos(posRef.current);
-        return;
-      }
-      posRef.current += diff * (reduced ? 1 : 0.14);
-      setPos(posRef.current);
-      rafAtRef.current = performance.now();
-      rafRef.current = requestAnimationFrame(() => animateRef.current());
-    };
-  }, [reduced]);
+  const [focus, setFocus] = useState(0);
+  const [hovShown, setHovShown] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isTouch, setIsTouch] = useState(false);
+  const [stageWidth, setStageWidth] = useState(1180); // SSR 기본값, 마운트 후 실제 폭
+  // 마운트 전(SSR · 하이드레이션)에만 React가 카드 style을 준다. 그 뒤로는 render()가 el.style을 직접 쓰고 React는 손대지 않는다
+  // (React가 style prop을 다시 쓰면 프레임 중간 · 호버 확대 상태를 덮어쓴다).
+  const [mounted, setMounted] = useState(false);
+  // 사진은 가운데 ±1만 요청하고, 한 번 요청한 건 그대로 둔다(FN-P09a 성능).
+  const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set(n ? [0, normalizeIndex(1, n), normalizeIndex(-1, n)] : []));
 
-  const kick = useCallback(() => {
-    // 숨은 탭 등에서 프레임이 멈춘 채 남아 있으면(1초 이상) 버리고 새로 건다
-    if (rafRef.current && performance.now() - rafAtRef.current > 1000) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-    if (!rafRef.current) {
-      rafAtRef.current = performance.now();
-      rafRef.current = requestAnimationFrame(() => animateRef.current());
-    }
-  }, []);
+  /** 원근 배치: 중심 거리 d에 따라 x · 크기 · 회전 · 높이 · 블러 · 투명도. */
+  const render = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage || !n) return;
+    const spacing = spacingFor(stage.clientWidth);
+    const hov = !touch.current && wide.current && hoverIdx.current !== null && Math.abs(pos.current - target.current) < ARRIVED;
+    const f = normalizeIndex(Math.round(pos.current), n);
+    cardRefs.current.forEach((el, i) => {
+      const st = cardStyle(wrapDistance(i, pos.current, n), { spacing, hovered: hov, isHovered: hov && i === f });
+      el.style.transform = st.transform;
+      el.style.filter = st.filter;
+      el.style.opacity = st.opacity;
+      el.style.zIndex = st.zIndex;
+    });
+    if (descRef.current) descRef.current.style.left = `${descLeft(stage.clientWidth)}px`;
+    setFocus((prev) => (prev === f ? prev : f));
+    setHovShown((prev) => (prev === hov ? prev : hov));
+    const near = [f, normalizeIndex(f + 1, n), normalizeIndex(f - 1, n)];
+    setLoaded((prev) => (near.every((i) => prev.has(i)) ? prev : new Set([...prev, ...near])));
+  }, [n]);
 
-  const go = useCallback(
-    (t: number) => {
-      if (n === 0) return;
-      const target = ((t % n) + n) % n;
-      targetRef.current = target;
-      if (Math.abs(target - posRef.current) > n / 2) posRef.current += Math.sign(target - posRef.current) * n;
-      kick();
-      if (touch) setPanelIndex(target);
-    },
-    [kick, n, touch],
-  );
+  // 새로 마운트된 카드(가상화 창 이동)에도 바로 위치를 준다.
+  useLayoutEffect(() => {
+    render();
+  });
 
-  const stop = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = null;
-  }, []);
-  const start = useCallback(() => {
-    stop();
-    if (reduced || touch || AUTOPLAY_MS <= 0 || n < 2) return;
-    timerRef.current = setInterval(() => {
-      if (!hoveringRef.current && !drag.current.active) go(Math.round(targetRef.current) + 1);
-    }, AUTOPLAY_MS);
-  }, [go, n, reduced, stop, touch]);
-
-  // 자동 이동 시작 · 정리 (항목이 바뀌면 페이지가 key로 다시 마운트한다)
-  useEffect(() => {
-    start();
-    return () => {
-      stop();
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    };
-  }, [start, stop]);
-
-  // 휠: 가로/세로 중 큰 쪽, 60 넘으면 1칸 (passive:false 필요 → 직접 등록)
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage || !n) return;
+    touch.current = window.matchMedia("(hover: none)").matches;
+    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wideQuery = window.matchMedia(DESC_MEDIA);
+    wide.current = wideQuery.matches;
+    const onWide = (e: MediaQueryListEvent) => {
+      wide.current = e.matches;
+      render();
+    };
+    wideQuery.addEventListener("change", onWide);
+    setIsTouch(touch.current);
+
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const tick = () => {
+      raf.current = 0;
+      const diff = target.current - pos.current;
+      if (Math.abs(diff) < 0.002) {
+        pos.current = target.current;
+        render();
+        return;
+      }
+      pos.current += diff * (reduced.current ? 1 : EASE);
+      render();
+      raf.current = requestAnimationFrame(tick);
+    };
+    const animate = () => {
+      if (!raf.current) raf.current = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+    };
+    const go = (t: number) => {
+      hoverIdx.current = null;
+      target.current = normalizeIndex(t, n);
+      pos.current = nearestPos(pos.current, target.current, n);
+      animate();
+    };
+    const start = () => {
+      stop();
+      if (!AUTOPLAY_MS || reduced.current || touch.current || n < 3) return;
+      timer = setInterval(() => {
+        if (!hovering.current && !dragging.current) go(Math.round(target.current) + 1);
+      }, AUTOPLAY_MS);
+    };
+    const center = (i: number) => {
+      target.current = i;
+      pos.current = nearestPos(pos.current, i, n);
+      animate();
+    };
+    const hover = (i: number) => {
+      if (touch.current || dragging.current) return;
+      hovering.current = true;
+      hoverIdx.current = i;
+      center(i);
+      stop();
+    };
+    const leave = () => {
+      hovering.current = false;
+      hoverIdx.current = null;
+      render();
+      start();
+    };
+    api.current = { go, center, hover, leave, start, stop };
+
+    let wheelAcc = 0;
     const onWheel = (e: WheelEvent) => {
       const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      wheelAcc.current += dx;
-      if (Math.abs(wheelAcc.current) > 60) {
-        go(Math.round(targetRef.current) + Math.sign(wheelAcc.current));
-        wheelAcc.current = 0;
+      wheelAcc += dx;
+      if (Math.abs(wheelAcc) > WHEEL_STEP) {
+        go(Math.round(target.current) + Math.sign(wheelAcc));
+        wheelAcc = 0;
       }
       e.preventDefault();
     };
+    const onResize = () => {
+      setStageWidth(stage.clientWidth);
+      render();
+    };
     stage.addEventListener("wheel", onWheel, { passive: false });
-    return () => stage.removeEventListener("wheel", onWheel);
-  }, [go]);
-
-  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    drag.current = { x: e.clientX, pos: posRef.current, moved: false, active: true };
-    stop();
-  };
-  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d.active) return;
-    const dx = e.clientX - d.x;
-    if (!d.moved && Math.abs(dx) <= 6) return; // 6px까지는 클릭으로 본다
-    if (!d.moved) {
-      d.moved = true;
-      setDragging(true);
-      stageRef.current?.setPointerCapture(e.pointerId); // 드래그가 시작된 뒤에만 잡는다(클릭 대상 보호)
-    }
-    posRef.current = d.pos - dx / 180;
-    setPos(posRef.current);
-  };
-  const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d.active) return;
-    d.active = false;
-    if (d.moved) {
-      if (stageRef.current?.hasPointerCapture(e.pointerId)) stageRef.current.releasePointerCapture(e.pointerId);
-      setDragging(false);
-      go(Math.round(posRef.current));
-    }
-    setTimeout(() => (drag.current.moved = false), 0);
+    window.addEventListener("resize", onResize);
+    setStageWidth(stage.clientWidth);
+    const mountRaf = requestAnimationFrame(() => setMounted(true));
+    pos.current = 0;
+    target.current = 0;
+    render();
     start();
+    return () => {
+      stop();
+      cancelAnimationFrame(mountRaf);
+      if (raf.current) cancelAnimationFrame(raf.current);
+      raf.current = 0;
+      stage.removeEventListener("wheel", onWheel);
+      window.removeEventListener("resize", onResize);
+      wideQuery.removeEventListener("change", onWide);
+      api.current = null;
+    };
+  }, [n, render]);
+
+  // 드래그(마우스 · 터치). 포인터 캡처 대신 window에서 받아 카드 click이 그대로 살아 있게 한다.
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    dragging.current = true;
+    dragMoved.current = false;
+    dragStart.current = { x: e.clientX, pos: pos.current };
+    setIsDragging(true);
+    api.current?.stop();
+    const move = (ev: globalThis.PointerEvent) => {
+      if (!dragging.current) return;
+      const dx = ev.clientX - dragStart.current.x;
+      if (Math.abs(dx) > 6) dragMoved.current = true;
+      pos.current = dragStart.current.pos - dx / DRAG_PX_PER_STEP;
+      render();
+    };
+    const end = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      if (!dragging.current) return;
+      dragging.current = false;
+      setIsDragging(false);
+      api.current?.go(Math.round(pos.current));
+      setTimeout(() => (dragMoved.current = false), 0);
+      api.current?.start();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
   };
 
-  const open = (item: CarouselItem) => {
-    if (item.instagramUrl) window.open(item.instagramUrl, "_blank", "noopener,noreferrer");
-    else router.push(`/activities/${item.id}`);
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      api.current?.go(Math.round(target.current) + 1);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      api.current?.go(Math.round(target.current) - 1);
+    }
   };
+
+  const open = (it: CarouselItem) => {
+    if (it.instagramUrl) window.open(it.instagramUrl, "_blank", "noopener,noreferrer");
+    else router.push(`/activities/${it.id}`);
+  };
+
   const onCardClick = (i: number) => {
-    const item = items[i];
-    if (!item || drag.current.moved) return;
-    if (touch && Math.round(posRef.current) !== i) {
-      go(i);
-      setPanelIndex(i);
+    if (dragMoved.current) return;
+    const it = items[i];
+    if (!it) return;
+    // 폰: 가운데가 아닌 카드 첫 탭 = 가운데로, 둘째 탭 = 열기
+    if (touch.current && normalizeIndex(Math.round(pos.current), n) !== i) {
+      api.current?.center(i);
       return;
     }
-    open(item);
+    open(it);
   };
 
-  const spacing = narrow ? 150 : 215;
-  const focus = n ? ((Math.round(pos) % n) + n) % n : 0;
-  const panelTarget = panelIndex ?? (touch ? focus : null);
-  const panelItem = panelTarget != null ? (items[panelTarget] ?? null) : null;
-  const showPanel = panelItem != null && (touch || hovering);
-  const placements = useMemo(
-    () =>
-      items.map((_, i) => {
-        let d = i - pos;
-        if (n > 4) {
-          if (d > n / 2) d -= n;
-          if (d < -n / 2) d += n;
-        }
-        return { style: place(d, spacing), a: Math.abs(d) };
-      }),
-    [items, n, pos, spacing],
-  );
-
-  if (n === 0) return null;
+  if (!n) return null;
+  const cur = items[focus] ?? items[0]!;
+  const visible = visibleIndices(focus, n);
+  // 첫 그리기(SSR · 하이드레이션 전)에만 가운데 항목 기준 스타일을 인라인으로 준다. 마운트 뒤에는 undefined → render()가 전담.
+  const initialStyle = (i: number): CSSProperties | undefined => {
+    if (mounted) return undefined;
+    const st = cardStyle(wrapDistance(i, focus, n), { spacing: spacingFor(stageWidth), hovered: false, isHovered: false });
+    return { transform: st.transform, filter: st.filter, opacity: st.opacity, zIndex: st.zIndex };
+  };
 
   return (
-    <div
-      className="carousel-showcase"
-      onMouseLeave={() => {
-        hoveringRef.current = false;
-        setHovering(false);
-        if (!touch) setPanelIndex(null);
-        start();
-      }}
-    >
+    <div className="carousel">
       <div
-        className={`carousel-stage${dragging ? " is-dragging" : ""}${reduced ? " is-reduced" : ""}`}
         ref={stageRef}
+        className={`carousel-stage${isDragging ? " dragging" : ""}`}
+        role="group"
         aria-roledescription="carousel"
         aria-label="활동 대표 사진"
         tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") go(Math.round(targetRef.current) + 1);
-          if (e.key === "ArrowLeft") go(Math.round(targetRef.current) - 1);
-        }}
+        onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
+        onMouseLeave={() => api.current?.leave()}
       >
-        <div className="carousel-dots" aria-hidden>
-          {items.map((it, i) => (
-            <i key={it.id} className={i === focus ? "on" : ""} />
-          ))}
+        <div className="carousel-counter" aria-live="polite">
+          {focus + 1} / {n}
         </div>
-        {items.map((it, i) => {
-          const { style, a } = placements[i] ?? { style: {}, a: 9 };
+        {visible.map((i) => {
+          const it = items[i]!;
+          const d = wrapDistance(i, focus, n);
+          const isFocus = i === focus;
+          const showImg = Boolean(it.coverFileId) && loaded.has(i);
           return (
             <button
               key={it.id}
               type="button"
-              className={`carousel-card${i === focus ? " is-focus" : ""}`}
-              style={style}
-              tabIndex={a < 2.5 ? 0 : -1}
+              ref={(el) => {
+                if (el) cardRefs.current.set(i, el);
+                else cardRefs.current.delete(i);
+              }}
+              className={`carousel-card${isFocus ? " is-focus" : ""}`}
+              style={initialStyle(i)}
+              tabIndex={cardTabIndex(d)}
               aria-label={`${it.title} · ${it.dept} · ${it.instagramUrl ? "인스타그램에서 보기" : "자세히 보기"}`}
-              onMouseEnter={() => {
-                hoveringRef.current = true;
-                setHovering(true);
-                targetRef.current = i;
-                if (Math.abs(i - posRef.current) > n / 2) posRef.current += Math.sign(i - posRef.current) * n;
-                kick();
-                setPanelIndex(i);
-                stop();
-              }}
-              onFocus={() => {
-                go(i);
-                setPanelIndex(i);
-                setHovering(true);
-              }}
+              aria-current={isFocus ? "true" : undefined}
+              onMouseEnter={() => api.current?.hover(i)}
+              onFocus={() => api.current?.center(i)}
               onClick={() => onCardClick(i)}
             >
-              {it.coverFileId ? (
-                // eslint-disable-next-line @next/next/no-img-element -- 드라이브 중계 경로라 next/image 최적화 대상이 아님
-                <img src={`/api/img/${it.coverFileId}?w=800`} alt="" loading={a <= 1 ? "eager" : "lazy"} draggable={false} />
-              ) : (
-                <span className="carousel-ph" style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${DEPT_VAR[it.dept]} 70%, white), ${DEPT_VAR[it.dept]})` }} aria-hidden>
-                  {it.type}
-                </span>
+              <span className={`carousel-ph ${DEPT_CLASS[it.dept]}`} aria-hidden>
+                {it.type}
+              </span>
+              {showImg && (
+                // eslint-disable-next-line @next/next/no-img-element -- 드라이브 중계 경로(/api/img)라 next/image 최적화 대상이 아님
+                <img src={`/api/img/${it.coverFileId}?w=800`} alt="" loading={Math.abs(d) <= 1 ? "eager" : "lazy"} draggable={false} />
               )}
               <span className="carousel-badge">
                 <DeptBadge dept={it.dept} />
@@ -298,44 +312,53 @@ export function ActivityCarousel({ items }: { items: CarouselItem[] }) {
             </button>
           );
         })}
-        <div className="carousel-nav" onPointerDown={(e) => e.stopPropagation()}>
-          <button type="button" onClick={() => go(Math.round(targetRef.current) - 1)} aria-label="이전 활동">
-            ‹
-          </button>
-          <button type="button" onClick={() => go(Math.round(targetRef.current) + 1)} aria-label="다음 활동">
-            ›
-          </button>
+        {n > 1 && (
+          <div className="carousel-nav">
+            <button type="button" aria-label="이전 활동" onClick={() => api.current?.go(Math.round(target.current) - 1)}>
+              ‹
+            </button>
+            <button type="button" aria-label="다음 활동" onClick={() => api.current?.go(Math.round(target.current) + 1)}>
+              ›
+            </button>
+          </div>
+        )}
+        {/* PC 호버: 확대된 사진 오른쪽에 붙는 설명 */}
+        <div ref={descRef} className={`carousel-desc${hovShown ? " show" : ""}`} aria-live="polite" aria-hidden={!hovShown}>
+          <Description item={cur} />
         </div>
       </div>
-
-      <aside className={`carousel-panel${showPanel ? " show" : ""}`} aria-live="polite">
-        {panelItem && (
-          <>
-            <p className="k">
-              <span>{panelItem.dept}</span>
-              <span>·</span>
-              <span>{panelItem.type}</span>
-            </p>
-            <h2>{panelItem.title}</h2>
-            <div className="carousel-meta">
-              <span>{formatShortDate(panelItem.date)}</span>
-              {panelItem.participants != null && <span>{panelItem.participants}명 참여</span>}
-              <span>사진 · {panelItem.author}</span>
-            </div>
-            {panelItem.bodyExcerpt && <p className="body">{panelItem.bodyExcerpt}</p>}
-            {panelItem.instagramUrl ? (
-              <a className="carousel-cta" href={panelItem.instagramUrl} target="_blank" rel="noopener noreferrer">
-                인스타그램에서 보기 <span aria-hidden>↗</span>
-              </a>
-            ) : (
-              <Link className="carousel-cta" href={`/activities/${panelItem.id}`}>
-                자세히 보기 <span aria-hidden>→</span>
-              </Link>
-            )}
-            <p className="hint">{touch ? "사진을 한 번 더 누르면 열려요." : "사진을 누르면 바로 열려요."}</p>
-          </>
-        )}
+      {/* 폰 · 호버 없는 기기: 가운데 활동의 패널을 항상 표시 */}
+      <aside className="carousel-panel" aria-live="polite">
+        <Description item={cur} />
+        <p className="carousel-hint">{isTouch ? "사진을 한 번 더 누르면 열려요." : "사진을 누르면 바로 열려요."}</p>
       </aside>
     </div>
+  );
+}
+
+function Description({ item }: { item: CarouselItem }) {
+  return (
+    <>
+      <p className="carousel-k">
+        <span>{item.dept}</span>
+        <span aria-hidden>·</span>
+        <span>{item.type}</span>
+      </p>
+      <h2>{item.title}</h2>
+      <p className="carousel-meta">
+        {formatShortDate(item.date)}
+        {item.participants != null ? ` · ${item.participants}명 참여` : ""} · 사진 {item.author}
+      </p>
+      {item.excerpt && <p className="carousel-body">{item.excerpt}</p>}
+      {item.instagramUrl ? (
+        <a className="carousel-cta" href={item.instagramUrl} target="_blank" rel="noopener noreferrer">
+          인스타그램에서 보기 <span aria-hidden>↗</span>
+        </a>
+      ) : (
+        <Link className="carousel-cta" href={`/activities/${item.id}`}>
+          자세히 보기 <span aria-hidden>→</span>
+        </Link>
+      )}
+    </>
   );
 }

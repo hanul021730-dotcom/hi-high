@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatKoreanDate, formatShortDate, formatWon, parseDate, shiftMonth, todayKST, toParagraphs, weekdayOf } from "./format";
+import { formatKoreanDate, formatShortDate, formatWon, parseDate, shiftMonth, todayKST, toParagraphs, weekdayOf, toExcerpt } from "./format";
 
 describe("format", () => {
   it("요일과 한국어 날짜", () => {
@@ -30,5 +30,15 @@ describe("format", () => {
 
   it("문단 분리", () => {
     expect(toParagraphs("첫 문단\n줄바꿈\n\n둘째 문단\r\n\r\n\n셋째")).toEqual(["첫 문단\n줄바꿈", "둘째 문단", "셋째"]);
+  });
+});
+
+describe("toExcerpt", () => {
+  it("줄바꿈 · 연속 공백을 하나로 접는다", () => {
+    expect(toExcerpt("첫 줄.\n\n둘째   줄.")).toBe("첫 줄. 둘째 줄.");
+  });
+  it("max자를 넘으면 자르고 …을 붙인다", () => {
+    expect(toExcerpt("가".repeat(130))).toBe("가".repeat(120) + "…");
+    expect(toExcerpt("짧은 글", 120)).toBe("짧은 글");
   });
 });

@@ -36,7 +36,7 @@ export const ActivityRowSchema = z.object({
 
 export type ActivityRow = z.infer<typeof ActivityRowSchema>;
 
-/** 목록 카드에 필요한 만큼 */
+/** 목록 카드 · 캐러셀에 필요한 만큼 */
 export type ActivitySummary = {
   id: string;
   dept: Dept;
@@ -44,6 +44,9 @@ export type ActivitySummary = {
   title: string;
   date: string;
   author: string;
+  participants: number | null;
+  /** 후기 앞 120자(캐러셀 설명용, format.ts toExcerpt) */
+  excerpt: string;
   folderId: string;
   coverFileName: string | null;
   /** images repo가 폴더를 읽어 채운다. 아직 안 읽었으면 null. */
@@ -56,7 +59,6 @@ export type ActivitySummary = {
 export type GalleryActivity = ActivitySummary & { photos: { id: string; name: string }[] };
 
 export type ActivityDetail = ActivitySummary & {
-  participants: number | null;
   body: string;
 };
 
