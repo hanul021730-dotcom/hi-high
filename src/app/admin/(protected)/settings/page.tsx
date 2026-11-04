@@ -51,13 +51,28 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               배너 이미지 (드라이브 링크 또는 파일 ID)
               <input name="banner_file_id" defaultValue={c.banner_file_id} />
             </label>
+          </div>
+        </section>
+
+        <section className="admin-panel">
+          <h2>홈 지표</h2>
+          <p className="muted">홈의 운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원에 나와요. 운영 기간은 시작 연도로 자동 계산해요. 누적 활동 회원을 비워 두면 홈에 &lsquo;집계 중&rsquo;으로 나와요.</p>
+          <div className="field-grid">
             <label>
-              현재 활동 회원
+              운영 시작 연도
+              <input name="founded_year" type="number" min={1900} max={2100} defaultValue={c.founded_year || ""} placeholder="2021" />
+            </label>
+            <label>
+              운영 기수 (지금 기수, 임원진 페이지의 현재 기수와 같아요)
+              <input name="current_term" type="number" min={0} max={999} defaultValue={c.current_term || ""} placeholder="12" />
+            </label>
+            <label>
+              현재 활동 회원 (명)
               <input name="member_count" type="number" min={0} max={999} defaultValue={c.member_count} />
             </label>
             <label>
-              누적 활동 회원 (창립부터 지금까지)
-              <input name="total_member_count" type="number" min={0} max={99999} defaultValue={c.total_member_count} />
+              누적 활동 회원 (명, 창립부터 지금까지)
+              <input name="total_member_count" type="number" min={0} max={99999} defaultValue={c.total_member_count || ""} placeholder="비워 두면 집계 중" />
             </label>
           </div>
         </section>
@@ -137,7 +152,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           <div className="field-grid">
             <label>
               모집 기수
-              <input name="recruit_term" defaultValue={c.recruit_term} placeholder="19" maxLength={10} />
+              <input name="recruit_term" defaultValue={c.recruit_term} placeholder="13" maxLength={10} />
             </label>
             <label>
               모집 기간 (60자)

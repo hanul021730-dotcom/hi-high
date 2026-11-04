@@ -78,7 +78,7 @@ type ActionResult<T = undefined> =
 
 ### 2.4 `saveSettingsAction(prevState, formData)` — FN-A06
 
-| 허용 키 | `banner_title`(≤40) · `banner_subtitle`(≤80) · `banner_file_id`(드라이브 링크 또는 ID → ID 추출) · `member_count`(0~999) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` |
+| 허용 키 | `banner_title`(≤40) · `banner_subtitle`(≤80) · `banner_file_id`(드라이브 링크 또는 ID → ID 추출) · `member_count`(0~999) · `total_member_count`(0~99999, 빈칸=0) · `founded_year`(1900~2100, 빈칸=0) · `current_term`(0~999, 빈칸=0) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` |
 | --- | --- |
 | 처리 | `requireAdmin()` → zod 검증(실패 시 `fieldErrors`) → Config에서 키별 행 찾기(없으면 행 추가) → 바뀐 값만 `values.batchUpdate` → `revalidateTag('config')` |
 | 허용 외 키 | 무시 (클라이언트가 보낸 임의 키로 Config를 덮어쓰지 못하게) |

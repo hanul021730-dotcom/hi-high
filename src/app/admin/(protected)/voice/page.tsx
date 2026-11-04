@@ -37,7 +37,7 @@ export default async function AdminVoice({ searchParams }: { searchParams: Promi
           <CopyButton text={copy.text} count={copy.count} />
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
-              시트에서 열기 ↗
+              시트에서 열기
             </a>
           )}
         </div>

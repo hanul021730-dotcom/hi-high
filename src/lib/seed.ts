@@ -13,7 +13,7 @@ export const seedConfig: SiteConfig = {
   banner_file_id: "",
   member_count: 170,
   total_member_count: 0, // 운영진이 /admin/settings에서 입력
-  founded_year: 2009,
+  founded_year: 2021,
   notice_on: false,
   notice_text: "11/15(토) 하반기 총회 안내",
   notice_url: "",
@@ -25,14 +25,14 @@ export const seedConfig: SiteConfig = {
   instagram_url: "https://www.instagram.com/hihigh__official/",
   contact_email: "hihigh0909@naver.com",
   finance_on: true,
-  current_term: 18,
+  current_term: 12,
   about_text:
     "하이하이는 작은 실천을 함께 이어 가는 봉사 동아리입니다. 기획하고, 만들고, 참여하며 우리가 사는 곳에 다정한 변화를 남깁니다.\n\n홍보부 · 문화부 · 봉사부 세 부서가 각자의 재능으로 활동을 만들고, 그 기록을 이 사이트에 남깁니다.",
   dept_promo_desc: "카드뉴스 · SNS 운영으로 하이하이의 이야기를 전해요.",
   dept_culture_desc: "버킷 활동 · 행사 기획으로 함께하는 순간을 만들어요.",
   dept_volunteer_desc: "정기 · 외부 봉사로 우리 동네에 다정한 변화를 남겨요.",
   recruit_on: false,
-  recruit_term: "19",
+  recruit_term: "13",
   recruit_period: "",
   recruit_text: "",
   recruit_form_url: "",
@@ -108,15 +108,15 @@ export const seedActivities: AdminActivity[] = [
 ];
 
 export const seedStaff: Staff[] = [
-  { id: "S-018-01", term: 18, name: "김OO", role: "회장", dept: "공통", photoFileId: null, intro: "즐겁게 봉사해요", order: 1 },
-  { id: "S-018-02", term: 18, name: "이OO", role: "부회장", dept: "공통", photoFileId: null, intro: "", order: 2 },
-  { id: "S-018-03", term: 18, name: "박OO", role: "총무", dept: "공통", photoFileId: null, intro: "", order: 3 },
-  { id: "S-018-04", term: 18, name: "최OO", role: "봉사부장", dept: "봉사부", photoFileId: null, intro: "", order: 4 },
-  { id: "S-017-01", term: 17, name: "정OO", role: "회장", dept: "공통", photoFileId: null, intro: "", order: 1 },
+  { id: "S-012-01", term: 12, name: "김OO", role: "회장", dept: "공통", photoFileId: null, intro: "즐겁게 봉사해요", order: 1 },
+  { id: "S-012-02", term: 12, name: "이OO", role: "부회장", dept: "공통", photoFileId: null, intro: "", order: 2 },
+  { id: "S-012-03", term: 12, name: "박OO", role: "총무", dept: "공통", photoFileId: null, intro: "", order: 3 },
+  { id: "S-012-04", term: 12, name: "최OO", role: "봉사부장", dept: "봉사부", photoFileId: null, intro: "", order: 4 },
+  { id: "S-011-01", term: 11, name: "정OO", role: "회장", dept: "공통", photoFileId: null, intro: "", order: 1 },
 ];
 
 export const seedHistory: HistoryItem[] = [
-  { id: "H-001", year: 2009, month: 3, title: "HI-HIGH 창립", description: "", order: 1 },
+  { id: "H-001", year: 2021, month: 3, title: "HI-HIGH 창립", description: "", order: 1 },
   { id: "H-002", year: 2026, month: 7, title: "활동 아카이브 시작", description: "구글 드라이브에 활동 사진을 모으기 시작", order: 2 },
 ];
 
@@ -128,7 +128,7 @@ export const seedLedger: LedgerEntry[] = [
     balance: 3107447,
     reportText: "10월 회비 정산 안내입니다.\n\n수입 3,180,106원 · 지출 1,801,470원 · 월말 잔액 3,107,447원.\n주요 지출: 플로깅 물품 구입, 가을 소풍 간식.",
     updatedAt: "2026-11-01 09:00",
-    author: "18기 총무",
+    author: "12기 총무",
   },
 ];
 
