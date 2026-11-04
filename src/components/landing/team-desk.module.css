@@ -1,0 +1,703 @@
+/* SCR-P01 부서 소개: 하이하이 컴퓨터 + 펼쳐지는 창. 색은 globals.css 토큰만 쓴다. */
+.wrap {
+  --display: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+  /* 갱지 같은 크림색: 복숭아 + 연두 */
+  --sheet: color-mix(in srgb, color-mix(in srgb, var(--peach) 38%, var(--brand-soft)) 62%, var(--paper));
+  --green: color-mix(in srgb, var(--dept-volunteer) 78%, var(--ink));
+  --shell: color-mix(in srgb, var(--sheet) 70%, var(--paper));
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='0.55'/></svg>");
+  position: relative;
+  margin: 34px calc(50% - 50vw) 0;
+  padding: 40px 16px 56px;
+  min-height: 720px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  isolation: isolate;
+  background: radial-gradient(48% 62% at 50% 50%, color-mix(in srgb, var(--brand-soft) 95%, var(--paper)), transparent 72%);
+}
+/* 옅은 점 격자 */
+.wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(color-mix(in srgb, var(--deep) 16%, transparent) 1.1px, transparent 1.4px) 0 0 / 24px 24px;
+  mask-image: radial-gradient(52% 64% at 50% 50%, black 30%, transparent 75%);
+}
+
+/* ── 컴퓨터 ───────────────────── */
+.stage {
+  perspective: 1600px;
+}
+.computer {
+  --w: min(700px, 88vw);
+  width: var(--w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    transform 0.4s ease-out,
+    opacity 0.4s;
+}
+.wrap[data-open] .computer {
+  opacity: 0.35;
+  transform: scale(0.97);
+}
+.case {
+  width: 100%;
+  padding: 14px 14px 0;
+  border-radius: 26px 26px 22px 22px;
+  background:
+    var(--noise),
+    linear-gradient(165deg, color-mix(in srgb, var(--paper) 70%, var(--shell)) 0%, var(--shell) 45%, color-mix(in srgb, var(--shell) 88%, var(--ink)) 100%);
+  background-size:
+    160px 160px,
+    auto;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--paper) 80%, transparent),
+    inset 0 -3px 0 color-mix(in srgb, var(--ink) 10%, transparent),
+    0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
+    0 30px 60px -20px color-mix(in srgb, var(--deep) 35%, transparent);
+}
+.bezel {
+  padding: 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 92%, var(--deep));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 10%, transparent);
+}
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 6px;
+  container-type: size;
+  background:
+    radial-gradient(70% 80% at 25% 15%, color-mix(in srgb, var(--paper) 70%, transparent), transparent 70%),
+    linear-gradient(150deg, color-mix(in srgb, var(--brand-soft) 60%, var(--paper)), var(--brand-soft) 55%, color-mix(in srgb, var(--brand) 22%, var(--brand-soft)));
+}
+/* 유리 반사 */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--paper) 22%, transparent) 0 22%, transparent 22.2% 100%);
+}
+.menubar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 7cqh;
+  padding: 0 2.4cqw;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  font-family: var(--mono);
+  font-size: clamp(8px, 1.7cqw, 11px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.menuLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.menuLogo img {
+  width: auto;
+  height: 4.4cqh;
+}
+.desktop {
+  position: relative;
+  height: 93cqh;
+}
+.wallArt {
+  position: absolute;
+  right: 3cqw;
+  bottom: 4cqh;
+  width: 34cqw;
+  height: auto;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.note {
+  position: absolute;
+  top: 7cqh;
+  right: 5cqw;
+  margin: 0;
+  padding: 1.6cqw 2cqw;
+  background: color-mix(in srgb, var(--peach) 55%, var(--brand-soft));
+  box-shadow: 0 6px 12px color-mix(in srgb, var(--ink) 14%, transparent);
+  font-family: var(--mono);
+  font-size: clamp(8px, 1.7cqw, 11px);
+  font-weight: 700;
+  transform: rotate(3deg);
+}
+.icons {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  margin: 0;
+  padding: 0 4cqw 6cqh;
+  list-style: none;
+}
+.icon {
+  --tone: var(--green);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqh;
+  padding: 1.4cqw;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.2s ease-out;
+}
+.icon[data-tint="culture"] {
+  --tone: var(--dept-culture);
+}
+.icon[data-tint="promo"] {
+  --tone: var(--dept-promo);
+}
+.icon[data-tint="join"] {
+  --tone: var(--ink);
+}
+.icon:hover {
+  transform: translateY(-3px);
+}
+.icon:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 2px;
+}
+/* 폴더 그림 */
+.glyph {
+  position: relative;
+  width: clamp(40px, 13cqw, 92px);
+  aspect-ratio: 4 / 3;
+  border-radius: 6% 6% 8% 8% / 8% 8% 10% 10%;
+  background: color-mix(in srgb, var(--tone) 72%, var(--ink));
+  filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--ink) 22%, transparent));
+}
+.glyph::before {
+  content: "";
+  position: absolute;
+  top: -9%;
+  left: 0;
+  width: 42%;
+  height: 20%;
+  border-radius: 4px 6px 0 0;
+  background: color-mix(in srgb, var(--tone) 72%, var(--ink));
+}
+.glyph::after {
+  content: "";
+  position: absolute;
+  inset: 16% 0 0;
+  border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 70%, var(--paper)), var(--tone));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 45%, transparent);
+}
+/* 문서 그림(함께하기) */
+.icon[data-kind="file"] .glyph {
+  width: clamp(32px, 10cqw, 70px);
+  aspect-ratio: 3 / 4;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 18%, color-mix(in srgb, var(--ink) 20%, transparent) 18% 21%) 22% 30% / 56% 55% no-repeat,
+    var(--paper);
+  clip-path: polygon(0 0, 72% 0, 100% 22%, 100% 100%, 0 100%);
+}
+.icon[data-kind="file"] .glyph::before {
+  top: 0;
+  left: auto;
+  right: 0;
+  width: 28%;
+  height: 22%;
+  border-radius: 0 0 0 3px;
+  background: color-mix(in srgb, var(--paper) 80%, var(--ink));
+}
+.icon[data-kind="file"] .glyph::after {
+  display: none;
+}
+.iconLabel {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: clamp(10px, 2.2cqw, 14px);
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.icon:hover .iconLabel,
+.icon:focus-visible .iconLabel {
+  background: var(--deep);
+  color: var(--paper);
+}
+
+.chin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+}
+.grille {
+  position: absolute;
+  left: 22px;
+  width: 54px;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 30%, transparent) 0 2px, transparent 2px 6px);
+  border-radius: 2px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.badge img {
+  width: 18px;
+  height: auto;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+.led {
+  position: absolute;
+  right: 24px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dept-volunteer);
+  box-shadow: 0 0 8px var(--dept-volunteer);
+}
+.neck {
+  width: 18%;
+  height: 64px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--shell) 85%, var(--ink)), var(--shell) 40%, color-mix(in srgb, var(--shell) 88%, var(--ink)));
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+}
+.foot {
+  width: 40%;
+  height: 16px;
+  border-radius: 50% / 100% 100% 40% 40%;
+  background: linear-gradient(180deg, var(--shell), color-mix(in srgb, var(--shell) 80%, var(--ink)));
+  box-shadow: 0 16px 24px -6px color-mix(in srgb, var(--deep) 35%, transparent);
+}
+
+/* ── 펼쳐지는 창 ───────────────────── */
+.panel {
+  --accent: var(--green);
+  position: absolute;
+  z-index: 5;
+  inset: 16px max(16px, calc(50% - 600px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 0 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 20px;
+  background: var(--noise), var(--sheet);
+  background-size: 160px 160px, auto;
+  box-shadow:
+    5px 5px 0 var(--ink),
+    0 40px 80px -30px color-mix(in srgb, var(--deep) 45%, transparent);
+}
+.panel[data-tint="culture"] {
+  --accent: var(--dept-culture);
+}
+.panel[data-tint="promo"] {
+  --accent: var(--dept-promo);
+}
+.panel[data-tint="join"] {
+  --accent: var(--dept-culture);
+}
+.titlebar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--ink);
+  background: color-mix(in srgb, var(--paper) 60%, var(--sheet));
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs button,
+.close {
+  padding: 7px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tabs button:hover {
+  border-color: var(--ink);
+}
+.tabs button[aria-current] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.close {
+  border-color: var(--ink);
+  background: var(--paper);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.close:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tabs button:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* 창 안: 왼쪽 사진, 오른쪽 기사 */
+.article {
+  --accent: var(--green);
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: clamp(24px, 4vw, 56px);
+  min-height: 100%;
+  padding: clamp(22px, 3vw, 40px) clamp(22px, 4vw, 56px);
+}
+.article[data-tint="culture"],
+.article[data-tint="join"] {
+  --accent: var(--dept-culture);
+}
+.article[data-tint="promo"] {
+  --accent: var(--dept-promo);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.display {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(48px, 5.6vw, 76px);
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+.english {
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.deck {
+  margin: 16px 0 0;
+  font-size: clamp(15px, 1.25vw, 17px);
+  font-weight: 800;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.body {
+  margin: 8px 0 0;
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  line-height: 1.85;
+  word-break: keep-all;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.labels li {
+  padding: 5px 10px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.labels li:nth-child(2n) {
+  transform: rotate(-1.5deg);
+}
+.labels li:nth-child(3n) {
+  transform: rotate(1.2deg);
+}
+.ticket {
+  display: flex;
+  margin-top: 18px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.ticketSide {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  border-right: 1.5px dashed var(--ink);
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.ticket p {
+  margin: 0;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.action {
+  align-self: flex-start;
+  margin-top: 24px;
+  padding: 11px 16px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--accent);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.action:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.action:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* 테이프로 붙인 사진 */
+.collage {
+  position: relative;
+  min-height: 320px;
+  container-type: size;
+}
+.print {
+  position: absolute;
+  margin: 0;
+  padding: 7px 7px 5px;
+  background: var(--paper);
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 12px 22px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.print img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: var(--mw, 60cqw);
+  max-height: var(--mh, 55cqh);
+}
+.print figcaption {
+  max-width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  padding: 7px 2px 1px;
+  font-family: var(--mono);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.tape {
+  position: absolute;
+  z-index: 1;
+  top: -11px;
+  left: 50%;
+  width: 70px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -5deg;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 4px, color-mix(in srgb, var(--paper) 25%, transparent) 4px 5px),
+    color-mix(in srgb, color-mix(in srgb, var(--peach) 40%, var(--brand-soft)) 75%, transparent);
+  clip-path: polygon(0% 0%, 100% 0%, 98% 17%, 97% 33%, 97% 50%, 96% 67%, 97% 83%, 100% 100%, 0% 100%, 4% 83%, 0% 67%, 2% 50%, 4% 33%, 3% 17%);
+}
+.print:nth-child(2) .tape {
+  rotate: 4deg;
+}
+.collage[data-count="1"] .print {
+  --mw: 82cqw;
+  --mh: 80cqh;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  rotate: -2deg;
+}
+.collage[data-count="2"] .print {
+  --mw: 54cqw;
+  --mh: 62cqh;
+}
+.collage[data-count="2"] .print:nth-child(1) {
+  left: 0;
+  top: 2%;
+  rotate: -4deg;
+}
+.collage[data-count="2"] .print:nth-child(2) {
+  right: 0;
+  bottom: 2%;
+  rotate: 3.5deg;
+}
+.collage[data-count="3"] .print {
+  --mw: 46cqw;
+  --mh: 44cqh;
+}
+.collage[data-count="3"] .print:nth-child(1) {
+  left: 0;
+  top: 0;
+  rotate: -5deg;
+}
+.collage[data-count="3"] .print:nth-child(2) {
+  right: 0;
+  top: 8%;
+  rotate: 4deg;
+}
+.collage[data-count="3"] .print:nth-child(3) {
+  left: 24%;
+  bottom: 0;
+  rotate: -1.5deg;
+}
+.emptyWord {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(64px, 8vw, 120px);
+  color: var(--accent);
+  text-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-4deg);
+}
+.joinArt {
+  display: grid;
+  place-items: center;
+}
+.joinArt img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+/* ── 좁은 화면: 창은 화면 전체로 ── */
+@media (max-width: 760px) {
+  .wrap {
+    min-height: 0;
+    padding: 28px 12px 40px;
+  }
+  .computer {
+    --w: 94vw;
+  }
+  .case {
+    padding: 9px 9px 0;
+    border-radius: 18px 18px 14px 14px;
+  }
+  .bezel {
+    padding: 6px;
+    border-radius: 10px;
+  }
+  .note {
+    display: none;
+  }
+  .chin {
+    height: 34px;
+  }
+  .grille {
+    left: 14px;
+    width: 36px;
+  }
+  .led {
+    right: 16px;
+  }
+  .neck {
+    height: 36px;
+  }
+  .wrap[data-open] {
+    z-index: 1000;
+  }
+  .panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .article {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 22px 20px 40px;
+  }
+  .collage {
+    min-height: 0;
+    height: 300px;
+  }
+  /* 사진이 아직 없으면 제목만 반복되니 감춘다 */
+  .collage[data-count="0"] {
+    display: none;
+  }
+  .display {
+    font-size: 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .computer {
+    transition: none;
+  }
+}

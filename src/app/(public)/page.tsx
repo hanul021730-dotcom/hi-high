@@ -1,11 +1,11 @@
 // SCR-P01 홈 (FN-P01~P06). 첫 화면 · 소개 · FAQ 카드는 codex/planning-redesign 디자인 그대로.
-// 부서 소개는 펼쳐 넘기는 책(TeamBook), 그 아래 지표 · 활동왕 · 다가오는 일정 · 최근 활동(FN-P02~P05). 데이터는 시트 · HI-HIGH에서 읽는다.
+// 부서 소개는 하이하이 컴퓨터(TeamDesk, 폴더를 누르면 소개 창이 펼쳐짐), 그 아래 지표 · 활동왕 · 다가오는 일정 · 최근 활동(FN-P02~P05). 데이터는 시트 · HI-HIGH에서 읽는다.
 // 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
 import Link from "next/link";
 import { ActivityCard } from "@/components/activity/activity-card";
 import { EmptyState, ErrorNotice } from "@/components/common";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
-import { TeamBook, type Team } from "@/components/landing/team-book";
+import { TeamDesk, type Team } from "@/components/landing/team-desk";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
 import { COPY, DEPT_STORY } from "@/lib/copy";
 import { formatMonth, toParagraphs } from "@/lib/format";
@@ -141,7 +141,7 @@ export default async function Home() {
               <h3 data-reveal="text">서로 다른 재능으로 함께</h3>
             </div>
           </div>
-          <TeamBook teams={teams} about={intro} applyUrl={config.apply_url} />
+          <TeamDesk teams={teams} about={intro} applyUrl={config.apply_url} />
         </div>
       </section>
 
