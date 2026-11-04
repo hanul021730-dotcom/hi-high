@@ -1,6 +1,6 @@
 "use client";
-// SCR-P01 부서 소개 (FN-P01): 책상 위 보드북. 표지를 열면 부서마다 한 펼침면(왼쪽 활동 사진 · 오른쪽 손글씨 제목과 설명).
-// 넘기기: 책장을 잡고 끌기 · 페이지 클릭 · 이전/다음 · 키보드 좌우. 판지 두께 · 넘길 때 그늘과 드리운 그림자 · 마우스 따라 기우는 카메라.
+// SCR-P01 부서 소개 (FN-P01): 책상 위에 놓인 사진집. 표지를 열면 부서마다 한 펼침면(왼쪽 활동 사진 도판 · 오른쪽 챕터 제목 · 소개 · 기록 목록).
+// 넘기기: 책장을 잡고 끌기 · 페이지 클릭 · 이전/다음 · 키보드 좌우. 책 두께 · 넘길 때 그늘과 드리운 그림자 · 마우스 따라 기우는 카메라.
 // 넓은 화면은 CSS 3D(패키지 없음), 좁은 화면은 부서 카드를 옆으로 넘긴다.
 // 참고한 형식: Hello Monday "How to Talk to White Kids about Racism"(WebGL 책).
 import Image from "next/image";
@@ -20,48 +20,15 @@ export type Team = {
 
 type Props = { teams: Team[]; about: string; applyUrl: string };
 
-const THICK = 7; // 판지 한 장 두께(px)
-const LIFT = 44; // 넘기는 동안 들리는 높이(px)
+const THICK = 5; // 한 장(여러 쪽 묶음) 두께(px)
+const LIFT = 36; // 넘기는 동안 들리는 높이(px)
 const STIFF = 95; // 스프링 세기
 const DAMP = 17.5; // 스프링 감쇠
-const PEEK = 13; // 마우스를 올리면 모서리가 들리는 각도
+const PEEK = 11; // 마우스를 올리면 모서리가 들리는 각도
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-
-/* ── 손으로 그린 낙서 ───────────────────── */
-function Doodle({ kind, className }: { kind: "star" | "heart" | "spark" | "ring" | "squiggle"; className?: string }) {
-  const common = { fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  if (kind === "squiggle")
-    return (
-      <svg className={className} viewBox="0 0 220 18" aria-hidden="true" preserveAspectRatio="none">
-        <path d="M3 12c18-8 30 6 48-1s30-9 48 0 30 7 48-1 30-8 48 1 14 4 20 2" {...common} strokeWidth={3} />
-      </svg>
-    );
-  if (kind === "ring")
-    return (
-      <svg className={className} viewBox="0 0 60 46" aria-hidden="true" preserveAspectRatio="none">
-        <path d="M14 8c12-6 34-5 40 8 6 14-8 25-25 26C12 43 3 34 5 23 7 13 20 6 33 5" {...common} />
-      </svg>
-    );
-  if (kind === "heart")
-    return (
-      <svg className={className} viewBox="0 0 48 44" aria-hidden="true">
-        <path d="M24 39C12 31 4 22 6 13c2-7 10-9 15-5 2 2 3 4 3 6 1-3 3-6 7-7 6-2 12 2 11 9-1 9-8 16-18 23" {...common} />
-      </svg>
-    );
-  if (kind === "spark")
-    return (
-      <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M6 30l-4-2M13 20 9 9M24 17l1-13" {...common} />
-      </svg>
-    );
-  return (
-    <svg className={className} viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M24 5l5 13 14 1-11 9 4 14-12-8-12 8 4-14L5 19l14-1z" {...common} />
-    </svg>
-  );
-}
+const two = (n: number) => String(n).padStart(2, "0");
 
 function ActionLink({ link, className }: { link: NonNullable<Team["link"]>; className?: string }) {
   const stop = (event: React.SyntheticEvent) => event.stopPropagation();
@@ -76,63 +43,83 @@ function ActionLink({ link, className }: { link: NonNullable<Team["link"]>; clas
   );
 }
 
-/* ── 페이지 ───────────────────── */
-function PhotoPage({ team, folio }: { team: Team; folio?: number }) {
+function Photo({ id, alt }: { id: string; alt: string }) {
+  // 공개 활동 대표 사진(이미지 중계 API). 카드뉴스 글자가 잘리지 않게 원본 비율. 3D로 숨겨진 면은 지연 로딩이 안 깨어나서 바로 불러온다.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/api/img/${id}?w=600`} alt={alt} draggable={false} />;
+}
+
+function Folio({ n }: { n?: number }) {
+  return n === undefined ? null : <span className={styles.folio}>{two(n)}</span>;
+}
+
+/* ── 왼쪽: 사진 도판 ───────────────────── */
+function PhotoPage({ team, chapter, folio }: { team: Team; chapter: number; folio?: number }) {
   const photos = team.photos.slice(0, 3);
   return (
     <div className={styles.page} data-tint={team.tint} data-empty={photos.length ? undefined : ""}>
-      <Doodle kind="star" className={styles.doodleStar} />
+      <p className={styles.running}>
+        <span>HI-HIGH</span>
+        <span>{team.name}</span>
+      </p>
       {photos.length ? (
-        <div className={styles.collage} data-count={photos.length}>
-          {photos.map((photo) => (
-            <figure key={photo.id} className={styles.polaroid}>
-              <span className={styles.tape} aria-hidden="true" />
-              {/* 공개 활동 대표 사진(이미지 중계 API). 자르지 않고 원본 비율. 3D로 숨겨진 면은 지연 로딩이 안 깨어나서 바로 불러온다. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/img/${photo.id}?w=400`} alt={photo.title} draggable={false} />
-              <figcaption>{photo.title}</figcaption>
+        <div className={styles.plates} data-count={photos.length}>
+          {photos.map((photo, i) => (
+            <figure key={photo.id} className={styles.plate}>
+              <div className={styles.frame}>
+                <Photo id={photo.id} alt={photo.title} />
+              </div>
+              <figcaption>{two(i + 1)}</figcaption>
             </figure>
           ))}
         </div>
       ) : (
-        <div className={styles.emptyFrame}>
-          <p className={styles.bigWord} aria-hidden="true">
-            {team.name}
-          </p>
-          <Doodle kind="spark" className={styles.doodleSpark} />
+        <div className={styles.emptyPlate}>
+          <span className={styles.bigNum}>{two(chapter)}</span>
+          <p>{team.name}의 사진을 모으고 있어요.</p>
         </div>
       )}
-      <p className={styles.caption}>{team.photoCaption}</p>
-      {folio !== undefined && <span className={styles.folio}>{folio}</span>}
+      <p className={styles.note}>{team.photoCaption}</p>
+      <Folio n={folio} />
     </div>
   );
 }
 
-function TextPage({ team, folio }: { team: Team; folio?: number }) {
+/* ── 오른쪽: 챕터 ───────────────────── */
+function TextPage({ team, chapter, folio }: { team: Team; chapter: number; folio?: number }) {
+  const titles = team.photos.slice(0, 3).map((p) => p.title);
   return (
     <div className={styles.page} data-tint={team.tint}>
-      <span className={styles.stamp} aria-hidden="true">
-        <span>{team.name.slice(0, 2)}</span>
-      </span>
-      <p className={styles.kicker}>OUR TEAM</p>
-      <h3 className={styles.hand}>
-        <span className={styles.marker} aria-hidden="true" />
-        {team.name}
-        <Doodle kind="squiggle" className={styles.squiggle} />
-      </h3>
-      <p className={styles.body}>{team.description}</p>
-      {team.count !== null && team.count > 0 && (
-        <p className={styles.count}>
-          지금까지{" "}
-          <span className={styles.circled}>
+      <p className={styles.running}>
+        <span>부서 이야기</span>
+        <span>HI-HIGH</span>
+      </p>
+      <p className={styles.chapter}>Chapter {two(chapter)}</p>
+      <h3 className={styles.title}>{team.name}</h3>
+      <p className={styles.lede}>{team.description}</p>
+      <div className={styles.facts}>
+        {team.count !== null && team.count > 0 && (
+          <p className={styles.stat}>
             <strong>{team.count}</strong>
-            <Doodle kind="ring" className={styles.ring} />
-          </span>
-          번의 활동을 기록했어요.
-        </p>
-      )}
+            <span>번의 활동을 기록했어요</span>
+          </p>
+        )}
+        {titles.length > 0 && (
+          <div className={styles.toc}>
+            <p className={styles.tocLabel}>{team.photoCaption}</p>
+            <ol>
+              {titles.map((title, i) => (
+                <li key={title + i}>
+                  <span>{two(i + 1)}</span>
+                  {title}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
       {team.link && <ActionLink link={team.link} className={styles.action} />}
-      {folio !== undefined && <span className={styles.folio}>{folio}</span>}
+      <Folio n={folio} />
     </div>
   );
 }
@@ -148,6 +135,8 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
   const shadowL = useRef<HTMLSpanElement>(null);
   const leafEls = useRef<(HTMLDivElement | null)[]>([]);
 
+  const coverPhoto = teams.flatMap((t) => t.photos)[0];
+
   // 넘길 장(leaf): 앞면은 오른쪽 페이지, 뒷면은 넘긴 뒤 왼쪽 페이지가 된다.
   const leaves: Leaf[] = [];
   let folio = 1;
@@ -156,34 +145,41 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
     kind: "cover",
     front: (
       <div className={cx(styles.page, styles.cover)}>
-        <div className={styles.coverLabel}>
-          <p className={styles.coverSmall}>HI-HIGH 부서 소개</p>
-          <p className={styles.coverTitle}>
-            우리 부서
-            <br />
-            이야기
-          </p>
+        <p className={styles.coverKicker}>HI-HIGH · 부서 소개</p>
+        {coverPhoto ? (
+          <figure className={styles.coverPhoto}>
+            <Photo id={coverPhoto.id} alt={coverPhoto.title} />
+          </figure>
+        ) : (
+          <Image loading="eager" className={styles.coverLogo} src="/images/hihigh-original-hand.png" alt="" width={160} height={150} />
+        )}
+        <div className={styles.coverFoot}>
+          <p className={styles.coverTitle}>우리 부서 이야기</p>
+          <p className={styles.coverSub}>{teams.map((t) => t.name).join(" · ")}</p>
         </div>
-        <Image loading="eager" className={styles.coverLogo} src="/images/hihigh-original-hand.png" alt="" width={150} height={141} />
-        <p className={styles.coverHint}>책장을 잡고 넘겨 보세요</p>
       </div>
     ),
-    back: <PhotoPage team={teams[0]!} folio={folio++} />,
+    back: <PhotoPage team={teams[0]!} chapter={1} folio={folio++} />,
   });
   teams.forEach((team, i) => {
     const next = teams[i + 1];
     const textFolio = folio++;
     leaves.push({
       label: team.name,
-      front: <TextPage team={team} folio={textFolio} />,
+      front: <TextPage team={team} chapter={i + 1} folio={textFolio} />,
       back: next ? (
-        <PhotoPage team={next} folio={folio++} />
+        <PhotoPage team={next} chapter={i + 2} folio={folio++} />
       ) : (
         <div className={cx(styles.page, styles.closing)}>
-          <p className={styles.hand}>함께할래요?</p>
-          <p className={styles.body}>{about}</p>
+          <p className={styles.running}>
+            <span>HI-HIGH</span>
+            <span>Epilogue</span>
+          </p>
+          <p className={styles.chapter}>Epilogue</p>
+          <p className={styles.title}>함께할래요?</p>
+          <p className={styles.lede}>{about}</p>
           <Image loading="eager" className={styles.closingArt} src="/images/high-five-hands.png" alt="" width={360} height={203} />
-          <span className={styles.folio}>{folio++}</span>
+          <Folio n={folio++} />
         </div>
       ),
     });
@@ -193,22 +189,26 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
     kind: "last",
     front: (
       <div className={cx(styles.page, styles.closing)}>
-        <Doodle kind="heart" className={styles.doodleHeart} />
-        <p className={styles.hand}>
+        <p className={styles.running}>
+          <span>부서 이야기</span>
+          <span>Next</span>
+        </p>
+        <p className={styles.chapter}>Next chapter</p>
+        <p className={styles.title}>
           다음 페이지는
           <br />
           당신과 함께
-          <Doodle kind="squiggle" className={styles.squiggle} />
         </p>
-        <p className={styles.body}>신청은 HI-HIGH 신청 사이트에서 받아요.</p>
+        <p className={styles.lede}>활동 신청은 HI-HIGH 신청 사이트에서 받아요. 처음이어도 괜찮아요.</p>
         <ActionLink link={{ href: applyUrl, label: "활동 신청하기", external: true }} className={styles.action} />
-        <span className={styles.folio}>{folio++}</span>
+        <p className={styles.note}>기다리고 있을게요</p>
+        <Folio n={folio++} />
       </div>
     ),
     back: (
       <div className={cx(styles.page, styles.cover, styles.backCover)}>
         <Image loading="eager" className={styles.backLogo} src="/images/hihigh-original-hand.png" alt="" width={70} height={66} />
-        <p className={styles.coverSmall}>HI-HIGH</p>
+        <p className={styles.coverKicker}>HI-HIGH</p>
       </div>
     ),
   });
@@ -562,13 +562,14 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
           {page === 0 ? "펼치기" : "다음"}
         </button>
       </div>
+      <p className={styles.hint}>책장을 잡고 옆으로 넘겨도 돼요</p>
 
       {/* 좁은 화면: 한 부서씩 옆으로 넘기는 펼침면 */}
       <ol className={styles.mobile} aria-label="하이하이 부서 소개">
         {teams.map((team) => (
           <li key={team.name} className={styles.sheet}>
-            <PhotoPage team={team} />
-            <TextPage team={team} />
+            <PhotoPage team={team} chapter={teams.indexOf(team) + 1} />
+            <TextPage team={team} chapter={teams.indexOf(team) + 1} />
           </li>
         ))}
       </ol>
