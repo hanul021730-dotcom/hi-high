@@ -62,7 +62,9 @@ export const SettingsInputSchema = z.object({
     .max(200)
     .transform((v) => extractDriveId(v)),
   member_count: z.coerce.number().int().min(0).max(999),
-  total_member_count: z.coerce.number().int().min(0).max(99999),
+  total_member_count: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(99999)),
+  founded_year: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().refine((n) => n === 0 || (n >= 1900 && n <= 2100), "연도를 4자리로 적어 주세요")),
+  current_term: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(999)),
   notice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   notice_text: z.string().trim().max(60),
   notice_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),

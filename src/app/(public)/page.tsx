@@ -1,10 +1,11 @@
 // SCR-P01 홈 (FN-P01~P06). 첫 화면 · 소개 · FAQ 카드는 codex/planning-redesign 디자인 그대로.
 // 부서 소개는 하이하이 컴퓨터(TeamDesk, 폴더를 누르면 소개 창이 펼쳐짐), 그 아래 지표(운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원) · 다가오는 일정(FN-P02, P04). 데이터는 시트 · HI-HIGH에서 읽는다.
 // 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
-// 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다. 지표는 디자인 레퍼런스를 받아 다시 꾸민다.
+// 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다. 지표는 스크롤 인포그래픽(StatsStory).
 import Link from "next/link";
 import { EmptyState, ErrorNotice } from "@/components/common";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
+import { StatsStory } from "@/components/landing/stats-story";
 import { TeamDesk, type Team } from "@/components/landing/team-desk";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
 import { COPY, DEPT_STORY } from "@/lib/copy";
@@ -33,13 +34,6 @@ export default async function Home() {
   ]);
   const intro = toParagraphs(config.about_text)[0] ?? "";
   const thisYear = Number(todayKST().slice(0, 4));
-  const years = config.founded_year ? thisYear - config.founded_year : 0;
-  const stats = [
-    { label: "운영 기간", value: years, unit: "년", note: config.founded_year ? `${config.founded_year}년부터 이어 왔어요` : "함께 이어 온 시간" },
-    { label: "운영 기수", value: config.current_term, unit: "기", note: "지금 활동하는 기수" },
-    { label: "현재 활동 회원", value: config.member_count, unit: "명", note: "지금 함께하는 부원" },
-    { label: "누적 활동 회원", value: config.total_member_count, unit: "명", note: "지금까지 함께한 부원" },
-  ];
   const photosOf = (items: { coverFileId: string | null; title: string }[]) =>
     items.filter((a) => a.coverFileId).map((a) => ({ id: a.coverFileId!, title: a.title }));
   const teams: Team[] = [
@@ -153,18 +147,13 @@ export default async function Home() {
 
       <section className="landing-records" aria-label="우리의 기록">
         <div className="container">
-          <div className="stat-grid stat-grid-four" data-reveal="text">
-            {stats.map((item) => (
-              <div className="stat-card" key={item.label}>
-                <span>{item.label}</span>
-                <strong>
-                  {item.value ? item.value.toLocaleString("ko-KR") : "—"}
-                  {item.value > 0 && <small>{item.unit}</small>}
-                </strong>
-                <p>{item.note}</p>
-              </div>
-            ))}
-          </div>
+          <StatsStory
+            foundedYear={config.founded_year}
+            currentYear={thisYear}
+            term={config.current_term}
+            members={config.member_count}
+            total={config.total_member_count}
+          />
 
           <div className="section-head" data-reveal="text">
             <div>
