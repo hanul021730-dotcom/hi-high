@@ -194,3 +194,4 @@
 .resource-folder[open]>summary::after{content:"▴"}
 .resource-folder .resource-list{margin-top:10px}
 .resource-add-panel .resource-add{margin-top:14px;padding-top:0;border-top:0}
+.resource-tab-add{margin-left:auto}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
 import { saveTemplate, setTemplateArchived } from "@/lib/repo/templates";
+import { RESOURCE_TAB_CATEGORIES } from "@/lib/schemas/common";
 import { SetTemplateArchivedInputSchema, TemplateSaveInputSchema } from "@/lib/schemas/others";
 import type { ActionResult } from "@/lib/types";
 
@@ -60,7 +61,11 @@ function fields(formData: FormData) {
 
 export async function saveTemplateFormAction(formData: FormData): Promise<void> {
   const editing = String(formData.get("id") ?? "") !== "";
-  back(String(formData.get("tab") ?? "forms"), await saveTemplateAction(fields(formData)), editing ? "수정했어요." : "저장했어요. 드라이브 templates/폴더명/ 에 파일이 있는지 확인해 주세요.");
+  const input = fields(formData);
+  // 추가 탭에서 저장하면 그 폴더가 보이는 탭(자료 분류면 자료, 아니면 양식함)으로 돌아간다
+  const requested = String(formData.get("tab") ?? "forms");
+  const tab = requested === "add" || !editing ? ((RESOURCE_TAB_CATEGORIES as readonly string[]).includes(input.category) && input.category !== "에이전트" ? "resources" : "forms") : requested;
+  back(tab, await saveTemplateAction(input), editing ? "수정했어요." : "저장했어요. 드라이브 templates/폴더명/ 에 파일이 있는지 확인해 주세요.");
 }
 
 export async function archiveTemplateFormAction(formData: FormData): Promise<void> {

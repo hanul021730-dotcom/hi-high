@@ -12,7 +12,7 @@ import { archiveTemplateFormAction, saveTemplateFormAction } from "./actions";
 export const metadata: Metadata = { title: "자료함", robots: { index: false, follow: false } };
 
 const KIND_LABEL: Record<string, string> = { doc: "문서", sheet: "시트", form: "폼", slide: "슬라이드", folder: "폴더", link: "링크" };
-type Tab = "forms" | "resources";
+type Tab = "forms" | "resources" | "add";
 
 /** 추가 · 수정 공통 입력칸. folders = 폴더 입력 자동완성 목록. */
 function SaveFields({ item, folders, allowNew = true }: { item?: TemplateItem; folders: readonly string[]; allowNew?: boolean }) {
@@ -86,7 +86,7 @@ function SaveFields({ item, folders, allowNew = true }: { item?: TemplateItem; f
   );
 }
 
-function Row({ t, tab, folders }: { t: TemplateItem; tab: Tab; folders: readonly string[] }) {
+function Row({ t, tab, folders }: { t: TemplateItem; tab: "forms" | "resources"; folders: readonly string[] }) {
   return (
     <li>
       <div className="resource-item">
@@ -133,11 +133,13 @@ function Row({ t, tab, folders }: { t: TemplateItem; tab: Tab; folders: readonly
 
 export default async function AdminResources({ searchParams }: { searchParams: Promise<{ tab?: string; msg?: string; error?: string }> }) {
   const [board, sp] = await Promise.all([getTemplateBoard(), searchParams]);
-  const tab: Tab = sp.tab === "resources" ? "resources" : "forms";
+  const tab: Tab = sp.tab === "resources" ? "resources" : sp.tab === "add" ? "add" : "forms";
   const configured = isSheetsConfigured();
   const sheetLink = configured ? sheetUrl(await getSheetGid("Templates").catch(() => null)) : null;
   const folderNames = board.folders.map((f) => f.name);
   const total = board.folders.reduce((n, f) => n + f.items.length, 0);
+  // 추가 탭의 폴더 드롭다운: 양식함 폴더 + 자료 탭 분류(자료 · 인수인계 · 에이전트)
+  const addFolders = [...folderNames, ...RESOURCE_TAB_CATEGORIES.filter((c) => !folderNames.includes(c))];
 
   return (
     <>
@@ -172,30 +174,32 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           <Link href="/admin/resources?tab=resources" className={`chip ${tab === "resources" ? "active" : ""}`} aria-current={tab === "resources" ? "page" : undefined}>
             자료 <span className="muted">{board.resources.length}</span>
           </Link>
+          <Link href="/admin/resources?tab=add" className={`chip resource-tab-add ${tab === "add" ? "active" : ""}`} aria-current={tab === "add" ? "page" : undefined}>
+            ＋ 양식 추가
+          </Link>
         </nav>
 
-        <details className="admin-panel resource-add-panel" id="add">
-          <summary>＋ {tab === "forms" ? "양식 추가" : "자료 추가"}</summary>
-          <form action={saveTemplateFormAction} className="resource-form resource-add">
-            <input type="hidden" name="tab" value={tab} />
-            <SaveFields folders={tab === "forms" ? folderNames : RESOURCE_TAB_CATEGORIES} allowNew={tab === "forms"} />
-            <p className="muted">
-              {tab === "forms"
-                ? "새 폴더가 필요하면 ‘새 폴더 이름’에 적으세요(드롭다운보다 우선해요). 드라이브에도 같은 이름 폴더(templates/폴더명/)를 만들어 주세요."
-                : "자료 탭에 보이려면 폴더를 ‘자료’ · ‘인수인계’ · ‘에이전트’ 중에서 골라 주세요."}
-            </p>
-            <div className="resource-form-actions">
-              <button className="button button-dark" type="submit">
-                저장
-              </button>
-            </div>
-          </form>
-        </details>
+        {tab === "add" && (
+          <section className="admin-panel" id="add">
+            <h2>양식 추가</h2>
+            <p className="muted">이미 있는 양식은 ‘양식함’ · ‘자료’ 탭에서 볼 수 있어요. 폴더가 양식함인지 자료인지에 따라 저장 후 해당 탭으로 이동해요.</p>
+            <form action={saveTemplateFormAction} className="resource-form resource-add">
+              <input type="hidden" name="tab" value="forms" />
+              <SaveFields folders={addFolders} />
+              <p className="muted">새 폴더가 필요하면 ‘새 폴더 이름’에 적으세요(드롭다운보다 우선해요). 드라이브에도 같은 이름 폴더(templates/폴더명/)를 만들어 주세요.</p>
+              <div className="resource-form-actions">
+                <button className="button button-dark" type="submit">
+                  저장
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
 
-        {tab === "forms" ? (
+        {tab === "add" ? null : tab === "forms" ? (
           board.folders.length === 0 ? (
             <section className="admin-panel">
-              <p className="muted">아직 양식이 없어요. 위의 ＋ 양식 추가로 첫 양식을 넣어 보세요.</p>
+              <p className="muted">아직 양식이 없어요. ‘＋ 양식 추가’ 탭에서 첫 양식을 넣어 보세요.</p>
             </section>
           ) : (
             board.folders.map((f, i) => (
@@ -227,7 +231,7 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           </section>
         )}
 
-        {board.archived.length > 0 && (
+        {tab !== "add" && board.archived.length > 0 && (
           <details className="admin-panel resource-folder">
             <summary>
               <span aria-hidden>🗄</span> 보관함 <span className="muted">{board.archived.length}</span>
