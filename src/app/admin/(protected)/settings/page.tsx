@@ -144,8 +144,16 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               <input name="recruit_file_url" defaultValue={c.recruit_file_url} placeholder="https://drive.google.com/…" />
             </label>
             <label>
-              지원서 제출 구글폼 링크
+              지원서 제출 구글폼 링크 (폴백 — 비워 두면 사이트 안 제출)
               <input name="recruit_form_url" defaultValue={c.recruit_form_url} placeholder="https://forms.gle/…" />
+            </label>
+            <label>
+              접수 알림 메일 (지원서가 들어오면 이 주소로)
+              <input name="recruit_notify_email" type="email" defaultValue={c.recruit_notify_email} placeholder="hihigh0909@naver.com" maxLength={120} />
+            </label>
+            <label>
+              드라이브 recruit 폴더 (링크 또는 ID — 서비스 계정을 편집자로 공유)
+              <input name="recruit_folder_id" defaultValue={c.recruit_folder_id} placeholder="https://drive.google.com/drive/folders/…" />
             </label>
             <label>
               다음 접수 일정 안내 (80자, 마감 상태와 알림 메일에 표시)
@@ -156,6 +164,11 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
             모집 안내문 (빈 줄로 문단 구분)
             <textarea name="recruit_text" defaultValue={c.recruit_text} rows={5} maxLength={1000} />
           </label>
+          <label>
+            접수 일정 (한 줄에 하나, <code>단계|기간</code> — 예: 서류 접수|3/2(월)~3/13(금))
+            <textarea name="recruit_schedule" defaultValue={c.recruit_schedule} rows={4} maxLength={600} placeholder={"서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)"} />
+          </label>
+          <p className="muted">지원서는 사이트 안에서 바로 받아요(드라이브 recruit/기수/ + 시트 Applicants + 알림 메일). 구글폼 링크를 넣으면 그동안은 폼으로만 받아요(업로드 장애 때 폴백).</p>
           <p className="muted">모집 페이지의 “모집 소식 미리 받기”로 들어온 이메일은 시트 RecruitAlerts 탭에 쌓여요. 모집을 열 때 그 주소로 안내 메일을 보내고, 모집이 끝나면 탭을 비워 주세요.</p>
         </section>
 

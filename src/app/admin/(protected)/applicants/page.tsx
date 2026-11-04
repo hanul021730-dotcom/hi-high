@@ -1,0 +1,161 @@
+// SCR-A07 지원자 관리 (FN-A11): 기수 · 상태 탭 · 행(접수 시각 · 이름 · 연락처 · 파일 · 상태 · 메모) · CSV · 30일 삭제 체크리스트. 캐시 없음.
+import type { Metadata } from "next";
+import Link from "next/link";
+import { isSheetsConfigured } from "@/lib/env";
+import { todayKST } from "@/lib/format";
+import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
+import { listApplicantsForAdmin } from "@/lib/repo/applicants";
+import { getRawConfig, getSiteConfig } from "@/lib/repo/config";
+import { addDays, APPLICANT_STATUS_LABEL, APPLICANT_STATUSES, APPLICANT_TAB, parseSchedule, scheduleEndDate, type ApplicantStatus } from "@/lib/schemas/applicant";
+import { purgeApplicantsFormAction, saveApplicantNoteFormAction, setApplicantStatusFormAction } from "./actions";
+
+export const metadata: Metadata = { title: "지원자 관리", robots: { index: false, follow: false } };
+
+type Filter = ApplicantStatus | "all";
+
+export default async function AdminApplicants({ searchParams }: { searchParams: Promise<{ term?: string; status?: string; msg?: string; error?: string }> }) {
+  const [sp, config, raw] = await Promise.all([searchParams, getSiteConfig(), getRawConfig()]);
+  const status: Filter = (APPLICANT_STATUSES as readonly string[]).includes(sp.status ?? "") ? (sp.status as ApplicantStatus) : "all";
+  const requestedTerm = (sp.term ?? "").trim();
+  const first = await listApplicantsForAdmin({ term: requestedTerm || config.recruit_term, status });
+  const term = requestedTerm || config.recruit_term || first.terms[0] || "";
+  const data = term === (requestedTerm || config.recruit_term) ? first : await listApplicantsForAdmin({ term, status });
+  const terms = data.terms.includes(term) || !term ? data.terms : [term, ...data.terms];
+  const sheetLink = isSheetsConfigured() ? sheetUrl(await getSheetGid(APPLICANT_TAB).catch(() => null)) : null;
+  const total = data.counts.received + data.counts.reviewed + data.counts.done;
+  const href = (next: { term?: string; status?: Filter }) => `/admin/applicants?term=${encodeURIComponent(next.term ?? term)}&status=${next.status ?? status}`;
+
+  // 30일 삭제 체크리스트: 현재 모집 기수는 (모집 닫힘 + 일정 종료일 + 30일) 뒤에, 지난 기수는 항상
+  const today = todayKST();
+  const isCurrent = term === config.recruit_term;
+  const endDate = isCurrent ? scheduleEndDate(parseSchedule(config.recruit_schedule, today)) : null;
+  const purgeDate = endDate ? addDays(endDate, 30) : null;
+  const purged = (raw[`recruit_purged_${term}`] ?? "").trim().toUpperCase() === "TRUE";
+  const purgeDue = term !== "" && !purged && (!isCurrent || (!config.recruit_on && (!purgeDate || purgeDate <= today)));
+
+  return (
+    <>
+      <header className="admin-top">
+        <div>
+          <p className="eyebrow">HIHIGH ADMIN</p>
+          <h1>지원자 관리</h1>
+        </div>
+        <div className="admin-top-actions">
+          {term && total > 0 && (
+            <a className="status-pill" href={`/admin/applicants/export?term=${encodeURIComponent(term)}`}>
+              CSV 내보내기 ↓
+            </a>
+          )}
+          {sheetLink && (
+            <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
+              시트에서 열기 ↗
+            </a>
+          )}
+        </div>
+      </header>
+      {sp.msg && (
+        <div className="admin-message" role="status">
+          {sp.msg}
+        </div>
+      )}
+      {(sp.error || data.error) && (
+        <div className="admin-alert" role="alert">
+          {sp.error ?? data.error}
+        </div>
+      )}
+      <div className="admin-content">
+        <div className="filter-row">
+          <span className="filter-years">
+            {terms.map((t) => (
+              <Link key={t} href={href({ term: t, status: "all" })} className={`chip ${term === t ? "active" : ""}`}>
+                {t}기
+              </Link>
+            ))}
+            {terms.length === 0 && <span className="muted">아직 접수된 기수가 없어요.</span>}
+          </span>
+          <Link href={href({ status: "all" })} className={`chip ${status === "all" ? "active" : ""}`}>
+            전체 {total}
+          </Link>
+          {APPLICANT_STATUSES.map((s) => (
+            <Link key={s} href={href({ status: s })} className={`chip ${status === s ? "active" : ""}`}>
+              {APPLICANT_STATUS_LABEL[s]} {data.counts[s]}
+            </Link>
+          ))}
+        </div>
+
+        {term && (purged || purgeDue || purgeDate) && (
+          <section className={`admin-panel applicants-purge${purgeDue ? " is-due" : ""}`} aria-labelledby="purge-title">
+            <h2 id="purge-title">{purged ? "지원서 삭제 완료" : purgeDue ? "30일 지난 지원서 삭제 체크리스트" : "지원서 보관 기한"}</h2>
+            {purged ? (
+              <p className="muted">
+                {term}기 지원서 파일과 이름 · 연락처 · 링크는 지웠어요. 행은 통계용으로 남아 있어요({data.purged}건).
+              </p>
+            ) : purgeDue ? (
+              <>
+                <p className="muted">모집 종료 후 30일이 지났어요. 아래 버튼을 누르면 ① 드라이브 recruit/{term}기/ 파일 삭제 ② 시트의 이름 · 연락처 · 파일 링크 비우기 ③ 완료 표시(Config recruit_purged_{term})가 한 번에 돼요. 합격자 파일도 입부 처리가 끝났는지 먼저 확인해 주세요.</p>
+                <form action={purgeApplicantsFormAction}>
+                  <input type="hidden" name="term" value={term} />
+                  <input type="hidden" name="status_filter" value={status} />
+                  <button className="button button-dark" type="submit">
+                    {term}기 지원서 {total - data.purged}건 삭제
+                  </button>
+                </form>
+              </>
+            ) : (
+              <p className="muted">모집 종료일 + 30일: {purgeDate}. 그 뒤에 이 자리에 삭제 체크리스트가 떠요.</p>
+            )}
+          </section>
+        )}
+
+        {data.items.length === 0 ? (
+          <div className="admin-panel">
+            <p className="muted">{term ? "이 조건에 맞는 지원자가 없어요." : "지원서가 들어오면 여기에 보여요."}</p>
+          </div>
+        ) : (
+          data.items.map((a) => (
+            <article key={a.id} className={`admin-panel applicant-row${a.purged ? " is-purged" : ""}`}>
+              <div className="applicant-head">
+                <span className="muted">{a.submittedAt}</span>
+                <strong>{a.purged ? "(삭제됨)" : a.name}</strong>
+                <span>{a.contact}</span>
+                <span className={`tag ${a.status === "done" ? "tag-green" : a.status === "reviewed" ? "" : "tag-gray"}`}>{APPLICANT_STATUS_LABEL[a.status]}</span>
+                {a.fileUrl && (
+                  <a className="text-link" href={a.fileUrl} target="_blank" rel="noopener noreferrer">
+                    파일 열기 ↗
+                  </a>
+                )}
+                <span className="muted applicant-id">{a.id}</span>
+              </div>
+              <div className="applicant-forms">
+                <form action={setApplicantStatusFormAction} className="applicant-status-form">
+                  <input type="hidden" name="id" value={a.id} />
+                  <input type="hidden" name="term" value={term} />
+                  <input type="hidden" name="status_filter" value={status} />
+                  <select name="status" defaultValue={a.status} aria-label="상태">
+                    {APPLICANT_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {APPLICANT_STATUS_LABEL[s]}
+                      </option>
+                    ))}
+                  </select>
+                  <button className="button button-white" type="submit">
+                    상태 저장
+                  </button>
+                </form>
+                <form action={saveApplicantNoteFormAction} className="voice-note-form">
+                  <input type="hidden" name="id" value={a.id} />
+                  <input type="hidden" name="term" value={term} />
+                  <input type="hidden" name="status_filter" value={status} />
+                  <input name="note" defaultValue={a.note} maxLength={200} placeholder="메모 (예: 면접 3/18 14:00)" aria-label="운영진 메모" />
+                  <button className="button button-white" type="submit">
+                    메모 저장
+                  </button>
+                </form>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+    </>
+  );
+}

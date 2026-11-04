@@ -1,4 +1,4 @@
-# apps-script — 활동 제출 폼 자동화 (FN-E01) · 모집 알림 메일 (FN-P15)
+# apps-script — 활동 제출 폼 자동화 (FN-E01) · 모집 알림 메일 (FN-P15) · 지원서 접수 알림 (FN-P15a)
 
 설계: `docs/02_설계/04_자동화설계서_활동제출폼.md`
 
@@ -24,3 +24,12 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 4. 보낸 사람은 `status=sent`로 바뀐다. 실패분은 `active`로 남아 다음 실행 때 다시 보낸다(하루 한도: 개인 100통 · Workspace 1,500통).
 5. 모집이 끝나면 탭 내용을 비운다(개인정보 보관 최소화).
 
+
+## 지원서 접수 알림 (`Code.gs` 10장, `onApplicantChange`)
+
+사이트가 `Applicants` 탭에 행을 추가하면(FN-P15a) 운영진 메일로 알린다. 시트 **onChange** 설치형 트리거(API 쓰기에도 반응).
+
+1. 받는 주소는 사이트 설정의 **접수 알림 메일**(`Config.recruit_notify_email`). 없으면 속성 `APPLICANT_NOTIFY_EMAIL` → `NOTIFY_EMAIL`.
+2. `installApplicantTrigger` 1회 실행 → 권한 승인. 설치 시점의 마지막 행은 "이미 본 것"으로 둔다.
+3. 테스트(TC-23 ①): dev 시트 `Applicants`에 행을 직접 추가 → 1분 안에 메일 1통(제목 `[지원] 12기 홍길동`), 같은 행 수정 → 메일 없음. `applicantStatus` 로 상태 확인.
+4. 하루 100건이 넘을 것 같으면 속성 `DIGEST_MODE=TRUE`(건수만 보냄).

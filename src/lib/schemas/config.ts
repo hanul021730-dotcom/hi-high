@@ -46,6 +46,9 @@ export const SiteConfigSchema = z.object({
   recruit_form_url: url(""),
   recruit_file_url: url(""),
   recruit_next_notice: text(80),
+  recruit_schedule: text(600), // 한 줄에 하나 `단계|기간` (FN-P15)
+  recruit_notify_email: text(120, "hihigh0909@naver.com"), // 접수 알림 메일(Apps Script가 읽는다, FN-P15a)
+  recruit_folder_id: text(80), // 드라이브 recruit/ 루트 폴더 ID(서비스 계정 편집자)
   voice_on: bool,
 });
 
@@ -78,6 +81,13 @@ export const SettingsInputSchema = z.object({
   recruit_form_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_file_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_next_notice: z.string().trim().max(80),
+  recruit_schedule: z.string().trim().max(600, "접수 일정은 600자까지예요"),
+  recruit_notify_email: z.string().trim().max(120).refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "이메일 주소를 확인해 주세요"),
+  recruit_folder_id: z
+    .string()
+    .trim()
+    .max(200)
+    .transform((v) => extractDriveId(v)),
   voice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
 });
 

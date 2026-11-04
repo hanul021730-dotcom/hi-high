@@ -1,6 +1,7 @@
 // 시트가 연결되지 않았을 때(CI · 첫 배포 · 환경변수 없는 로컬) 보여주는 예시 데이터.
 // 실제 운영 값은 전부 스프레드시트 club-data에 있다(DSGN-02). 여기 값을 운영 데이터로 쓰지 않는다.
 import { toExcerpt } from "./format";
+import type { Applicant } from "./schemas/applicant";
 import type { AdminActivity } from "./schemas/activity";
 import type { FaqItem } from "./schemas/faq";
 import type { SiteConfig } from "./schemas/config";
@@ -39,6 +40,9 @@ export const seedConfig: SiteConfig = {
   recruit_form_url: "",
   recruit_file_url: "",
   recruit_next_notice: "다음 지원서 접수: 2027년 3월 첫째 주 예정",
+  recruit_schedule: "서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)",
+  recruit_notify_email: "hihigh0909@naver.com",
+  recruit_folder_id: "",
   voice_on: true,
 };
 
@@ -287,6 +291,13 @@ export const legacyFaq: FaqItem[] = [
   { id: "L-004", question: "처음 참여할 때 준비할 것이 있나요?", answer: "활동마다 준비물과 장소가 달라요. 참여하려는 활동의 안내를 먼저 확인해 주세요. 세부 내용은 운영진이 확정하는 대로 신청 사이트에 올라와요.", order: 4 },
   { id: "L-005", question: "회비는 어떻게 쓰이나요?", answer: "월별 수입 · 지출 · 잔액은 /finance 에서 볼 수 있어요. 아직 공개 전이면 문의 이메일로 물어봐 주세요.", order: 5 },
   { id: "L-006", question: "사진이나 글을 내려 달라고 할 수 있나요?", answer: "네. /privacy 에 적힌 대로 요청하면 24시간 안에 비공개로 바꿔요.", order: 6 },
+];
+
+/** 예시 데이터 모드의 지원자(운영진 화면 미리보기용). 실제 제출은 시트 연결 후에만 된다. */
+export const seedApplicants: Applicant[] = [
+  { id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "19", name: "홍길동", contact: "010-1234-5678", fileId: "", fileUrl: "https://drive.google.com/", status: "received", note: "", purged: false },
+  { id: "P-20270303-1b2c", submittedAt: "2027-03-03 09:40", term: "19", name: "김하이", contact: "010-2345-6789", fileId: "", fileUrl: "https://drive.google.com/", status: "reviewed", note: "면접 3/18 14:00", purged: false },
+  { id: "P-20260305-9e0d", submittedAt: "2026-03-05 18:02", term: "18", name: "", contact: "", fileId: "", fileUrl: "", status: "done", note: "", purged: true },
 ];
 
 export const seedSchedule: ScheduleItem[] = [

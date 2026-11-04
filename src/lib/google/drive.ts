@@ -1,7 +1,7 @@
 import "server-only";
-// Google Drive API v3 읽기 전용 래퍼 (DSGN-03 §4.3). 서비스 계정은 아카이브 폴더의 뷰어.
+// Google Drive API v3 래퍼 (DSGN-03 §4.3). 사진은 읽기만(아카이브 폴더 뷰어), 지원서는 recruit/ 아래에만 쓴다(편집자, drive.file).
 import { cacheOptions, TAGS } from "@/lib/cache";
-import { googleFetch } from "./auth";
+import { googleFetch, UpstreamError } from "./auth";
 
 const BASE = "https://www.googleapis.com/drive/v3/files";
 export const MAX_PHOTOS = 10;
@@ -39,4 +39,59 @@ export async function fetchImageBytes(file: DrivePhoto, width: number): Promise<
 
 function toPhoto(f: FileMeta): DrivePhoto {
   return { id: f.id, name: f.name, mimeType: f.mimeType, size: f.size ? Number(f.size) : null, thumbnailLink: f.thumbnailLink ?? null };
+}
+
+// ── 지원서 업로드 (FN-P15a). recruit/ 아래에만 쓴다. 파일 내용은 로그 · 응답에 남기지 않는다. ──
+
+const FOLDER_MIME = "application/vnd.google-apps.folder";
+
+/** parent 바로 아래 이름이 같은 폴더를 찾고, 없으면 만든다(기수 폴더 1회). */
+export async function ensureChildFolder(parentId: string, name: string): Promise<string> {
+  const escaped = name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  const q = encodeURIComponent(`'${parentId}' in parents and name = '${escaped}' and mimeType = '${FOLDER_MIME}' and trashed=false`);
+  const found = await googleFetch("drive", `${BASE}?q=${q}&fields=files(id)&pageSize=1&supportsAllDrives=true&includeItemsFromAllDrives=true`, { cache: "no-store" });
+  const existing = ((await found.json()) as { files?: { id: string }[] }).files?.[0]?.id;
+  if (existing) return existing;
+  const created = await googleFetch("drive", `${BASE}?fields=id&supportsAllDrives=true`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parentId] }),
+    cache: "no-store",
+  });
+  return ((await created.json()) as { id: string }).id;
+}
+
+/** 폴더 안 파일 이름 목록(같은 이름 피하기용). */
+export async function listFolderFileNames(folderId: string): Promise<string[]> {
+  const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+  const res = await googleFetch("drive", `${BASE}?q=${q}&fields=files(name)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true`, { cache: "no-store" });
+  return (((await res.json()) as { files?: { name: string }[] }).files ?? []).map((f) => f.name);
+}
+
+/** multipart 업로드(10MB 이하라 resumable 불필요). 바이트는 메모리에서 바로 보내고 디스크에 쓰지 않는다. */
+export async function uploadFile(input: { folderId: string; name: string; mimeType: string; bytes: ArrayBuffer | Uint8Array }): Promise<{ id: string; webViewLink: string }> {
+  const boundary = `hihigh-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  const meta = JSON.stringify({ name: input.name, parents: [input.folderId] });
+  const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: ${input.mimeType || "application/octet-stream"}\r\n\r\n`;
+  const tail = `\r\n--${boundary}--`;
+  const body = new Blob([head, input.bytes as BlobPart, tail]);
+  const res = await googleFetch("drive", "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink&supportsAllDrives=true", {
+    method: "POST",
+    headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+    body,
+    cache: "no-store",
+    signal: AbortSignal.timeout(60_000),
+  });
+  const data = (await res.json()) as { id: string; webViewLink?: string };
+  return { id: data.id, webViewLink: data.webViewLink ?? `https://drive.google.com/file/d/${data.id}/view` };
+}
+
+/** 지원서 삭제(30일 삭제, 서비스 계정 소유 파일). 이미 없으면(404) 성공으로 본다. */
+export async function deleteFile(fileId: string): Promise<void> {
+  try {
+    await googleFetch("drive", `${BASE}/${encodeURIComponent(fileId)}?supportsAllDrives=true`, { method: "DELETE", cache: "no-store" });
+  } catch (error) {
+    if (error instanceof UpstreamError && error.status === 404) return;
+    throw error;
+  }
 }
