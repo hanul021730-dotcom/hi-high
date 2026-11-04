@@ -1,6 +1,7 @@
 // SCR-P08 한마디 작성 (FN-P16): 작성 전용 화면 — 가운데 카드(최대 560px)에 3단계 말풍선 폼만 있다. 벽은 /voice/wall(SCR-P08-1).
 // voice_on이 아니면 한 줄 안내만. 정적 페이지(config 태그).
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/common";
 import { VoiceForm } from "@/components/voice/voice-form";
 import { COPY } from "@/lib/copy";
@@ -24,7 +25,12 @@ export default async function VoicePage() {
     <main>
       <section className="container section voice-write">
         <div className="voice-write-card">
-          <p className="eyebrow">VOICE</p>
+          <div className="voice-write-top">
+            <p className="eyebrow">VOICE</p>
+            <Link className="voice-wall-link" href="/voice/wall">
+              모두의 한마디 보기 <span aria-hidden>→</span>
+            </Link>
+          </div>
           <h1>한마디</h1>
           <p className="lead">이름은 받지 않아요. 편하게 남겨 주세요.</p>
           <VoiceForm kinds={VOICE_KINDS} action={submitVoiceFormAction} />
