@@ -192,3 +192,10 @@
 .review-btn:hover{filter:brightness(1.12)}
 .review-btn-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .review-links{flex-wrap:wrap;gap:8px}
+
+/* SCR-P04 상세 사진: 한 장이 화면 안에 다 들어오게(높이를 화면 기준으로), 폭도 읽기 좋게 */
+.detail-heading+.section .slider{max-width:880px;margin-left:auto;margin-right:auto}
+.slider-item{aspect-ratio:auto;height:min(calc(100dvh - 240px),680px);min-height:260px;background:var(--brand-soft)}
+.slider-item img{width:100%;height:100%;object-fit:contain}
+.slider-arrow{width:auto;height:34px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:700}
+@media(max-width:640px){.slider-item{height:min(68dvh,520px)}}

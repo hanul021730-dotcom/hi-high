@@ -14,6 +14,8 @@ import { setInstagramUrlFormAction, setPublishedFormAction } from "./actions";
 export const metadata: Metadata = { title: "활동 검수", robots: { index: false, follow: false } };
 
 type Tab = "pending" | "published" | "deleted";
+/** 예전에 사이트가 자동으로 적던 메모("운영진 화면에서 작성 (날짜)")는 보여 주지 않는다. */
+const AUTO_NOTE_RE = /^운영진 화면에서 작성/;
 const TAB_LABEL: Record<Tab, string> = { pending: "검수 대기", published: "공개됨", deleted: "삭제됨" };
 
 export default async function AdminActivities({ searchParams }: { searchParams: Promise<{ tab?: string; dept?: string; msg?: string; error?: string }> }) {
@@ -81,7 +83,6 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                 <div className="tag-row">
                   <DeptBadge dept={a.dept} />
                   <span className="tag tag-gray">{a.type}</span>
-                  <span className="tag tag-gray">{a.source}</span>
                 </div>
                 <h2>{a.title}</h2>
                 <p className="muted">
@@ -89,7 +90,7 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                   {a.participants != null ? ` · ${a.participants}명` : ""} · 제출 {a.createdAt || "—"}
                 </p>
                 {a.body && <p className="review-body">{a.body.length > 160 ? `${a.body.slice(0, 160)}…` : a.body}</p>}
-                {a.note && <p className="muted">메모: {a.note}</p>}
+                {a.note && !AUTO_NOTE_RE.test(a.note) && <p className="muted">메모: {a.note}</p>}
                 <div className="review-links">
                   {a.folderUrl && (
                     <a href={a.folderUrl} target="_blank" rel="noopener noreferrer" className="review-btn">

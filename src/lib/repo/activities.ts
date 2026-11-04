@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
-import { nowKST, todayKST } from "@/lib/format";
+import { nowKST } from "@/lib/format";
 import { appendRow, readTabs, updateCells, type CellUpdate, type SheetRow } from "@/lib/google/sheets";
 import { ActivityRowSchema, sheetSafeText, type ActivityDetail, type ActivitySummary, type AdminActivity, type CreateActivityInput, type SetInstagramUrlInput, type SetPublishedInput, type UpdateActivityInput } from "@/lib/schemas/activity";
 import type { Dept } from "@/lib/schemas/common";
@@ -214,7 +214,7 @@ export async function createActivityRow(
     cover_file_name: "",
     published: input.publish ? "TRUE" : "FALSE",
     deleted: "FALSE",
-    note: `운영진 화면에서 작성 (${todayKST()})`,
+    note: "",
   });
   return { ok: true, data: { id } };
 }

@@ -48,6 +48,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
   const sharedPicture = useRef<HTMLElement | null>(null);
   const glide = useRef<(left: number) => void>(() => {});
   const [selected, setSelected] = useState<number | null>(null);
+  const [shot, setShot] = useState(0);
   const [position, setPosition] = useState(0);
   const [overflowing, setOverflowing] = useState(false);
   const item = selected === null ? null : items[selected];
@@ -72,7 +73,10 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
     if (picture) picture.style.viewTransitionName = "activity-photo";
     transition(() => {
       if (picture) picture.style.viewTransitionName = "none";
-      flushSync(() => setSelected(index));
+      flushSync(() => {
+        setShot(0);
+        setSelected(index);
+      });
       dialog.current?.showModal();
     });
   };
@@ -334,6 +338,11 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
         onClick={(event) => {
           if (event.target === event.currentTarget) close();
         }}
+        onKeyDown={(event) => {
+          if (!item || item.photos.length < 2) return;
+          if (event.key === "ArrowRight") setShot((n) => Math.min(item.photos.length - 1, n + 1));
+          if (event.key === "ArrowLeft") setShot((n) => Math.max(0, n - 1));
+        }}
       >
         {item && (
           <div className={styles.sheet}>
@@ -387,11 +396,12 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
             </article>
             <div className={styles.photos}>
               {item.photos.length ? (
-                item.photos.map((photo, index) => (
+                <>
+                  {/* 한 번에 한 장을 화면 안에 다 들어오게(원본 비율), 아래 작은 사진으로 넘긴다 */}
                   <figure
-                    key={`${photo.src}-${index}`}
+                    className={styles.viewer}
                     style={
-                      index === 0
+                      shot === 0
                         ? ({
                             viewTransitionName: "activity-photo",
                           } as CSSProperties)
@@ -400,17 +410,42 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={photo.src}
-                      alt={photo.alt}
-                      loading={index ? "lazy" : "eager"}
+                      key={item.photos[shot]?.src}
+                      src={item.photos[Math.min(shot, item.photos.length - 1)]!.src}
+                      alt={item.photos[Math.min(shot, item.photos.length - 1)]!.alt}
                     />
-                    {item.photos.length > 1 && (
-                      <figcaption>
-                        {pad(index + 1)} / {pad(item.photos.length)}
-                      </figcaption>
-                    )}
                   </figure>
-                ))
+                  {item.photos.length > 1 && (
+                    <>
+                      <div className={styles.viewerBar}>
+                        <button type="button" onClick={() => setShot((n) => Math.max(0, n - 1))} disabled={shot === 0}>
+                          이전
+                        </button>
+                        <span aria-live="polite">
+                          {pad(shot + 1)} / {pad(item.photos.length)}
+                        </span>
+                        <button type="button" onClick={() => setShot((n) => Math.min(item.photos.length - 1, n + 1))} disabled={shot >= item.photos.length - 1}>
+                          다음
+                        </button>
+                      </div>
+                      <ul className={styles.thumbs} aria-label="사진 고르기">
+                        {item.photos.map((photo, index) => (
+                          <li key={`${photo.src}-${index}`}>
+                            <button
+                              type="button"
+                              aria-current={index === shot ? "true" : undefined}
+                              aria-label={`${index + 1}번째 사진 보기`}
+                              onClick={() => setShot(index)}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={photo.src.replace(/w=\d+/, "w=400")} alt="" loading="lazy" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </>
               ) : (
                 <div className={styles.detailPlaceholder}>
                   함께한 순간을 기록하고 있어요.
