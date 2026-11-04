@@ -156,3 +156,8 @@ th { background: #f4f7f3; }
   .stat-card, .stat-card.violet, .stat-card.peach, .stat-card.mint { min-height: 145px; }
   .apply-layout { grid-template-columns: 1fr; }
 }
+
+/* SCR-P01 지표 4칸 (2026-11-05): 운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원 */
+.stat-grid.stat-grid-four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) { .stat-grid.stat-grid-four { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .stat-grid.stat-grid-four .stat-card:last-child { grid-column: auto; } }

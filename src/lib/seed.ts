@@ -12,6 +12,7 @@ export const seedConfig: SiteConfig = {
   banner_subtitle: "서로 하이파이브하는 봉사 동아리",
   banner_file_id: "",
   member_count: 170,
+  total_member_count: 0, // 운영진이 /admin/settings에서 입력
   founded_year: 2009,
   notice_on: false,
   notice_text: "11/15(토) 하반기 총회 안내",
@@ -50,6 +51,7 @@ export const seedActivities: AdminActivity[] = [
     author: "김OO",
     coverFileName: null,
     coverFileId: null,
+    instagramUrl: "https://www.instagram.com/p/DfEBHUCAbPd/",
     participants: 3,
     body: "10월 한 달 동안의 활동을 카드뉴스로 정리했어요.\n\n봉사부의 플로깅, 문화부의 가을 소풍 이야기를 담았습니다.",
     folderId: "seed-folder-promo",
@@ -70,6 +72,7 @@ export const seedActivities: AdminActivity[] = [
     author: "이OO",
     coverFileName: null,
     coverFileId: null,
+    instagramUrl: null,
     participants: 12,
     body: "비 온 다음 날이라 길이 미끄러웠지만 12명이 모여 두 시간 동안 쓰레기 봉투 8개를 채웠어요.\n\n다음 달에는 하천 쪽으로 가 보기로 했습니다.",
     folderId: "seed-folder-volunteer",
@@ -90,6 +93,7 @@ export const seedActivities: AdminActivity[] = [
     author: "박OO",
     coverFileName: null,
     coverFileId: null,
+    instagramUrl: null,
     participants: 20,
     body: "",
     folderId: "seed-folder-culture",
@@ -132,6 +136,8 @@ export const seedTemplates: TemplateItem[] = [
   { id: "T-001", category: "운영", title: "회의록", description: "매주 운영진 회의", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 1 },
   { id: "T-002", category: "회계", title: "모임통장 정산 프로그램", description: "월말 정산 → 공지문 생성", kind: "link", url: "https://example.com/", copyUrl: null, ownerDept: "총무", order: 2 },
   { id: "T-003", category: "에이전트", title: "월말 MVP 양식", description: "Claude에게 붙여넣는 프롬프트", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 3 },
+  { id: "T-004", category: "양식", title: "활동 제출 폼", description: "부서장이 활동 후기 · 사진을 올리는 구글폼", kind: "form", url: "https://forms.gle/", copyUrl: null, ownerDept: "", order: 4 },
+  { id: "T-005", category: "인수인계", title: "운영진 인수인계 문서", description: "기수별 할 일 · 계정 · 연락처 정리", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "", order: 5 },
 ];
 
 export const seedSchedule: ScheduleItem[] = [

@@ -52,8 +52,12 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               <input name="banner_file_id" defaultValue={c.banner_file_id} />
             </label>
             <label>
-              활동 인원
+              현재 활동 회원
               <input name="member_count" type="number" min={0} max={999} defaultValue={c.member_count} />
+            </label>
+            <label>
+              누적 활동 회원 (창립부터 지금까지)
+              <input name="total_member_count" type="number" min={0} max={99999} defaultValue={c.total_member_count} />
             </label>
           </div>
         </section>

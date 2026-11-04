@@ -1,25 +1,24 @@
 // SCR-P01 홈 (FN-P01~P06). 첫 화면 · 소개 · FAQ 카드는 codex/planning-redesign 디자인 그대로.
-// 부서 소개는 하이하이 컴퓨터(TeamDesk, 폴더를 누르면 소개 창이 펼쳐짐), 그 아래 지표 · 활동왕 · 다가오는 일정 · 최근 활동(FN-P02~P05). 데이터는 시트 · HI-HIGH에서 읽는다.
+// 부서 소개는 하이하이 컴퓨터(TeamDesk, 폴더를 누르면 소개 창이 펼쳐짐), 그 아래 지표(운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원) · 다가오는 일정(FN-P02, P04). 데이터는 시트 · HI-HIGH에서 읽는다.
 // 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
+// 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다. 지표는 디자인 레퍼런스를 받아 다시 꾸민다.
 import Link from "next/link";
-import { ActivityCard } from "@/components/activity/activity-card";
 import { EmptyState, ErrorNotice } from "@/components/common";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
 import { TeamDesk, type Team } from "@/components/landing/team-desk";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
 import { COPY, DEPT_STORY } from "@/lib/copy";
-import { formatMonth, toParagraphs } from "@/lib/format";
+import { todayKST, toParagraphs } from "@/lib/format";
 import { getUpcomingSchedule } from "@/lib/hihigh";
-import { getActivityStats, getPublishedActivities } from "@/lib/repo/activities";
+import { getPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
 import { withCovers } from "@/lib/repo/images";
 import type { ScheduleItem } from "@/lib/schemas/schedule";
 
 export default async function Home() {
   const config = await getSiteConfig();
-  const [{ items: recent }, stats, volunteer, culture, scheduleResult] = await Promise.all([
+  const [{ items: recent }, volunteer, culture, scheduleResult] = await Promise.all([
     getPublishedActivities({ page: 1 }),
-    getActivityStats(),
     getPublishedActivities({ dept: "봉사부", page: 1 }),
     getPublishedActivities({ dept: "문화부", page: 1 }),
     getUpcomingSchedule(3).then(
@@ -28,12 +27,19 @@ export default async function Home() {
     ),
   ]);
   const [recentWithCover, volunteerCovers, cultureCovers] = await Promise.all([
-    withCovers(recent.slice(0, 6)),
+    withCovers(recent.slice(0, 3)),
     withCovers(volunteer.items.slice(0, 3)),
     withCovers(culture.items.slice(0, 3)),
   ]);
   const intro = toParagraphs(config.about_text)[0] ?? "";
-  const showMvp = Boolean(config.mvp_month && config.mvp_name);
+  const thisYear = Number(todayKST().slice(0, 4));
+  const years = config.founded_year ? thisYear - config.founded_year : 0;
+  const stats = [
+    { label: "운영 기간", value: years, unit: "년", note: config.founded_year ? `${config.founded_year}년부터 이어 왔어요` : "함께 이어 온 시간" },
+    { label: "운영 기수", value: config.current_term, unit: "기", note: "지금 활동하는 기수" },
+    { label: "현재 활동 회원", value: config.member_count, unit: "명", note: "지금 함께하는 부원" },
+    { label: "누적 활동 회원", value: config.total_member_count, unit: "명", note: "지금까지 함께한 부원" },
+  ];
   const photosOf = (items: { coverFileId: string | null; title: string }[]) =>
     items.filter((a) => a.coverFileId).map((a) => ({ id: a.coverFileId!, title: a.title }));
   const teams: Team[] = [
@@ -147,39 +153,18 @@ export default async function Home() {
 
       <section className="landing-records" aria-label="우리의 기록">
         <div className="container">
-          <div className="stat-grid" data-reveal="text">
-            <div className="stat-card violet">
-              <span>활동 인원</span>
-              <strong>
-                {config.member_count || "—"}
-                <small>명</small>
-              </strong>
-              <p>함께하는 부원</p>
-            </div>
-            <div className="stat-card peach">
-              <span>창립</span>
-              <strong>{config.founded_year || "—"}</strong>
-              <p>이어 온 시간</p>
-            </div>
-            <div className="stat-card mint">
-              <span>누적 활동</span>
-              <strong>
-                {stats.publishedCount}
-                <small>건</small>
-              </strong>
-              <p>공개된 기록</p>
-            </div>
+          <div className="stat-grid stat-grid-four" data-reveal="text">
+            {stats.map((item) => (
+              <div className="stat-card" key={item.label}>
+                <span>{item.label}</span>
+                <strong>
+                  {item.value ? item.value.toLocaleString("ko-KR") : "—"}
+                  {item.value > 0 && <small>{item.unit}</small>}
+                </strong>
+                <p>{item.note}</p>
+              </div>
+            ))}
           </div>
-
-          {showMvp && (
-            <div className="mvp-card" data-reveal="text">
-              <p className="eyebrow">{formatMonth(config.mvp_month)}의 활동왕</p>
-              <h2>
-                {config.mvp_name} {config.mvp_dept && <small>· {config.mvp_dept}</small>}
-              </h2>
-              {config.mvp_reason && <p>{config.mvp_reason}</p>}
-            </div>
-          )}
 
           <div className="section-head" data-reveal="text">
             <div>
@@ -199,25 +184,6 @@ export default async function Home() {
               <EmptyState title={COPY.emptySchedule} description="새 활동이 열리면 여기에 나와요." />
             )}
           </div>
-
-          {recentWithCover.length > 0 && (
-            <>
-              <div className="section-head" data-reveal="text">
-                <div>
-                  <p className="eyebrow">ARCHIVE</p>
-                  <h2>최근 활동</h2>
-                </div>
-                <Link className="text-link" href="/activities">
-                  아카이브 <span aria-hidden>→</span>
-                </Link>
-              </div>
-              <div className="archive-grid">
-                {recentWithCover.map((a, i) => (
-                  <ActivityCard key={a.id} activity={a} priority={i < 2} />
-                ))}
-              </div>
-            </>
-          )}
         </div>
       </section>
 
