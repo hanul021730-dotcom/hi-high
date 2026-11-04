@@ -94,8 +94,18 @@ function Row({ t, tab, folders }: { t: TemplateItem; tab: "forms" | "resources";
         {tab === "resources" && <span className="tag tag-gray">{t.category}</span>}
         {t.description && <p className="muted">{t.description}</p>}
         {t.ownerDept && <small className="muted">담당: {t.ownerDept}</small>}
+      </div>
+      <div className="resource-actions">
+        <a className="resource-pill" href={t.url} target="_blank" rel="noopener noreferrer">
+          열기
+        </a>
+        {t.copyUrl && (
+          <a className="resource-pill" href={t.copyUrl} target="_blank" rel="noopener noreferrer">
+            사본
+          </a>
+        )}
         <details className="resource-edit">
-          <summary>수정</summary>
+          <summary className="resource-pill">수정</summary>
           <form action={saveTemplateFormAction} className="resource-form">
             <input type="hidden" name="id" value={t.id} />
             <input type="hidden" name="tab" value={tab} />
@@ -108,21 +118,11 @@ function Row({ t, tab, folders }: { t: TemplateItem; tab: "forms" | "resources";
             </div>
           </form>
         </details>
-      </div>
-      <div className="resource-actions">
-        <a className="button button-white" href={t.url} target="_blank" rel="noopener noreferrer">
-          열기 ↗
-        </a>
-        {t.copyUrl && (
-          <a className="button button-dark" href={t.copyUrl} target="_blank" rel="noopener noreferrer">
-            사본 만들기
-          </a>
-        )}
         <form action={archiveTemplateFormAction}>
           <input type="hidden" name="id" value={t.id} />
           <input type="hidden" name="tab" value={tab} />
           <input type="hidden" name="archived" value="true" />
-          <button className="button button-white danger-link" type="submit" aria-label={`${t.title} 보관`}>
+          <button className="resource-pill resource-pill-quiet" type="submit" aria-label={`${t.title} 보관`}>
             보관
           </button>
         </form>
@@ -149,6 +149,9 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           <h1>자료함</h1>
         </div>
         <div className="admin-top-actions">
+          <Link href="/admin/resources?tab=add" className={`resource-add-btn ${tab === "add" ? "is-on" : ""}`}>
+            ＋ 양식 추가
+          </Link>
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
               시트에서 열기 ↗
@@ -173,9 +176,6 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           </Link>
           <Link href="/admin/resources?tab=resources" className={`chip ${tab === "resources" ? "active" : ""}`} aria-current={tab === "resources" ? "page" : undefined}>
             자료 <span className="muted">{board.resources.length}</span>
-          </Link>
-          <Link href="/admin/resources?tab=add" className={`chip resource-tab-add ${tab === "add" ? "active" : ""}`} aria-current={tab === "add" ? "page" : undefined}>
-            ＋ 양식 추가
           </Link>
         </nav>
 
@@ -203,7 +203,7 @@ export default async function AdminResources({ searchParams }: { searchParams: P
             </section>
           ) : (
             board.folders.map((f, i) => (
-              <details key={f.name} className="admin-panel resource-folder" open={i === 0}>
+              <details key={f.name} className="admin-panel resource-folder" open={i < 2}>
                 <summary>
                   <span aria-hidden>📁</span> {f.name} <span className="muted">{f.items.length}</span>
                 </summary>
@@ -216,11 +216,12 @@ export default async function AdminResources({ searchParams }: { searchParams: P
             ))
           )
         ) : (
-          <section className="admin-panel">
-            <h2>자료</h2>
-            <p className="muted">회의록 · 인수인계 · 정산 프로그램 · 에이전트 양식처럼 운영에 계속 쓰는 문서 링크예요.</p>
+          <details className="admin-panel resource-folder" open>
+            <summary>
+              <span aria-hidden>📄</span> 자료 <span className="muted">{board.resources.length}</span>
+            </summary>
             {board.resources.length === 0 ? (
-              <p className="muted">아직 등록된 자료가 없어요.</p>
+              <p className="muted resource-empty">아직 등록된 자료가 없어요.</p>
             ) : (
               <ul className="resource-list">
                 {board.resources.map((t) => (
@@ -228,7 +229,7 @@ export default async function AdminResources({ searchParams }: { searchParams: P
                 ))}
               </ul>
             )}
-          </section>
+          </details>
         )}
 
         {tab !== "add" && board.archived.length > 0 && (
@@ -247,7 +248,7 @@ export default async function AdminResources({ searchParams }: { searchParams: P
                       <input type="hidden" name="id" value={t.id} />
                       <input type="hidden" name="tab" value={tab} />
                       <input type="hidden" name="archived" value="false" />
-                      <button className="button button-white" type="submit">
+                      <button className="resource-pill" type="submit">
                         되살리기
                       </button>
                     </form>
