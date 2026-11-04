@@ -12,7 +12,8 @@ export const seedConfig: SiteConfig = {
   banner_subtitle: "서로 하이파이브하는 봉사 동아리",
   banner_file_id: "",
   member_count: 170,
-  total_member_count: 0, // 운영진이 /admin/settings에서 입력
+  total_member_count: 0, // 비우면 기수별 인원 합계
+  term_member_counts: "38, 57, 97, 85, 95, 107, 131, 133, 138, 144, 156, 170",
   founded_year: 2021,
   notice_on: false,
   notice_text: "11/15(토) 하반기 총회 안내",

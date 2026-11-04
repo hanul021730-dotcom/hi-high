@@ -1,11 +1,11 @@
 // SCR-P01 홈 (FN-P01~P06). 첫 화면 · 소개 · FAQ 카드는 codex/planning-redesign 디자인 그대로.
 // 부서 소개는 하이하이 컴퓨터(TeamDesk, 폴더를 누르면 소개 창이 펼쳐짐), 그 아래 지표(운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원) · 다가오는 일정(FN-P02, P04). 데이터는 시트 · HI-HIGH에서 읽는다.
 // 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
-// 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다. 지표는 스크롤 인포그래픽(StatsStory).
+// 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다. 지표는 연도 타임라인 → 대시보드(GrowthStory).
 import Link from "next/link";
 import { EmptyState, ErrorNotice } from "@/components/common";
 import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
-import { StatsStory } from "@/components/landing/stats-story";
+import { GrowthStory } from "@/components/landing/growth-story";
 import { TeamDesk, type Team } from "@/components/landing/team-desk";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
 import { COPY, DEPT_STORY } from "@/lib/copy";
@@ -14,6 +14,7 @@ import { getUpcomingSchedule } from "@/lib/hihigh";
 import { getPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
 import { withCovers } from "@/lib/repo/images";
+import { parseTermCounts } from "@/lib/schemas/config";
 import type { ScheduleItem } from "@/lib/schemas/schedule";
 
 export default async function Home() {
@@ -147,12 +148,13 @@ export default async function Home() {
 
       <section className="landing-records" aria-label="우리의 기록">
         <div className="container">
-          <StatsStory
+          <GrowthStory
             foundedYear={config.founded_year}
             currentYear={thisYear}
             term={config.current_term}
             members={config.member_count}
             total={config.total_member_count}
+            counts={parseTermCounts(config.term_member_counts)}
           />
 
           <div className="section-head" data-reveal="text">

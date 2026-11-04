@@ -56,7 +56,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
 
         <section className="admin-panel">
           <h2>홈 지표</h2>
-          <p className="muted">홈의 운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원에 나와요. 운영 기간은 시작 연도로 자동 계산해요. 누적 활동 회원을 비워 두면 홈에 &lsquo;집계 중&rsquo;으로 나와요.</p>
+          <p className="muted">홈의 운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원에 나와요. 운영 기간은 시작 연도로 자동 계산해요. 누적 활동 회원을 비워 두면 기수별 인원을 더한 값이 나오고, 둘 다 없으면 &lsquo;집계 중&rsquo;으로 나와요.</p>
           <div className="field-grid">
             <label>
               운영 시작 연도
@@ -71,10 +71,14 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               <input name="member_count" type="number" min={0} max={999} defaultValue={c.member_count} />
             </label>
             <label>
-              누적 활동 회원 (명, 창립부터 지금까지)
-              <input name="total_member_count" type="number" min={0} max={99999} defaultValue={c.total_member_count || ""} placeholder="비워 두면 집계 중" />
+              누적 활동 회원 (명, 비워 두면 기수별 인원 합계)
+              <input name="total_member_count" type="number" min={0} max={99999} defaultValue={c.total_member_count || ""} placeholder="비워 두면 자동 합계" />
             </label>
           </div>
+          <label>
+            기수별 인원 (1기부터 쉼표로, 홈 그래프에 쓰여요)
+            <textarea name="term_member_counts" rows={2} maxLength={400} defaultValue={c.term_member_counts} placeholder="38, 57, 97, 85, 95, 107, 131, 133, 138, 144, 156, 170" />
+          </label>
         </section>
 
         <section className="admin-panel">
