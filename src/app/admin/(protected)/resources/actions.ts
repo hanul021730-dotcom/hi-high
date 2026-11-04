@@ -46,7 +46,8 @@ function fields(formData: FormData) {
   const id = text("id");
   return {
     ...(id ? { id } : {}),
-    category: text("category"),
+    // 폴더: 새 폴더 이름이 있으면 그것, 없으면 드롭다운 선택값
+    category: text("categoryNew").trim() || text("categoryPick"),
     title: text("title"),
     description: text("description"),
     kind: text("kind"),

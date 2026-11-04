@@ -15,19 +15,33 @@ const KIND_LABEL: Record<string, string> = { doc: "문서", sheet: "시트", for
 type Tab = "forms" | "resources";
 
 /** 추가 · 수정 공통 입력칸. folders = 폴더 입력 자동완성 목록. */
-function SaveFields({ item, folders, listId }: { item?: TemplateItem; folders: readonly string[]; listId: string }) {
+function SaveFields({ item, folders, allowNew = true }: { item?: TemplateItem; folders: readonly string[]; allowNew?: boolean }) {
+  const current = item?.category ?? "";
+  const options = current && !folders.includes(current) ? [...folders, current] : folders;
   return (
     <>
       <div className="row">
         <label>
-          폴더 (목록에서 고르거나 새 이름)
-          <input name="category" required maxLength={30} list={listId} defaultValue={item?.category ?? ""} placeholder="예: 리크루팅" autoComplete="off" />
-          <datalist id={listId}>
-            {folders.map((f) => (
-              <option key={f} value={f} />
+          폴더
+          <select name="categoryPick" defaultValue={current}>
+            <option value="">{allowNew ? "— 폴더 고르기 (또는 오른쪽에 새 이름) —" : "— 폴더 고르기 —"}</option>
+            {options.map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
             ))}
-          </datalist>
+          </select>
         </label>
+        {allowNew ? (
+          <label>
+            새 폴더 이름 (선택)
+            <input name="categoryNew" maxLength={30} placeholder="목록에 없을 때만 적어요" autoComplete="off" />
+          </label>
+        ) : (
+          <span />
+        )}
+      </div>
+      <div className="row">
         <label>
           제목
           <input name="title" required maxLength={60} defaultValue={item?.title ?? ""} placeholder="예: 하이하이 13기 서류 점수표" />
@@ -85,7 +99,7 @@ function Row({ t, tab, folders }: { t: TemplateItem; tab: Tab; folders: readonly
           <form action={saveTemplateFormAction} className="resource-form">
             <input type="hidden" name="id" value={t.id} />
             <input type="hidden" name="tab" value={tab} />
-            <SaveFields item={t} folders={folders} listId={`folders-${t.id}`} />
+            <SaveFields item={t} folders={folders} allowNew={tab === "forms"} />
             <p className="muted">폴더 이름을 바꾸면 파일은 드라이브에서도 같은 이름 폴더(templates/폴더명/)로 옮겨 주세요.</p>
             <div className="resource-form-actions">
               <button className="button button-dark" type="submit">
@@ -164,10 +178,10 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           <summary>＋ {tab === "forms" ? "양식 추가" : "자료 추가"}</summary>
           <form action={saveTemplateFormAction} className="resource-form resource-add">
             <input type="hidden" name="tab" value={tab} />
-            <SaveFields folders={tab === "forms" ? folderNames : RESOURCE_TAB_CATEGORIES} listId="folders-new" />
+            <SaveFields folders={tab === "forms" ? folderNames : RESOURCE_TAB_CATEGORIES} allowNew={tab === "forms"} />
             <p className="muted">
               {tab === "forms"
-                ? "목록에 없는 폴더 이름을 쓰면 새 폴더가 만들어져요. 드라이브에도 같은 이름 폴더(templates/폴더명/)를 만들어 주세요."
+                ? "새 폴더가 필요하면 ‘새 폴더 이름’에 적으세요(드롭다운보다 우선해요). 드라이브에도 같은 이름 폴더(templates/폴더명/)를 만들어 주세요."
                 : "자료 탭에 보이려면 폴더를 ‘자료’ · ‘인수인계’ · ‘에이전트’ 중에서 골라 주세요."}
             </p>
             <div className="resource-form-actions">
