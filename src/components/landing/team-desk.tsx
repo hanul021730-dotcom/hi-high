@@ -1,10 +1,11 @@
 "use client";
-// SCR-P01 부서 소개 (FN-P01): 하이하이 컴퓨터. 화면 속 부서 폴더를 누르면 창이 폴더 → 화면 → 섹션 전체로 펼쳐지며 소개가 나온다.
+// SCR-P01 부서 소개 (FN-P01): 하이하이 컴퓨터. 화면 속에 유리 방울 아이콘(봉사부 편지 · 문화부 운동화 · 홍보부 카메라 · 함께하기 손)이 몽글몽글 떠다니고,
+// 누르면 창이 방울 → 화면 → 섹션 전체로 펼쳐지며 소개가 나온다. 마우스를 가까이 대면 방울이 살짝 비켜난다.
 // 창 안: 부서 이름 · 하는 일 · 했던 활동 라벨 · 혜택 티켓 · 테이프로 붙인 활동 사진(잡지 톤). 위 탭으로 부서를 바꾸고 닫기로 다시 폴더 속으로.
 // 휴대폰은 창이 화면 전체로 열린다. 컴퓨터는 특정 제품을 본뜨지 않은 하이하이 전용 디자인.
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./team-desk.module.css";
 
 export type Team = {
@@ -47,6 +48,56 @@ function Print({ id, alt, caption }: { id: string; alt: string; caption: string 
     </figure>
   );
 }
+
+/** 방울 속 아이콘: 직접 그린 그림(특정 서비스 로고를 본뜨지 않음) */
+function BubbleIcon({ tint }: { tint: Item["tint"] }) {
+  const gid = useId().replace(/:/g, "");
+  if (tint === "volunteer")
+    return (
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect className={styles.svgPaper} x="9" y="18" width="46" height="31" rx="5" />
+        <path className={styles.svgShade} d="M9 23c0-2.8 2.2-5 5-5h36c2.8 0 5 2.2 5 5L32 38 9 23z" />
+        <path className={styles.svgLine} d="M11 47l15-12M53 47 38 35" />
+        <circle className={styles.svgSeal} cx="32" cy="37" r="7.5" />
+        <path className={styles.svgPaperFill} d="M32 41.2c-3.4-2.3-5-4-5-5.8a2.5 2.5 0 0 1 5-.6 2.5 2.5 0 0 1 5 .6c0 1.8-1.6 3.5-5 5.8z" />
+      </svg>
+    );
+  if (tint === "culture")
+    return (
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path className={styles.svgMotion} d="M3 29h8M1 35h9M4 41h6" />
+        <path className={styles.svgShoe} d="M14 42c0-7 3-12 8-14l7-2c2 4 6 6 11 6 8 0 14 3 17 9v4H14z" />
+        <path className={styles.svgLine} d="M28 30l-3 4M33 31l-2 4M38 32l-1 4" />
+        <path className={styles.svgPaperStroke} d="M20 38c8 2 18 2 30-1" />
+        <rect className={styles.svgSole} x="12" y="44" width="47" height="7" rx="3.5" />
+      </svg>
+    );
+  if (tint === "promo")
+    return (
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id={gid} x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" style={{ stopColor: "var(--dept-culture)" }} />
+            <stop offset="0.55" style={{ stopColor: "var(--dept-promo)" }} />
+            <stop offset="1" style={{ stopColor: "var(--lavender)" }} />
+          </linearGradient>
+        </defs>
+        <rect x="22" y="12" width="14" height="7" rx="2.5" fill={`url(#${gid})`} />
+        <rect x="10" y="17" width="44" height="36" rx="12" fill={`url(#${gid})`} />
+        <circle className={styles.svgLens} cx="32" cy="36" r="10" />
+        <circle className={styles.svgPaperFill} cx="32" cy="36" r="3.5" opacity="0.7" />
+        <circle className={styles.svgPaperFill} cx="45" cy="25" r="2.6" />
+      </svg>
+    );
+  return <Image className={styles.bubbleLogo} src="/images/hihigh-original-hand.png" alt="" width={64} height={60} />;
+}
+
+const FLOAT = [
+  { x: 22, y: 42, dur: 7.2, delay: -1.2 },
+  { x: 44, y: 66, dur: 8.6, delay: -3.4 },
+  { x: 63, y: 36, dur: 6.6, delay: -2.1 },
+  { x: 82, y: 62, dur: 9.4, delay: -5.0 },
+];
 
 function DeptArticle({ team, index }: { team: Team; index: number }) {
   const photos = team.photos.slice(0, 3);
@@ -123,6 +174,7 @@ export function TeamDesk({ teams, about, applyUrl }: Props) {
   const content = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const icons = useRef<(HTMLButtonElement | null)[]>([]);
+  const bubbles = useRef<(HTMLSpanElement | null)[]>([]);
 
   const [open, setOpen] = useState<number | null>(null);
   const opening = useRef(false); // 다음 렌더에서 펼치기 애니메이션
@@ -137,14 +189,14 @@ export function TeamDesk({ teams, about, applyUrl }: Props) {
   // 폴더 → 화면 → 최종 창 위치로 가는 transform 키프레임 (FLIP)
   const frames = useCallback((i: number): Keyframe[] => {
     const p = panel.current!.getBoundingClientRect();
-    const icon = icons.current[i]?.getBoundingClientRect() ?? p;
+    const icon = bubbles.current[i]?.getBoundingClientRect() ?? p;
     const sc = screen.current?.getBoundingClientRect() ?? p;
     const to = (r: DOMRect) => `translate(${r.left - p.left}px, ${r.top - p.top}px) scale(${r.width / p.width}, ${r.height / p.height})`;
     // 구간마다 따로 감속: 폴더에서 화면까지 한 번, 화면에서 섹션까지 한 번 "촤라락"
     return [
-      { transform: to(icon), offset: 0, easing: "cubic-bezier(0.3, 0.6, 0.25, 1)" },
-      { transform: to(sc), offset: 0.38, easing: "cubic-bezier(0.55, 0, 0.15, 1)" },
-      { transform: "none", offset: 1 },
+      { transform: to(icon), borderRadius: "50%", offset: 0, easing: "cubic-bezier(0.3, 0.6, 0.25, 1)" },
+      { transform: to(sc), borderRadius: "12px", offset: 0.38, easing: "cubic-bezier(0.55, 0, 0.15, 1)" },
+      { transform: "none", borderRadius: "20px", offset: 1 },
     ];
   }, []);
 
@@ -223,7 +275,7 @@ export function TeamDesk({ teams, about, applyUrl }: Props) {
     };
   }, [open, close]);
 
-  // 마우스를 따라 컴퓨터가 살짝 기운다(터치 · 모션 줄이기는 끔)
+  // 마우스를 따라 컴퓨터가 살짝 기울고, 가까운 방울은 살짝 비켜난다(터치 · 모션 줄이기는 끔)
   const onPointerMove = (event: React.PointerEvent) => {
     if (event.pointerType !== "mouse" || reduced.current || !computer.current || open !== null) return;
     const r = computer.current.getBoundingClientRect();
@@ -231,16 +283,34 @@ export function TeamDesk({ teams, about, applyUrl }: Props) {
     const y = (event.clientY - r.top) / r.height - 0.5;
     computer.current.style.setProperty("--ry", `${(x * 6).toFixed(2)}deg`);
     computer.current.style.setProperty("--rx", `${(-y * 4).toFixed(2)}deg`);
+    for (const btn of icons.current) {
+      if (!btn) continue;
+      const b = btn.getBoundingClientRect();
+      const dx = b.left + b.width / 2 - event.clientX;
+      const dy = b.top + b.height / 2 - event.clientY;
+      const d = Math.hypot(dx, dy) || 1;
+      const reach = 150;
+      const push = d < reach ? ((reach - d) / reach) * 16 : 0;
+      btn.style.setProperty("--px", `${((dx / d) * push).toFixed(1)}px`);
+      btn.style.setProperty("--py", `${((dy / d) * push).toFixed(1)}px`);
+    }
   };
   const onPointerLeave = () => {
     computer.current?.style.setProperty("--ry", "0deg");
     computer.current?.style.setProperty("--rx", "0deg");
+    for (const btn of icons.current) {
+      btn?.style.setProperty("--px", "0px");
+      btn?.style.setProperty("--py", "0px");
+    }
   };
 
   const current = open === null ? null : items[open];
 
   return (
     <div ref={wrap} className={styles.wrap} data-team-desk="" data-open={open !== null || undefined}>
+      <span className={styles.orb} data-n="1" aria-hidden="true" />
+      <span className={styles.orb} data-n="2" aria-hidden="true" />
+      <span className={styles.orb} data-n="3" aria-hidden="true" />
       <div className={styles.stage} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
         <div ref={computer} className={styles.computer} inert={open !== null} style={{ "--rx": "0deg", "--ry": "0deg" } as CSSProperties}>
           <div className={styles.case}>
@@ -251,30 +321,39 @@ export function TeamDesk({ teams, about, applyUrl }: Props) {
                     <Image src="/images/hihigh-original-hand.png" alt="" width={28} height={26} />
                     HI-HIGH
                   </span>
-                  <span>부서 소개 · Vol. 01</span>
+                  <span>방울을 눌러 보세요</span>
                 </div>
                 <div className={styles.desktop}>
-                  <Image className={styles.wallArt} src="/images/high-five-hands.png" alt="" width={420} height={236} />
-                  <p className={styles.note}>폴더를 눌러 열어 보세요</p>
                   <ul className={styles.icons}>
-                    {items.map((item, i) => (
-                      <li key={item.label}>
-                        <button
-                          ref={(el) => {
-                            icons.current[i] = el;
-                          }}
-                          type="button"
-                          className={styles.icon}
-                          data-kind={item.tint === "join" ? "file" : "folder"}
-                          data-tint={item.tint}
-                          aria-haspopup="dialog"
-                          onClick={() => openAt(i)}
-                        >
-                          <span className={styles.glyph} aria-hidden="true" />
-                          <span className={styles.iconLabel}>{item.label}</span>
-                        </button>
-                      </li>
-                    ))}
+                    {items.map((item, i) => {
+                      const f = FLOAT[i % FLOAT.length]!;
+                      return (
+                        <li key={item.label} style={{ left: `${f.x}%`, top: `${f.y}%` }}>
+                          <button
+                            ref={(el) => {
+                              icons.current[i] = el;
+                            }}
+                            type="button"
+                            className={styles.icon}
+                            data-tint={item.tint}
+                            aria-haspopup="dialog"
+                            onClick={() => openAt(i)}
+                          >
+                            <span className={styles.float} style={{ "--dur": `${f.dur}s`, "--delay": `${f.delay}s` } as CSSProperties}>
+                              <span
+                                ref={(el) => {
+                                  bubbles.current[i] = el;
+                                }}
+                                className={styles.bubble}
+                              >
+                                <BubbleIcon tint={item.tint} />
+                              </span>
+                              <span className={styles.iconLabel}>{item.label}</span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>

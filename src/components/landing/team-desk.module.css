@@ -5,7 +5,8 @@
   /* 갱지 같은 크림색: 복숭아 + 연두 */
   --sheet: color-mix(in srgb, color-mix(in srgb, var(--peach) 38%, var(--brand-soft)) 62%, var(--paper));
   --green: color-mix(in srgb, var(--dept-volunteer) 78%, var(--ink));
-  --shell: color-mix(in srgb, var(--sheet) 70%, var(--paper));
+  /* 은빛 흰 몸체 */
+  --shell: color-mix(in srgb, var(--paper) 93%, var(--ink));
   --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='0.55'/></svg>");
   position: relative;
   margin: 34px calc(50% - 50vw) 0;
@@ -15,17 +16,132 @@
   place-items: center;
   color: var(--ink);
   isolation: isolate;
-  background: radial-gradient(48% 62% at 50% 50%, color-mix(in srgb, var(--brand-soft) 95%, var(--paper)), transparent 72%);
+  overflow: hidden;
+  background: var(--paper);
 }
-/* 옅은 점 격자 */
+/* 은은하게 번지며 천천히 움직이는 빛(메시 그라데이션) */
 .wrap::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -10%;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(color-mix(in srgb, var(--deep) 16%, transparent) 1.1px, transparent 1.4px) 0 0 / 24px 24px;
-  mask-image: radial-gradient(52% 64% at 50% 50%, black 30%, transparent 75%);
+  background:
+    radial-gradient(26% 34% at 24% 34%, color-mix(in srgb, var(--mint) 90%, transparent), transparent 70%),
+    radial-gradient(24% 32% at 78% 28%, color-mix(in srgb, var(--lavender) 90%, transparent), transparent 70%),
+    radial-gradient(30% 34% at 64% 82%, color-mix(in srgb, var(--peach) 70%, transparent), transparent 70%),
+    radial-gradient(26% 30% at 30% 80%, color-mix(in srgb, var(--brand-soft) 95%, transparent), transparent 70%);
+  filter: blur(28px);
+  animation: mesh 22s ease-in-out infinite alternate;
+}
+@keyframes mesh {
+  from {
+    transform: translate3d(-2%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, -3%, 0) scale(1.06);
+  }
+}
+
+/* ── 유리 방울(공통) ───────────────────── */
+.bubble,
+.orb {
+  --tone: var(--dept-volunteer);
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* 가운데는 비치고 가장자리로 갈수록 색이 맺히는 비눗방울 */
+  background:
+    radial-gradient(circle at 72% 82%, color-mix(in srgb, var(--paper) 70%, transparent) 0 6%, transparent 16%),
+    radial-gradient(circle at 66% 74%, color-mix(in srgb, var(--tone) 20%, transparent), transparent 52%),
+    radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--paper) 12%, transparent) 48%, color-mix(in srgb, var(--tone) 18%, color-mix(in srgb, var(--paper) 40%, transparent)) 100%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--paper) 80%, transparent),
+    inset -8px -12px 20px color-mix(in srgb, var(--tone) 20%, transparent),
+    inset 10px 12px 18px color-mix(in srgb, var(--paper) 75%, transparent),
+    0 18px 28px -12px color-mix(in srgb, var(--ink) 28%, transparent);
+  backdrop-filter: blur(6px) saturate(1.4);
+  -webkit-backdrop-filter: blur(6px) saturate(1.4);
+}
+/* 무지갯빛 테두리 */
+.bubble::after,
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    color-mix(in srgb, var(--lavender) 95%, transparent),
+    color-mix(in srgb, var(--mint) 95%, transparent),
+    color-mix(in srgb, var(--peach) 95%, transparent),
+    color-mix(in srgb, var(--dept-promo) 35%, transparent),
+    color-mix(in srgb, var(--lavender) 95%, transparent)
+  );
+  mask: radial-gradient(circle, transparent 56%, black 71%);
+  -webkit-mask: radial-gradient(circle, transparent 56%, black 71%);
+  opacity: 0.95;
+  pointer-events: none;
+}
+/* 반짝이는 하이라이트 */
+.bubble::before,
+.orb::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 11%;
+  left: 18%;
+  width: 34%;
+  height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 95%, transparent), transparent);
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+.orb {
+  --tone: var(--dept-promo);
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  animation: drift 11s ease-in-out infinite;
+}
+.orb[data-n="1"] {
+  left: 9%;
+  top: 16%;
+  width: 92px;
+  --tone: var(--dept-volunteer);
+}
+.orb[data-n="2"] {
+  right: 8%;
+  top: 52%;
+  width: 150px;
+  animation-duration: 14s;
+  animation-delay: -4s;
+}
+.orb[data-n="3"] {
+  left: 15%;
+  bottom: 10%;
+  width: 54px;
+  --tone: var(--dept-culture);
+  animation-duration: 9s;
+  animation-delay: -2s;
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  25% {
+    transform: translate(5px, -11px) scale(1.03, 0.97);
+  }
+  50% {
+    transform: translate(-3px, -17px) scale(0.98, 1.03);
+  }
+  75% {
+    transform: translate(-7px, -6px) scale(1.02, 0.98);
+  }
 }
 
 /* ── 컴퓨터 ───────────────────── */
@@ -75,9 +191,13 @@
   overflow: hidden;
   border-radius: 6px;
   container-type: size;
+  /* 모던한 바탕화면: 파스텔 빛이 번진 흰 바탕 */
   background:
-    radial-gradient(70% 80% at 25% 15%, color-mix(in srgb, var(--paper) 70%, transparent), transparent 70%),
-    linear-gradient(150deg, color-mix(in srgb, var(--brand-soft) 60%, var(--paper)), var(--brand-soft) 55%, color-mix(in srgb, var(--brand) 22%, var(--brand-soft)));
+    radial-gradient(42% 52% at 14% 22%, color-mix(in srgb, var(--mint) 95%, transparent), transparent 72%),
+    radial-gradient(44% 56% at 86% 20%, color-mix(in srgb, var(--lavender) 95%, transparent), transparent 72%),
+    radial-gradient(50% 60% at 72% 92%, color-mix(in srgb, var(--peach) 85%, transparent), transparent 72%),
+    radial-gradient(46% 52% at 18% 88%, color-mix(in srgb, var(--brand-soft) 95%, transparent), transparent 72%),
+    var(--paper);
 }
 /* 유리 반사 */
 .screen::after {
@@ -93,8 +213,10 @@
   justify-content: space-between;
   height: 7cqh;
   padding: 0 2.4cqw;
-  background: color-mix(in srgb, var(--paper) 70%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
   font-family: var(--mono);
   font-size: clamp(8px, 1.7cqw, 11px);
   font-weight: 700;
@@ -113,54 +235,30 @@
   position: relative;
   height: 93cqh;
 }
-.wallArt {
-  position: absolute;
-  right: 3cqw;
-  bottom: 4cqh;
-  width: 34cqw;
-  height: auto;
-  opacity: 0.35;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-.note {
-  position: absolute;
-  top: 7cqh;
-  right: 5cqw;
-  margin: 0;
-  padding: 1.6cqw 2cqw;
-  background: color-mix(in srgb, var(--peach) 55%, var(--brand-soft));
-  box-shadow: 0 6px 12px color-mix(in srgb, var(--ink) 14%, transparent);
-  font-family: var(--mono);
-  font-size: clamp(8px, 1.7cqw, 11px);
-  font-weight: 700;
-  transform: rotate(3deg);
-}
 .icons {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4cqw;
   margin: 0;
-  padding: 0 4cqw 6cqh;
+  padding: 0;
   list-style: none;
 }
+.icons li {
+  position: absolute;
+  translate: -50% -50%;
+}
 .icon {
-  --tone: var(--green);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.6cqh;
-  padding: 1.4cqw;
+  --tone: var(--dept-volunteer);
+  --px: 0px;
+  --py: 0px;
+  display: block;
+  padding: 0;
   border: 0;
-  border-radius: 10px;
   background: transparent;
   color: var(--ink);
   font: inherit;
   cursor: pointer;
-  transition: transform 0.2s ease-out;
+  transform: translate(var(--px), var(--py));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .icon[data-tint="culture"] {
   --tone: var(--dept-culture);
@@ -169,68 +267,67 @@
   --tone: var(--dept-promo);
 }
 .icon[data-tint="join"] {
-  --tone: var(--ink);
-}
-.icon:hover {
-  transform: translateY(-3px);
+  --tone: var(--brand);
 }
 .icon:focus-visible {
+  outline: none;
+}
+.icon:focus-visible .bubble {
   outline: 2px solid var(--deep);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
-/* 폴더 그림 */
-.glyph {
+.float {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8cqh;
+  animation: drift var(--dur, 8s) ease-in-out var(--delay, 0s) infinite;
+}
+.bubble {
+  width: clamp(48px, 15cqw, 112px);
+}
+.bubble svg,
+.bubbleLogo {
   position: relative;
-  width: clamp(40px, 13cqw, 92px);
-  aspect-ratio: 4 / 3;
-  border-radius: 6% 6% 8% 8% / 8% 8% 10% 10%;
-  background: color-mix(in srgb, var(--tone) 72%, var(--ink));
-  filter: drop-shadow(0 6px 8px color-mix(in srgb, var(--ink) 22%, transparent));
+  z-index: 1;
+  width: 60%;
+  height: auto;
+  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--ink) 18%, transparent));
 }
-.glyph::before {
-  content: "";
-  position: absolute;
-  top: -9%;
-  left: 0;
-  width: 42%;
-  height: 20%;
-  border-radius: 4px 6px 0 0;
-  background: color-mix(in srgb, var(--tone) 72%, var(--ink));
+.bubbleLogo {
+  width: 46%;
+  mix-blend-mode: multiply;
+  filter: none;
 }
-.glyph::after {
-  content: "";
-  position: absolute;
-  inset: 16% 0 0;
-  border-radius: 4px 4px 7px 7px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 70%, var(--paper)), var(--tone));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper) 45%, transparent);
+/* 누르면 말랑하게 */
+.icon:hover .bubble {
+  animation: jelly 0.7s ease-out both;
 }
-/* 문서 그림(함께하기) */
-.icon[data-kind="file"] .glyph {
-  width: clamp(32px, 10cqw, 70px);
-  aspect-ratio: 3 / 4;
-  border-radius: 3px;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 18%, color-mix(in srgb, var(--ink) 20%, transparent) 18% 21%) 22% 30% / 56% 55% no-repeat,
-    var(--paper);
-  clip-path: polygon(0 0, 72% 0, 100% 22%, 100% 100%, 0 100%);
-}
-.icon[data-kind="file"] .glyph::before {
-  top: 0;
-  left: auto;
-  right: 0;
-  width: 28%;
-  height: 22%;
-  border-radius: 0 0 0 3px;
-  background: color-mix(in srgb, var(--paper) 80%, var(--ink));
-}
-.icon[data-kind="file"] .glyph::after {
-  display: none;
+@keyframes jelly {
+  0% {
+    scale: 1;
+  }
+  30% {
+    scale: 1.14 0.92;
+  }
+  50% {
+    scale: 0.95 1.08;
+  }
+  70% {
+    scale: 1.06 0.97;
+  }
+  100% {
+    scale: 1.07;
+  }
 }
 .iconLabel {
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: clamp(10px, 2.2cqw, 14px);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 80%, transparent);
+  font-size: clamp(10px, 2.1cqw, 14px);
   font-weight: 800;
   white-space: nowrap;
   transition:
@@ -239,8 +336,62 @@
 }
 .icon:hover .iconLabel,
 .icon:focus-visible .iconLabel {
-  background: var(--deep);
+  background: var(--ink);
   color: var(--paper);
+}
+/* 아이콘 그림 색 */
+.svgPaper {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.svgShade {
+  fill: color-mix(in srgb, var(--paper) 82%, var(--ink));
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.svgLine {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.svgSeal {
+  fill: var(--dept-volunteer);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.svgPaperFill {
+  fill: var(--paper);
+}
+.svgPaperStroke {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.svgMotion {
+  fill: none;
+  stroke: var(--dept-culture);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.svgShoe {
+  fill: var(--dept-culture);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.svgSole {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.svgLens {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3.6;
 }
 
 .chin {
@@ -652,7 +803,7 @@
     padding: 6px;
     border-radius: 10px;
   }
-  .note {
+  .orb {
     display: none;
   }
   .chin {
@@ -699,5 +850,11 @@
 @media (prefers-reduced-motion: reduce) {
   .computer {
     transition: none;
+  }
+  .wrap::before,
+  .orb,
+  .float,
+  .icon:hover .bubble {
+    animation: none;
   }
 }
