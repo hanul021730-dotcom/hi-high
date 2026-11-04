@@ -195,7 +195,9 @@ type ActionResult<T = undefined> =
 | 베이스 | `HIHIGH_API_BASE` (API Gateway 주소 — 프론트 코드에서 확인) |
 | 요청 | `GET /activities` · 인증 없음 · 제한시간 4초 |
 | 확인된 형태 | `{ "activities": [ { "activityId": "ACT-20261031-C1E8E6", "name": "…", "activityDate": "2026-10-31", … } ] }` |
-| 확인 필요(D3) | 유형(봉사/버킷) · 시작 시간 · 장소 · 정원 · 모집 상태 · 공개 여부 필드 이름, 특정 활동 바로가기 링크 지원 여부 |
+| 확인된 필드(2026-11-04, 실제 응답) | `count` · `activities[]`: `activityId` · `name` · `type`(`BUCKET` | `VOLUNTEER`) · `activityDate` · `startTime` · `place` · `memberCapacity` · `confirmedCount` · `reporterCapacity` · `reporterCount` · `memberOpenAt` · `publicStatus`(`PUBLIC`) · `memberRecruitmentStatus`(`OPEN` …) · `reporterRecruitmentStatus`. 인증 없는 공개 GET |
+| 매핑 | `type` → 봉사 · 버킷, `publicStatus`가 PUBLIC이 아니면 제외, 모집 중 = `memberRecruitmentStatus`가 OPEN이고 `confirmedCount < memberCapacity`(정원이 차면 마감) |
+| 확인 필요 | 특정 활동으로 바로 가는 링크(신청 사이트가 SPA라 주소별 이동 미확인) → 지금은 신청 사이트 첫 화면으로 연결 |
 | 매핑 | 응답을 zod `passthrough`로 받아 아래 내부 타입으로 변환. 모르는 값은 `null` |
 
 ```ts
@@ -230,7 +232,7 @@ type ScheduleItem = {
 | `SHEET_ID` | | ○ | `1AbC…` | 운영 = `club-data`, 미리보기 · 로컬 = `club-data-dev`. 없으면 예시 데이터 |
 | `GOOGLE_SA_CLIENT_EMAIL` | | ○ | `hihigh-site-dev@…iam.gserviceaccount.com` | Production = `hihigh-site-prod`, Preview · 로컬 = `hihigh-site-dev` |
 | `GOOGLE_SA_PRIVATE_KEY` | | ○ | `-----BEGIN PRIVATE KEY-----\n…` | 줄바꿈은 `\n`로 저장, 코드에서 복원 |
-| `HIHIGH_API_BASE` | | ● | `https://xxxx.execute-api.ap-northeast-2.amazonaws.com` | |
+| `HIHIGH_API_BASE` | | ● | `https://h2a6g2mjr8.execute-api.ap-northeast-2.amazonaws.com/Prod` (공개 주소, `/activities`는 코드가 붙인다) | |
 | `ADMIN_PASSWORD_HASH_B64` | | ● | bcrypt 해시를 **base64로 인코딩한 값** | `.env` 파일의 `$` 치환 문제를 피하려고 base64로 저장 |
 | `SESSION_SECRET` | | ● | 32바이트 이상 무작위(base64) | 쿠키 서명 |
 | `REVALIDATE_SECRET` | | | 무작위 | 3.2를 쓸 때만 |

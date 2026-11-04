@@ -19,4 +19,21 @@ describe("toScheduleItem", () => {
     expect(toScheduleItem({ name: "x" })).toBeNull();
     expect(toScheduleItem("문자열")).toBeNull();
   });
+
+  it("실제 신청 사이트 응답: BUCKET · VOLUNTEER · place · 모집 상태 · 정원", () => {
+    const base = { activityId: "ACT-20261107-D74EB4", name: "제과제빵 봉사", activityDate: "2026-11-07", startTime: "10:00", place: "자비애빵", publicStatus: "PUBLIC", memberRecruitmentStatus: "OPEN", memberCapacity: 29 };
+    expect(toScheduleItem({ ...base, type: "VOLUNTEER", confirmedCount: 22 })).toEqual({ id: "ACT-20261107-D74EB4", title: "제과제빵 봉사", date: "2026-11-07", startTime: "10:00", place: "자비애빵", kind: "봉사", recruiting: true });
+    expect(toScheduleItem({ ...base, type: "BUCKET", confirmedCount: 22 })?.kind).toBe("버킷");
+  });
+
+  it("정원이 차면 OPEN이어도 마감, 닫힘 상태도 마감", () => {
+    const base = { activityId: "1", name: "x", activityDate: "2026-11-08", type: "BUCKET", memberCapacity: 14, memberRecruitmentStatus: "OPEN" };
+    expect(toScheduleItem({ ...base, confirmedCount: 14 })?.recruiting).toBe(false);
+    expect(toScheduleItem({ ...base, confirmedCount: 3, memberRecruitmentStatus: "CLOSED" })?.recruiting).toBe(false);
+  });
+
+  it("공개가 아닌 활동은 일정에서 뺀다", () => {
+    expect(toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "HIDDEN" })).toBeNull();
+    expect(toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "public" })).not.toBeNull();
+  });
 });
