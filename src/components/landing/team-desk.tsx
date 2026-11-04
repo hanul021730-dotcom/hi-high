@@ -1,7 +1,7 @@
 "use client";
 // SCR-P01 부서 소개 (FN-P01): 하이하이 컴퓨터. 화면 속에 유리 방울 아이콘(봉사부 편지 · 문화부 운동화 · 홍보부 카메라 · 함께하기 손)이 몽글몽글 떠다니고,
 // 누르면 창이 방울 → 화면 → 섹션 전체로 펼쳐지며 소개가 나온다. 마우스를 가까이 대면 방울이 살짝 비켜난다.
-// 창은 맥 메일 창처럼 부드럽게: 제목줄(닫기 점) · 부서 줄 · 제목 줄 · 본문(하는 일 · 했던 활동 · 혜택) · 첨부 사진 · 아래 버튼 줄. 닫으면 다시 방울 속으로.
+// 창은 맥 창처럼 부드럽게: 제목줄(닫기 점) · 부서 탭 · 본문(부서 이름 · 한 줄 소개 · 하는 일 · 활동 태그 · 혜택) · 폴라로이드 사진 · 아래 버튼 줄. 닫으면 다시 방울 속으로.
 // 휴대폰은 창이 화면 전체로 열린다. 컴퓨터는 특정 제품을 본뜨지 않은 하이하이 전용 디자인.
 import Image from "next/image";
 import Link from "next/link";
@@ -89,20 +89,13 @@ function DeptArticle({ team }: { team: Team }) {
   const photos = team.photos.slice(0, 4);
   return (
     <div className={styles.article} data-tint={team.tint}>
-      <div className={styles.field}>
-        <span className={styles.fieldLabel}>제목</span>
-        <p className={styles.subject}>{team.description}</p>
-      </div>
       <div className={styles.mail}>
         <div className={styles.letter}>
-          <p className={styles.kicker}>
-            {team.story.english}
-            {team.count ? ` · 활동 기록 ${team.count}건` : ""}
-          </p>
+          <p className={styles.kicker}>{team.story.english}</p>
           <h3 className={styles.heading}>{team.name}</h3>
+          <p className={styles.lead}>{team.description}</p>
           <p className={styles.body}>{team.story.role}</p>
-          <p className={styles.smallLabel}>이런 걸 했어요</p>
-          <ul className={styles.tags}>
+          <ul className={styles.tags} aria-label={`${team.name}이 했던 활동`}>
             {team.story.highlights.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -112,21 +105,15 @@ function DeptArticle({ team }: { team: Team }) {
             <p>{team.story.perk}</p>
           </div>
         </div>
-        <div className={styles.attachments}>
-          <p className={styles.smallLabel}>첨부 사진 {photos.length}</p>
+        <div className={styles.polaroids} data-count={photos.length}>
           {photos.length ? (
-            <ul className={styles.tiles} data-count={photos.length}>
-              {photos.map((photo) => (
-                <li key={photo.id}>
-                  <figure>
-                    {/* 공개 활동 대표 사진(이미지 중계 API), 원본 비율 그대로 */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/api/img/${photo.id}?w=600`} alt={photo.title} draggable={false} />
-                    <figcaption>{photo.title}</figcaption>
-                  </figure>
-                </li>
-              ))}
-            </ul>
+            photos.map((photo) => (
+              <figure key={photo.id} className={styles.polaroid}>
+                {/* 공개 활동 대표 사진(이미지 중계 API), 원본 비율 그대로 */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/api/img/${photo.id}?w=600`} alt={photo.title} draggable={false} />
+              </figure>
+            ))
           ) : (
             <p className={styles.noTiles}>사진을 모으고 있어요</p>
           )}
@@ -139,24 +126,19 @@ function DeptArticle({ team }: { team: Team }) {
 function JoinArticle({ about }: { about: string }) {
   return (
     <div className={styles.article} data-tint="join">
-      <div className={styles.field}>
-        <span className={styles.fieldLabel}>제목</span>
-        <p className={styles.subject}>다음 페이지는 당신과 함께</p>
-      </div>
       <div className={styles.mail}>
         <div className={styles.letter}>
           <p className={styles.kicker}>Join us</p>
           <h3 className={styles.heading}>함께할래요?</h3>
+          <p className={styles.lead}>다음 페이지는 당신과 함께</p>
           <p className={styles.body}>{about}</p>
           <div className={styles.perk}>
             <span>신청</span>
             <p>활동 신청은 HI-HIGH 신청 사이트에서 받아요. 처음이어도 괜찮아요.</p>
           </div>
         </div>
-        <div className={styles.attachments}>
-          <div className={styles.joinArt}>
-            <Image src="/images/high-five-hands.png" alt="" width={520} height={293} />
-          </div>
+        <div className={styles.joinArt}>
+          <Image src="/images/high-five-hands.png" alt="" width={520} height={293} />
         </div>
       </div>
     </div>
@@ -382,7 +364,6 @@ export function TeamDesk({ teams, about, applyUrl }: Props) {
             </div>
           </div>
           <div className={styles.field}>
-            <span className={styles.fieldLabel}>부서</span>
             <nav className={styles.tabs} aria-label="부서 바꾸기">
               {items.map((item, i) => (
                 <button key={item.label} type="button" aria-current={i === open || undefined} onClick={() => switchTo(i)}>
