@@ -23,6 +23,7 @@ export const SiteConfigSchema = z.object({
   banner_file_id: text(80),
   member_count: int(0),
   total_member_count: int(0),
+  term_member_counts: text(400),
   founded_year: int(0),
   notice_on: bool,
   notice_text: text(80),
@@ -63,6 +64,11 @@ export const SettingsInputSchema = z.object({
     .transform((v) => extractDriveId(v)),
   member_count: z.coerce.number().int().min(0).max(999),
   total_member_count: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(99999)),
+  term_member_counts: z
+    .string()
+    .trim()
+    .max(400)
+    .refine((v) => v === "" || /^\d{1,4}(\s*,\s*\d{1,4})*$/.test(v), "기수별 인원은 1기부터 숫자를 쉼표로 이어 적어 주세요 (예: 38, 57, 97)"),
   founded_year: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().refine((n) => n === 0 || (n >= 1900 && n <= 2100), "연도를 4자리로 적어 주세요")),
   current_term: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(999)),
   notice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
@@ -95,4 +101,13 @@ export function extractDriveId(value: string): string {
   const m = /\/d\/([A-Za-z0-9_-]{20,})/.exec(v) ?? /[?&]id=([A-Za-z0-9_-]{20,})/.exec(v) ?? /folders\/([A-Za-z0-9_-]{20,})/.exec(v);
   if (m?.[1]) return m[1];
   return /^[A-Za-z0-9_-]{20,}$/.test(v) ? v : "";
+}
+
+/** 기수별 인원 문자열("38, 57, 97")을 숫자 배열로. 1기부터 순서대로, 잘못된 칸은 건너뛴다. */
+export function parseTermCounts(value: string): number[] {
+  return value
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => /^\d+$/.test(part))
+    .map(Number);
 }

@@ -1,0 +1,368 @@
+/* SCR-P01 홈 지표: 연도 타임라인 → 대시보드. --t(0~1) = 대시보드로 넘어가는 정도, --yi = 연도 위치, --done = 곡선이 칸에 들어감.
+   기본값(서버 렌더 · 모션 줄이기)은 최종 대시보드. */
+.scroller {
+  --t: 1;
+  --yi: 0;
+  --done: 1;
+  position: relative;
+  height: calc(100svh + var(--n) * 42vh + 120vh);
+}
+.stage {
+  --t: 1;
+  --done: 1;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 104px 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 곡선이 처음 있는 자리(배경) */
+.home {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  height: 48%;
+  pointer-events: none;
+}
+.flyer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  height: 48%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: calc(1 - var(--done));
+}
+
+.chart {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+  vector-effect: non-scaling-stroke;
+  opacity: calc(1 - (1 - var(--t)) * 0.4);
+}
+.line {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.stopTop {
+  stop-color: var(--brand);
+  stop-opacity: 0.22;
+}
+.stopBottom {
+  stop-color: var(--brand-soft);
+  stop-opacity: 0;
+}
+.pt {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  background: var(--paper);
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.pt[data-on] {
+  transform: scale(1);
+}
+.head {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 9px color-mix(in srgb, var(--brand-soft) 85%, transparent);
+  opacity: calc(1 - var(--t) * 2);
+}
+
+/* 왼쪽 연도: 세로로 넘어가는 큰 숫자 */
+.years {
+  position: absolute;
+  left: 0;
+  top: 15%;
+  z-index: 3;
+  height: 3.3em;
+  overflow: hidden;
+  font-size: clamp(80px, 10.5vw, 160px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+  opacity: calc(1 - var(--t) * 3);
+  transform: translateX(calc(var(--t) * -48px));
+}
+.reel {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc((1 - var(--yi)) * 1.1em));
+}
+.reel > span {
+  --d: max(var(--j) - var(--yi), var(--yi) - var(--j));
+  height: 1.1em;
+  opacity: calc(1 - min(1, var(--d)) * 0.82);
+  transform: scale(calc(1 - min(1, var(--d)) * 0.28));
+  transform-origin: left center;
+}
+
+/* 오른쪽 누적 기수 · 누적 인원 */
+.counters {
+  position: absolute;
+  right: 0;
+  top: 17%;
+  z-index: 3;
+  display: grid;
+  gap: 28px;
+  text-align: right;
+  opacity: calc(1 - var(--t) * 3);
+  transform: translateX(calc(var(--t) * 48px));
+}
+.counters p {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.counters span {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--deep);
+}
+.counters strong {
+  font-size: clamp(48px, 5.4vw, 84px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.counters small,
+.tile dd small {
+  margin-left: 4px;
+  font-size: 0.34em;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* 대시보드 */
+.board {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--brand-soft) 45%, var(--paper));
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--ink) 8%, transparent);
+  opacity: calc((var(--t) - 0.25) * 1.34);
+  transform: translateY(calc((1 - var(--t)) * 32px)) scale(calc(0.97 + var(--t) * 0.03));
+}
+.panel,
+.tile {
+  border-radius: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 26px 18px;
+  min-width: 0;
+}
+.panel h3,
+.tile dt {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--deep);
+}
+.slot {
+  height: clamp(220px, 36vh, 340px);
+  margin-top: 18px;
+}
+.slot .chart {
+  opacity: var(--done);
+}
+.axis {
+  position: relative;
+  height: 22px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.axis span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.tiles {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 22px;
+  min-width: 0;
+}
+.tile dd {
+  margin: 0;
+  font-size: clamp(36px, 3.6vw, 52px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.tile dd:not(.sub) {
+  margin-top: auto;
+}
+.tile dd.sub {
+  margin-top: -8px;
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.pending {
+  font-size: 0.5em;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+.pendingBox {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* 이야기를 만들 데이터가 없을 때 · 모션 줄이기: 대시보드만 */
+.static {
+  height: auto;
+}
+.static .stage {
+  position: relative;
+  height: auto;
+  padding: 40px 0;
+}
+
+@media (max-width: 900px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .scroller {
+    height: calc(100svh + var(--n) * 28vh + 80vh);
+  }
+  .stage {
+    padding: 84px 0 20px;
+  }
+  .home,
+  .flyer {
+    bottom: 7%;
+    height: 44%;
+  }
+  .years {
+    top: 13%;
+    font-size: 64px;
+  }
+  .counters {
+    top: 15%;
+    gap: 18px;
+  }
+  .counters span {
+    font-size: 13px;
+  }
+  .counters strong {
+    font-size: 40px;
+  }
+  .board {
+    gap: 10px;
+    padding: 10px;
+    border-radius: 22px;
+  }
+  .panel {
+    order: 2;
+    padding: 16px 16px 12px;
+  }
+  .slot {
+    height: 170px;
+    margin-top: 12px;
+  }
+  .axis span:nth-child(even) {
+    display: none;
+  }
+  .tiles {
+    gap: 10px;
+  }
+  .tile {
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+  .tile dt {
+    font-size: 12px;
+  }
+  .tile dd {
+    font-size: 30px;
+  }
+  .tile dd.sub {
+    margin-top: -6px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroller {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+    padding: 40px 0;
+    --t: 1 !important;
+    --done: 1 !important;
+  }
+  .home,
+  .flyer,
+  .years,
+  .counters {
+    display: none;
+  }
+}
