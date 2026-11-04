@@ -5,6 +5,7 @@ import { isSheetsConfigured } from "@/lib/env";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { getTemplates } from "@/lib/repo/templates";
 import { TEMPLATE_CATEGORIES } from "@/lib/schemas/common";
+import { FAQ_TAB } from "@/lib/schemas/faq";
 import type { TemplateItem } from "@/lib/schemas/others";
 import { addTemplateFormAction, archiveTemplateFormAction, updateTemplateFormAction } from "./actions";
 
@@ -62,6 +63,7 @@ function LinkFields({ item, withCategory }: { item?: TemplateItem; withCategory?
 export default async function AdminResources({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
   const [items, sp] = await Promise.all([getTemplates(), searchParams]);
   const sheetLink = isSheetsConfigured() ? sheetUrl(await getSheetGid("Templates").catch(() => null)) : null;
+  const faqSheetLink = isSheetsConfigured() ? sheetUrl(await getSheetGid(FAQ_TAB).catch(() => null)) : null; // FN-P19: FAQ는 시트에서 편집
   const byGroup = (g: Group) => (g.category ? items.filter((t) => t.category === g.category) : items.filter((t) => t.category !== "양식" && t.category !== "인수인계"));
 
   return (
@@ -72,6 +74,11 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           <h1>자료함</h1>
         </div>
         <div className="admin-top-actions">
+          {faqSheetLink && (
+            <a className="status-pill" href={faqSheetLink} target="_blank" rel="noopener noreferrer">
+              FAQ 시트에서 열기 ↗
+            </a>
+          )}
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
               시트에서 열기 ↗
