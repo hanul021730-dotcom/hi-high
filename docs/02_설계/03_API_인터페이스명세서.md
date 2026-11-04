@@ -28,7 +28,7 @@
 | `getHistory()` | `HistoryItem[]` | 600초 · `history` | 연도 내림차순 |
 | `getPublishedActivities({ dept?, year?, page? })` | `{ items: ActivitySummary[]; total: number; years: number[] }` | 600초 · `activities` | 12건/페이지 |
 | `getPublishedActivity(id)` | `ActivityDetail \| null` | 600초 · `activities` | 비공개 · 삭제는 `null` |
-| `getActivityPhotos(folderId)` | `DrivePhoto[]` | 600초 · `drive` | 이미지만, 이름순, 최대 10 |
+| `getActivityPhotos(folderId)` | `DrivePhoto[]` | 600초 · `drive` | 이미지만, 이름순, 전부(페이지 넘김) |
 | `getGalleryActivities(limit=12)` | `GalleryActivity[]` | 600초 · `activities`, `drive` | FN-P18. 사진 ≤4(대표 먼저) · `instagramUrl`. 사진 0장 활동 제외, 미연결이면 `[]` |
 | `getActivityStats()` | `{ publishedCount: number }` | 600초 · `activities` | |
 | `getUpcomingSchedule()` | `ScheduleItem[]` | 600초 · `schedule` | 실패 시 `throw` → 영역에서 처리 |
@@ -116,9 +116,9 @@ type ActionResult<T = undefined> =
 | --- | --- | --- |
 | `createActivityAction` | 글 필드 + `publish` · `faceCheckConfirmed` | Apps Script `createFolder` → `Activities` 행 추가(`source=manual`) → `{ id }` |
 | `updateActivityAction` | `id` + 글 필드 | 행 갱신(헤더 이름으로), 부서가 바뀌면 Apps Script `moveFolder` |
-| `uploadActivityPhotoAction` | FormData `id` · `order` · `file`(≤950KB, JPEG · PNG · WEBP) | 폴더를 시트에서 다시 찾고 10장 한도 확인 → Apps Script `uploadPhoto` |
+| `uploadActivityPhotoAction` | FormData `id` · `order` · `file`(≤950KB, JPEG · PNG · WEBP) | 폴더를 시트에서 다시 찾아 → Apps Script `uploadPhoto`(장수 제한 없음) |
 | `setActivityCoverAction` | `id` · `fileName` | 폴더 안 파일일 때만 `cover_file_name` 갱신 |
-| `importInstagramPhotosAction` | `id` | 저장된 `instagram_url`로 Apps Script `importInstagramCover { limit }` → 게시물 사진 전부(한도 안) 저장 → 첫 장을 대표로 |
+| `importInstagramPhotosAction` | `id` | 저장된 `instagram_url`로 `{ id, offset }` → Apps Script `importInstagramCover { offset, limit: 5 }` → 화면이 `next`가 null일 때까지 반복, 첫 묶음에서 첫 장을 대표로 |
 | `trashActivityPhotoAction` | `id` · `fileId` | 폴더 안 파일일 때만 휴지통으로, 대표였으면 대표 지정 비움 |
 
 ## 3. Route Handler
@@ -204,7 +204,7 @@ type ScheduleItem = {
 서비스 계정은 드라이브 **뷰어**이고 개인 드라이브에 파일을 만들 수 없어서, 쓰기는 공용 계정으로 실행되는 `apps-script/SiteUpload.gs` 웹 앱이 맡는다. `src/lib/google/apps-script.ts`의 `callAppsScript(action, payload)`만 호출한다.
 
 - 요청: `POST {APPS_SCRIPT_UPLOAD_URL}` JSON `{ secret, action, ... }` (리다이렉트 따라감, 45초 제한). 응답: `{ ok: true, ... }` 또는 `{ ok: false, code, message }`.
-- action: `createFolder { dept, date, title }` · `uploadPhoto { folderId, name, mimeType, data(base64) }` · `importInstagramCover { folderId, instagramUrl, limit }`(게시물 사진 전부 → `{ files[], total }`, 예전 버전은 첫 장만) · `trashPhoto { folderId, fileId }` · `moveFolder { folderId, dept }`.
+- action: `createFolder { dept, date, title }` · `uploadPhoto { folderId, name, mimeType, data(base64) }` · `importInstagramCover { folderId, instagramUrl, offset, limit }`(게시물 사진을 묶음으로 → `{ files[], total }`, offset 0일 때 예전 인스타 사진 정리, 예전 버전은 첫 장만) · `trashPhoto { folderId, fileId }` · `moveFolder { folderId, dept }`.
 - 스크립트는 비밀값(`SITE_UPLOAD_SECRET`)이 다르면 아무것도 하지 않고, 부서 폴더(`FOLDER_*`) 바로 아래 활동 폴더 안에서만 쓴다.
 
 ## 5. 에러 코드 규약

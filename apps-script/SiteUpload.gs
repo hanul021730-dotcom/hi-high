@@ -78,7 +78,7 @@ function siteUploadPhoto_(req) {
 }
 
 /**
- * 인스타그램 게시물의 사진을 모두(최대 limit장) 자르지 않은 원본 비율로 저장한다. 첫 장이 대표 사진.
+ * 인스타그램 게시물의 사진을 모두(장수 제한 없음, offset부터 limit장씩 나눠서) 자르지 않은 원본 비율로 저장한다. 첫 장이 대표 사진.
  * 1) 공개 임베드 페이지의 게시물 데이터(contextJSON → 여러 장 목록) → 2) 임베드 이미지 1장 → 3) og:image 순서로 시도.
  * 이름: 000_instagram.jpg, 001_instagram.jpg … (이름순 = 게시물 순서, 사이트에서 올린 01_… 사진보다 앞)
  */
@@ -87,7 +87,9 @@ function siteImportInstagramCover_(req) {
   const m = /^https:\/\/www\.instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)\/$/.exec(siteNormalizeInstagram_(req.instagramUrl));
   if (!m) return { ok: false, code: 'BAD_REQUEST', message: '인스타그램 게시물 주소가 아니에요.' };
   const base = 'https://www.instagram.com/' + m[1] + '/' + m[2] + '/';
-  const limit = Math.max(1, Math.min(10, parseInt(req.limit, 10) || 10));
+  // 사이트가 묶음(offset부터 limit장)으로 나눠 부른다. 요청 하나가 오래 걸리지 않게.
+  const offset = Math.max(0, parseInt(req.offset, 10) || 0);
+  const limit = Math.max(1, Math.min(20, parseInt(req.limit, 10) || 5));
 
   let urls = siteInstagramImages_(base);
   if (!urls.length) {
@@ -96,15 +98,18 @@ function siteImportInstagramCover_(req) {
   }
   if (!urls.length) return { ok: false, code: 'NOT_FOUND', message: '인스타그램에서 사진을 찾지 못했어요(비공개 · 로그인 필요 게시물일 수 있어요).' };
 
-  // 예전에 가져온 인스타 사진은 휴지통으로(다시 가져올 때 쌓이지 않게)
-  const all = folder.getFiles();
-  while (all.hasNext()) {
-    const f = all.next();
-    if (/^\d{3}_instagram\.jpg$/.test(f.getName())) f.setTrashed(true);
+  // 첫 묶음일 때만: 예전에 가져온 인스타 사진은 휴지통으로(다시 가져올 때 쌓이지 않게)
+  if (offset === 0) {
+    const all = folder.getFiles();
+    while (all.hasNext()) {
+      const f = all.next();
+      if (/^\d{3}_instagram\.jpg$/.test(f.getName())) f.setTrashed(true);
+    }
   }
 
   const files = [];
-  urls.slice(0, limit).forEach((url, i) => {
+  urls.slice(offset, offset + limit).forEach((url, j) => {
+    const i = offset + j;
     const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
     const headers = res.getHeaders();
     const type = String(headers['Content-Type'] || headers['content-type'] || '');
@@ -113,8 +118,9 @@ function siteImportInstagramCover_(req) {
     const file = folder.createFile(res.getBlob().setName(name));
     files.push({ fileId: file.getId(), name: name });
   });
-  if (!files.length) return { ok: false, code: 'UPSTREAM', message: '인스타그램 사진을 내려받지 못했어요.' };
-  return { ok: true, fileId: files[0].fileId, name: files[0].name, files: files, total: urls.length };
+  if (!files.length && offset < urls.length) return { ok: false, code: 'UPSTREAM', message: '인스타그램 사진을 내려받지 못했어요.' };
+  const first = files[0] || { fileId: '', name: '' };
+  return { ok: true, fileId: first.fileId, name: first.name, files: files, total: urls.length };
 }
 
 /** 임베드 페이지에서 게시물 사진 주소 목록(게시물 순서). 여러 장이면 전부, 한 장이면 1개. */

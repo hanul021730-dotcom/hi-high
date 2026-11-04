@@ -5,7 +5,7 @@ import { ActivityEditor } from "@/components/admin/activity-editor";
 import { isSheetsConfigured, isUploadConfigured } from "@/lib/env";
 import { todayKST } from "@/lib/format";
 import { getActivityForAdmin } from "@/lib/repo/activities";
-import { listPhotosForAdmin, MAX_PHOTOS } from "@/lib/repo/uploads";
+import { listPhotosForAdmin } from "@/lib/repo/uploads";
 import { ACTIVITY_ID_RE } from "@/lib/schemas/activity";
 import { ACTIVITY_DEPT_CHOICES, ACTIVITY_TYPES, deptLabel } from "@/lib/schemas/common";
 
@@ -52,7 +52,6 @@ export default async function EditActivity({ params, searchParams }: { params: P
         photos={photos.map((p) => ({ fileId: p.id, name: p.name }))}
         deptChoices={ACTIVITY_DEPT_CHOICES.map((d) => ({ value: d, label: deptLabel(d) }))}
         types={ACTIVITY_TYPES}
-        maxPhotos={MAX_PHOTOS}
         uploadReady={isSheetsConfigured() && isUploadConfigured()}
         today={todayKST()}
       />

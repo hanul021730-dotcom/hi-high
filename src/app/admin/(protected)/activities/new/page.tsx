@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { ActivityEditor } from "@/components/admin/activity-editor";
 import { isSheetsConfigured, isUploadConfigured } from "@/lib/env";
 import { todayKST } from "@/lib/format";
-import { MAX_PHOTOS } from "@/lib/repo/uploads";
 import { ACTIVITY_DEPT_CHOICES, ACTIVITY_TYPES, deptLabel } from "@/lib/schemas/common";
 
 export const metadata: Metadata = { title: "활동 쓰기", robots: { index: false, follow: false } };
@@ -23,7 +22,6 @@ export default function NewActivity() {
         mode="create"
         deptChoices={ACTIVITY_DEPT_CHOICES.map((d) => ({ value: d, label: deptLabel(d) }))}
         types={ACTIVITY_TYPES}
-        maxPhotos={MAX_PHOTOS}
         uploadReady={isSheetsConfigured() && isUploadConfigured()}
         today={todayKST()}
       />

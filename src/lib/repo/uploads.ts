@@ -2,7 +2,7 @@ import "server-only";
 // 운영진 활동 작성: 드라이브 폴더 · 사진 쓰기 (FN-A11).
 // 서비스 계정은 드라이브 뷰어라서 쓰기는 공용 계정 Apps Script 웹 앱(apps-script/SiteUpload.gs)에 맡긴다.
 import { AppsScriptError, callAppsScript } from "@/lib/google/apps-script";
-import { listFolderImages, MAX_PHOTOS, type DrivePhoto } from "@/lib/google/drive";
+import { listFolderImages, type DrivePhoto } from "@/lib/google/drive";
 import type { Dept } from "@/lib/schemas/common";
 import { getAllActivityFolderIds } from "./activities";
 
@@ -40,16 +40,22 @@ export function uploadActivityPhoto(folderId: string, file: { name: string; mime
 
 export type ImportedPhoto = { fileId: string; name: string };
 
-/** 인스타그램 게시물 사진을 모두(최대 limit장) 폴더에 "000_instagram.jpg", "001_…"로 저장(자르지 않은 원본). 첫 장 = 대표. */
-export async function importInstagramPhotos(folderId: string, instagramUrl: string, limit: number): Promise<Result<{ files: ImportedPhoto[]; total: number }>> {
+/** 한 번에 가져올 인스타 사진 수. 요청 하나가 시간 제한(60초) 안에 끝나도록 나눠서 부른다. */
+export const INSTAGRAM_BATCH = 5;
+
+/**
+ * 인스타그램 게시물 사진을 offset부터 INSTAGRAM_BATCH장 저장("000_instagram.jpg", "001_…", 자르지 않은 원본).
+ * offset 0이면 예전에 가져온 인스타 사진을 먼저 휴지통으로. total = 게시물 전체 장수.
+ */
+export async function importInstagramPhotos(folderId: string, instagramUrl: string, offset: number): Promise<Result<{ files: ImportedPhoto[]; total: number }>> {
   const result = await run(
-    () => callAppsScript<{ fileId: string; name: string; files?: ImportedPhoto[]; total?: number }>("importInstagramCover", { folderId, instagramUrl, limit }, 55_000),
-    { action: "importInstagramCover", folderId, limit },
+    () => callAppsScript<{ fileId: string; name: string; files?: ImportedPhoto[]; total?: number }>("importInstagramCover", { folderId, instagramUrl, offset, limit: INSTAGRAM_BATCH }, 55_000),
+    { action: "importInstagramCover", folderId, offset },
   );
   if (!result.ok) return result;
   // 예전 버전 스크립트는 첫 장만 돌려준다
-  const files = result.data.files?.length ? result.data.files : [{ fileId: result.data.fileId, name: result.data.name }];
-  return { ok: true, data: { files, total: result.data.total ?? files.length } };
+  if (Array.isArray(result.data.files)) return { ok: true, data: { files: result.data.files, total: result.data.total ?? result.data.files.length } };
+  return { ok: true, data: { files: [{ fileId: result.data.fileId, name: result.data.name }], total: 1 } };
 }
 
 /** 인스타에서 가져온 사진인가(다시 가져오면 스크립트가 지우고 새로 받는다). */
@@ -75,8 +81,6 @@ export async function listPhotosForAdmin(folderId: string): Promise<DrivePhoto[]
     return [];
   }
 }
-
-export { MAX_PHOTOS };
 
 /** 운영진 미리보기 허용: 어떤 활동 폴더(공개 여부 무관) 안의 파일인가. */
 export async function isActivityFolderFile(parents: string[]): Promise<boolean> {

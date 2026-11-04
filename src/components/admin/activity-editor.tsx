@@ -46,7 +46,6 @@ type Props = {
   photos?: EditorPhoto[];
   deptChoices: { value: string; label: string }[];
   types: readonly string[];
-  maxPhotos: number;
   uploadReady: boolean;
   today: string;
 };
@@ -62,7 +61,7 @@ type Fields = {
   instagramUrl: string;
 };
 
-export function ActivityEditor({ mode, initial, photos = [], deptChoices, types, maxPhotos, uploadReady, today }: Props) {
+export function ActivityEditor({ mode, initial, photos = [], deptChoices, types, uploadReady, today }: Props) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [fields, setFields] = useState<Fields>({
@@ -88,7 +87,6 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
 
   const cover = initial?.coverFileName ?? null;
   const currentCover = useMemo(() => (pendingCover ? null : (photos.find((p) => p.name === cover) ?? photos[0] ?? null)), [photos, cover, pendingCover]);
-  const room = maxPhotos - photos.length - pending.filter((p) => p.status !== "done").length;
   const instagramSaved = (initial?.instagramUrl ?? "") !== "" && fields.instagramUrl.trim() === initial?.instagramUrl;
 
   useEffect(() => () => pending.forEach((p) => URL.revokeObjectURL(p.preview)), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -100,9 +98,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
 
   const addFiles = (list: FileList | null) => {
     if (!list) return;
-    const picked = Array.from(list).filter((f) => f.type.startsWith("image/"));
-    const accepted = picked.slice(0, Math.max(0, room));
-    if (picked.length > accepted.length) setError(`사진은 활동당 ${maxPhotos}장까지예요. ${picked.length - accepted.length}장은 빼고 담았어요.`);
+    const accepted = Array.from(list).filter((f) => f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name));
     setPending((p) => [
       ...p,
       ...accepted.map((file) => ({ key: `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2, 7)}`, file, preview: URL.createObjectURL(file), status: "waiting" as const })),
@@ -129,6 +125,21 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
     body: fields.body,
     instagramUrl: fields.instagramUrl,
   });
+
+  /** 인스타 게시물 사진을 묶음으로 끝까지 가져온다(요청 하나가 시간 제한에 걸리지 않게). */
+  const importAllInstagram = async (id: string): Promise<{ count: number; error?: string }> => {
+    let offset: number | null = 0;
+    let count = 0;
+    while (offset !== null) {
+      setBusy(count ? `인스타그램 사진을 가져오고 있어요… ${count}장 완료` : "인스타그램 게시물 사진을 가져오고 있어요…");
+      const r = await importInstagramPhotosAction({ id, offset });
+      if (!r.ok) return { count, error: count ? `인스타 사진 ${count}장까지 가져오고 멈췄어요. ${r.message}` : r.message };
+      count = r.data?.count ?? count;
+      offset = r.data?.next ?? null;
+      if (r.data?.total) setBusy(`인스타그램 사진을 가져오고 있어요… ${count}/${r.data.total}장`);
+    }
+    return { count };
+  };
 
   /** 기다리는 사진을 한 장씩 올린다. 대표로 고른 사진의 저장 이름을 돌려준다. */
   const uploadAll = async (id: string, startOrder: number): Promise<{ failed: number; coverName: string | null }> => {
@@ -176,12 +187,9 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
       const id = created.data!.id;
       let imported = 0;
       if (fields.instagramUrl.trim() && importInstagram) {
-        setBusy("인스타그램 게시물 사진을 가져오고 있어요… (사진이 많으면 30초쯤 걸려요)");
-        const r = await importInstagramPhotosAction({ id });
-        if (r.ok) {
-          imported = r.data?.count ?? 0;
-          if (r.data && r.data.total > r.data.count) notes.push(`게시물 사진 ${r.data.total}장 중 ${r.data.count}장만 가져왔어요(활동당 ${maxPhotos}장).`);
-        } else notes.push(r.message);
+        const r = await importAllInstagram(id);
+        imported = r.count;
+        if (r.error) notes.push(r.error);
       }
       if (pending.length) {
         setBusy(`사진 ${pending.length}장을 올리고 있어요…`);
@@ -250,15 +258,14 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
   const pullInstagram = async () => {
     if (!initial) return;
     setError(null);
-    setBusy("인스타그램 게시물 사진을 가져오고 있어요… (사진이 많으면 30초쯤 걸려요)");
-    const r = await importInstagramPhotosAction({ id: initial.id });
+    const r = await importAllInstagram(initial.id);
     setBusy(null);
-    if (r.ok) {
+    if (r.count) {
       setPendingCover(null);
-      const more = r.data && r.data.total > r.data.count ? ` (게시물 ${r.data.total}장 중 앞의 ${r.data.count}장)` : "";
-      setMessage(`인스타 사진 ${r.data?.count ?? 0}장을 가져왔어요. 첫 장이 대표 사진이에요.${more}`);
+      setMessage(`인스타 사진 ${r.count}장을 가져왔어요. 첫 장이 대표 사진이에요.`);
       router.refresh();
-    } else setError(r.message);
+    }
+    if (r.error) setError(r.error);
   };
 
   const err = (key: string) => (fieldErrors[key] ? <span className={styles.fieldError}>{fieldErrors[key]}</span> : null);
@@ -336,7 +343,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
         </label>
         {mode === "create" && fields.instagramUrl.trim() !== "" && (
           <label className={styles.check}>
-            <input type="checkbox" checked={importInstagram} onChange={(e) => setImportInstagram(e.target.checked)} /> 게시물 사진을 모두 가져오기 (첫 장이 대표 사진, 원본 비율 그대로 · 실패하면 아래에서 직접 추가)
+            <input type="checkbox" checked={importInstagram} onChange={(e) => setImportInstagram(e.target.checked)} /> 게시물 사진을 모두 가져오기 (장수 제한 없음 · 첫 장이 대표 사진 · 원본 비율 그대로 · 실패하면 아래에서 직접 추가)
           </label>
         )}
 
@@ -352,7 +359,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
         <section className={styles.photos} aria-labelledby="photo-heading">
           <header>
             <h2 id="photo-heading">
-              사진 <span>{photos.length + pending.filter((p) => p.status !== "error").length}/{maxPhotos}</span>
+              사진 <span>{photos.length + pending.filter((p) => p.status !== "error").length}장</span>
             </h2>
             <p>★ 표시가 갤러리 카드에 보이는 대표 사진이에요. 사진은 자르지 않고 원본 비율로 보여 줘요.</p>
           </header>
@@ -406,15 +413,13 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
                 </span>
               </li>
             ))}
-            {room > 0 && (
-              <li className={styles.add}>
-                <button type="button" onClick={() => fileInput.current?.click()} disabled={locked || !uploadReady}>
-                  <span aria-hidden="true">＋</span>
-                  사진 추가
-                  <small>여러 장 선택 가능</small>
-                </button>
-              </li>
-            )}
+            <li className={styles.add}>
+              <button type="button" onClick={() => fileInput.current?.click()} disabled={locked || !uploadReady}>
+                <span aria-hidden="true">＋</span>
+                사진 추가
+                <small>여러 장 선택 가능</small>
+              </button>
+            </li>
           </ul>
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple hidden onChange={(e) => addFiles(e.target.files)} />
         </section>

@@ -9,7 +9,7 @@ import { getPublishedFolderIds } from "./activities";
 import { getSiteConfig } from "./config";
 import { getStaff } from "./staff";
 
-/** 활동 폴더의 사진(이름순, 최대 10). 시트 미연결이면 빈 배열. */
+/** 활동 폴더의 사진(이름순, 전부). 시트 미연결이면 빈 배열. */
 export const getActivityPhotos = cache(async (folderId: string): Promise<DrivePhoto[]> => {
   if (!isSheetsConfigured() || folderId.startsWith("seed-")) return [];
   try {
