@@ -5,11 +5,21 @@ export const DEPTS = ["홍보부", "문화부", "봉사부", "공통"] as const;
 export const Dept = z.enum(DEPTS);
 export type Dept = z.infer<typeof Dept>;
 
+/** 활동 필터 · 새 활동에서 고를 수 있는 부서. 홍보부는 예전 행을 읽기 위해서만 DEPTS에 남긴다. */
+export const ACTIVITY_DEPTS = ["봉사부", "문화부"] as const satisfies readonly Dept[];
+/** 새 활동의 부서 선택지: 부서 + 소속 없음(시트 값은 "공통"). MT · OT 같은 동아리 전체 활동용. */
+export const ACTIVITY_DEPT_CHOICES = ["봉사부", "문화부", "공통"] as const satisfies readonly Dept[];
+
+/** 화면 표시용 이름. 시트 값 "공통"은 "소속 없음"으로 보여 준다. */
+export function deptLabel(dept: Dept): string {
+  return dept === "공통" ? "소속 없음" : dept;
+}
+
 export const ACTIVITY_TYPES = ["카드뉴스", "기획", "봉사", "버킷", "기타"] as const;
 export const ActivityType = z.enum(ACTIVITY_TYPES);
 export type ActivityType = z.infer<typeof ActivityType>;
 
-export const TEMPLATE_CATEGORIES = ["운영", "에이전트", "리크루팅", "행사", "회계", "홍보"] as const;
+export const TEMPLATE_CATEGORIES = ["양식", "인수인계", "운영", "에이전트", "리크루팅", "행사", "회계", "홍보"] as const;
 export const TEMPLATE_KINDS = ["doc", "sheet", "form", "slide", "folder", "link"] as const;
 
 /** 체크박스 셀: "TRUE"/"FALSE"(빈칸은 FALSE) → boolean */
@@ -36,7 +46,20 @@ export const sheetInt = z
 /** 필수 숫자 셀 */
 export const sheetIntRequired = sheetInt.pipe(z.number().int());
 
-export const sheetDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD 형식이어야 해요");
+/** 날짜 셀. YYYY-MM-DD가 기본이지만, 시트가 날짜로 자동 변환해 "2026. 10. 28" · "2026/10/28" · "2026-1-5"로 내려와도 YYYY-MM-DD로 맞춘다. */
+export const sheetDate = z
+  .string()
+  .trim()
+  .transform((v, ctx) => {
+    const m = /^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?$/.exec(v.replace(/^'/, "")); // 붙여넣기로 들어온 텍스트 접두 따옴표(')도 무시
+    const mm = m ? Number(m[2]) : 0;
+    const dd = m ? Number(m[3]) : 0;
+    if (!m || mm < 1 || mm > 12 || dd < 1 || dd > 31) {
+      ctx.addIssue({ code: "custom", message: "YYYY-MM-DD 형식이어야 해요" });
+      return z.NEVER;
+    }
+    return `${m[1]}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+  });
 export const sheetMonth = z.string().regex(/^\d{4}-\d{2}$/, "YYYY-MM 형식이어야 해요");
 export const sheetText = z.string().default("").transform((v) => v.trim());
 export const sheetUrl = z.string().trim().url();

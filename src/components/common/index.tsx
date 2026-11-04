@@ -1,7 +1,7 @@
 // 공통 조각: 페이지 머리 · 빈 상태 · 오류 안내 · 부서 뱃지 · 예시 데이터 띠 · 공지 띠
 import Link from "next/link";
 import { COPY } from "@/lib/copy";
-import type { Dept } from "@/lib/schemas/common";
+import { deptLabel, type Dept } from "@/lib/schemas/common";
 import type { SiteConfig } from "@/lib/schemas/config";
 
 export function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
@@ -42,7 +42,7 @@ const DEPT_CLASS: Record<Dept, string> = { 홍보부: "dept-promo", 문화부: "
 
 /** 부서 뱃지는 색 + 글자 (DEV-01 §8). */
 export function DeptBadge({ dept }: { dept: Dept }) {
-  return <span className={`tag ${DEPT_CLASS[dept]}`}>{dept}</span>;
+  return <span className={`tag ${DEPT_CLASS[dept]}`}>{deptLabel(dept)}</span>;
 }
 
 export function SeedBanner({ show }: { show: boolean }) {

@@ -1,4 +1,4 @@
-// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기)
+// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크)
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeptBadge } from "@/components/common";
@@ -6,8 +6,10 @@ import { isSheetsConfigured } from "@/lib/env";
 import { formatShortDate } from "@/lib/format";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { listActivitiesForAdmin } from "@/lib/repo/activities";
-import { DEPTS, type Dept } from "@/lib/schemas/common";
-import { setPublishedFormAction } from "./actions";
+import { ACTIVITY_DEPTS, type Dept } from "@/lib/schemas/common";
+
+const ADMIN_DEPT_FILTERS = ["문화부", "봉사부"] as const satisfies readonly (typeof ACTIVITY_DEPTS)[number][];
+import { setInstagramUrlFormAction, setPublishedFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "활동 검수", robots: { index: false, follow: false } };
 
@@ -17,7 +19,7 @@ const TAB_LABEL: Record<Tab, string> = { pending: "검수 대기", published: "�
 export default async function AdminActivities({ searchParams }: { searchParams: Promise<{ tab?: string; dept?: string; msg?: string; error?: string }> }) {
   const sp = await searchParams;
   const tab: Tab = sp.tab === "published" || sp.tab === "deleted" ? sp.tab : "pending";
-  const dept = (DEPTS as readonly string[]).includes(sp.dept ?? "") ? (sp.dept as Dept) : undefined;
+  const dept = (ADMIN_DEPT_FILTERS as readonly string[]).includes(sp.dept ?? "") ? (sp.dept as Dept) : undefined;
   const { items, counts } = await listActivitiesForAdmin({ tab, dept });
   const sheetLink = isSheetsConfigured() ? sheetUrl(await getSheetGid("Activities").catch(() => null)) : null;
 
@@ -55,9 +57,9 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
           ))}
           <span className="filter-years">
             <Link href={`/admin/activities?tab=${tab}`} className={`chip ${!dept ? "active" : ""}`}>
-              전체 부서
+              전체
             </Link>
-            {DEPTS.map((d) => (
+            {ADMIN_DEPT_FILTERS.map((d) => (
               <Link key={d} href={`/admin/activities?tab=${tab}&dept=${d}`} className={`chip ${dept === d ? "active" : ""}`}>
                 {d}
               </Link>
@@ -97,6 +99,21 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                     </Link>
                   )}
                 </div>
+                {!a.deleted && (
+                  <form action={setInstagramUrlFormAction} className="review-instagram">
+                    <input type="hidden" name="id" value={a.id} />
+                    <input type="hidden" name="tab" value={tab} />
+                    <label>
+                      인스타그램 게시물 링크 (갤러리 카드에서 연결, 비우면 활동 상세로)
+                      <span className="review-instagram-row">
+                        <input type="url" name="instagramUrl" defaultValue={a.instagramUrl ?? ""} placeholder="https://www.instagram.com/p/…" maxLength={300} inputMode="url" />
+                        <button className="button button-white" type="submit">
+                          저장
+                        </button>
+                      </span>
+                    </label>
+                  </form>
+                )}
               </div>
               {!a.deleted && (
                 <form action={setPublishedFormAction} className="review-actions">

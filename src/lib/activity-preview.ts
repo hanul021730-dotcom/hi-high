@@ -5,7 +5,7 @@ export const activityPreview: ExplorerItem[] = [
   {
     id: "preview-rural",
     title: "촌에 가면 생기는 일",
-    dept: "홍보부",
+    dept: "봉사부",
     type: "농촌활동",
     date: "2026-10-28",
     author: "HI-HIGH",

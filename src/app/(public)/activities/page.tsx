@@ -14,8 +14,7 @@ import {
   getPublishedActivity,
 } from "@/lib/repo/activities";
 import { getActivityPhotos } from "@/lib/repo/images";
-import { getSiteConfig } from "@/lib/repo/config";
-import { DEPTS, type Dept } from "@/lib/schemas/common";
+import { ACTIVITY_DEPTS, type Dept } from "@/lib/schemas/common";
 import styles from "./archive.module.css";
 import "./archive-transitions.css";
 import "./archive-layout.css";
@@ -29,16 +28,13 @@ export default async function Activities({
   searchParams: Promise<Search>;
 }) {
   const sp = await searchParams;
-  const dept = (DEPTS as readonly string[]).includes(sp.dept ?? "")
+  const dept = (ACTIVITY_DEPTS as readonly string[]).includes(sp.dept ?? "")
     ? (sp.dept as Dept)
     : undefined;
   const year = /^\d{4}$/.test(sp.year ?? "") ? Number(sp.year) : undefined;
   const page = /^\d+$/.test(sp.page ?? "") ? Number(sp.page) : 1;
   const preview = !isSheetsConfigured();
-  const [result, config] = await Promise.all([
-    getPublishedActivities({ dept, year, page }),
-    getSiteConfig(),
-  ]);
+  const result = await getPublishedActivities({ dept, year, page });
   const items: ExplorerItem[] = preview
     ? activityPreview.filter(
         (a) =>
@@ -78,7 +74,7 @@ export default async function Activities({
   const count = String(preview ? items.length : result.total).padStart(2, "0");
   const deptLinks: { label: string; value?: Dept }[] = [
     { label: "전체" },
-    ...DEPTS.filter((d) => d !== "공통").map((d) => ({ label: d, value: d })),
+    ...ACTIVITY_DEPTS.map((d) => ({ label: d, value: d })),
   ];
 
   return (
@@ -128,16 +124,6 @@ export default async function Activities({
               ))}
             </ul>
           )}
-          {config.instagram_url && (
-            <a
-              className={styles.instagram}
-              href={config.instagram_url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Instagram <span aria-hidden="true">↗</span>
-            </a>
-          )}
         </nav>
       </header>
       <section className={styles.gallery} aria-label="활동 아카이브">
@@ -150,7 +136,6 @@ export default async function Activities({
           <ActivityExplorer
             key={`${dept ?? "all"}-${year ?? "all"}-${result.page}`}
             items={items}
-            clubInstagram={config.instagram_url || undefined}
           />
         ) : (
           <div className={styles.empty}>

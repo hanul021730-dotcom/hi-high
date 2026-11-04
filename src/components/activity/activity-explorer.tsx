@@ -41,13 +41,7 @@ const TINT: Record<Dept, string> = {
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function ActivityExplorer({
-  items,
-  clubInstagram,
-}: {
-  items: ExplorerItem[];
-  clubInstagram?: string;
-}) {
+export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
   const rail = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
@@ -262,7 +256,7 @@ export function ActivityExplorer({
                 </span>
                 <span className={styles.caption}>
                   <span className={styles.meta}>
-                    <span>{activity.dept}</span>
+                    {activity.dept !== "공통" && <span>{activity.dept}</span>}
                     <time dateTime={activity.date}>
                       {formatKoreanDate(activity.date)}
                     </time>
@@ -340,7 +334,7 @@ export function ActivityExplorer({
             </button>
             <article className={styles.story}>
               <p className={styles.category}>
-                {item.dept} · {item.type}
+                {item.dept === "공통" ? item.type : `${item.dept} · ${item.type}`}
               </p>
               <h2 id="activity-detail-title">{item.title}</h2>
               <p className={styles.date}>
@@ -357,7 +351,7 @@ export function ActivityExplorer({
                 ))}
               </div>
               <div className={styles.storyFoot}>
-                {item.instagramUrl ? (
+                {item.instagramUrl && (
                   <a
                     className={styles.instagramButton}
                     href={item.instagramUrl}
@@ -366,17 +360,6 @@ export function ActivityExplorer({
                   >
                     인스타그램 게시물 보기 <span aria-hidden="true">↗</span>
                   </a>
-                ) : (
-                  clubInstagram && (
-                    <a
-                      className={styles.instagramButton}
-                      href={clubInstagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      하이하이 인스타그램 <span aria-hidden="true">↗</span>
-                    </a>
-                  )
                 )}
                 {!item.id.startsWith("preview-") && (
                   <Link className={styles.textLink} href={`/activities/${item.id}`}>
