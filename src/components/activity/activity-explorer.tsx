@@ -264,7 +264,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
                       />
                     </>
                   ) : (
-                    <span className={styles.placeholder}>{activity.dept}</span>
+                    <span className={styles.placeholder}>{activity.dept === "공통" ? "HI-HIGH" : activity.dept}</span>
                   )}
                 </span>
                 <span className={styles.caption}>
