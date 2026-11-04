@@ -164,7 +164,7 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
             이야기
           </p>
         </div>
-        <Image className={styles.coverLogo} src="/images/hihigh-original-hand.png" alt="" width={150} height={141} />
+        <Image loading="eager" className={styles.coverLogo} src="/images/hihigh-original-hand.png" alt="" width={150} height={141} />
         <p className={styles.coverHint}>책장을 잡고 넘겨 보세요</p>
       </div>
     ),
@@ -182,7 +182,7 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
         <div className={cx(styles.page, styles.closing)}>
           <p className={styles.hand}>함께할래요?</p>
           <p className={styles.body}>{about}</p>
-          <Image className={styles.closingArt} src="/images/high-five-hands.png" alt="" width={360} height={203} />
+          <Image loading="eager" className={styles.closingArt} src="/images/high-five-hands.png" alt="" width={360} height={203} />
           <span className={styles.folio}>{folio++}</span>
         </div>
       ),
@@ -207,7 +207,7 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
     ),
     back: (
       <div className={cx(styles.page, styles.cover, styles.backCover)}>
-        <Image className={styles.backLogo} src="/images/hihigh-original-hand.png" alt="" width={70} height={66} />
+        <Image loading="eager" className={styles.backLogo} src="/images/hihigh-original-hand.png" alt="" width={70} height={66} />
         <p className={styles.coverSmall}>HI-HIGH</p>
       </div>
     ),
