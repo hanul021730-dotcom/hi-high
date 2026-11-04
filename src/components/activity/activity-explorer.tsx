@@ -242,14 +242,27 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
               >
                 <span className={styles.picture} data-shared-photo>
                   {activity.photos[0] ? (
-                    // 공개 사진은 이미지 중계 API로, 시트 미연결 시안은 로컬 공개 사진 사본으로 표시한다.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={activity.photos[0].src}
-                      alt={activity.photos[0].alt}
-                      loading={index < 4 ? "eager" : "lazy"}
-                      draggable={false}
-                    />
+                    <>
+                      {/* 같은 사진을 흐리게 깐 바탕: 비율이 달라도 사진을 자르지 않고 빈 곳을 자연스럽게 채운다. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        className={styles.backdrop}
+                        src={activity.photos[0].src}
+                        alt=""
+                        aria-hidden="true"
+                        loading={index < 4 ? "eager" : "lazy"}
+                        draggable={false}
+                      />
+                      {/* 공개 사진은 이미지 중계 API로, 시트 미연결 시안은 로컬 공개 사진 사본으로 표시한다. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        className={styles.photo}
+                        src={activity.photos[0].src}
+                        alt={activity.photos[0].alt}
+                        loading={index < 4 ? "eager" : "lazy"}
+                        draggable={false}
+                      />
+                    </>
                   ) : (
                     <span className={styles.placeholder}>{activity.dept}</span>
                   )}

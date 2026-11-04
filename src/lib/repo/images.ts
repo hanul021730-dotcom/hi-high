@@ -45,12 +45,13 @@ export async function isAllowedImage(fileId: string): Promise<boolean> {
   return parents.some((p) => allowed.has(p));
 }
 
-async function getParents(fileId: string): Promise<string[]> {
+export async function getParents(fileId: string): Promise<string[]> {
   try {
     const res = await googleFetch("drive", `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=parents,trashed&supportsAllDrives=true`, cacheOptions(TAGS.drive));
     const data = (await res.json()) as { parents?: string[]; trashed?: boolean };
     return data.trashed ? [] : (data.parents ?? []);
-  } catch {
+  } catch (error) {
+    console.warn("[repo:images] parents lookup failed", { fileId, error: error instanceof Error ? error.message : error });
     return [];
   }
 }

@@ -15,6 +15,9 @@ const ServerEnvSchema = z.object({
   ADMIN_PASSWORD_HASH_B64: z.string().min(20).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
   REVALIDATE_SECRET: z.string().min(16).optional(),
+  // 운영진 활동 작성: 사진 · 폴더를 공용 계정 드라이브에 저장하는 Apps Script 웹 앱 (FN-A11, apps-script/SiteUpload.gs)
+  APPS_SCRIPT_UPLOAD_URL: z.url().optional(),
+  APPS_SCRIPT_UPLOAD_SECRET: z.string().min(24).optional(),
 });
 
 type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -45,10 +48,21 @@ export function isSheetsConfigured(): boolean {
   return Boolean(e.SHEET_ID && e.GOOGLE_SA_CLIENT_EMAIL && e.GOOGLE_SA_PRIVATE_KEY);
 }
 
+/** 운영진 화면에서 사진을 올리는 Apps Script 창구가 연결됐는가. */
+export function isUploadConfigured(): boolean {
+  const e = env();
+  return Boolean(e.APPS_SCRIPT_UPLOAD_URL && e.APPS_SCRIPT_UPLOAD_SECRET);
+}
+
 /** 운영진 로그인에 필요한 값이 모두 있는가. */
 export function isAuthConfigured(): boolean {
   const e = env();
   return Boolean(e.ADMIN_PASSWORD_HASH_B64 && e.SESSION_SECRET);
+}
+
+/** 운영(배포) 환경인가. 쿠키 secure 같은 분기에만 쓴다 — process.env는 이 파일 밖에서 읽지 않는다(DEV-01 §11). */
+export function isProduction(): boolean {
+  return process.env.NODE_ENV === "production";
 }
 
 /** 브라우저에 공개해도 되는 값만. */

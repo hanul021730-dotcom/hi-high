@@ -10,11 +10,11 @@ export type DrivePhoto = { id: string; name: string; mimeType: string; size: num
 
 type FileMeta = { id: string; name: string; mimeType: string; size?: string; thumbnailLink?: string };
 
-/** 활동 폴더의 이미지 목록(이름순, 최대 10). */
-export async function listFolderImages(folderId: string): Promise<DrivePhoto[]> {
+/** 활동 폴더의 이미지 목록(이름순, 최대 10). fresh면 캐시 없이 읽는다(운영진 편집 화면). */
+export async function listFolderImages(folderId: string, opts: { fresh?: boolean } = {}): Promise<DrivePhoto[]> {
   const q = encodeURIComponent(`'${folderId}' in parents and mimeType contains 'image/' and trashed=false`);
   const url = `${BASE}?q=${q}&fields=files(id,name,mimeType,size,thumbnailLink)&orderBy=name&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true`;
-  const res = await googleFetch("drive", url, cacheOptions(TAGS.drive));
+  const res = await googleFetch("drive", url, opts.fresh ? { cache: "no-store" } : cacheOptions(TAGS.drive));
   const data = (await res.json()) as { files?: FileMeta[] };
   return (data.files ?? []).slice(0, MAX_PHOTOS).map(toPhoto);
 }

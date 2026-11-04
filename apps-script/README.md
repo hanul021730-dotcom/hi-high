@@ -24,3 +24,16 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 4. 보낸 사람은 `status=sent`로 바뀐다. 실패분은 `active`로 남아 다음 실행 때 다시 보낸다(하루 한도: 개인 100통 · Workspace 1,500통).
 5. 모집이 끝나면 탭 내용을 비운다(개인정보 보관 최소화).
 
+
+## 운영진 활동 쓰기 · 사진 저장 창구 (`SiteUpload.gs`, FN-A11)
+
+사이트 운영진 화면(`/admin/activities/new`)에서 활동을 쓰고 사진을 올리면, 사이트 서버가 이 웹 앱에 요청해 공용 계정 드라이브의 부서 폴더 아래에 활동 폴더와 사진을 만든다. 서비스 계정은 계속 **뷰어**다(개인 드라이브에는 서비스 계정이 파일을 만들 수 없음).
+
+1. `clasp push`(또는 편집기에 `SiteUpload.gs` 붙여넣기) — 테스트 프로젝트(`hihigh-form-dev`) 먼저.
+2. 스크립트 속성 `SITE_UPLOAD_SECRET` 추가: 24자 이상 무작위. 예) PowerShell `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
+3. 배포 → 새 배포 → 유형 **웹 앱** → 실행 계정 **나** · 액세스 **모든 사용자** → 권한 승인(외부 URL 접근 권한이 새로 붙는다).
+4. 웹 앱 URL(`https://script.google.com/macros/s/…/exec`)을 Vercel `APPS_SCRIPT_UPLOAD_URL`, 같은 비밀값을 `APPS_SCRIPT_UPLOAD_SECRET`에 넣고 재배포. Preview는 dev 프로젝트, Production은 운영 프로젝트 값.
+5. 코드를 고친 뒤에는 **배포 관리 → 기존 배포 수정 → 새 버전**으로 올려야 URL이 그대로 유지된다.
+
+확인: 웹 앱 URL을 브라우저로 열면 `{"ok":true,"service":"hihigh-site-upload"}`가 보인다.
+인스타그램 썸네일은 게시물의 공개 임베드 페이지 → og:image 순서로 찾는다. 비공개 · 로그인 필요 게시물이거나 인스타그램이 요청을 막으면 실패하고, 운영진 화면에서 썸네일을 직접 올리면 된다.

@@ -1,4 +1,4 @@
-// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크)
+// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크, FN-A11 쓰기 · 수정으로 이동)
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeptBadge } from "@/components/common";
@@ -31,6 +31,9 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
           <h1>활동 검수</h1>
         </div>
         <div className="admin-top-actions">
+          <Link className="button button-dark" href="/admin/activities/new">
+            ＋ 활동 쓰기
+          </Link>
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
               시트에서 열기 ↗
@@ -69,7 +72,7 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
 
         {items.length === 0 ? (
           <div className="admin-panel">
-            <p className="muted">{tab === "pending" ? "검수 대기 중인 활동이 없어요. 부서장이 구글폼으로 제출하면 여기에 나와요." : "해당하는 활동이 없어요."}</p>
+            <p className="muted">{tab === "pending" ? "검수 대기 중인 활동이 없어요. 위의 '활동 쓰기'로 올리거나, 부서장이 구글폼으로 제출하면 여기에 나와요." : "해당하는 활동이 없어요."}</p>
           </div>
         ) : (
           items.map((a) => (
@@ -88,6 +91,11 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                 {a.body && <p className="review-body">{a.body.length > 160 ? `${a.body.slice(0, 160)}…` : a.body}</p>}
                 {a.note && <p className="muted">메모: {a.note}</p>}
                 <div className="review-links">
+                  {!a.deleted && (
+                    <Link href={`/admin/activities/${a.id}`} className="text-link">
+                      글 · 사진 수정 →
+                    </Link>
+                  )}
                   {a.folderUrl && (
                     <a href={a.folderUrl} target="_blank" rel="noopener noreferrer" className="text-link">
                       드라이브 폴더 ↗
