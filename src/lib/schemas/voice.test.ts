@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasContact, VoiceInputSchema } from "./voice";
+import { hasContact, isLongVoiceBody, VoiceInputSchema } from "./voice";
 
 const base = { kind: "칭찬", scope: "public" } as const;
 
@@ -22,5 +22,15 @@ describe("VoiceInputSchema", () => {
   it("종류 · 범위는 정해진 값만", () => {
     expect(VoiceInputSchema.safeParse({ kind: "잡담", scope: "public", body: "열자열자열자열자열자" }).success).toBe(false);
     expect(VoiceInputSchema.safeParse({ kind: "건의", scope: "all", body: "열자열자열자열자열자" }).success).toBe(false);
+  });
+});
+
+describe("isLongVoiceBody", () => {
+  it("짧은 글은 접지 않는다", () => {
+    expect(isLongVoiceBody("지난주 플로깅 재밌었어요")).toBe(false);
+  });
+  it("190자 넘거나 8줄 넘으면 접는다", () => {
+    expect(isLongVoiceBody("가".repeat(191))).toBe(true);
+    expect(isLongVoiceBody(Array(9).fill("줄").join("\n"))).toBe(true);
   });
 });
