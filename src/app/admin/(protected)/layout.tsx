@@ -11,6 +11,7 @@ const TABS = [
   ["/admin/resources", "자료함", "▤"],
   ["/admin/ledger", "정산 장부", "₩"],
   ["/admin/voice", "한마디", "💬"],
+  ["/admin/applicants", "지원자", "📄"],
 ] as const;
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {

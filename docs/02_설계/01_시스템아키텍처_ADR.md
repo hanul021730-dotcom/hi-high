@@ -143,7 +143,7 @@ flowchart TB
 | ADR-10 | 구글 API 호출 = google-auth-library + fetch | 채택 |
 | ADR-11 | UI = Tailwind + shadcn/ui, 하이파이 디자인 없음 | 대체됨(ADR-14) |
 | ADR-12 | 품질 = 타입 · 린트 · 테스트 · 빌드 CI + PR 리뷰 + 수동 체크리스트 | 채택 |
-| ADR-13 | 지원서 제출 = 구글폼 파일 업로드, 자체 업로드 API 없음 | 채택 |
+| ADR-13 | 지원서 제출 = 사이트 안 업로드(드라이브 `drive.file`, 서버 비저장) — **개정 v2.4**, 구글폼은 폴백(`recruit_form_url`) | 채택(개정) |
 | ADR-14 | 기존 레포(`SHK500/hihigh`) 채택 · UI = 일반 CSS 변수 토큰, Tailwind · shadcn 미도입 | 채택 (ADR-11 대체) |
 | ADR-15 | 한마디(대나무숲) = 사이트 안 익명 폼, 인증 없는 유일한 쓰기 | 채택 |
 

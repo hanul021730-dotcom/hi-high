@@ -34,6 +34,7 @@
 | `getUpcomingSchedule()` | `ScheduleItem[]` | 600초 · `schedule` | 실패 시 `throw` → 영역에서 처리 |
 | `getPublishedLedgerMonths()` / `getLedger(month)` | `string[]` / `LedgerEntry \| null` | 600초 · `ledger` | |
 | `getTemplates()` | `TemplateItem[]` | 없음 | 운영진 전용 |
+| `listApplicantsForAdmin({ term, status })` | `{ items: Applicant[]; counts; terms; purged }` | 없음 | 운영진 전용(FN-A11). `getRawConfig()`로 `recruit_purged_{기수}` 확인 |
 | `listActivitiesForAdmin({ tab, dept? })` | `{ items: AdminActivity[]; counts: { pending; published; deleted } }` | 없음 | 운영진 전용 |
 | `getPublicVoices({ page?, kind? })` | `{ items: Voice[]; total: number }` | 600초 · `voices` | `scope=public` · `hidden=FALSE`, 최신순 50건 |
 | `listVoicesForAdmin({ scope, month })` | `{ items: AdminVoice[]; counts: { staff; public }; months: string[] }` | 없음 | 운영진 전용, 숨김 포함 |
@@ -108,6 +109,21 @@ type ActionResult<T = undefined> =
 ### 2.7 `revalidateAllAction()` — FN-A07
 `requireAdmin()` → `config` · `staff` · `history` · `activities` · `drive` · `ledger` · `schedule` · `voices` 태그 전부 갱신.
 
+### 2.9 `submitApplicationAction(formData)` — FN-P15a (인증 없음, multipart)
+
+| 입력 | `FormData`: `name`(2~20) · `contact`(휴대폰 → `010-0000-0000` 정규화) · `file`(File, ≤10MB, 확장자 `pdf` · `docx` · `hwp` · `hwpx` + MIME) · `agree`(`on` 필수) · `website`(honeypot) |
+| --- | --- |
+| 전제 | `recruit_on === true`, `recruit_form_url` 비어 있음(폴백 모드가 아님). 아니면 `VALIDATION` |
+| 봇 방지 | honeypot → `{ ok:true }`만 · IP 10분 3건(메모리) → `CONFLICT` |
+| 중복 | 같은 `term` · `contact`가 `Applicants`에 있으면 `CONFLICT` “이미 접수된 연락처예요” |
+| 처리 | zod `ApplicationInput` → 드라이브 `files.create`(multipart upload, `parents=[recruit/{term} 폴더]`, 이름 `{term}_{name}_{contact 뒤4}.{ext}`, 같은 이름이면 `_2`) — 파일은 `request` 스트림을 그대로 전달, 디스크 · 로그에 쓰지 않음 → `appendApplicant({ id, submitted_at, term, name, contact, dept1, file_id, file_url, status:'received', note:'' })` |
+| 성공 | `{ ok:true, data:{ id, nextStep } }` (`nextStep` = `recruit_schedule`에서 오늘 이후 첫 단계) |
+| 실패 | 드라이브 실패 → `UPSTREAM`(행 없음). 시트 실패 → `UPSTREAM` + 서버 로그 `[recruit] orphan file { file_id }`(운영진이 수동 등록, 런북 장애표) |
+| 응답 | 파일 내용 · 드라이브 토큰을 응답 · 로그에 절대 포함하지 않는다 |
+
+### 2.10 `setApplicantStatusAction({ id, status })` · `saveApplicantNoteAction({ id, note })` · `purgeApplicantsAction({ term })` — FN-A11
+`requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id` 파일을 드라이브에서 삭제(`files.delete`, 서비스 계정 소유) → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`).
+
 ## 3. Route Handler
 
 ### 3.1 `GET /api/img/[fileId]` — FN-P14
@@ -159,6 +175,9 @@ type ActionResult<T = undefined> =
 | 활동 폴더 이미지 목록 | `GET /drive/v3/files?q='{folderId}' in parents and mimeType contains 'image/' and trashed=false&fields=files(id,name,mimeType,size,thumbnailLink)&orderBy=name&pageSize=100` |
 | 파일 정보 | `GET /drive/v3/files/{fileId}?fields=id,mimeType,size,thumbnailLink` |
 | 원본 | `GET /drive/v3/files/{fileId}?alt=media` |
+| 지원서 업로드 | `POST /upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink` — part 1 `{ name, parents:[folderId] }`, part 2 파일 바이트. 10MB 이하이므로 resumable 불필요 |
+| 기수 폴더 생성 | `POST /drive/v3/files` `{ name:'12기', mimeType:'application/vnd.google-apps.folder', parents:[recruit 루트] }` (없을 때 1회) |
+| 지원서 삭제 | `DELETE /drive/v3/files/{fileId}` (30일 삭제, 서비스 계정 소유 파일) |
 
 ### 4.4 HI-HIGH 신청 사이트 API
 
@@ -219,3 +238,4 @@ type ScheduleItem = {
 | v2.1 | 2026-11-01 | `/apply` 리다이렉트(3.2), 모집 키 6개 허용, 환경변수 없을 때 예시 데이터 동작으로 변경 | 유승연 |
 | v2.2 | 2026-11-01 | 한마디: `submitVoiceAction`(인증 없음) · `setVoiceHiddenAction` · `saveVoiceNoteAction`, repo 3개, `voices` 태그, `voice_on` | 유승연 |
 | v2.4 | 2026-11-01 | 2.5a `subscribeRecruitAlertAction`(모집 소식 알림 신청) 추가 | 유승연 |
+| v2.7 | 2026-11-04 | 2.9 `submitApplicationAction`(multipart 업로드, 1지망 없음) · 2.10 지원자 액션 3개, `drive.file` 범위 · 업로드 API, `listApplicantsForAdmin` · `getRawConfig` · `setConfigValue` | 유승연 |

@@ -22,6 +22,28 @@ function fromRows(rows: { cells: Record<string, string> }[]): SiteConfig {
   return SiteConfigSchema.parse({});
 }
 
+/** Config 탭 원본(key → value). recruit_purged_{기수}처럼 스키마에 없는 키를 볼 때. 예시 모드면 빈 객체. */
+export const getRawConfig = cache(async (): Promise<Record<string, string>> => {
+  if (!isSheetsConfigured()) return {};
+  const tabs = await readTabs([TAB], { tags: [TAGS.config] });
+  const record: Record<string, string> = {};
+  for (const r of tabs[TAB]?.rows ?? []) {
+    const key = r.cells["key"]?.trim();
+    if (key) record[key] = r.cells["value"] ?? "";
+  }
+  return record;
+});
+
+/** 키 하나 저장(없으면 행 추가). 운영진 액션 전용 — 호출자는 requireAdmin 이후여야 한다. */
+export async function setConfigValue(key: string, value: string): Promise<void> {
+  if (!isSheetsConfigured()) throw new Error("시트가 연결되지 않아 저장할 수 없어요");
+  const tab = (await readTabs([TAB]))[TAB];
+  if (!tab || !tab.header.includes("key") || !tab.header.includes("value")) throw new Error("Config 탭에 key · value 열이 없어요");
+  const row = tab.rows.find((r) => (r.cells["key"] ?? "").trim() === key);
+  if (row) await updateCells({ [TAB]: tab.header }, [{ tab: TAB, rowNumber: row.rowNumber, column: "value", value }]);
+  else await appendRow(TAB, tab.header, { key, value, description: `사이트에서 추가됨 ${nowKST()}` });
+}
+
 /** 사이트 설정. 같은 요청 안에서는 한 번만 읽는다. */
 export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
   if (!isSheetsConfigured()) return seedConfig;

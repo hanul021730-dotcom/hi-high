@@ -186,3 +186,43 @@
 .archive-insta{font-size:12px;font-weight:800;color:var(--brand);white-space:nowrap}.archive-insta:hover{text-decoration:underline}
 .archive-body h3{margin-bottom:0}
 @media(max-width:700px){.archive-foot{padding:0 12px 12px}}
+/* SCR-P07 접수 일정 · 제출 폼 · 완료 화면 (FN-P15 · P15a) */
+.recruit-schedule h2,.recruit-apply h2{margin:0 0 14px;font-size:24px;letter-spacing:-.03em}
+.recruit-stages{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.recruit-stages li{position:relative;background:var(--brand-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.recruit-stages li b{font-size:13px;color:var(--brand-deep)}
+.recruit-stages li span{font-size:12px;color:var(--muted);word-break:keep-all}
+.recruit-stages li em{position:absolute;top:10px;right:12px;font-style:normal;font-size:11px;font-weight:800}
+.recruit-stages li.is-now{background:var(--brand-deep)}
+.recruit-stages li.is-now b,.recruit-stages li.is-now span,.recruit-stages li.is-now em{color:#fff}
+.recruit-form{display:grid;gap:14px;margin-top:6px}
+.recruit-form label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700}
+.recruit-form input:not([type=checkbox]):not([type=file]){width:100%;border:1px solid #e2e3e7;border-radius:9px;background:#fff;padding:12px 13px;outline:none;color:var(--ink);font:inherit}
+.recruit-form input:focus{border-color:var(--brand-deep);box-shadow:0 0 0 3px #3156401c}
+.recruit-form input[type=file]{font:inherit;font-size:13px;padding:10px;border:2px dashed var(--line);border-radius:12px;background:#fff}
+.recruit-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.recruit-form .form-error{font-weight:700}
+.recruit-agree{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;font-size:13px;line-height:1.6;color:#616670}
+.recruit-agree input{margin-top:3px;accent-color:var(--brand-deep)}
+.recruit-agree a{text-decoration:underline;text-underline-offset:3px}
+.recruit-form .recruit-actions{margin:4px 0 0;align-items:center}
+.recruit-done{text-align:center;padding:14px 0 6px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.recruit-done-icon{width:64px;height:64px;border-radius:50%;background:#e4f8ed;color:#218454;display:grid;place-items:center;font-size:30px;margin:0 0 6px}
+.recruit-done h2{margin:0;font-size:26px;letter-spacing:-.03em}
+.recruit-done-receipt{margin:0;font-size:15px}
+.recruit-done-receipt b{font-size:20px;letter-spacing:.06em;color:var(--brand-deep)}
+.recruit-done-next{margin:0;font-weight:700}
+.recruit-done .button{margin-top:10px}
+@media(max-width:700px){.recruit-stages{grid-template-columns:1fr 1fr}.recruit-form-grid{grid-template-columns:1fr}}
+/* SCR-A06 지원자 관리 (FN-A10) */
+.applicants-purge.is-due{border-color:#f3d6ad;background:#fff5e9}
+.applicants-purge h2{margin:0 0 8px;font-size:18px}
+.applicants-purge form{margin-top:12px}
+.applicant-row.is-purged{opacity:.6}
+.applicant-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;margin-bottom:12px}
+.applicant-head strong{font-size:16px}
+.applicant-id{font-size:11px;margin-left:auto}
+.applicant-forms{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.applicant-status-form{display:flex;gap:8px;align-items:center}
+.applicant-status-form select{border:1px solid #e2e3e7;border-radius:9px;padding:10px 12px;background:#fff;font:inherit}
+@media(max-width:700px){.applicant-forms{grid-template-columns:1fr}.applicant-id{margin-left:0;flex-basis:100%}}

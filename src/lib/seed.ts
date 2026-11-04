@@ -1,5 +1,6 @@
 // 시트가 연결되지 않았을 때(CI · 첫 배포 · 환경변수 없는 로컬) 보여주는 예시 데이터.
 // 실제 운영 값은 전부 스프레드시트 club-data에 있다(DSGN-02). 여기 값을 운영 데이터로 쓰지 않는다.
+import type { Applicant } from "./schemas/applicant";
 import type { AdminActivity } from "./schemas/activity";
 import type { SiteConfig } from "./schemas/config";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
@@ -37,6 +38,9 @@ export const seedConfig: SiteConfig = {
   recruit_form_url: "",
   recruit_file_url: "",
   recruit_next_notice: "다음 지원서 접수: 2027년 3월 첫째 주 예정",
+  recruit_schedule: "서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)",
+  recruit_notify_email: "hihigh0909@naver.com",
+  recruit_folder_id: "",
   voice_on: true,
 };
 
@@ -137,6 +141,13 @@ export const seedTemplates: TemplateItem[] = [
   { id: "T-003", category: "에이전트", title: "월말 MVP 양식", description: "Claude에게 붙여넣는 프롬프트", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 3 },
   { id: "T-004", category: "양식", title: "활동 제출 폼", description: "부서장이 활동 후기 · 사진을 올리는 구글폼", kind: "form", url: "https://forms.gle/", copyUrl: null, ownerDept: "", order: 4 },
   { id: "T-005", category: "인수인계", title: "운영진 인수인계 문서", description: "기수별 할 일 · 계정 · 연락처 정리", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "", order: 5 },
+];
+
+/** 예시 데이터 모드의 지원자(운영진 화면 미리보기용). 실제 제출은 시트 연결 후에만 된다. */
+export const seedApplicants: Applicant[] = [
+  { id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "19", name: "홍길동", contact: "010-1234-5678", fileId: "", fileUrl: "https://drive.google.com/", status: "received", note: "", purged: false },
+  { id: "P-20270303-1b2c", submittedAt: "2027-03-03 09:40", term: "19", name: "김하이", contact: "010-2345-6789", fileId: "", fileUrl: "https://drive.google.com/", status: "reviewed", note: "면접 3/18 14:00", purged: false },
+  { id: "P-20260305-9e0d", submittedAt: "2026-03-05 18:02", term: "18", name: "", contact: "", fileId: "", fileUrl: "", status: "done", note: "", purged: true },
 ];
 
 export const seedSchedule: ScheduleItem[] = [
