@@ -41,7 +41,7 @@
 | BL-24 | SCR-P07 모집 · 지원 + 설정 모집 묶음 + 지원서 제출 폼 원본 | B | public P0 | M2.5 | 4h |
 | BL-25 | `/apply` → HI-HIGH 리다이렉트 라우트 | B | public P0 | M0 | 0.5h |
 | BL-26 | 한마디 제출 액션 · 봇 방지 · repo · `/admin/voice` 관리 | A | admin data P0 | M2.5 | 8h |
-| BL-27 | SCR-P08 한마디 3단계 폼 UI · 공개 벽 | B | public P0 | M2.5 | 5h |
+| BL-27 | SCR-P08 한마디 3단계 폼 UI · 공개 벽 → BL-37로 분리 | B | public P0 | M2.5 | 5h |
 | BL-28 | FN-P18 활동 갤러리 데이터 — `instagram_url` 열 · zod · 운영진 입력 · 폼 문항 9 · `getGalleryActivities` | A | public P1 | M3 | 3h |
 | BL-29 | SCR-P03a 활동 갤러리 UI — 드래그 트랙 · 호버 펼침 · 안내 알약 · 홈 섹션 | B | public P1 | M3 | 8h |
 | BL-30 | 활동 갤러리 모바일 탭 · 키보드 · reduced-motion · 성능(48장 lazy) QA | B | public P1 | M3 | 3h |
@@ -50,6 +50,7 @@
 | BL-33 | 정산 장부 — 모임통장 정산 프로그램을 /admin/ledger에 내장(운영진 전용, 브라우저 저장 + JSON 백업) | A | admin P1 | M3 | 3h |
 | BL-34 | 활동 상세 완성(SCR-P04) — 사진 슬라이드 · 공유 버튼 · 같은 부서 3건 · 저작권 · og:description | B | public P0 | M3 | 4h |
 | BL-35 | SCR-P03 대표 사진 캐러셀 + 격자(FN-P09a, 승인 시안) — BL-31 격자 펼침 카드를 대체 | B | public P0 | M3 | 10h |
+| BL-37 | SCR-P08 한마디 작성 전용(560px 카드) · SCR-P08-1 `/voice/wall` 벽(3열) 분리 — OneDrive v2.4 | B | public P0 | M2.5 | 5h |
 
 ## 상세
 

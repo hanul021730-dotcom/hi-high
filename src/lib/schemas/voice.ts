@@ -58,3 +58,8 @@ export type Voice = {
 
 export const SetVoiceHiddenInputSchema = z.object({ id: z.string().regex(VOICE_ID_RE), hidden: z.boolean() });
 export const SaveVoiceNoteInputSchema = z.object({ id: z.string().regex(VOICE_ID_RE), note: z.string().trim().max(200, "메모는 200자까지예요") });
+
+/** 벽 카드에서 8줄 접기가 필요한 긴 본문인가(글자 수 · 줄 수 근사). */
+export function isLongVoiceBody(body: string): boolean {
+  return body.length > 190 || body.split("\n").length > 8;
+}

@@ -1,14 +1,33 @@
 "use client";
-// SCR-P08 ② 공개 벽 (FN-P17): 종류 필터 · [더 보기]는 브라우저에서만 처리해 페이지를 정적으로 유지한다.
+// SCR-P08-1 공개 벽 (FN-P17): 종류 필터 · [더 보기]는 브라우저에서만 처리해 페이지를 정적으로 유지한다.
 import { useState } from "react";
 import { EmptyState } from "@/components/common";
 import { VoiceKindChip } from "@/components/voice/kind-chip";
 import { COPY } from "@/lib/copy";
-import type { VoiceKind } from "@/lib/schemas/voice";
+import { isLongVoiceBody, type VoiceKind } from "@/lib/schemas/voice";
 
 export type WallItem = { id: string; kind: VoiceKind; date: string; dateLabel: string; body: string };
 
 const PAGE = 50;
+
+function VoiceCard({ item }: { item: WallItem }) {
+  const [open, setOpen] = useState(false);
+  const long = isLongVoiceBody(item.body);
+  return (
+    <article className="voice-card">
+      <div className="voice-card-meta">
+        <VoiceKindChip kind={item.kind} />
+        <time dateTime={item.date}>{item.dateLabel}</time>
+      </div>
+      <p className={long && !open ? "is-clamped" : undefined}>{item.body}</p>
+      {long && (
+        <button type="button" className="voice-readmore" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          {open ? "접기" : "더 읽기"}
+        </button>
+      )}
+    </article>
+  );
+}
 
 export function VoiceWall({ items, kinds }: { items: WallItem[]; kinds: readonly VoiceKind[] }) {
   const [kind, setKind] = useState<VoiceKind | null>(null);
@@ -21,12 +40,8 @@ export function VoiceWall({ items, kinds }: { items: WallItem[]; kinds: readonly
   };
 
   return (
-    <section id="voice-wall" className="voice-wall" aria-labelledby="voice-wall-title">
+    <section id="voice-wall" className="voice-wall" aria-label="모두의 한마디">
       <div className="voice-wall-head">
-        <div>
-          <p className="eyebrow">EVERYONE</p>
-          <h2 id="voice-wall-title">모두의 한마디</h2>
-        </div>
         <div className="filter-row" role="group" aria-label="종류 필터">
           <button type="button" className={`chip ${kind === null ? "active" : ""}`} aria-pressed={kind === null} onClick={() => pick(null)}>
             전체
@@ -43,13 +58,7 @@ export function VoiceWall({ items, kinds }: { items: WallItem[]; kinds: readonly
       ) : (
         <div className="voice-grid">
           {visible.map((v) => (
-            <article key={v.id} className="voice-card">
-              <div className="voice-card-meta">
-                <VoiceKindChip kind={v.kind} />
-                <time dateTime={v.date}>{v.dateLabel}</time>
-              </div>
-              <p>{v.body}</p>
-            </article>
+            <VoiceCard key={v.id} item={v} />
           ))}
         </div>
       )}
