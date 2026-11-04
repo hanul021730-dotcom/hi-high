@@ -39,13 +39,15 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 확인: 웹 앱 URL을 브라우저로 열면 `{"ok":true,"service":"hihigh-site-upload"}`가 보인다.
 ### 인스타그램 공식 API 연결 (권장)
 
-구글 서버에서 인스타그램 공개 페이지를 읽으면 "로그인 필요"로 막히는 경우가 많다. 공식 API(무료)를 연결하면 동아리 계정 게시물의 사진을 안정적으로 가져온다.
+구글 서버에서 인스타그램 공개 페이지를 읽으면 "로그인 필요"로 막히는 경우가 많다. 공식 API(무료)를 연결하면 동아리 계정 게시물의 사진을 안정적으로 가져온다. 2026-11 기준 새 Meta 앱은 **통합 로그인(Unified login)** 방식으로 안내된다.
 
 1. 동아리 인스타를 프로페셔널 계정(크리에이터 · 비즈니스)으로 전환.
-2. developers.facebook.com(페이스북 계정 로그인) → 앱 만들기(Instagram 사용 사례) → Instagram → "Instagram 로그인을 통한 API 설정" → 계정 추가(동아리 인스타로 로그인) → 토큰 생성.
-3. 스크립트 속성 `IG_ACCESS_TOKEN`에 토큰 저장(채팅 · 레포에 올리지 않는다).
-4. 편집기에서 `siteCheckInstagramApi` 실행 → 로그에 `연결된 계정: @…`이 보이면 성공.
-5. `siteInstallTokenRefresh` 1회 실행 → 매주 월요일 토큰 자동 갱신(60일짜리를 계속 연장). 60일 넘게 갱신이 끊기면 2번부터 다시.
+2. developers.facebook.com(페이스북 계정 로그인) → 앱 만들기(Instagram 사용 사례) → 비즈니스 포트폴리오 선택(무료, 이름 · 이메일만) → "API setup with Unified login".
+3. 앱 역할에 동아리 인스타 계정을 테스터로 추가하고, 인스타 웹 `instagram.com/accounts/manage_access` → 테스터 초대에서 수락.
+4. "1. 앱 구성" → 새로운 구성 만들기(권한은 `instagram_basic`만 있으면 된다) · 리디렉션 URL에 사이트 주소 저장 → 토큰 생성(시스템 사용자 토큰, 만료 없음).
+5. 스크립트 속성 `IG_ACCESS_TOKEN`에 토큰 저장(채팅 · 레포에 올리지 않는다) → 편집기에서 `siteCheckInstagramApi` 실행.
+   - 로그에 "인스타 계정 ID 후보"가 나오면 그 숫자를 `IG_USER_ID` 속성에 넣고 다시 실행 → `연결된 계정(통합 로그인 · 만료 없음): @…`이면 성공.
+   - 예전 Instagram 로그인 토큰(60일)이면 `IG_USER_ID` 없이 바로 성공하고, `siteInstallTokenRefresh`를 1회 실행해 매주 자동 갱신.
 
 공식 API는 **연결된 동아리 계정의 게시물만** 찾는다. 토큰이 없거나 못 찾으면 아래 공개 페이지 방식으로 한 번 더 시도한다.
 

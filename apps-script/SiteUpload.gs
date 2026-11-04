@@ -191,23 +191,40 @@ function siteImportInstagramCover_(req) {
 }
 
 // ───────────────────────── 공식 Instagram API ─────────────────────────
-// 스크립트 속성 IG_ACCESS_TOKEN: Meta 개발자 앱 → Instagram 로그인을 통한 API 설정 → 동아리 계정 연결 → 토큰 생성(60일).
-// siteInstallTokenRefresh()를 1회 실행하면 매주 자동 갱신된다.
+// 스크립트 속성
+//   IG_ACCESS_TOKEN : Meta 개발자 앱에서 받은 토큰(채팅 · 레포에 올리지 않는다)
+//   IG_USER_ID      : (통합 로그인 · 시스템 사용자 토큰일 때) 동아리 인스타 계정 ID 숫자
+// 두 종류를 모두 지원한다.
+//   ① 통합 로그인(Unified login) 시스템 사용자 토큰 — 만료 없음, graph.facebook.com/{IG_USER_ID}  ← 새 앱은 이 방식
+//   ② Instagram 로그인 토큰 — 60일, graph.instagram.com/me, siteInstallTokenRefresh로 매주 갱신
 
 const SITE_IG_API = 'https://graph.instagram.com';
+const SITE_FB_API = 'https://graph.facebook.com/v25.0';
+
+/** 어느 주소로 부를지: IG_USER_ID가 있으면 ①, 없으면 ②. */
+function siteIgTarget_() {
+  const props = siteProps_();
+  const token = props.getProperty('IG_ACCESS_TOKEN');
+  const igUser = props.getProperty('IG_USER_ID');
+  if (!token) return null;
+  return igUser
+    ? { token: token, host: SITE_FB_API, account: SITE_FB_API + '/' + encodeURIComponent(igUser), kind: 'system' }
+    : { token: token, host: SITE_IG_API, account: SITE_IG_API + '/me', kind: 'instagram' };
+}
 
 /** 동아리 계정 게시물 중 shortcode가 같은 것의 사진 주소 목록(게시물 순서). 토큰이 없거나 못 찾으면 urls 비어 있음 + note. */
 function siteInstagramApiImages_(shortcode) {
-  const token = siteProps_().getProperty('IG_ACCESS_TOKEN');
-  if (!token) return { urls: [], note: '' };
-  let url = SITE_IG_API + '/me/media?fields=id,permalink,media_type,media_url,thumbnail_url&limit=50&access_token=' + encodeURIComponent(token);
+  const t = siteIgTarget_();
+  if (!t) return { urls: [], note: '' };
+  const auth = '&access_token=' + encodeURIComponent(t.token);
+  let url = t.account + '/media?fields=id,permalink,media_type,media_url,thumbnail_url&limit=50' + auth;
   for (let page = 0; page < 40 && url; page += 1) {
     const data = siteIgGet_(url);
     if (data.error) return { urls: [], note: siteIgErrorNote_(data.error) };
     const hit = (data.data || []).filter((item) => siteShortcodeOf_(item.permalink) === shortcode)[0];
     if (hit) {
       if (hit.media_type !== 'CAROUSEL_ALBUM') return { urls: [siteIgMediaImage_(hit)].filter(Boolean), note: '' };
-      const kids = siteIgGet_(SITE_IG_API + '/' + hit.id + '/children?fields=id,media_type,media_url,thumbnail_url&access_token=' + encodeURIComponent(token));
+      const kids = siteIgGet_(t.host + '/' + hit.id + '/children?fields=id,media_type,media_url,thumbnail_url' + auth);
       if (kids.error) return { urls: [], note: siteIgErrorNote_(kids.error) };
       return { urls: (kids.data || []).map(siteIgMediaImage_).filter(Boolean), note: '' };
     }
@@ -241,19 +258,22 @@ function siteIgErrorNote_(error) {
   return '인스타 공식 API 요청이 실패했어요(' + (error.message || error.code || '오류') + ').';
 }
 
-/** 토큰 갱신(60일짜리 토큰을 새 60일로). siteInstallTokenRefresh가 매주 실행한다. 직접 실행해도 된다. */
+/** ② Instagram 로그인 토큰만 갱신(60일 → 새 60일). 통합 로그인 시스템 사용자 토큰은 만료가 없어 건너뛴다. */
 function siteRefreshInstagramToken() {
-  const props = siteProps_();
-  const token = props.getProperty('IG_ACCESS_TOKEN');
-  if (!token) throw new Error('IG_ACCESS_TOKEN 속성이 없어요.');
-  const data = siteIgGet_(SITE_IG_API + '/refresh_access_token?grant_type=ig_refresh_token&access_token=' + encodeURIComponent(token));
+  const t = siteIgTarget_();
+  if (!t) throw new Error('IG_ACCESS_TOKEN 속성이 없어요.');
+  if (t.kind === 'system') {
+    console.log('통합 로그인(시스템 사용자) 토큰은 만료가 없어 갱신하지 않아요.');
+    return;
+  }
+  const data = siteIgGet_(SITE_IG_API + '/refresh_access_token?grant_type=ig_refresh_token&access_token=' + encodeURIComponent(t.token));
   if (data.error || !data.access_token) throw new Error('토큰 갱신 실패: ' + JSON.stringify(data.error || data));
-  props.setProperty('IG_ACCESS_TOKEN', data.access_token);
-  props.setProperty('IG_TOKEN_REFRESHED_AT', new Date().toISOString());
+  siteProps_().setProperty('IG_ACCESS_TOKEN', data.access_token);
+  siteProps_().setProperty('IG_TOKEN_REFRESHED_AT', new Date().toISOString());
   console.log('인스타 토큰 갱신 완료 · 남은 기간 약 ' + Math.round((data.expires_in || 0) / 86400) + '일');
 }
 
-/** 1회 실행: 매주 월요일 새벽에 토큰을 자동 갱신하는 트리거 설치(기존 것은 지우고 다시). */
+/** 1회 실행(② Instagram 로그인 토큰일 때만 필요): 매주 월요일 새벽 토큰 자동 갱신 트리거. */
 function siteInstallTokenRefresh() {
   ScriptApp.getProjectTriggers()
     .filter((t) => t.getHandlerFunction() === 'siteRefreshInstagramToken')
@@ -262,14 +282,43 @@ function siteInstallTokenRefresh() {
   console.log('토큰 자동 갱신 트리거 설치 완료(매주 월요일 4시)');
 }
 
-/** 연결 확인용: 편집기에서 실행하면 연결된 계정 이름과 최근 게시물 3개 주소를 로그에 보여 준다. */
+/**
+ * 연결 확인: 편집기에서 실행 → 로그에 연결된 계정과 최근 게시물 3개. 토큰 값은 로그에 쓰지 않는다.
+ * IG_USER_ID가 없고 시스템 사용자 토큰이면, 토큰이 볼 수 있는 인스타 계정 ID 후보를 로그에 보여 준다.
+ */
 function siteCheckInstagramApi() {
-  const token = siteProps_().getProperty('IG_ACCESS_TOKEN');
-  if (!token) throw new Error('IG_ACCESS_TOKEN 속성이 없어요.');
-  const me = siteIgGet_(SITE_IG_API + '/me?fields=username,account_type,media_count&access_token=' + encodeURIComponent(token));
-  if (me.error) throw new Error(siteIgErrorNote_(me.error));
-  const media = siteIgGet_(SITE_IG_API + '/me/media?fields=permalink,media_type&limit=3&access_token=' + encodeURIComponent(token));
-  console.log('연결된 계정: @' + me.username + ' (' + me.account_type + ', 게시물 ' + me.media_count + '개)');
+  const t = siteIgTarget_();
+  if (!t) throw new Error('IG_ACCESS_TOKEN 속성이 없어요.');
+  const auth = 'access_token=' + encodeURIComponent(t.token);
+  if (t.kind === 'instagram') {
+    const me = siteIgGet_(SITE_IG_API + '/me?fields=user_id,username,account_type,media_count&' + auth);
+    if (!me.error) {
+      console.log('연결된 계정(Instagram 로그인 토큰): @' + me.username + ' · 게시물 ' + me.media_count + '개 · 60일 토큰 → siteInstallTokenRefresh 1회 실행 필요');
+      return siteLogRecent_(t);
+    }
+    // 통합 로그인 토큰은 graph.instagram.com에서 거절된다 → 인스타 계정 ID를 찾아 안내
+    const debug = siteIgGet_(SITE_FB_API + '/debug_token?input_token=' + encodeURIComponent(t.token) + '&' + auth);
+    const scopes = (debug.data && debug.data.granular_scopes) || [];
+    const ids = [];
+    scopes.forEach((g) => (g.target_ids || []).forEach((id) => ids.indexOf(id) < 0 && ids.push(id)));
+    console.log('이 토큰은 통합 로그인(시스템 사용자) 토큰으로 보여요. 토큰 종류: ' + ((debug.data && debug.data.type) || '알 수 없음') + ', 만료: ' + ((debug.data && debug.data.expires_at) === 0 ? '없음' : (debug.data && debug.data.expires_at) || '알 수 없음'));
+    ids.forEach((id) => {
+      const acc = siteIgGet_(SITE_FB_API + '/' + id + '?fields=username&' + auth);
+      console.log('인스타 계정 ID 후보: ' + id + (acc.username ? ' → @' + acc.username : ''));
+    });
+    if (!ids.length) console.log('계정 ID를 찾지 못했어요. Meta 앱 화면(토큰 생성 단계)에 보이는 Instagram 계정 ID 숫자를 IG_USER_ID 속성에 넣어 주세요.');
+    else console.log('@하이하이 계정의 ID를 스크립트 속성 IG_USER_ID에 넣고 이 함수를 다시 실행해 주세요.');
+    return;
+  }
+  const acc = siteIgGet_(t.account + '?fields=username,media_count&' + auth);
+  if (acc.error) throw new Error(siteIgErrorNote_(acc.error));
+  console.log('연결된 계정(통합 로그인 · 만료 없음): @' + acc.username + ' · 게시물 ' + acc.media_count + '개');
+  siteLogRecent_(t);
+}
+
+function siteLogRecent_(t) {
+  const media = siteIgGet_(t.account + '/media?fields=permalink,media_type&limit=3&access_token=' + encodeURIComponent(t.token));
+  if (media.error) return console.log('게시물 읽기 실패: ' + siteIgErrorNote_(media.error));
   (media.data || []).forEach((item) => console.log(item.media_type + ' ' + item.permalink));
 }
 
