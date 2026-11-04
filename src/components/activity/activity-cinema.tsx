@@ -364,8 +364,8 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
           <div className={styles.detailInner}>
             <div ref={posterRef} className={styles.poster}>
               {(item.poster ?? item.photos[0]?.src) && (
-                // eslint-disable-next-line @next/next/no-img-element -- 공개 활동 대표 사진
-                <img src={item.photos[0]?.src ?? item.poster ?? ""} alt={item.photos[0]?.alt ?? ""} draggable={false} />
+                // eslint-disable-next-line @next/next/no-img-element -- 공개 활동 대표 사진. 스크린에 이미 뜬 크기를 그대로 써서 날아오는 동안 비지 않게
+                <img src={item.poster ?? item.photos[0]?.src ?? ""} alt={item.photos[0]?.alt ?? ""} draggable={false} />
               )}
             </div>
             <div ref={textRef} className={styles.text}>
