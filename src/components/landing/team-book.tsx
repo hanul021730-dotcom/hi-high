@@ -6,7 +6,7 @@
 // 참고한 형식: Hello Monday "How to Talk to White Kids about Racism"(WebGL 책), 하이하이 일일호프 포스터(콜라주 진).
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./team-book.module.css";
 
 export type Team = {
@@ -45,13 +45,14 @@ function ActionLink({ link, className }: { link: NonNullable<Team["link"]>; clas
 }
 
 /** 테이프로 붙인 사진 한 장. 원본 비율 그대로(카드뉴스 글자가 잘리지 않게). */
-function Print({ id, alt, className }: { id: string; alt: string; className?: string }) {
+function Print({ id, alt, caption }: { id: string; alt: string; caption: string }) {
   return (
-    <figure className={cx(styles.print, className)}>
+    <figure className={styles.print}>
       <span className={styles.tape} aria-hidden="true" />
       {/* 공개 활동 대표 사진(이미지 중계 API). 3D로 숨겨진 면은 지연 로딩이 안 깨어나서 바로 불러온다. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/api/img/${id}?w=600`} alt={alt} draggable={false} />
+      <figcaption>{caption}</figcaption>
     </figure>
   );
 }
@@ -76,11 +77,10 @@ function PhotoPage({ team, chapter, folio }: { team: Team; chapter: number; foli
     <div className={cx(styles.page, styles.collagePage)} data-tint={team.tint} data-empty={photos.length ? undefined : ""}>
       <Meta left={`Dept. ${two(chapter)}`} right={team.story.english} />
       <div className={styles.collage} data-count={photos.length}>
-        <span className={styles.torn} aria-hidden="true" />
         {photos.length ? (
-          photos.map((photo) => <Print key={photo.id} id={photo.id} alt={photo.title} />)
+          photos.map((photo, i) => <Print key={photo.id} id={photo.id} alt={photo.title} caption={`${two(i + 1)} ${photo.title}`} />)
         ) : (
-          <p className={styles.tornWord} aria-hidden="true">
+          <p className={styles.emptyWord} aria-hidden="true">
             {team.name}
           </p>
         )}
@@ -116,6 +116,26 @@ function TextPage({ team, chapter, folio }: { team: Team; chapter: number; folio
   );
 }
 
+/** 표지 도장: 둥근 글씨 띠 + 가운데 로고 */
+function Stamp() {
+  const ring = useId().replace(/:/g, "");
+  return (
+    <div className={styles.stamp} aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <path id={ring} d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" />
+        </defs>
+        <circle className={styles.stampRim} cx="60" cy="60" r="57" />
+        <circle className={styles.stampCore} cx="60" cy="60" r="33" />
+        <text className={styles.stampText}>
+          <textPath href={`#${ring}`}>HI-HIGH · DEPT GUIDE · VOL. 01 ·</textPath>
+        </text>
+      </svg>
+      <Image loading="eager" className={styles.stampLogo} src="/images/hihigh-original-hand.png" alt="" width={60} height={56} />
+    </div>
+  );
+}
+
 type Leaf = { front: ReactNode; back: ReactNode; label: string; kind?: "cover" | "last" };
 
 export function TeamBook({ teams, about, applyUrl }: Props) {
@@ -126,8 +146,6 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
   const castL = useRef<HTMLSpanElement>(null);
   const shadowL = useRef<HTMLSpanElement>(null);
   const leafEls = useRef<(HTMLDivElement | null)[]>([]);
-
-  const coverPhoto = teams.flatMap((t) => t.photos)[0];
 
   // 넘길 장(leaf): 앞면은 오른쪽 페이지, 뒷면은 넘긴 뒤 왼쪽 페이지가 된다.
   const leaves: Leaf[] = [];
@@ -140,16 +158,29 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
         <p className={styles.masthead}>HI-HIGH</p>
         <p className={styles.tagline}>Intercollegiate Volunteer and Bucket List Club</p>
         <Meta left="Vol. 01" right="Dept. Guide" />
-        <div className={cx(styles.collage, styles.coverCollage)} data-count={coverPhoto ? 1 : 0}>
-          <span className={styles.torn} aria-hidden="true" />
-          {coverPhoto ? (
-            <Print id={coverPhoto.id} alt={coverPhoto.title} />
-          ) : (
-            <Image loading="eager" className={styles.coverLogo} src="/images/hihigh-original-hand.png" alt="" width={160} height={150} />
-          )}
+        <p className={styles.coverTitle}>
+          우리 부서
+          <br />
+          이야기
+        </p>
+        <Stamp />
+        <div className={styles.contents}>
+          <p className={styles.contentsLabel}>In this issue</p>
+          <ol>
+            {teams.map((team, i) => (
+              <li key={team.name}>
+                <span>{two(i + 1)}</span>
+                <strong>{team.name}</strong>
+                <em>{team.story.english}</em>
+                <span>P. {two(i * 2 + 1)}</span>
+              </li>
+            ))}
+          </ol>
         </div>
-        <p className={styles.coverTitle}>우리 부서 이야기</p>
-        <p className={styles.coverSub}>{teams.map((t) => t.name).join(" · ")}</p>
+        <div className={styles.coverFoot}>
+          <span className={styles.barcode} aria-hidden="true" />
+          <span>No. 01 · Free</span>
+        </div>
       </div>
     ),
     back: <PhotoPage team={teams[0]!} chapter={1} folio={folio++} />,
