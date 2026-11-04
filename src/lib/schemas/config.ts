@@ -22,6 +22,7 @@ export const SiteConfigSchema = z.object({
   banner_subtitle: text(120, "서로 하이파이브하는 봉사 동아리"),
   banner_file_id: text(80),
   member_count: int(0),
+  total_member_count: int(0),
   founded_year: int(0),
   notice_on: bool,
   notice_text: text(80),
@@ -61,6 +62,7 @@ export const SettingsInputSchema = z.object({
     .max(200)
     .transform((v) => extractDriveId(v)),
   member_count: z.coerce.number().int().min(0).max(999),
+  total_member_count: z.coerce.number().int().min(0).max(99999),
   notice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   notice_text: z.string().trim().max(60),
   notice_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
