@@ -296,24 +296,46 @@ function siteCheckInstagramApi() {
       console.log('연결된 계정(Instagram 로그인 토큰): @' + me.username + ' · 게시물 ' + me.media_count + '개 · 60일 토큰 → siteInstallTokenRefresh 1회 실행 필요');
       return siteLogRecent_(t);
     }
-    // 통합 로그인 토큰은 graph.instagram.com에서 거절된다 → 인스타 계정 ID를 찾아 안내
-    const debug = siteIgGet_(SITE_FB_API + '/debug_token?input_token=' + encodeURIComponent(t.token) + '&' + auth);
-    const scopes = (debug.data && debug.data.granular_scopes) || [];
+    console.log('graph.instagram.com 응답: ' + siteIgErrText_(me.error) + ' → 통합 로그인(시스템 사용자) 토큰으로 보고 계정 ID를 찾아요.');
     const ids = [];
-    scopes.forEach((g) => (g.target_ids || []).forEach((id) => ids.indexOf(id) < 0 && ids.push(id)));
-    console.log('이 토큰은 통합 로그인(시스템 사용자) 토큰으로 보여요. 토큰 종류: ' + ((debug.data && debug.data.type) || '알 수 없음') + ', 만료: ' + ((debug.data && debug.data.expires_at) === 0 ? '없음' : (debug.data && debug.data.expires_at) || '알 수 없음'));
+    const add = (id, how) => {
+      if (id && ids.indexOf(String(id)) < 0) {
+        ids.push(String(id));
+        console.log('  찾음(' + how + '): ' + id);
+      }
+    };
+    // ① 토큰 자체 정보
+    const who = siteIgGet_(SITE_FB_API + '/me?fields=id,name&' + auth);
+    console.log('토큰 주인: ' + (who.error ? siteIgErrText_(who.error) : (who.name || '') + ' (' + who.id + ')'));
+    // ② 토큰 검사(권한 · 대상 계정)
+    const debug = siteIgGet_(SITE_FB_API + '/debug_token?input_token=' + encodeURIComponent(t.token) + '&' + auth);
+    if (debug.error) console.log('토큰 검사: ' + siteIgErrText_(debug.error));
+    else {
+      const d = debug.data || {};
+      console.log('토큰 검사: 종류 ' + (d.type || '?') + ' · 만료 ' + (d.expires_at === 0 ? '없음' : d.expires_at || '?') + ' · 권한 ' + (d.scopes || []).join(', '));
+      (d.granular_scopes || []).forEach((g) => (g.target_ids || []).forEach((id) => add(id, g.scope)));
+    }
+    // ③ 페이지에 연결된 인스타 계정(페이지 토큰 방식일 때)
+    const pages = siteIgGet_(SITE_FB_API + '/me/accounts?fields=name,instagram_business_account{id,username}&' + auth);
+    if (!pages.error) (pages.data || []).forEach((pg) => pg.instagram_business_account && add(pg.instagram_business_account.id, '페이지 ' + pg.name));
+    // ④ 후보마다 사용자 이름 확인
     ids.forEach((id) => {
       const acc = siteIgGet_(SITE_FB_API + '/' + id + '?fields=username&' + auth);
-      console.log('인스타 계정 ID 후보: ' + id + (acc.username ? ' → @' + acc.username : ''));
+      console.log('인스타 계정 ID 후보: ' + id + (acc.username ? ' → @' + acc.username : acc.error ? ' (' + siteIgErrText_(acc.error) + ')' : ''));
     });
-    if (!ids.length) console.log('계정 ID를 찾지 못했어요. Meta 앱 화면(토큰 생성 단계)에 보이는 Instagram 계정 ID 숫자를 IG_USER_ID 속성에 넣어 주세요.');
-    else console.log('@하이하이 계정의 ID를 스크립트 속성 IG_USER_ID에 넣고 이 함수를 다시 실행해 주세요.');
+    if (!ids.length) console.log('계정 ID를 자동으로 찾지 못했어요. 비즈니스 설정(business.facebook.com/settings) → 계정 → Instagram 계정 → hihigh__official에 보이는 ID 숫자(보통 1784…)를 IG_USER_ID 속성에 넣고 다시 실행해 주세요.');
+    else console.log('@hihigh__official 계정의 ID를 스크립트 속성 IG_USER_ID에 넣고 이 함수를 다시 실행해 주세요.');
     return;
   }
   const acc = siteIgGet_(t.account + '?fields=username,media_count&' + auth);
-  if (acc.error) throw new Error(siteIgErrorNote_(acc.error));
+  if (acc.error) throw new Error('IG_USER_ID 계정 읽기 실패: ' + siteIgErrText_(acc.error) + ' — ID가 맞는지, 토큰에 instagram_basic 권한이 있는지 확인해 주세요.');
   console.log('연결된 계정(통합 로그인 · 만료 없음): @' + acc.username + ' · 게시물 ' + acc.media_count + '개');
   siteLogRecent_(t);
+}
+
+/** 오류를 로그용 한 줄로(토큰 값은 들어 있지 않다). */
+function siteIgErrText_(error) {
+  return '오류 ' + (error.code || '') + (error.error_subcode ? '/' + error.error_subcode : '') + ' ' + (error.message || '');
 }
 
 function siteLogRecent_(t) {
