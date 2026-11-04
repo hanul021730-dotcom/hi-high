@@ -29,7 +29,7 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 
 사이트 운영진 화면(`/admin/activities/new`)에서 활동을 쓰고 사진을 올리면, 사이트 서버가 이 웹 앱에 요청해 공용 계정 드라이브의 부서 폴더 아래에 활동 폴더와 사진을 만든다. 서비스 계정은 계속 **뷰어**다(개인 드라이브에는 서비스 계정이 파일을 만들 수 없음).
 
-1. `clasp push`(또는 편집기에 `SiteUpload.gs` 붙여넣기) — 테스트 프로젝트(`hihigh-form-dev`) 먼저.
+1. `clasp push`(또는 편집기 파일 옆 ＋ → 스크립트 → 이름 `SiteUpload` → 내용 붙여넣기) — 테스트 프로젝트(`hihigh-form-dev`) 먼저. `Code.gs`가 예전 버전이어도 된다(이 파일은 혼자 동작).
 2. 스크립트 속성 `SITE_UPLOAD_SECRET` 추가: 24자 이상 무작위. 예) PowerShell `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
 3. 배포 → 새 배포 → 유형 **웹 앱** → 실행 계정 **나** · 액세스 **모든 사용자** → 권한 승인(외부 URL 접근 권한이 새로 붙는다).
 4. 웹 앱 URL(`https://script.google.com/macros/s/…/exec`)을 Vercel `APPS_SCRIPT_UPLOAD_URL`, 같은 비밀값을 `APPS_SCRIPT_UPLOAD_SECRET`에 넣고 재배포. Preview는 dev 프로젝트, Production은 운영 프로젝트 값.
