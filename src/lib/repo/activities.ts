@@ -3,14 +3,13 @@ import "server-only";
 import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
-import { nowKST } from "@/lib/format";
+import { nowKST, toExcerpt } from "@/lib/format";
 import { readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
 import { ActivityRowSchema, type ActivityDetail, type ActivitySummary, type AdminActivity, type SetInstagramUrlInput, type SetPublishedInput } from "@/lib/schemas/activity";
 import type { Dept } from "@/lib/schemas/common";
 import { seedActivities } from "@/lib/seed";
 
 const TAB = "Activities";
-export const PAGE_SIZE = 12;
 
 function toAdmin(row: SheetRow): AdminActivity | null {
   const parsed = ActivityRowSchema.safeParse(row.cells);
@@ -31,6 +30,7 @@ function toAdmin(row: SheetRow): AdminActivity | null {
     coverFileId: null, // 대표 사진은 images repo의 withCovers()가 폴더에서 고른다
     instagramUrl: r.instagram_url || null,
     participants: r.participants ?? null,
+    excerpt: toExcerpt(r.body),
     body: r.body,
     folderUrl: r.folder_url,
     createdAt: r.created_at,
@@ -68,23 +68,34 @@ const readPublished = cache(async (): Promise<AdminActivity[]> => {
   return items.filter((a) => a.published && !a.deleted).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 });
 
-const summary = (a: AdminActivity): ActivitySummary => ({ id: a.id, dept: a.dept, type: a.type, title: a.title, date: a.date, author: a.author, folderId: a.folderId, coverFileName: a.coverFileName, coverFileId: a.coverFileId, instagramUrl: a.instagramUrl });
+const summary = (a: AdminActivity): ActivitySummary => ({
+  id: a.id,
+  dept: a.dept,
+  type: a.type,
+  title: a.title,
+  date: a.date,
+  author: a.author,
+  participants: a.participants,
+  excerpt: a.excerpt,
+  folderId: a.folderId,
+  coverFileName: a.coverFileName,
+  coverFileId: a.coverFileId,
+  instagramUrl: a.instagramUrl,
+});
 
-/** 공개 활동 목록(최신순). 부서 · 연도 필터, 12건/페이지. */
-export async function getPublishedActivities(params: { dept?: Dept; year?: number; page?: number } = {}): Promise<{ items: ActivitySummary[]; total: number; years: number[]; page: number; pageCount: number }> {
+/** 공개 활동 목록(최신순). 부서 · 연도 필터를 적용한 전체 — 페이지 없음(캐러셀이 전부 돈다, FN-P09a). */
+export async function getPublishedActivities(params: { dept?: Dept; year?: number } = {}): Promise<{ items: ActivitySummary[]; total: number; years: number[] }> {
   const all = await readPublished();
   const years = [...new Set(all.map((a) => Number(a.date.slice(0, 4))))].sort((a, b) => b - a);
   const filtered = all.filter((a) => (!params.dept || a.dept === params.dept) && (!params.year || a.date.startsWith(String(params.year))));
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const page = Math.min(Math.max(1, params.page ?? 1), pageCount);
-  return { items: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(summary), total: filtered.length, years, page, pageCount };
+  return { items: filtered.map(summary), total: filtered.length, years };
 }
 
 /** 공개 활동 상세. 비공개 · 삭제 · 없음은 null. */
 export async function getPublishedActivity(id: string): Promise<ActivityDetail | null> {
   const a = (await readPublished()).find((x) => x.id === id);
   if (!a) return null;
-  return { ...summary(a), participants: a.participants, body: a.body };
+  return { ...summary(a), body: a.body };
 }
 
 /** 갤러리용: 최신 공개 활동 N건(FN-P18). 사진은 repo/gallery.ts가 붙인다. */

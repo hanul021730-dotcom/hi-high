@@ -2,6 +2,9 @@
 export const COPY = {
   emptyActivities: "아직 공개된 활동이 없어요",
   emptyActivitiesHint: "부서장이 활동을 제출하고 운영진이 공개하면 여기에 나와요.",
+  noMatchActivities: "조건에 맞는 활동이 없어요",
+  noMatchActivitiesHint: "다른 부서나 연도를 골라 보세요.",
+  resetFilter: "필터 초기화",
   scheduleFailed: "일정을 불러오지 못했어요",
   scheduleFailedHint: "신청 사이트에서 바로 확인할 수 있어요.",
   emptySchedule: "다가오는 일정이 없어요",

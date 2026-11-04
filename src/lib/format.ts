@@ -81,3 +81,9 @@ export function toParagraphs(body: string): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
+/** 후기 앞부분 요약(캐러셀 설명용). 줄바꿈 · 연속 공백은 하나로, max자를 넘으면 "…". */
+export function toExcerpt(body: string, max = 120): string {
+  const flat = body.replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max).trimEnd()}…` : flat;
+}

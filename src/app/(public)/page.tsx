@@ -19,7 +19,7 @@ import type { ScheduleItem } from "@/lib/schemas/schedule";
 export default async function Home() {
   const config = await getSiteConfig();
   const [{ items: recent }, stats, galleryItems, scheduleResult] = await Promise.all([
-    getPublishedActivities({ page: 1 }),
+    getPublishedActivities(),
     getActivityStats(),
     getGalleryActivities(),
     getUpcomingSchedule(3).then(
