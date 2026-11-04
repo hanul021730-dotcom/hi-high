@@ -50,9 +50,9 @@ function PhotoPage({ team }: { team: Team }) {
           {photos.map((photo) => (
             <figure key={photo.id} className={styles.polaroid}>
               <span className={styles.tape} aria-hidden="true" />
-              {/* 공개 활동 대표 사진(이미지 중계 API). 자르지 않고 원본 비율. */}
+              {/* 공개 활동 대표 사진(이미지 중계 API). 자르지 않고 원본 비율. 3D로 숨겨진 면은 지연 로딩이 안 깨어나서 바로 불러온다. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/img/${photo.id}?w=400`} alt={photo.title} loading="lazy" draggable={false} />
+              <img src={`/api/img/${photo.id}?w=400`} alt={photo.title} draggable={false} />
             </figure>
           ))}
         </div>
