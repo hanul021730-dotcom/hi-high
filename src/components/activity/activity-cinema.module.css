@@ -214,6 +214,8 @@
   z-index: 5;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--paper) 30%, transparent) transparent;
   background: var(--night);
   outline: none;
 }
@@ -280,6 +282,8 @@
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--paper) 30%, transparent) transparent;
 }
 .photos li {
   flex: none;
