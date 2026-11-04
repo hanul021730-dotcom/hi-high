@@ -55,6 +55,52 @@ function doGet() {
   return siteReply_({ ok: true, service: 'hihigh-site-upload' });
 }
 
+// ───────────────────────── 1회 설치 ─────────────────────────
+
+/**
+ * 1회 실행(편집기에서 함수 선택 → 실행): 공용 계정 "내 드라이브"에 사이트 사진 폴더를 만들고 FOLDER_* 속성을 채운다.
+ * 아카이브가 공유 문서함이라 폴더를 만들 수 없을 때 쓴다. 예전 활동은 기존 폴더 그대로, 새 활동만 여기 저장된다.
+ *
+ * 선택 속성: SITE_ROOT_NAME (기본 "HI-HIGH 사이트 사진 (dev)" — 운영 프로젝트에서는 "HI-HIGH 사이트 사진"으로 바꿔서 실행)
+ *           SITE_SA_EMAIL  (사이트 서비스 계정 이메일. 있으면 폴더를 뷰어로 자동 공유)
+ * 이미 값이 있는 FOLDER_* 속성은 덮어쓰지 않는다(폼 처리에 쓰는 값을 지키기 위해). 바꾸려면 속성을 지우고 다시 실행.
+ */
+function siteSetupFolders() {
+  const props = siteProps_();
+  const rootName = props.getProperty('SITE_ROOT_NAME') || 'HI-HIGH 사이트 사진 (dev)';
+  const myDrive = DriveApp.getRootFolder();
+  const found = myDrive.getFoldersByName(rootName);
+  const root = found.hasNext() ? found.next() : myDrive.createFolder(rootName);
+  const lines = ['루트 폴더: ' + rootName + ' (' + root.getId() + ')'];
+
+  Object.keys(SITE_DEPT_FOLDER_PROP).forEach((dept) => {
+    const key = SITE_DEPT_FOLDER_PROP[dept];
+    const existing = props.getProperty(key);
+    if (existing) {
+      lines.push(key + ' 이미 있음 → 그대로 둠 (' + existing + ')');
+      return;
+    }
+    const sub = root.getFoldersByName(dept);
+    const folder = sub.hasNext() ? sub.next() : root.createFolder(dept);
+    props.setProperty(key, folder.getId());
+    lines.push(key + ' = ' + dept + ' (' + folder.getId() + ')');
+  });
+
+  const sa = props.getProperty('SITE_SA_EMAIL');
+  if (sa) {
+    try {
+      root.addViewer(sa);
+      lines.push('서비스 계정 뷰어 공유: ' + sa);
+    } catch (err) {
+      lines.push('⚠ 서비스 계정 공유 실패 — 드라이브에서 "' + rootName + '" 폴더를 ' + sa + ' 에게 뷰어로 직접 공유해 주세요. (' + err + ')');
+    }
+  } else {
+    lines.push('⚠ SITE_SA_EMAIL 속성이 없어 공유는 건너뜀 — 드라이브에서 "' + rootName + '" 폴더를 사이트 서비스 계정에 뷰어로 공유해 주세요.');
+  }
+  console.log(lines.join('\n'));
+  return lines;
+}
+
 // ───────────────────────── 작업 ─────────────────────────
 
 function siteCreateFolder_(req) {

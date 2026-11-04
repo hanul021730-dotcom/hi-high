@@ -30,10 +30,11 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 사이트 운영진 화면(`/admin/activities/new`)에서 활동을 쓰고 사진을 올리면, 사이트 서버가 이 웹 앱에 요청해 공용 계정 드라이브의 부서 폴더 아래에 활동 폴더와 사진을 만든다. 서비스 계정은 계속 **뷰어**다(개인 드라이브에는 서비스 계정이 파일을 만들 수 없음).
 
 1. `clasp push`(또는 편집기 파일 옆 ＋ → 스크립트 → 이름 `SiteUpload` → 내용 붙여넣기) — 테스트 프로젝트(`hihigh-form-dev`) 먼저. `Code.gs`가 예전 버전이어도 된다(이 파일은 혼자 동작).
-2. 스크립트 속성 `SITE_UPLOAD_SECRET` 추가: 24자 이상 무작위. 예) PowerShell `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
-3. 배포 → 새 배포 → 유형 **웹 앱** → 실행 계정 **나** · 액세스 **모든 사용자** → 권한 승인(외부 URL 접근 권한이 새로 붙는다).
-4. 웹 앱 URL(`https://script.google.com/macros/s/…/exec`)을 Vercel `APPS_SCRIPT_UPLOAD_URL`, 같은 비밀값을 `APPS_SCRIPT_UPLOAD_SECRET`에 넣고 재배포. Preview는 dev 프로젝트, Production은 운영 프로젝트 값.
-5. 코드를 고친 뒤에는 **배포 관리 → 기존 배포 수정 → 새 버전**으로 올려야 URL이 그대로 유지된다.
+2. 사진 폴더: 아카이브가 공유 문서함이라 공용 계정이 폴더를 만들 수 없으면, 스크립트 속성 `SITE_SA_EMAIL`(사이트 서비스 계정 이메일)을 넣고 편집기에서 **`siteSetupFolders` 1회 실행** → 공용 계정 내 드라이브에 `HI-HIGH 사이트 사진 (dev)/문화부 · 봉사부 · 공통 · 홍보부`를 만들고 비어 있는 `FOLDER_*` 속성을 채운 뒤 서비스 계정에 뷰어 공유. 운영 프로젝트에서는 `SITE_ROOT_NAME`=`HI-HIGH 사이트 사진`을 먼저 넣고 실행(테스트 사진과 섞이지 않게). 이미 있는 `FOLDER_*` 값은 덮어쓰지 않는다.
+3. 스크립트 속성 `SITE_UPLOAD_SECRET` 추가: 24자 이상 무작위. 예) PowerShell `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
+4. 배포 → 새 배포 → 유형 **웹 앱** → 실행 계정 **나** · 액세스 **모든 사용자** → 권한 승인(외부 URL 접근 권한이 새로 붙는다).
+5. 웹 앱 URL(`https://script.google.com/macros/s/…/exec`)을 Vercel `APPS_SCRIPT_UPLOAD_URL`, 같은 비밀값을 `APPS_SCRIPT_UPLOAD_SECRET`에 넣고 재배포. Preview는 dev 프로젝트, Production은 운영 프로젝트 값.
+6. 코드를 고친 뒤에는 **배포 관리 → 기존 배포 수정 → 새 버전**으로 올려야 URL이 그대로 유지된다.
 
 확인: 웹 앱 URL을 브라우저로 열면 `{"ok":true,"service":"hihigh-site-upload"}`가 보인다.
 인스타그램 게시물 사진은 공개 임베드 페이지의 게시물 데이터(`contextJSON`)에서 **모두** 찾고(없으면 임베드 이미지 1장 → og:image), `000_instagram.jpg`부터 장수 제한 없이 저장한다(사이트가 5장씩 나눠 요청). 비공개 · 로그인 필요 게시물이거나 인스타그램이 요청을 막으면 실패하고, 운영진 화면에서 사진을 직접 올리면 된다.
