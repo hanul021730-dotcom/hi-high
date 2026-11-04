@@ -186,3 +186,9 @@
 .archive-insta{font-size:12px;font-weight:800;color:var(--brand);white-space:nowrap}.archive-insta:hover{text-decoration:underline}
 .archive-body h3{margin-bottom:0}
 @media(max-width:700px){.archive-foot{padding:0 12px 12px}}
+
+/* 운영진 검수 목록 버튼: 초록 박스 · 흰 글씨 (기호 · 화살표 없이 글자만) */
+.review-btn,.review-actions a.review-btn,.review-actions button.review-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border:0;border-radius:8px;background:var(--deep);color:var(--paper);font-size:12px;font-weight:800;line-height:1.4;white-space:nowrap;cursor:pointer;transition:filter .2s}
+.review-btn:hover{filter:brightness(1.12)}
+.review-btn-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.review-links{flex-wrap:wrap;gap:8px}

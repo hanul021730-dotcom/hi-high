@@ -292,7 +292,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
             부서
             <select value={fields.dept} onChange={set("dept")} required aria-invalid={!!fieldErrors.dept}>
               <option value="" disabled>
-                {initial && !fields.dept ? `${initial.dept} → 골라 주세요` : "골라 주세요"}
+                {initial && !fields.dept ? `예전 부서 ${initial.dept}, 새로 골라 주세요` : "골라 주세요"}
               </option>
               {deptChoices.map((d) => (
                 <option key={d.value} value={d.value}>
@@ -361,7 +361,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
             <h2 id="photo-heading">
               사진 <span>{photos.length + pending.filter((p) => p.status !== "error").length}장</span>
             </h2>
-            <p>★ 표시가 갤러리 카드에 보이는 대표 사진이에요. 사진은 자르지 않고 원본 비율로 보여 줘요.</p>
+            <p>대표 표시가 붙은 사진이 갤러리 카드에 보여요. 사진은 자르지 않고 원본 비율로 보여 줘요.</p>
           </header>
           <ul className={styles.grid}>
             {photos.map((photo) => {
@@ -374,10 +374,10 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
                   <span className={styles.name}>{photo.name}</span>
                   <span className={styles.tools}>
                     {isCover ? (
-                      <b>★ 대표</b>
+                      <b>대표</b>
                     ) : (
                       <button type="button" onClick={() => makeCover(photo)} disabled={locked}>
-                        ☆ 대표로
+                        대표로
                       </button>
                     )}
                     {confirmDelete === photo.fileId ? (
@@ -401,10 +401,10 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
                 <span className={styles.name}>{item.status === "error" ? item.error : item.status === "uploading" ? "올리는 중…" : item.status === "done" ? "올렸어요" : item.file.name}</span>
                 <span className={styles.tools}>
                   {pendingCover === item.key ? (
-                    <b>★ 대표</b>
+                    <b>대표</b>
                   ) : (
                     <button type="button" onClick={() => setPendingCover(item.key)} disabled={locked || item.status === "done"}>
-                      ☆ 대표로
+                      대표로
                     </button>
                   )}
                   <button type="button" onClick={() => removePending(item.key)} disabled={locked && item.status === "uploading"}>
@@ -415,7 +415,6 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
             ))}
             <li className={styles.add}>
               <button type="button" onClick={() => fileInput.current?.click()} disabled={locked || !uploadReady}>
-                <span aria-hidden="true">＋</span>
                 사진 추가
                 <small>여러 장 선택 가능</small>
               </button>
@@ -445,7 +444,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
               <>
                 {" · "}
                 <a href={initial.folderUrl} target="_blank" rel="noopener noreferrer">
-                  드라이브 폴더 ↗
+                  드라이브 폴더
                 </a>
               </>
             )}

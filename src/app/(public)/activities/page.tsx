@@ -152,13 +152,13 @@ export default async function Activities({
         {!preview && result.pageCount > 1 && (
           <nav className={`pager ${styles.pager}`} aria-label="페이지">
             {result.page > 1 && (
-              <Link href={href({ page: String(result.page - 1) })}>← 이전</Link>
+              <Link href={href({ page: String(result.page - 1) })}>이전</Link>
             )}
             <span>
               {result.page} / {result.pageCount}
             </span>
             {result.page < result.pageCount && (
-              <Link href={href({ page: String(result.page + 1) })}>다음 →</Link>
+              <Link href={href({ page: String(result.page + 1) })}>다음</Link>
             )}
           </nav>
         )}

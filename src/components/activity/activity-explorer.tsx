@@ -286,7 +286,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
                   rel="noopener noreferrer"
                   aria-label={`${activity.title} 인스타그램 게시물 열기`}
                 >
-                  Instagram <span aria-hidden="true">↗</span>
+                  Instagram
                 </a>
               )}
             </div>
@@ -311,7 +311,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
             onClick={() => move(-1)}
             disabled={!overflowing || position <= 0.001}
           >
-            ←
+            이전
           </button>
           <button
             type="button"
@@ -319,7 +319,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
             onClick={() => move(1)}
             disabled={!overflowing || position >= 0.999}
           >
-            →
+            다음
           </button>
         </div>
       </div>
@@ -343,7 +343,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
               autoFocus
               aria-label="활동 상세 닫기"
             >
-              닫기 <span aria-hidden="true">×</span>
+              닫기
             </button>
             <article className={styles.story}>
               <p className={styles.category}>
@@ -371,7 +371,7 @@ export function ActivityExplorer({ items }: { items: ExplorerItem[] }) {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    인스타그램 게시물 보기 <span aria-hidden="true">↗</span>
+                    인스타그램 게시물 보기
                   </a>
                 )}
                 {!item.id.startsWith("preview-") && (

@@ -307,11 +307,6 @@
 .add {
   border: 0 !important;
 }
-.add button span {
-  font-size: 26px;
-  color: var(--brand);
-  line-height: 1;
-}
 .add button small {
   font-size: 11px;
   font-weight: 500;

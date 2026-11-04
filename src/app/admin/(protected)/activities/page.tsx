@@ -31,12 +31,12 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
           <h1>활동 검수</h1>
         </div>
         <div className="admin-top-actions">
-          <Link className="button button-dark" href="/admin/activities/new">
-            ＋ 활동 쓰기
+          <Link className="review-btn" href="/admin/activities/new">
+            활동 쓰기
           </Link>
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
-              시트에서 열기 ↗
+              시트에서 열기
             </a>
           )}
         </div>
@@ -91,19 +91,14 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                 {a.body && <p className="review-body">{a.body.length > 160 ? `${a.body.slice(0, 160)}…` : a.body}</p>}
                 {a.note && <p className="muted">메모: {a.note}</p>}
                 <div className="review-links">
-                  {!a.deleted && (
-                    <Link href={`/admin/activities/${a.id}`} className="text-link">
-                      글 · 사진 수정 →
-                    </Link>
-                  )}
                   {a.folderUrl && (
-                    <a href={a.folderUrl} target="_blank" rel="noopener noreferrer" className="text-link">
-                      드라이브 폴더 ↗
+                    <a href={a.folderUrl} target="_blank" rel="noopener noreferrer" className="review-btn">
+                      드라이브 폴더
                     </a>
                   )}
                   {a.published && (
-                    <Link href={`/activities/${a.id}`} target="_blank" className="text-link">
-                      공개 화면 ↗
+                    <Link href={`/activities/${a.id}`} target="_blank" className="review-btn">
+                      공개 화면
                     </Link>
                   )}
                 </div>
@@ -128,21 +123,29 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="tab" value={tab} />
                   {a.published ? (
-                    <>
+                    <span className="review-btn-row">
+                      <Link href={`/admin/activities/${a.id}`} className="review-btn">
+                        글 · 사진 수정
+                      </Link>
                       <input type="hidden" name="published" value="false" />
-                      <button className="button button-white" type="submit">
+                      <button className="review-btn" type="submit">
                         비공개로
                       </button>
-                    </>
+                    </span>
                   ) : (
                     <>
                       <input type="hidden" name="published" value="true" />
                       <label className="checkbox-label">
                         <input type="checkbox" name="faceCheckConfirmed" required /> 사진 속 비동의자 · 외부인 얼굴을 확인했어요
                       </label>
-                      <button className="button button-dark" type="submit">
-                        공개하기
-                      </button>
+                      <span className="review-btn-row">
+                        <Link href={`/admin/activities/${a.id}`} className="review-btn">
+                          글 · 사진 수정
+                        </Link>
+                        <button className="review-btn" type="submit">
+                          공개하기
+                        </button>
+                      </span>
                     </>
                   )}
                 </form>
