@@ -1,5 +1,5 @@
 // SCR-P07 모집 · 지원 (FN-P15 · P15a): 상태 뱃지 · 안내문 · 다음 접수 일정(오늘 단계 강조) · 양식 내려받기 · 사이트 안 제출 폼 · 알림 신청 · 문의.
-// recruit_on이 아니면 "지금은 모집 기간이 아니에요" + 접수 일정 + 알림 신청만. recruit_form_url이 있으면 제출 폼 대신 구글폼 버튼(폴백).
+// recruit_on이 아니면 "지금은 모집 기간이 아니에요" + 접수 일정 + 알림 신청만. 알림 신청(접수 일정 미리 받기)은 마감 중에만 보인다. recruit_form_url이 있으면 제출 폼 대신 구글폼 버튼(폴백).
 // 정적 페이지(ISR + config · templates 태그). 알림 결과(?alert=)는 components/recruit/alert-status.tsx가 브라우저에서 읽는다.
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -127,11 +127,12 @@ export default async function Recruit() {
           </section>
         )}
 
+        {!open && (
         <section id="recruit-alert" className="panel recruit-alert" aria-labelledby="recruit-alert-title">
           <p className="eyebrow">GET NOTIFIED</p>
           <h2 id="recruit-alert-title">접수 일정 미리 받기</h2>
           <p className="muted">
-            이메일을 남기면 {open ? "다음 지원서 접수가 열릴 때" : "지원서 접수가 열릴 때"} 일정과 지원 방법을 메일로 보내드려요.
+            이메일을 남기면 지원서 접수가 열릴 때 일정과 지원 방법을 메일로 보내드려요.
             {nextNotice ? ` (${nextNotice})` : ""} 모집 안내에만 쓰고, 그 모집이 끝나면 지워요.
           </p>
           <form action={subscribeRecruitAlertFormAction}>
@@ -151,6 +152,7 @@ export default async function Recruit() {
             <RecruitAlertStatus />
           </Suspense>
         </section>
+        )}
 
         {(config.contact_email || config.instagram_url) && (
           <p className="muted recruit-contact">
