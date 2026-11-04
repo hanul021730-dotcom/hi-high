@@ -207,3 +207,38 @@
 .voice-wall-link{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:800;color:var(--brand);background:#fff;white-space:nowrap}.voice-wall-link:hover{background:var(--brand);border-color:var(--brand);color:#fff}
 /* FAQ 답변: 일반 텍스트의 줄바꿈을 그대로 (FN-P19) */
 .faq-answer p{white-space:pre-line}
+/* SCR-A04 자료함: 양식함 · 자료 탭, 폴더 아코디언 (FN-A08) */
+.resource-tabs{display:flex;gap:8px;margin-bottom:16px}
+.resource-add-panel>summary,.resource-folder>summary{cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px}
+.resource-add-panel>summary::-webkit-details-marker,.resource-folder>summary::-webkit-details-marker{display:none}
+.resource-folder>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+.resource-folder[open]>summary::after{content:"▴"}
+.resource-folder .resource-list{margin-top:10px}
+.resource-add-panel .resource-add{margin-top:14px;padding-top:0;border-top:0}
+.resource-tab-add{margin-left:auto}
+/* 양식함 디자인(시안 ④): 폴더 카드 · 컴팩트 행 · 작은 알약 버튼 */
+.resource-add-btn{display:inline-flex;align-items:center;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;background:var(--brand-soft);color:var(--brand-deep)}
+.resource-add-btn:hover,.resource-add-btn.is-on{background:var(--brand);color:#fff}
+.admin-panel.resource-folder{padding:0;border-radius:12px;overflow:hidden;margin-bottom:10px}
+.resource-folder>summary{padding:12px 16px;background:color-mix(in srgb,var(--brand-soft) 55%,#fff);font-size:14px}
+.resource-folder .resource-list{margin:0;padding:4px 0}
+.resource-folder .resource-empty{padding:12px 16px;margin:0}
+.resource-folder .resource-list li{padding:9px 16px;gap:10px;align-items:center;flex-wrap:wrap}
+.resource-folder .resource-list li:first-child{border-top:1px solid var(--line)}
+.resource-folder .resource-item{font-size:13px;min-width:200px}
+.resource-folder .resource-item strong{font-size:13px;font-weight:700}
+.resource-folder .resource-item p{margin:2px 0 0;font-size:12px}
+.resource-folder .resource-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:auto;flex-shrink:0}
+.resource-pill{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:var(--brand-deep);background:var(--brand-soft);padding:3px 9px;border:0;border-radius:6px;cursor:pointer;font-family:inherit;line-height:1.6;list-style:none}
+.resource-pill::-webkit-details-marker{display:none}
+.resource-pill:hover{background:var(--brand);color:#fff}
+.resource-pill-quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.resource-pill-quiet:hover{background:#fdeaea;color:#b94b53;border-color:#f0c7c7}
+.resource-actions .resource-edit{margin:0}
+.resource-actions .resource-edit[open]{flex:1 1 100%;order:99}
+.resource-actions .resource-edit[open]>summary{margin-bottom:8px;display:inline-flex}
+.resource-actions .resource-edit .resource-form{margin-top:0;padding:12px 0 6px}
+.resource-folder .resource-list li:has(.resource-edit[open]) .resource-actions{display:contents}
+.resource-folder .resource-list li:has(.resource-edit[open]) .resource-item{flex:1 1 auto}
+.resource-actions .resource-edit[open]{flex:1 1 100%;order:99}
+.resource-tabs .chip.active .muted{color:inherit;opacity:.75}

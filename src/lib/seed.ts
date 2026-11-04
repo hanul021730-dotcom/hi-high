@@ -246,12 +246,24 @@ export const seedLedger: LedgerEntry[] = [
   },
 ];
 
+/** 예시 데이터 모드의 자료함: 데이터정의서 2.6 초기 행(리크루팅 5 · OT 2 · 회식 1 · 운영 2 · 에이전트 2 · 회계 1 · 자료 3). */
 export const seedTemplates: TemplateItem[] = [
-  { id: "T-001", category: "운영", title: "회의록", description: "매주 운영진 회의", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 1 },
-  { id: "T-002", category: "회계", title: "모임통장 정산 프로그램", description: "월말 정산 → 공지문 생성", kind: "link", url: "https://example.com/", copyUrl: null, ownerDept: "총무", order: 2 },
-  { id: "T-003", category: "에이전트", title: "월말 MVP 양식", description: "Claude에게 붙여넣는 프롬프트", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "회장", order: 3 },
-  { id: "T-004", category: "양식", title: "활동 제출 폼", description: "부서장이 활동 후기 · 사진을 올리는 구글폼", kind: "form", url: "https://forms.gle/", copyUrl: null, ownerDept: "", order: 4 },
-  { id: "T-005", category: "인수인계", title: "운영진 인수인계 문서", description: "기수별 할 일 · 계정 · 연락처 정리", kind: "doc", url: "https://docs.google.com/", copyUrl: null, ownerDept: "", order: 5 },
+  { id: "T-001", category: "리크루팅", title: "하이하이 12기 서류 점수표", description: "", kind: "sheet", url: "https://docs.google.com/spreadsheets/", copyUrl: "https://docs.google.com/spreadsheets/", ownerDept: "", order: 1, archived: false },
+  { id: "T-002", category: "리크루팅", title: "하이하이 12기 면접시간표(면접관 · 면접관리자 대상)", description: "", kind: "sheet", url: "https://docs.google.com/spreadsheets/", copyUrl: null, ownerDept: "", order: 2, archived: false },
+  { id: "T-003", category: "리크루팅", title: "하이하이 12기 면접시간표(지원자 대상)", description: "공개 배포용", kind: "sheet", url: "https://docs.google.com/spreadsheets/", copyUrl: null, ownerDept: "", order: 3, archived: false },
+  { id: "T-004", category: "리크루팅", title: "면접 평가표", description: "", kind: "doc", url: "https://docs.google.com/document/", copyUrl: null, ownerDept: "", order: 4, archived: false },
+  { id: "T-005", category: "리크루팅", title: "지원서 양식 원본", description: "모집 화면의 양식 링크와 같은 파일", kind: "link", url: "https://drive.google.com/", copyUrl: null, ownerDept: "", order: 5, archived: false },
+  { id: "T-006", category: "OT", title: "OT 조 배정 선호도 조사", description: "", kind: "form", url: "https://forms.gle/", copyUrl: "https://docs.google.com/forms/", ownerDept: "", order: 6, archived: false },
+  { id: "T-007", category: "OT", title: "OT 조 배정(+미션)", description: "", kind: "sheet", url: "https://docs.google.com/spreadsheets/", copyUrl: null, ownerDept: "", order: 7, archived: false },
+  { id: "T-008", category: "부서부원 회식", title: "회식 신청 · 정산 양식", description: "운영진이 채움", kind: "sheet", url: "https://docs.google.com/spreadsheets/", copyUrl: null, ownerDept: "", order: 8, archived: false },
+  { id: "T-009", category: "운영", title: "행사 관리 시트", description: "", kind: "sheet", url: "https://docs.google.com/spreadsheets/", copyUrl: "https://docs.google.com/spreadsheets/", ownerDept: "", order: 9, archived: false },
+  { id: "T-010", category: "운영", title: "예산 신청서", description: "", kind: "doc", url: "https://docs.google.com/document/", copyUrl: null, ownerDept: "", order: 10, archived: false },
+  { id: "T-011", category: "에이전트", title: "월말 MVP 양식", description: "Claude에게 붙여넣는 프롬프트", kind: "doc", url: "https://docs.google.com/document/", copyUrl: null, ownerDept: "회장", order: 11, archived: false },
+  { id: "T-012", category: "에이전트", title: "대나무숲 정리 양식", description: "한마디 정리 프롬프트", kind: "doc", url: "https://docs.google.com/document/", copyUrl: null, ownerDept: "회장", order: 12, archived: false },
+  { id: "T-013", category: "회계", title: "모임통장 정산 프로그램", description: "월말 정산 → 공지문 생성", kind: "link", url: "https://example.com/", copyUrl: null, ownerDept: "총무", order: 13, archived: false },
+  { id: "T-014", category: "자료", title: "회의록", description: "매주 운영진 회의", kind: "doc", url: "https://docs.google.com/document/", copyUrl: null, ownerDept: "회장", order: 14, archived: false },
+  { id: "T-015", category: "자료", title: "인수인계 문서", description: "기수별 할 일 · 계정 · 연락처 정리", kind: "doc", url: "https://docs.google.com/document/", copyUrl: null, ownerDept: "", order: 15, archived: false },
+  { id: "T-016", category: "자료", title: "스프레드시트 열기", description: "소개문 · 부서 · 운영진 · 연혁 편집", kind: "sheet", url: "https://docs.google.com/spreadsheets/", copyUrl: null, ownerDept: "", order: 16, archived: false },
 ];
 
 /** 예시 데이터 모드의 FAQ(지원자 관점 9문항, 답은 자리만 — 지원서 확인 후 시트 Faq 탭에서 채운다). */

@@ -1,35 +1,27 @@
 "use server";
-// FN-A08 자료함 편집: 링크 추가 · 수정 · 보관 (양식함 · 인수인계 · 기타). 저장은 Templates 시트 탭.
+// FN-A08a 자료함(양식함) 편집: 양식 추가 · 수정 · 보관/되살리기. 저장은 Templates 시트 탭.
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
-import { addTemplate, setTemplateArchived, updateTemplate } from "@/lib/repo/templates";
-import { SetTemplateArchivedInputSchema, TemplateInputSchema, UpdateTemplateInputSchema } from "@/lib/schemas/others";
+import { saveTemplate, setTemplateArchived } from "@/lib/repo/templates";
+import { RESOURCE_TAB_CATEGORIES } from "@/lib/schemas/common";
+import { SetTemplateArchivedInputSchema, TemplateSaveInputSchema } from "@/lib/schemas/others";
 import type { ActionResult } from "@/lib/types";
 
-export async function addTemplateAction(input: unknown): Promise<ActionResult<{ id: string }>> {
+/** 첫 줄 requireAdmin → zod → repo → invalidate. id가 있으면 수정, 없으면 추가. */
+export async function saveTemplateAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
-  const parsed = TemplateInputSchema.safeParse(input);
+  const parsed = TemplateSaveInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "입력 값을 확인해 주세요." };
-  const result = await addTemplate(parsed.data);
+  const result = await saveTemplate(parsed.data);
   if (!result.ok) return result;
   invalidate(TAGS.templates);
   return { ok: true, data: result.data };
 }
 
-export async function updateTemplateAction(input: unknown): Promise<ActionResult<{ id: string }>> {
-  const auth = await requireAdmin();
-  if (!auth.ok) return auth;
-  const parsed = UpdateTemplateInputSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "입력 값을 확인해 주세요." };
-  const result = await updateTemplate(parsed.data);
-  if (!result.ok) return result;
-  invalidate(TAGS.templates);
-  return { ok: true, data: result.data };
-}
-
-export async function setTemplateArchivedAction(input: unknown): Promise<ActionResult<{ id: string }>> {
+/** archived=true 보관, false 되살리기. archived 셀만 갱신한다. */
+export async function archiveTemplateAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
   const parsed = SetTemplateArchivedInputSchema.safeParse(input);
@@ -42,34 +34,41 @@ export async function setTemplateArchivedAction(input: unknown): Promise<ActionR
 
 // ── <form action>용 어댑터: 결과를 쿼리로 돌려보낸다(클라이언트 JS 없이 동작) ──
 
-function back(group: string, result: ActionResult<unknown>, okMessage: string): never {
+function back(tab: string, result: ActionResult<unknown>, okMessage: string): never {
   const q = new URLSearchParams();
+  q.set("tab", tab === "resources" ? "resources" : "forms");
   if (result.ok) q.set("msg", okMessage);
   else q.set("error", result.message);
-  redirect(`/admin/resources?${q.toString()}#group-${group}`);
+  redirect(`/admin/resources?${q.toString()}`);
 }
 
 function fields(formData: FormData) {
+  const text = (name: string) => String(formData.get(name) ?? "");
+  const id = text("id");
   return {
-    category: String(formData.get("category") ?? ""),
-    title: String(formData.get("title") ?? ""),
-    description: String(formData.get("description") ?? ""),
-    url: String(formData.get("url") ?? ""),
-    copyUrl: String(formData.get("copyUrl") ?? ""),
+    ...(id ? { id } : {}),
+    // 폴더: 새 폴더 이름이 있으면 그것, 없으면 드롭다운 선택값
+    category: text("categoryNew").trim() || text("categoryPick"),
+    title: text("title"),
+    description: text("description"),
+    kind: text("kind"),
+    url: text("url"),
+    copyUrl: text("copyUrl"),
+    ownerDept: text("ownerDept"),
+    order: text("order"),
   };
 }
 
-export async function addTemplateFormAction(formData: FormData): Promise<void> {
-  const group = String(formData.get("group") ?? "etc");
-  back(group, await addTemplateAction(fields(formData)), "링크를 추가했어요.");
-}
-
-export async function updateTemplateFormAction(formData: FormData): Promise<void> {
-  const group = String(formData.get("group") ?? "etc");
-  back(group, await updateTemplateAction({ id: String(formData.get("id") ?? ""), ...fields(formData) }), "수정했어요.");
+export async function saveTemplateFormAction(formData: FormData): Promise<void> {
+  const editing = String(formData.get("id") ?? "") !== "";
+  const input = fields(formData);
+  // 추가 탭에서 저장하면 그 폴더가 보이는 탭(자료 분류면 자료, 아니면 양식함)으로 돌아간다
+  const requested = String(formData.get("tab") ?? "forms");
+  const tab = requested === "add" || !editing ? ((RESOURCE_TAB_CATEGORIES as readonly string[]).includes(input.category) && input.category !== "에이전트" ? "resources" : "forms") : requested;
+  back(tab, await saveTemplateAction(input), editing ? "수정했어요." : "저장했어요. 드라이브 templates/폴더명/ 에 파일이 있는지 확인해 주세요.");
 }
 
 export async function archiveTemplateFormAction(formData: FormData): Promise<void> {
-  const group = String(formData.get("group") ?? "etc");
-  back(group, await setTemplateArchivedAction({ id: String(formData.get("id") ?? ""), archived: true }), "보관했어요. 시트에서 archived를 FALSE로 바꾸면 되살아나요.");
+  const archived = String(formData.get("archived") ?? "true") === "true";
+  back(String(formData.get("tab") ?? "forms"), await archiveTemplateAction({ id: String(formData.get("id") ?? ""), archived }), archived ? "보관했어요. 아래 ‘보관함’에서 되살릴 수 있어요." : "되살렸어요.");
 }
