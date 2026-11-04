@@ -1,7 +1,7 @@
 import "server-only";
 // 시트가 연결되지 않은 디자인 검토 환경 전용. 이미 공개된 사진 사본이며 실제 시트에 저장하지 않는다.
-import type { ExplorerItem } from "@/components/activity/activity-explorer";
-export const activityPreview: ExplorerItem[] = [
+import type { CinemaItem } from "@/components/activity/activity-cinema";
+export const activityPreview: CinemaItem[] = [
   {
     id: "preview-rural",
     title: "촌에 가면 생기는 일",

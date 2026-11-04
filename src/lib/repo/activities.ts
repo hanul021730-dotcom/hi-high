@@ -80,6 +80,11 @@ export async function getPublishedActivities(params: { dept?: Dept; year?: numbe
   return { items: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(summary), total: filtered.length, years, page, pageCount };
 }
 
+/** 공개 활동 전체(최신순) — 활동 시네마(SCR-P03)는 부서 · 연도 · 페이지 구분 없이 한 줄로 보여 준다. */
+export async function getAllPublishedActivities(): Promise<ActivitySummary[]> {
+  return (await readPublished()).map(summary);
+}
+
 /** 공개 활동 상세. 비공개 · 삭제 · 없음은 null. */
 export async function getPublishedActivity(id: string): Promise<ActivityDetail | null> {
   const a = (await readPublished()).find((x) => x.id === id);

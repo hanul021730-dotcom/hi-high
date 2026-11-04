@@ -1,168 +1,42 @@
-// SCR-P03 활동 가로 아카이브 시안 (FN-P09 · P10): 한 화면 고정 갤러리 + 같은 화면에서 열리는 상세.
+// SCR-P03 활동 시네마 (FN-P09 · P10): 공개 활동 전체를 검은 극장의 휘어진 스크린으로. 부서 · 연도 · 페이지 구분 없이 최신순 한 줄.
+// 화면을 누르면 같은 자리에서 제목 · 글 · 사진이 열린다. 글 하나만의 주소는 /activities/[id] 그대로.
 import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  ActivityExplorer,
-  type ExplorerItem,
-} from "@/components/activity/activity-explorer";
-import { EmptyState } from "@/components/common";
-import { COPY } from "@/lib/copy";
-import { isSheetsConfigured } from "@/lib/env";
+import { ActivityCinema, type CinemaItem } from "@/components/activity/activity-cinema";
 import { activityPreview } from "@/lib/activity-preview";
-import {
-  getPublishedActivities,
-  getPublishedActivity,
-} from "@/lib/repo/activities";
+import { isSheetsConfigured } from "@/lib/env";
+import { getAllPublishedActivities, getPublishedActivity } from "@/lib/repo/activities";
 import { getActivityPhotos } from "@/lib/repo/images";
-import { ACTIVITY_DEPTS, type Dept } from "@/lib/schemas/common";
-import styles from "./archive.module.css";
-import "./archive-transitions.css";
-import "./archive-layout.css";
 
-export const metadata: Metadata = { title: "활동 아카이브" };
-type Search = { dept?: string; year?: string; page?: string };
+export const metadata: Metadata = { title: "활동" };
 
-export default async function Activities({
-  searchParams,
-}: {
-  searchParams: Promise<Search>;
-}) {
-  const sp = await searchParams;
-  const dept = (ACTIVITY_DEPTS as readonly string[]).includes(sp.dept ?? "")
-    ? (sp.dept as Dept)
-    : undefined;
-  const year = /^\d{4}$/.test(sp.year ?? "") ? Number(sp.year) : undefined;
-  const page = /^\d+$/.test(sp.page ?? "") ? Number(sp.page) : 1;
+export default async function Activities() {
   const preview = !isSheetsConfigured();
-  const result = await getPublishedActivities({ dept, year, page });
-  const items: ExplorerItem[] = preview
-    ? activityPreview.filter(
-        (a) =>
-          (!dept || a.dept === dept) &&
-          (!year || a.date.startsWith(String(year))),
-      )
+  const items: CinemaItem[] = preview
+    ? activityPreview.map((a) => ({ ...a, poster: a.photos[0]?.src ?? null }))
     : await Promise.all(
-        result.items.map(async (a) => {
-          const [detail, photos] = await Promise.all([
-            getPublishedActivity(a.id),
-            getActivityPhotos(a.folderId),
-          ]);
-          const cover = photos.find((p) => p.name === a.coverFileName);
-          const ordered = cover
-            ? [cover, ...photos.filter((p) => p.id !== cover.id)]
-            : photos;
+        (await getAllPublishedActivities()).map(async (a) => {
+          const [detail, photos] = await Promise.all([getPublishedActivity(a.id), getActivityPhotos(a.folderId)]);
+          const cover = photos.find((p) => p.name === a.coverFileName) ?? (a.coverFileId ? photos.find((p) => p.id === a.coverFileId) : undefined);
+          const ordered = cover ? [cover, ...photos.filter((p) => p.id !== cover.id)] : photos;
           return {
-            ...a,
+            id: a.id,
+            title: a.title,
+            dept: a.dept,
+            type: a.type,
+            date: a.date,
+            author: a.author,
+            instagramUrl: a.instagramUrl,
             participants: detail?.participants ?? null,
             body: detail?.body ?? "",
-            photos: ordered.map((p, i) => ({
-              src: `/api/img/${p.id}?w=1600`,
-              alt: `${a.title} 사진 ${i + 1}`,
-            })),
+            poster: ordered[0] ? `/api/img/${ordered[0].id}?w=900` : null,
+            photos: ordered.map((p, i) => ({ src: `/api/img/${p.id}?w=1600`, alt: `${a.title} 사진 ${i + 1}` })),
           };
         }),
       );
-  const href = (patch: Partial<Search>) => {
-    const q = new URLSearchParams();
-    const next = { dept: sp.dept, year: sp.year, ...patch };
-    if (next.dept) q.set("dept", next.dept);
-    if (next.year) q.set("year", next.year);
-    if (patch.page && patch.page !== "1") q.set("page", patch.page);
-    return `/activities${q.size ? `?${q}` : ""}`;
-  };
-
-  const count = String(preview ? items.length : result.total).padStart(2, "0");
-  const deptLinks: { label: string; value?: Dept }[] = [
-    { label: "전체" },
-    ...ACTIVITY_DEPTS.map((d) => ({ label: d, value: d })),
-  ];
 
   return (
-    <main className={`${styles.archive} activity-stage`}>
-      <header className={styles.header}>
-        <div className={styles.titleBlock}>
-          <p className={styles.eyebrow}>HI-HIGH ARCHIVE</p>
-          <h1>
-            함께 만든 순간들<sup>{count}</sup>
-          </h1>
-          <p className={styles.intro}>
-            좋은 사람들과, 좋은 일을. 사진을 누르면 이야기가 열려요.
-          </p>
-        </div>
-        <nav className={styles.side} aria-label="활동 분류">
-          <ul aria-label="부서 필터">
-            {deptLinks.map(({ label, value }) => (
-              <li key={label}>
-                <Link
-                  href={href({ dept: value, page: "1" })}
-                  aria-current={dept === value ? "page" : undefined}
-                >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {result.years.length > 1 && (
-            <ul aria-label="연도 필터" className={styles.years}>
-              <li>
-                <Link
-                  href={href({ year: undefined, page: "1" })}
-                  aria-current={!year ? "page" : undefined}
-                >
-                  모든 해
-                </Link>
-              </li>
-              {result.years.map((y) => (
-                <li key={y}>
-                  <Link
-                    href={href({ year: String(y), page: "1" })}
-                    aria-current={year === y ? "page" : undefined}
-                  >
-                    {y}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </nav>
-      </header>
-      <section className={styles.gallery} aria-label="활동 아카이브">
-        {preview && (
-          <p className={styles.preview}>
-            디자인 시범 화면 · 기존 공개 활동 사진과 임시 글로 구성했어요.
-          </p>
-        )}
-        {items.length ? (
-          <ActivityExplorer
-            key={`${dept ?? "all"}-${year ?? "all"}-${result.page}`}
-            items={items}
-          />
-        ) : (
-          <div className={styles.empty}>
-            <EmptyState
-              title={
-                dept || year
-                  ? "조건에 맞는 활동이 없어요"
-                  : COPY.emptyActivities
-              }
-              description="다른 부서나 해를 골라 보세요."
-            />
-          </div>
-        )}
-        {!preview && result.pageCount > 1 && (
-          <nav className={`pager ${styles.pager}`} aria-label="페이지">
-            {result.page > 1 && (
-              <Link href={href({ page: String(result.page - 1) })}>이전</Link>
-            )}
-            <span>
-              {result.page} / {result.pageCount}
-            </span>
-            {result.page < result.pageCount && (
-              <Link href={href({ page: String(result.page + 1) })}>다음</Link>
-            )}
-          </nav>
-        )}
-      </section>
+    <main aria-label="하이하이 활동">
+      <ActivityCinema items={items} preview={preview} />
     </main>
   );
 }

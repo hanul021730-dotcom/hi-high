@@ -3,14 +3,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { dropCurtain } from "@/lib/cinema-curtain";
 
 export type NavLink = { label: string; href: string };
 export type NavNotice = { text: string; url?: string };
 
 export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; applyUrl: string; notice?: NavNotice }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const isLanding = pathname === "/";
@@ -35,7 +37,21 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
           {links.map((item) => {
             const active = pathname.startsWith(item.href);
             return (
-              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={active ? "is-active" : ""} onClick={() => setOpen(false)}>
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={active ? "is-active" : ""}
+                onClick={(event) => {
+                  setOpen(false);
+                  // SCR-P03: "활동"을 누르면 그 자리에서 검은 막이 화면 전체로 퍼진 뒤 시네마로 넘어간다
+                  if (item.href !== "/activities" || pathname === "/activities" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  const wait = dropCurtain(event.currentTarget.getBoundingClientRect());
+                  router.prefetch(item.href);
+                  window.setTimeout(() => router.push(item.href), wait * 0.6);
+                }}
+              >
                 {item.label}
               </Link>
             );
