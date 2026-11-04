@@ -1,4 +1,4 @@
-/* SCR-P01 부서 소개 책. 진한 초록 책상 위 판지 보드북. 색은 globals.css 토큰만 쓴다. */
+/* SCR-P01 부서 소개 책. 홈과 같은 연두 · 종이색 위에 놓인 판지 보드북. 색은 globals.css 토큰만 쓴다. */
 .wrap {
   --pw: clamp(260px, 32vw, 430px);
   --ph: calc(var(--pw) * 1.16);
@@ -9,33 +9,21 @@
   position: relative;
   margin: 34px calc(50% - 50vw) 0;
   padding: 64px 16px 44px;
-  color: var(--paper);
+  color: var(--ink);
   overflow: hidden;
   isolation: isolate;
-  /* 책상: 위에서 비추는 조명 + 짙은 초록 펠트 */
-  background:
-    radial-gradient(55% 60% at 46% 42%, color-mix(in srgb, var(--paper) 14%, transparent), transparent 72%),
-    linear-gradient(180deg, var(--deep), color-mix(in srgb, var(--deep) 72%, var(--ink)));
+  /* 홈 히어로와 같은 연두 빛이 책 아래에 고이고, 바깥은 페이지 바탕색으로 */
+  background: radial-gradient(48% 62% at 50% 50%, color-mix(in srgb, var(--brand-soft) 95%, var(--paper)), transparent 72%);
 }
-/* 펠트 결(잡음 무늬) */
+/* 재단 매트처럼 옅은 점 격자 */
 .wrap::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  mix-blend-mode: overlay;
-  opacity: 0.32;
-}
-/* 가장자리 어둡게 */
-.wrap::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  box-shadow: inset 0 0 160px 30px color-mix(in srgb, var(--ink) 55%, transparent);
+  background: radial-gradient(color-mix(in srgb, var(--deep) 16%, transparent) 1.1px, transparent 1.4px) 0 0 / 24px 24px;
+  mask-image: radial-gradient(52% 64% at 50% 50%, black 30%, transparent 75%);
 }
 
 /* ── 무대 · 카메라 ───────────────────── */
@@ -63,7 +51,7 @@
   content: "";
   position: absolute;
   inset: 0 8%;
-  border: 2px dashed color-mix(in srgb, var(--paper) 55%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--deep) 35%, transparent);
   border-radius: 24px;
 }
 /* 화면에 들어오면 책상 위로 내려앉는다(불투명도를 쓰면 3D가 납작해져서 위치만 움직인다) */
@@ -94,9 +82,9 @@
   width: var(--pw);
   height: 100%;
   border-radius: var(--r);
-  background: color-mix(in srgb, var(--ink) 75%, transparent);
-  filter: blur(18px);
-  transform: translate3d(14px, 18px, 0);
+  background: color-mix(in srgb, var(--deep) 32%, transparent);
+  filter: blur(20px);
+  transform: translate3d(12px, 16px, 0);
   pointer-events: none;
 }
 .deskShadowR {
@@ -211,7 +199,7 @@
 }
 .leaf[data-kind="cover"],
 .leaf[data-kind="last"] {
-  --edge: color-mix(in srgb, var(--dept-volunteer) 70%, var(--ink));
+  --edge: color-mix(in srgb, var(--brand) 38%, var(--brand-soft));
 }
 
 /* ── 종이 ───────────────────── */
@@ -227,7 +215,7 @@
   background:
     radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 0.6px, transparent 0.9px) 0 0 / 5px 5px,
     radial-gradient(120% 90% at 70% 10%, color-mix(in srgb, var(--paper) 55%, transparent), transparent 60%),
-    color-mix(in srgb, var(--accent) 17%, var(--paper));
+    color-mix(in srgb, var(--accent) 12%, var(--paper));
   overflow: hidden;
 }
 .page[data-tint="volunteer"] {
@@ -269,26 +257,28 @@
   --accent: var(--dept-volunteer);
   justify-content: space-between;
   align-items: flex-start;
-  color: var(--paper);
+  color: var(--deep);
+  /* 홈 히어로의 연두 그라데이션을 천 장정처럼 */
   background:
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 6%, transparent) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--paper) 5%, transparent) 0 1px, transparent 1px 3px),
-    radial-gradient(110% 80% at 30% 15%, color-mix(in srgb, var(--dept-volunteer) 80%, var(--paper)), var(--dept-volunteer) 55%, color-mix(in srgb, var(--dept-volunteer) 70%, var(--ink)));
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--deep) 4%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--paper) 18%, transparent) 0 1px, transparent 1px 3px),
+    linear-gradient(150deg, color-mix(in srgb, var(--brand-soft) 45%, var(--paper)) 0%, var(--brand-soft) 45%, color-mix(in srgb, var(--brand) 20%, var(--brand-soft)) 100%);
 }
 .front .cover {
   box-shadow:
-    inset 14px 0 0 color-mix(in srgb, var(--ink) 18%, transparent),
-    inset 16px 0 0 color-mix(in srgb, var(--paper) 12%, transparent);
+    inset 14px 0 0 color-mix(in srgb, var(--deep) 9%, transparent),
+    inset 16px 0 0 color-mix(in srgb, var(--paper) 45%, transparent);
 }
 .back .cover {
-  box-shadow: inset -14px 0 0 color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: inset -14px 0 0 color-mix(in srgb, var(--deep) 9%, transparent);
 }
 .coverLabel {
   margin-left: 10px;
   padding: 16px 20px 18px;
-  border: 1.5px solid color-mix(in srgb, var(--paper) 55%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--deep) 40%, transparent);
   border-radius: 6px;
-  outline: 1px solid color-mix(in srgb, var(--paper) 25%, transparent);
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--deep) 18%, transparent);
   outline-offset: 4px;
 }
 .coverSmall {
@@ -296,7 +286,7 @@
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: color-mix(in srgb, var(--paper) 85%, transparent);
+  color: color-mix(in srgb, var(--deep) 80%, transparent);
 }
 .coverTitle {
   margin: 6px 0 0;
@@ -304,25 +294,23 @@
   font-size: clamp(54px, 6.2vw, 86px);
   line-height: 0.92;
   word-break: keep-all;
-  color: var(--paper);
-  text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 25%, transparent);
+  color: var(--deep);
 }
 .coverLogo {
   align-self: flex-end;
   width: 34%;
   height: auto;
   margin: 0 6px 0 0;
-  /* 흰 바탕 로고를 표지 색에 찍힌 박처럼 */
-  filter: invert(1) grayscale(1) brightness(1.6);
-  mix-blend-mode: screen;
-  opacity: 0.9;
+  /* 흰 바탕 로고를 표지에 찍힌 도장처럼 */
+  mix-blend-mode: multiply;
+  opacity: 0.85;
   transform: rotate(-8deg);
 }
 .coverHint {
   margin: 0 0 0 10px;
   font-family: var(--hand);
   font-size: 24px;
-  color: color-mix(in srgb, var(--paper) 80%, transparent);
+  color: color-mix(in srgb, var(--deep) 75%, transparent);
 }
 .backCover {
   justify-content: flex-end;
@@ -332,8 +320,7 @@
 .backLogo {
   width: 56px;
   height: auto;
-  filter: invert(1) grayscale(1) brightness(1.6);
-  mix-blend-mode: screen;
+  mix-blend-mode: multiply;
   opacity: 0.8;
 }
 
@@ -617,28 +604,29 @@
   text-align: center;
   font-family: var(--hand);
   font-size: 26px;
-  color: var(--paper);
+  color: var(--deep);
 }
 .controls button {
   padding: 9px 18px;
-  border: 1px solid color-mix(in srgb, var(--paper) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--deep) 30%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 15%, transparent);
-  color: var(--paper);
+  background: var(--paper);
+  color: var(--deep);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
 }
 .controls button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--paper) 14%, transparent);
+  background: var(--deep);
+  color: var(--paper);
 }
 .controls button:disabled {
   opacity: 0.3;
   cursor: default;
 }
 .controls button:focus-visible {
-  outline: 2px solid var(--paper);
+  outline: 2px solid var(--deep);
   outline-offset: 3px;
 }
 
@@ -672,7 +660,7 @@
     flex-direction: column;
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 16px 30px color-mix(in srgb, var(--ink) 35%, transparent);
+    box-shadow: 0 14px 28px color-mix(in srgb, var(--deep) 18%, transparent);
   }
   .sheet .page {
     height: auto;
