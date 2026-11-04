@@ -1,7 +1,7 @@
 "use client";
 // SCR-P01 부서 소개 (FN-P01): 하이하이 컴퓨터. 화면 속에 유리 방울 아이콘(봉사부 편지 · 문화부 운동화 · 홍보부 카메라 · 함께하기 손)이 몽글몽글 떠다니고,
 // 누르면 창이 방울 → 화면 → 섹션 전체로 펼쳐지며 소개가 나온다. 마우스를 가까이 대면 방울이 살짝 비켜난다.
-// 창 안: 부서 이름 · 하는 일 · 했던 활동 라벨 · 혜택 티켓 · 테이프로 붙인 활동 사진(잡지 톤). 위 탭으로 부서를 바꾸고 닫기로 다시 폴더 속으로.
+// 창은 맥 메일 창처럼 부드럽게: 제목줄(닫기 점) · 부서 줄 · 제목 줄 · 본문(하는 일 · 했던 활동 · 혜택) · 첨부 사진 · 아래 버튼 줄. 닫으면 다시 방울 속으로.
 // 휴대폰은 창이 화면 전체로 열린다. 컴퓨터는 특정 제품을 본뜨지 않은 하이하이 전용 디자인.
 import Image from "next/image";
 import Link from "next/link";
@@ -22,7 +22,6 @@ type Props = { teams: Team[]; about: string; applyUrl: string };
 type Item = { label: string; tint: Team["tint"] | "join" };
 
 const CLOSE_EASE = "cubic-bezier(0.6, 0, 0.35, 1)";
-const two = (n: number) => String(n).padStart(2, "0");
 
 function ActionLink({ link }: { link: NonNullable<Team["link"]> }) {
   return link.external ? (
@@ -33,19 +32,6 @@ function ActionLink({ link }: { link: NonNullable<Team["link"]> }) {
     <Link className={styles.action} href={link.href}>
       {link.label}
     </Link>
-  );
-}
-
-/** 테이프로 붙인 사진 한 장. 원본 비율 그대로(카드뉴스 글자가 잘리지 않게). */
-function Print({ id, alt, caption }: { id: string; alt: string; caption: string }) {
-  return (
-    <figure className={styles.print}>
-      <span className={styles.tape} aria-hidden="true" />
-      {/* 공개 활동 대표 사진(이미지 중계 API) */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/api/img/${id}?w=600`} alt={alt} draggable={false} />
-      <figcaption>{caption}</figcaption>
-    </figure>
   );
 }
 
@@ -99,66 +85,79 @@ const FLOAT = [
   { x: 82, y: 62, dur: 9.4, delay: -5.0 },
 ];
 
-function DeptArticle({ team, index }: { team: Team; index: number }) {
-  const photos = team.photos.slice(0, 3);
+function DeptArticle({ team }: { team: Team }) {
+  const photos = team.photos.slice(0, 4);
   return (
     <div className={styles.article} data-tint={team.tint}>
-      <div className={styles.collage} data-count={photos.length}>
-        {photos.length ? (
-          photos.map((photo, i) => <Print key={photo.id} id={photo.id} alt={photo.title} caption={`${two(i + 1)} ${photo.title}`} />)
-        ) : (
-          <p className={styles.emptyWord} aria-hidden="true">
-            {team.name}
-          </p>
-        )}
+      <div className={styles.field}>
+        <span className={styles.fieldLabel}>제목</span>
+        <p className={styles.subject}>{team.description}</p>
       </div>
-      <div className={styles.text}>
-        <p className={styles.meta}>
-          <span>Dept. {two(index + 1)}</span>
-          <span>{team.count ? `활동 기록 ${team.count}건` : "HI-HIGH 부서 소개"}</span>
-        </p>
-        <h3 className={styles.display}>{team.name}</h3>
-        <p className={styles.english}>{team.story.english}</p>
-        <p className={styles.deck}>{team.description}</p>
-        <p className={styles.body}>{team.story.role}</p>
-        <ul className={styles.labels} aria-label={`${team.name}이 했던 활동`}>
-          {team.story.highlights.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <div className={styles.ticket}>
-          <span className={styles.ticketSide} aria-hidden="true">
-            Perk
-          </span>
-          <p>{team.story.perk}</p>
+      <div className={styles.mail}>
+        <div className={styles.letter}>
+          <p className={styles.kicker}>
+            {team.story.english}
+            {team.count ? ` · 활동 기록 ${team.count}건` : ""}
+          </p>
+          <h3 className={styles.heading}>{team.name}</h3>
+          <p className={styles.body}>{team.story.role}</p>
+          <p className={styles.smallLabel}>이런 걸 했어요</p>
+          <ul className={styles.tags}>
+            {team.story.highlights.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <div className={styles.perk}>
+            <span>혜택</span>
+            <p>{team.story.perk}</p>
+          </div>
         </div>
-        {team.link && <ActionLink link={team.link} />}
+        <div className={styles.attachments}>
+          <p className={styles.smallLabel}>첨부 사진 {photos.length}</p>
+          {photos.length ? (
+            <ul className={styles.tiles} data-count={photos.length}>
+              {photos.map((photo) => (
+                <li key={photo.id}>
+                  <figure>
+                    {/* 공개 활동 대표 사진(이미지 중계 API), 원본 비율 그대로 */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/img/${photo.id}?w=600`} alt={photo.title} draggable={false} />
+                    <figcaption>{photo.title}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.noTiles}>사진을 모으고 있어요</p>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-function JoinArticle({ about, applyUrl }: { about: string; applyUrl: string }) {
+function JoinArticle({ about }: { about: string }) {
   return (
     <div className={styles.article} data-tint="join">
-      <div className={styles.joinArt}>
-        <Image src="/images/high-five-hands.png" alt="" width={520} height={293} />
+      <div className={styles.field}>
+        <span className={styles.fieldLabel}>제목</span>
+        <p className={styles.subject}>다음 페이지는 당신과 함께</p>
       </div>
-      <div className={styles.text}>
-        <p className={styles.meta}>
-          <span>Join us</span>
-          <span>HI-HIGH</span>
-        </p>
-        <h3 className={styles.display}>함께할래요?</h3>
-        <p className={styles.english}>Next page is yours</p>
-        <p className={styles.body}>{about}</p>
-        <div className={styles.ticket}>
-          <span className={styles.ticketSide} aria-hidden="true">
-            Admit one
-          </span>
-          <p>활동 신청은 HI-HIGH 신청 사이트에서 받아요. 처음이어도 괜찮아요.</p>
+      <div className={styles.mail}>
+        <div className={styles.letter}>
+          <p className={styles.kicker}>Join us</p>
+          <h3 className={styles.heading}>함께할래요?</h3>
+          <p className={styles.body}>{about}</p>
+          <div className={styles.perk}>
+            <span>신청</span>
+            <p>활동 신청은 HI-HIGH 신청 사이트에서 받아요. 처음이어도 괜찮아요.</p>
+          </div>
         </div>
-        <ActionLink link={{ href: applyUrl, label: "활동 신청하기", external: true }} />
+        <div className={styles.attachments}>
+          <div className={styles.joinArt}>
+            <Image src="/images/high-five-hands.png" alt="" width={520} height={293} />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -375,6 +374,15 @@ export function TeamDesk({ teams, about, applyUrl }: Props) {
       {open !== null && current && (
         <div ref={panel} className={styles.panel} role="dialog" aria-label={`${current.label} 소개`} data-tint={current.tint}>
           <div className={styles.titlebar}>
+            <p className={styles.windowTitle}>{current.tint === "join" ? "함께하기" : `${current.label} 소개`}</p>
+            <div className={styles.lights}>
+              <button ref={closeBtn} type="button" className={styles.lightClose} onClick={close} aria-label="창 닫기" />
+              <span className={styles.lightMin} aria-hidden="true" />
+              <span className={styles.lightMax} aria-hidden="true" />
+            </div>
+          </div>
+          <div className={styles.field}>
+            <span className={styles.fieldLabel}>부서</span>
             <nav className={styles.tabs} aria-label="부서 바꾸기">
               {items.map((item, i) => (
                 <button key={item.label} type="button" aria-current={i === open || undefined} onClick={() => switchTo(i)}>
@@ -382,12 +390,19 @@ export function TeamDesk({ teams, about, applyUrl }: Props) {
                 </button>
               ))}
             </nav>
-            <button ref={closeBtn} type="button" className={styles.close} onClick={close}>
-              닫기
-            </button>
           </div>
           <div ref={content} className={styles.content}>
-            {open < teams.length ? <DeptArticle team={teams[open]!} index={open} /> : <JoinArticle about={about} applyUrl={applyUrl} />}
+            {open < teams.length ? <DeptArticle team={teams[open]!} /> : <JoinArticle about={about} />}
+          </div>
+          <div className={styles.footer}>
+            {open < teams.length ? (
+              teams[open]!.link && <ActionLink link={teams[open]!.link!} />
+            ) : (
+              <ActionLink link={{ href: applyUrl, label: "활동 신청하기", external: true }} />
+            )}
+            <button type="button" className={styles.footClose} onClick={close}>
+              닫기
+            </button>
           </div>
         </div>
       )}
