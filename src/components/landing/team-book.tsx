@@ -1,9 +1,11 @@
 "use client";
 // SCR-P01 부서 소개 (FN-P01): 책상 위 보드북. 표지를 열면 부서마다 한 펼침면(왼쪽 활동 사진 · 오른쪽 손글씨 제목과 설명).
-// 넘기기: 페이지 클릭 · 이전/다음 · 키보드 좌우 · 스와이프. 넓은 화면은 CSS 3D, 좁은 화면은 한 장씩 넘기는 카드.
-// 참고한 형식: Hello Monday "How to Talk to White Kids about Racism"(WebGL 책) — 여기서는 패키지 없이 CSS 3D로.
+// 넘기기: 책장을 잡고 끌기 · 페이지 클릭 · 이전/다음 · 키보드 좌우. 판지 두께 · 넘길 때 그늘과 드리운 그림자 · 마우스 따라 기우는 카메라.
+// 넓은 화면은 CSS 3D(패키지 없음), 좁은 화면은 부서 카드를 옆으로 넘긴다.
+// 참고한 형식: Hello Monday "How to Talk to White Kids about Racism"(WebGL 책).
+import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./team-book.module.css";
 
 export type Team = {
@@ -18,12 +20,45 @@ export type Team = {
 
 type Props = { teams: Team[]; about: string; applyUrl: string };
 
-const TILT = { x: 16, y: 0 };
+const THICK = 7; // 판지 한 장 두께(px)
+const LIFT = 44; // 넘기는 동안 들리는 높이(px)
+const STIFF = 95; // 스프링 세기
+const DAMP = 17.5; // 스프링 감쇠
+const PEEK = 13; // 마우스를 올리면 모서리가 들리는 각도
 
-function Squiggle() {
+const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ");
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/* ── 손으로 그린 낙서 ───────────────────── */
+function Doodle({ kind, className }: { kind: "star" | "heart" | "spark" | "ring" | "squiggle"; className?: string }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (kind === "squiggle")
+    return (
+      <svg className={className} viewBox="0 0 220 18" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M3 12c18-8 30 6 48-1s30-9 48 0 30 7 48-1 30-8 48 1 14 4 20 2" {...common} strokeWidth={3} />
+      </svg>
+    );
+  if (kind === "ring")
+    return (
+      <svg className={className} viewBox="0 0 60 46" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M14 8c12-6 34-5 40 8 6 14-8 25-25 26C12 43 3 34 5 23 7 13 20 6 33 5" {...common} />
+      </svg>
+    );
+  if (kind === "heart")
+    return (
+      <svg className={className} viewBox="0 0 48 44" aria-hidden="true">
+        <path d="M24 39C12 31 4 22 6 13c2-7 10-9 15-5 2 2 3 4 3 6 1-3 3-6 7-7 6-2 12 2 11 9-1 9-8 16-18 23" {...common} />
+      </svg>
+    );
+  if (kind === "spark")
+    return (
+      <svg className={className} viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M6 30l-4-2M13 20 9 9M24 17l1-13" {...common} />
+      </svg>
+    );
   return (
-    <svg className={styles.squiggle} viewBox="0 0 220 18" aria-hidden="true" preserveAspectRatio="none">
-      <path d="M3 12c18-8 30 6 48-1s30-9 48 0 30 7 48-1 30-8 48 1 14 4 20 2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <svg className={className} viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 5l5 13 14 1-11 9 4 14-12-8-12 8 4-14L5 19l14-1z" {...common} />
     </svg>
   );
 }
@@ -41,10 +76,12 @@ function ActionLink({ link, className }: { link: NonNullable<Team["link"]>; clas
   );
 }
 
-function PhotoPage({ team }: { team: Team }) {
+/* ── 페이지 ───────────────────── */
+function PhotoPage({ team, folio }: { team: Team; folio?: number }) {
   const photos = team.photos.slice(0, 3);
   return (
-    <div className={`${styles.page} ${styles.left}`} data-tint={team.tint} data-empty={photos.length ? undefined : ""}>
+    <div className={styles.page} data-tint={team.tint} data-empty={photos.length ? undefined : ""}>
+      <Doodle kind="star" className={styles.doodleStar} />
       {photos.length ? (
         <div className={styles.collage} data-count={photos.length}>
           {photos.map((photo) => (
@@ -53,91 +90,124 @@ function PhotoPage({ team }: { team: Team }) {
               {/* 공개 활동 대표 사진(이미지 중계 API). 자르지 않고 원본 비율. 3D로 숨겨진 면은 지연 로딩이 안 깨어나서 바로 불러온다. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/img/${photo.id}?w=400`} alt={photo.title} draggable={false} />
+              <figcaption>{photo.title}</figcaption>
             </figure>
           ))}
         </div>
       ) : (
-        <p className={styles.bigWord} aria-hidden="true">
-          {team.name}
-        </p>
+        <div className={styles.emptyFrame}>
+          <p className={styles.bigWord} aria-hidden="true">
+            {team.name}
+          </p>
+          <Doodle kind="spark" className={styles.doodleSpark} />
+        </div>
       )}
       <p className={styles.caption}>{team.photoCaption}</p>
+      {folio !== undefined && <span className={styles.folio}>{folio}</span>}
     </div>
   );
 }
 
-function TextPage({ team }: { team: Team }) {
+function TextPage({ team, folio }: { team: Team; folio?: number }) {
   return (
-    <div className={`${styles.page} ${styles.right}`} data-tint={team.tint}>
+    <div className={styles.page} data-tint={team.tint}>
+      <span className={styles.stamp} aria-hidden="true">
+        <span>{team.name.slice(0, 2)}</span>
+      </span>
+      <p className={styles.kicker}>OUR TEAM</p>
       <h3 className={styles.hand}>
+        <span className={styles.marker} aria-hidden="true" />
         {team.name}
-        <Squiggle />
+        <Doodle kind="squiggle" className={styles.squiggle} />
       </h3>
       <p className={styles.body}>{team.description}</p>
       {team.count !== null && team.count > 0 && (
         <p className={styles.count}>
-          지금까지 <strong>{team.count}</strong>번의 활동을 기록했어요.
+          지금까지{" "}
+          <span className={styles.circled}>
+            <strong>{team.count}</strong>
+            <Doodle kind="ring" className={styles.ring} />
+          </span>
+          번의 활동을 기록했어요.
         </p>
       )}
       {team.link && <ActionLink link={team.link} className={styles.action} />}
+      {folio !== undefined && <span className={styles.folio}>{folio}</span>}
     </div>
   );
 }
 
+type Leaf = { front: ReactNode; back: ReactNode; label: string; kind?: "cover" | "last" };
+
 export function TeamBook({ teams, about, applyUrl }: Props) {
+  const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const book = useRef<HTMLDivElement>(null);
-  const swipe = useRef<number | null>(null);
-  const [page, setPage] = useState(0);
-  const [moving, setMoving] = useState<number | null>(null);
+  const castR = useRef<HTMLSpanElement>(null);
+  const castL = useRef<HTMLSpanElement>(null);
+  const shadowL = useRef<HTMLSpanElement>(null);
+  const leafEls = useRef<(HTMLDivElement | null)[]>([]);
 
   // 넘길 장(leaf): 앞면은 오른쪽 페이지, 뒷면은 넘긴 뒤 왼쪽 페이지가 된다.
-  const leaves: { front: ReactNode; back: ReactNode; label: string }[] = [];
+  const leaves: Leaf[] = [];
+  let folio = 1;
   leaves.push({
     label: "표지",
+    kind: "cover",
     front: (
-      <div className={`${styles.page} ${styles.cover}`}>
-        <p className={styles.coverSmall}>HI-HIGH</p>
-        <p className={styles.coverTitle}>
-          우리 부서
-          <br />
-          이야기
-        </p>
-        <p className={styles.coverHint}>눌러서 펼쳐 보세요</p>
+      <div className={cx(styles.page, styles.cover)}>
+        <div className={styles.coverLabel}>
+          <p className={styles.coverSmall}>HI-HIGH 부서 소개</p>
+          <p className={styles.coverTitle}>
+            우리 부서
+            <br />
+            이야기
+          </p>
+        </div>
+        <Image className={styles.coverLogo} src="/images/hihigh-original-hand.png" alt="" width={150} height={141} />
+        <p className={styles.coverHint}>책장을 잡고 넘겨 보세요</p>
       </div>
     ),
-    back: <PhotoPage team={teams[0]!} />,
+    back: <PhotoPage team={teams[0]!} folio={folio++} />,
   });
   teams.forEach((team, i) => {
     const next = teams[i + 1];
+    const textFolio = folio++;
     leaves.push({
       label: team.name,
-      front: <TextPage team={team} />,
+      front: <TextPage team={team} folio={textFolio} />,
       back: next ? (
-        <PhotoPage team={next} />
+        <PhotoPage team={next} folio={folio++} />
       ) : (
-        <div className={`${styles.page} ${styles.left} ${styles.closing}`}>
+        <div className={cx(styles.page, styles.closing)}>
           <p className={styles.hand}>함께할래요?</p>
           <p className={styles.body}>{about}</p>
+          <Image className={styles.closingArt} src="/images/high-five-hands.png" alt="" width={360} height={203} />
+          <span className={styles.folio}>{folio++}</span>
         </div>
       ),
     });
   });
   leaves.push({
     label: "함께하기",
+    kind: "last",
     front: (
-      <div className={`${styles.page} ${styles.right} ${styles.closing}`}>
+      <div className={cx(styles.page, styles.closing)}>
+        <Doodle kind="heart" className={styles.doodleHeart} />
         <p className={styles.hand}>
           다음 페이지는
           <br />
           당신과 함께
-          <Squiggle />
+          <Doodle kind="squiggle" className={styles.squiggle} />
         </p>
+        <p className={styles.body}>신청은 HI-HIGH 신청 사이트에서 받아요.</p>
         <ActionLink link={{ href: applyUrl, label: "활동 신청하기", external: true }} className={styles.action} />
+        <span className={styles.folio}>{folio++}</span>
       </div>
     ),
     back: (
-      <div className={`${styles.page} ${styles.cover} ${styles.backCover}`}>
+      <div className={cx(styles.page, styles.cover, styles.backCover)}>
+        <Image className={styles.backLogo} src="/images/hihigh-original-hand.png" alt="" width={70} height={66} />
         <p className={styles.coverSmall}>HI-HIGH</p>
       </div>
     ),
@@ -145,92 +215,341 @@ export function TeamBook({ teams, about, applyUrl }: Props) {
 
   const total = leaves.length;
   const labels = ["표지", ...teams.map((t) => t.name), "함께하기", "뒷표지"];
+
+  /* ── 움직임 상태(렌더링과 분리, ref로 직접 그린다) ── */
+  const [page, setPage] = useState(0);
+  const [inView, setInView] = useState(false);
+  const pageRef = useRef(0);
+  const motion = useRef({
+    cur: Array.from({ length: total }, () => 0),
+    vel: Array.from({ length: total }, () => 0),
+    target: Array.from({ length: total }, () => 0),
+    startAt: Array.from({ length: total }, () => 0),
+    dragging: null as number | null,
+    peek: null as "left" | "right" | null,
+    mouse: { x: 0, y: 0, tx: 0, ty: 0 },
+    raf: 0,
+    last: 0,
+    reduced: false,
+  });
+
+  const draw = useCallback(() => {
+    const m = motion.current;
+    const b = book.current;
+    if (!b) return;
+    const n = total;
+    // 펼친 정도: 표지를 연 만큼 왼쪽으로, 마지막 장을 넘긴 만큼 오른쪽으로
+    const p0 = m.cur[0]! / 180;
+    const pl = m.cur[n - 1]! / 180;
+    const shift = -0.5 * (1 - p0) + 0.5 * pl;
+    const open = 1 - Math.abs(shift) * 2;
+    b.style.setProperty("--shift", shift.toFixed(4));
+    b.style.setProperty("--rx", `${(33 - open * 7 - m.mouse.y * 6).toFixed(2)}deg`);
+    b.style.setProperty("--ry", `${(m.mouse.x * 7).toFixed(2)}deg`);
+    b.style.setProperty("--rz", `${(-9 + open * 6 + m.mouse.x * 1.5).toFixed(2)}deg`);
+    shadowL.current?.style.setProperty("opacity", p0.toFixed(3));
+
+    let castRight = { o: 0, w: 0, z: 0 };
+    let castLeft = { o: 0, w: 0, z: 0 };
+    for (let i = 0; i < n; i++) {
+      const el = leafEls.current[i];
+      if (!el) continue;
+      const a = m.cur[i]!;
+      const rad = (a * Math.PI) / 180;
+      const s = Math.sin(rad);
+      const c = Math.cos(rad);
+      const z = (n - i) * THICK + ((i + 1) * THICK - (n - i) * THICK) * (a / 180) + s * LIFT;
+      el.style.transform = `translateZ(${z.toFixed(2)}px) rotateY(${(-a).toFixed(2)}deg)`;
+      el.style.setProperty("--shade", (0.42 * s).toFixed(3));
+      el.style.setProperty("--sheen", (a < 90 ? Math.max(0, Math.sin(rad * 2)) * 0.55 : 0).toFixed(3));
+      if (a > 0.4 && a < 179.6) {
+        const o = s * 0.5;
+        if (c > 0 && o > castRight.o) castRight = { o, w: c, z: (n - i - 1) * THICK + THICK / 2 + 0.8 };
+        if (c <= 0 && o > castLeft.o) castLeft = { o, w: -c, z: i * THICK + THICK / 2 + 0.8 };
+      }
+    }
+    for (const [ref, cast] of [
+      [castR, castRight],
+      [castL, castLeft],
+    ] as const) {
+      const el = ref.current;
+      if (!el) continue;
+      el.style.opacity = cast.o.toFixed(3);
+      el.style.setProperty("--w", `${(cast.w * 100).toFixed(1)}%`);
+      el.style.transform = `translateZ(${cast.z.toFixed(2)}px)`;
+    }
+  }, [total]);
+
+  // 한 프레임: 스프링으로 각 장을 목표 각도로, 카메라는 마우스 쪽으로. 움직임이 멈추면 루프도 멈춘다.
+  const kick = useCallback(() => {
+    if (motion.current.raf) return;
+    const step = (now: number) => {
+      const m = motion.current;
+      const dt = Math.min(0.032, (now - (m.last || now)) / 1000) || 0.016;
+      m.last = now;
+      let active = false;
+      for (let i = 0; i < total; i++) {
+        if (m.dragging === i) {
+          active = true;
+          continue;
+        }
+        if (now < m.startAt[i]!) {
+          active = true;
+          continue;
+        }
+        const target = m.target[i]!;
+        let x = m.cur[i]!;
+        let v = m.vel[i]!;
+        if (m.reduced) {
+          x = target;
+          v = 0;
+        } else {
+          v += (STIFF * (target - x) - DAMP * v) * dt;
+          x += v * dt;
+          if (x < 0 || x > 180) {
+            x = clamp(x, 0, 180);
+            v = 0;
+          }
+          if (Math.abs(target - x) < 0.04 && Math.abs(v) < 0.6) {
+            x = target;
+            v = 0;
+          } else active = true;
+        }
+        m.cur[i] = x;
+        m.vel[i] = v;
+      }
+      // 카메라는 마우스를 천천히 따라간다
+      const mo = m.mouse;
+      mo.x += (mo.tx - mo.x) * Math.min(1, dt * 6);
+      mo.y += (mo.ty - mo.y) * Math.min(1, dt * 6);
+      if (Math.abs(mo.tx - mo.x) > 0.001 || Math.abs(mo.ty - mo.y) > 0.001) active = true;
+      draw();
+      m.raf = active ? requestAnimationFrame(step) : 0;
+      if (!active) m.last = 0;
+    };
+    motion.current.raf = requestAnimationFrame(step);
+  }, [draw, total]);
+
+
+  const applyTargets = useCallback(() => {
+    const m = motion.current;
+    const p = pageRef.current;
+    const now = performance.now();
+    let order = 0;
+    const indexes = [...Array(total).keys()];
+    for (const i of indexes) {
+      let t = i < p ? 180 : 0;
+      if (m.peek === "right" && i === p && p < total) t = PEEK;
+      if (m.peek === "left" && i === p - 1 && p > 0) t = 180 - PEEK;
+      if (m.target[i] !== t) {
+        const flipping = Math.abs(m.target[i]! - t) > 90;
+        m.target[i] = t;
+        m.startAt[i] = flipping ? now + order++ * 120 : now;
+      }
+    }
+    kick();
+  }, [kick, total]);
+
   const go = useCallback(
     (next: number) => {
-      const target = Math.max(0, Math.min(total, next));
-      if (target === page) return;
-      setMoving(target > page ? page : target);
+      const target = clamp(next, 0, total);
+      motion.current.peek = null;
+      if (target === pageRef.current) return applyTargets();
+      pageRef.current = target;
       setPage(target);
+      applyTargets();
     },
-    [page, total],
+    [applyTargets, total],
   );
 
-  useEffect(() => {
-    if (moving === null) return;
-    const t = window.setTimeout(() => setMoving(null), 950);
-    return () => window.clearTimeout(t);
-  }, [moving, page]);
+  useLayoutEffect(() => {
+    motion.current.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    draw();
+  }, [draw]);
 
-  // 마우스를 따라 책이 살짝 기운다(모션 줄이기 · 터치 화면은 끔).
   useEffect(() => {
-    const el = stage.current;
-    const b = book.current;
-    if (!el || !b) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(hover: hover)").matches) return;
-    let frame = 0;
-    const onMove = (event: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      const x = (event.clientX - r.left) / r.width - 0.5;
-      const y = (event.clientY - r.top) / r.height - 0.5;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        b.style.setProperty("--tilt-x", `${TILT.x - y * 7}deg`);
-        b.style.setProperty("--tilt-y", `${x * 9}deg`);
-      });
-    };
-    const onLeave = () => {
-      b.style.setProperty("--tilt-x", `${TILT.x}deg`);
-      b.style.setProperty("--tilt-y", `${TILT.y}deg`);
-    };
-    el.addEventListener("pointermove", onMove);
-    el.addEventListener("pointerleave", onLeave);
-    return () => {
-      cancelAnimationFrame(frame);
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
-    };
+    const m = motion.current;
+    return () => cancelAnimationFrame(m.raf);
   }, []);
 
-  const shift = page === 0 ? -0.5 : page === total ? 0.5 : 0;
+  // 화면에 들어오면 책이 책상 위로 내려앉고, 표지 모서리를 한 번 들썩여 넘길 수 있다는 걸 알려 준다.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    let peekTimer = 0;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setInView(true);
+        io.disconnect();
+        if (motion.current.reduced) return;
+        peekTimer = window.setTimeout(() => {
+          if (pageRef.current !== 0 || motion.current.peek) return;
+          motion.current.peek = "right";
+          applyTargets();
+          peekTimer = window.setTimeout(() => {
+            if (motion.current.peek === "right" && pageRef.current === 0) {
+              motion.current.peek = null;
+              applyTargets();
+            }
+          }, 650);
+        }, 1300);
+      },
+      { threshold: 0.45 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(peekTimer);
+    };
+  }, [applyTargets]);
+
+  /* ── 끌어서 넘기기 ── */
+  const drag = useRef<{ id: number; x0: number; side: "left" | "right"; leaf: number | null; start: number; moved: boolean; lastX: number; lastT: number } | null>(null);
+
+  const sideOf = (target: EventTarget | null) => (target instanceof Element ? (target.closest("[data-side]")?.getAttribute("data-side") as "left" | "right" | null) : null);
+
+  const onPointerDown = (event: React.PointerEvent) => {
+    if (event.button !== 0) return;
+    const side = sideOf(event.target);
+    if (!side) return;
+    const p = pageRef.current;
+    const leaf = side === "right" ? (p < total ? p : null) : p > 0 ? p - 1 : null;
+    drag.current = {
+      id: event.pointerId,
+      x0: event.clientX,
+      side,
+      leaf,
+      start: leaf === null ? 0 : motion.current.cur[leaf]!,
+      moved: false,
+      lastX: event.clientX,
+      lastT: performance.now(),
+    };
+  };
+
+  const onPointerMove = (event: React.PointerEvent) => {
+    const m = motion.current;
+    const d = drag.current;
+    if (!d) {
+      if (event.pointerType !== "mouse") return;
+      const r = stage.current?.getBoundingClientRect();
+      if (r) {
+        m.mouse.tx = clamp((event.clientX - r.left) / r.width - 0.5, -0.5, 0.5);
+        m.mouse.ty = clamp((event.clientY - r.top) / r.height - 0.5, -0.5, 0.5);
+      }
+      const side = sideOf(event.target);
+      if (side !== m.peek) {
+        m.peek = side;
+        applyTargets();
+      } else kick();
+      return;
+    }
+    if (d.leaf === null || event.pointerId !== d.id) return;
+    const dx = event.clientX - d.x0;
+    if (!d.moved) {
+      if (Math.abs(dx) < 6) return;
+      d.moved = true;
+      stage.current?.setPointerCapture(event.pointerId);
+      m.dragging = d.leaf;
+      m.peek = null;
+    }
+    const width = leafEls.current[d.leaf]?.offsetWidth || 400;
+    const now = performance.now();
+    const angle = clamp(d.start - (dx / (width * 1.45)) * 180, 0, 180);
+    const dtMs = Math.max(1, now - d.lastT);
+    m.vel[d.leaf] = ((angle - m.cur[d.leaf]!) / dtMs) * 1000;
+    m.cur[d.leaf] = angle;
+    d.lastX = event.clientX;
+    d.lastT = now;
+    kick();
+  };
+
+  const onPointerUp = (event: React.PointerEvent, cancelled = false) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || event.pointerId !== d.id) return;
+    const m = motion.current;
+    if (!d.moved) {
+      if (cancelled) return;
+      go(pageRef.current + (d.side === "right" ? 1 : -1));
+      return;
+    }
+    m.dragging = null;
+    if (d.leaf === null) return;
+    const a = m.cur[d.leaf]!;
+    const v = m.vel[d.leaf]!;
+    const toLeft = v > 260 ? true : v < -260 ? false : a > 90;
+    const p = pageRef.current;
+    const next = d.side === "right" ? (toLeft ? p + 1 : p) : toLeft ? p : p - 1;
+    if (next === p) applyTargets();
+    else go(next);
+  };
+
+  const onPointerLeave = () => {
+    const m = motion.current;
+    m.mouse.tx = 0;
+    m.mouse.ty = 0;
+    if (m.peek && !drag.current) {
+      m.peek = null;
+      applyTargets();
+    } else kick();
+  };
 
   return (
-    <div className={styles.wrap}>
+    <div ref={wrap} className={styles.wrap} data-in={inView || undefined}>
       <div
         ref={stage}
         className={styles.stage}
         tabIndex={0}
         role="group"
         aria-roledescription="책"
-        aria-label={`하이하이 부서 소개 책, ${labels[page]}`}
+        aria-label={`하이하이 부서 소개 책, ${labels[page]}. 좌우 화살표 키로 넘겨요.`}
         onKeyDown={(event) => {
-          if (event.key === "ArrowRight") go(page + 1);
-          if (event.key === "ArrowLeft") go(page - 1);
+          if (event.key === "ArrowRight") go(pageRef.current + 1);
+          if (event.key === "ArrowLeft") go(pageRef.current - 1);
         }}
-        onPointerDown={(event) => {
-          swipe.current = event.clientX;
-        }}
-        onPointerUp={(event) => {
-          if (swipe.current === null) return;
-          const dx = event.clientX - swipe.current;
-          swipe.current = null;
-          if (Math.abs(dx) > 40) go(page + (dx < 0 ? 1 : -1));
-        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={(event) => onPointerUp(event, true)}
+        onDragStart={(event) => event.preventDefault()}
+        onPointerLeave={onPointerLeave}
       >
-        <div ref={book} className={styles.book} style={{ "--shift": shift } as CSSProperties}>
-          {leaves.map((leaf, i) => {
-            const flipped = i < page;
-            const z = moving === i ? total + 2 : flipped ? i + 1 : total - i;
-            return (
-              <div key={leaf.label + i} className={styles.leaf} data-flipped={flipped || undefined} style={{ zIndex: z }} aria-hidden={!(i === page || i === page - 1)}>
-                <div className={`${styles.face} ${styles.front}`} onClick={() => !flipped && go(i + 1)}>
-                  {leaf.front}
+        <div className={styles.table}>
+          <div ref={book} className={styles.book}>
+            <span className={cx(styles.deskShadow, styles.deskShadowR)} aria-hidden="true" />
+            <span ref={shadowL} className={cx(styles.deskShadow, styles.deskShadowL)} aria-hidden="true" />
+            <span ref={castR} className={cx(styles.cast, styles.castR)} aria-hidden="true" />
+            <span ref={castL} className={cx(styles.cast, styles.castL)} aria-hidden="true" />
+            {leaves.map((leaf, i) => {
+              const frontVisible = i === page;
+              const backVisible = i === page - 1;
+              return (
+                <div
+                  key={leaf.label + i}
+                  ref={(el) => {
+                    leafEls.current[i] = el;
+                  }}
+                  className={styles.leaf}
+                  data-kind={leaf.kind}
+                  style={{ "--rest": (total - i) * THICK } as CSSProperties}
+                >
+                  <div className={cx(styles.face, styles.front)} data-side="right" inert={!frontVisible} aria-hidden={!frontVisible}>
+                    {leaf.front}
+                    <span className={styles.shade} aria-hidden="true" />
+                    <span className={styles.sheen} aria-hidden="true" />
+                  </div>
+                  <div className={cx(styles.face, styles.back)} data-side="left" inert={!backVisible} aria-hidden={!backVisible}>
+                    {leaf.back}
+                    <span className={styles.shade} aria-hidden="true" />
+                  </div>
+                  <span className={styles.edgeR} aria-hidden="true" />
+                  <span className={styles.edgeB} aria-hidden="true" />
+                  <span className={styles.edgeT} aria-hidden="true" />
                 </div>
-                <div className={`${styles.face} ${styles.back}`} onClick={() => flipped && go(i)}>
-                  {leaf.back}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
 
