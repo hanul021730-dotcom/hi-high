@@ -9,7 +9,11 @@ export const ACTIVITY_TYPES = ["카드뉴스", "기획", "봉사", "버킷", "�
 export const ActivityType = z.enum(ACTIVITY_TYPES);
 export type ActivityType = z.infer<typeof ActivityType>;
 
-export const TEMPLATE_CATEGORIES = ["양식", "인수인계", "운영", "에이전트", "리크루팅", "행사", "회계", "홍보"] as const;
+/** 자료함 "자료" 탭에 모이는 분류. 그 밖의 category(폴더명, 자유 텍스트)는 "양식함" 탭의 폴더다. (FN-A08) */
+export const RESOURCE_TAB_CATEGORIES = ["자료", "인수인계", "에이전트"] as const;
+/** 위 분류 중 양식함 폴더로는 보이지 않는 것(에이전트 양식은 양식함 폴더 · 자료 탭 양쪽에 보인다). */
+export const RESOURCE_ONLY_CATEGORIES = ["자료", "인수인계"] as const;
+export const TEMPLATE_FOLDER_MAX = 30;
 export const TEMPLATE_KINDS = ["doc", "sheet", "form", "slide", "folder", "link"] as const;
 
 /** 체크박스 셀: "TRUE"/"FALSE"(빈칸은 FALSE) → boolean */

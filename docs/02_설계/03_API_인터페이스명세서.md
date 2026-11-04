@@ -33,7 +33,8 @@
 | `getActivityStats()` | `{ publishedCount: number }` | 600초 · `activities` | |
 | `getUpcomingSchedule()` | `ScheduleItem[]` | 600초 · `schedule` | 실패 시 `throw` → 영역에서 처리 |
 | `getPublishedLedgerMonths()` / `getLedger(month)` | `string[]` / `LedgerEntry \| null` | 600초 · `ledger` | |
-| `getTemplates()` | `TemplateItem[]` | 없음 | 운영진 전용 |
+| `getTemplates()` | `TemplateItem[]` | 없음 | 보관하지 않은 양식 전체(모집 화면이 지원서 양식을 찾을 때) |
+| `getTemplateBoard()` | `{ folders: { name: string; items: TemplateItem[] }[]; resources: TemplateItem[]; archived: TemplateItem[] }` | 없음 | 운영진 전용. `category`(폴더명)별 묶음, 폴더 순서 = 폴더 안 최소 `order` |
 | `listActivitiesForAdmin({ tab, dept? })` | `{ items: AdminActivity[]; counts: { pending; published; deleted } }` | 없음 | 운영진 전용 |
 | `getPublicVoices({ page?, kind? })` | `{ items: Voice[]; total: number }` | 600초 · `voices` | `scope=public` · `hidden=FALSE`, 최신순 50건 |
 | `listVoicesForAdmin({ scope, month })` | `{ items: AdminVoice[]; counts: { staff; public }; months: string[] }` | 없음 | 운영진 전용, 숨김 포함 |
@@ -107,6 +108,13 @@ type ActionResult<T = undefined> =
 
 ### 2.7 `revalidateAllAction()` — FN-A07
 `requireAdmin()` → `config` · `staff` · `history` · `activities` · `drive` · `ledger` · `schedule` · `voices` 태그 전부 갱신.
+
+### 2.8 `saveTemplateAction(input)` · `archiveTemplateAction({ id, archived })` — FN-A08a
+
+| 입력 | `id?`(없으면 추가) · `category`(폴더명 1~30) · `title`(≤60) · `description`(≤120) · `kind`(TemplateKind) · `url`(https) · `copy_url?`(https) · `owner_dept?`(≤20) · `order?`(정수) |
+| --- | --- |
+| 처리 | `requireAdmin()` → zod → 추가: `id` = `T-{max+1, 3자리}` · `archived=FALSE` → `appendRow('Templates')`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 바뀐 셀만 `batchUpdate` → `invalidate('templates')` |
+| 보관 | `archiveTemplateAction`: `archived` 셀만 갱신 |
 
 ## 3. Route Handler
 
@@ -219,3 +227,4 @@ type ScheduleItem = {
 | v2.1 | 2026-11-01 | `/apply` 리다이렉트(3.2), 모집 키 6개 허용, 환경변수 없을 때 예시 데이터 동작으로 변경 | 유승연 |
 | v2.2 | 2026-11-01 | 한마디: `submitVoiceAction`(인증 없음) · `setVoiceHiddenAction` · `saveVoiceNoteAction`, repo 3개, `voices` 태그, `voice_on` | 유승연 |
 | v2.4 | 2026-11-01 | 2.5a `subscribeRecruitAlertAction`(모집 소식 알림 신청) 추가 | 유승연 |
+| v2.6 | 2026-11-04 | 2.8 `saveTemplateAction` · `archiveTemplateAction`(양식 추가 · 수정 · 보관), `getTemplateBoard()` | 유승연 |

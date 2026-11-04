@@ -186,3 +186,11 @@
 .archive-insta{font-size:12px;font-weight:800;color:var(--brand);white-space:nowrap}.archive-insta:hover{text-decoration:underline}
 .archive-body h3{margin-bottom:0}
 @media(max-width:700px){.archive-foot{padding:0 12px 12px}}
+/* SCR-A04 자료함: 양식함 · 자료 탭, 폴더 아코디언 (FN-A08) */
+.resource-tabs{display:flex;gap:8px;margin-bottom:16px}
+.resource-add-panel>summary,.resource-folder>summary{cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px}
+.resource-add-panel>summary::-webkit-details-marker,.resource-folder>summary::-webkit-details-marker{display:none}
+.resource-folder>summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+.resource-folder[open]>summary::after{content:"▴"}
+.resource-folder .resource-list{margin-top:10px}
+.resource-add-panel .resource-add{margin-top:14px;padding-top:0;border-top:0}
