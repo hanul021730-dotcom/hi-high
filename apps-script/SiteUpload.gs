@@ -11,7 +11,6 @@
  */
 
 const SITE_UPLOAD_MAX_BYTES = 1000000;
-const SITE_INSTAGRAM_COVER_NAME = '000_instagram.jpg';
 const SITE_DEPT_FOLDER_PROP = {
   홍보부: 'FOLDER_PROMO',
   문화부: 'FOLDER_CULTURE',
@@ -79,28 +78,89 @@ function siteUploadPhoto_(req) {
 }
 
 /**
- * 인스타그램 게시물의 첫 이미지를 자르지 않은 원본 비율로 저장한다.
- * 1) 공개 임베드 페이지(/embed/)의 이미지 → 2) 게시물 페이지의 og:image 순서로 시도. 둘 다 없으면 실패를 돌려준다.
+ * 인스타그램 게시물의 사진을 모두(최대 limit장) 자르지 않은 원본 비율로 저장한다. 첫 장이 대표 사진.
+ * 1) 공개 임베드 페이지의 게시물 데이터(contextJSON → 여러 장 목록) → 2) 임베드 이미지 1장 → 3) og:image 순서로 시도.
+ * 이름: 000_instagram.jpg, 001_instagram.jpg … (이름순 = 게시물 순서, 사이트에서 올린 01_… 사진보다 앞)
  */
 function siteImportInstagramCover_(req) {
   const folder = siteActivityFolder_(req.folderId);
   const m = /^https:\/\/www\.instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)\/$/.exec(siteNormalizeInstagram_(req.instagramUrl));
   if (!m) return { ok: false, code: 'BAD_REQUEST', message: '인스타그램 게시물 주소가 아니에요.' };
   const base = 'https://www.instagram.com/' + m[1] + '/' + m[2] + '/';
+  const limit = Math.max(1, Math.min(10, parseInt(req.limit, 10) || 10));
 
-  const imageUrl = siteInstagramEmbedImage_(base + 'embed/') || siteInstagramOgImage_(base);
-  if (!imageUrl) return { ok: false, code: 'NOT_FOUND', message: '인스타그램에서 썸네일을 찾지 못했어요(비공개 · 로그인 필요 게시물일 수 있어요).' };
-
-  const res = UrlFetchApp.fetch(imageUrl, { muteHttpExceptions: true, followRedirects: true });
-  const type = String(res.getHeaders()['Content-Type'] || res.getHeaders()['content-type'] || '');
-  if (res.getResponseCode() !== 200 || type.indexOf('image/') !== 0) {
-    return { ok: false, code: 'UPSTREAM', message: '인스타그램 이미지를 내려받지 못했어요.' };
+  let urls = siteInstagramImages_(base);
+  if (!urls.length) {
+    const og = siteInstagramOgImage_(base);
+    if (og) urls = [og];
   }
-  // 예전에 가져온 썸네일은 휴지통으로(같은 이름이 쌓이지 않게)
-  const old = folder.getFilesByName(SITE_INSTAGRAM_COVER_NAME);
-  while (old.hasNext()) old.next().setTrashed(true);
-  const file = folder.createFile(res.getBlob().setName(SITE_INSTAGRAM_COVER_NAME));
-  return { ok: true, fileId: file.getId(), name: file.getName() };
+  if (!urls.length) return { ok: false, code: 'NOT_FOUND', message: '인스타그램에서 사진을 찾지 못했어요(비공개 · 로그인 필요 게시물일 수 있어요).' };
+
+  // 예전에 가져온 인스타 사진은 휴지통으로(다시 가져올 때 쌓이지 않게)
+  const all = folder.getFiles();
+  while (all.hasNext()) {
+    const f = all.next();
+    if (/^\d{3}_instagram\.jpg$/.test(f.getName())) f.setTrashed(true);
+  }
+
+  const files = [];
+  urls.slice(0, limit).forEach((url, i) => {
+    const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
+    const headers = res.getHeaders();
+    const type = String(headers['Content-Type'] || headers['content-type'] || '');
+    if (res.getResponseCode() !== 200 || type.indexOf('image/') !== 0) return;
+    const name = ('00' + i).slice(-3) + '_instagram.jpg';
+    const file = folder.createFile(res.getBlob().setName(name));
+    files.push({ fileId: file.getId(), name: name });
+  });
+  if (!files.length) return { ok: false, code: 'UPSTREAM', message: '인스타그램 사진을 내려받지 못했어요.' };
+  return { ok: true, fileId: files[0].fileId, name: files[0].name, files: files, total: urls.length };
+}
+
+/** 임베드 페이지에서 게시물 사진 주소 목록(게시물 순서). 여러 장이면 전부, 한 장이면 1개. */
+function siteInstagramImages_(base) {
+  const html = siteFetchText_(base + 'embed/captioned/') || siteFetchText_(base + 'embed/');
+  if (!html) return [];
+  const ctx = siteParseContext_(html);
+  const media = ctx && ctx.gql_data && ctx.gql_data.shortcode_media;
+  const urls = [];
+  if (media) {
+    const edges = (media.edge_sidecar_to_children && media.edge_sidecar_to_children.edges) || [];
+    edges.forEach((e) => {
+      if (e && e.node && e.node.display_url) urls.push(e.node.display_url);
+    });
+    if (!urls.length && media.display_url) urls.push(media.display_url);
+  }
+  if (!urls.length) {
+    const one = siteInstagramEmbedImage_(html);
+    if (one) urls.push(one);
+  }
+  return urls.filter((u, i) => /^https:\/\//.test(u) && urls.indexOf(u) === i);
+}
+
+/** 임베드 페이지의 "contextJSON":"…" 문자열을 두 번 풀어 게시물 데이터를 얻는다. 없거나 깨지면 null. */
+function siteParseContext_(html) {
+  const key = '"contextJSON":"';
+  const start = html.indexOf(key);
+  if (start < 0) return null;
+  let raw = '';
+  for (let i = start + key.length; i < html.length; i += 1) {
+    const c = html.charAt(i);
+    if (c === '\\') {
+      raw += c + html.charAt(i + 1);
+      i += 1;
+    } else if (c === '"') {
+      break;
+    } else {
+      raw += c;
+    }
+  }
+  try {
+    return JSON.parse(JSON.parse('"' + raw + '"'));
+  } catch (err) {
+    console.warn('[SiteUpload] contextJSON 해석 실패: ' + err);
+    return null;
+  }
 }
 
 function siteTrashPhoto_(req) {
@@ -167,9 +227,7 @@ function siteIsChildOf_(item, parentId) {
   return false;
 }
 
-function siteInstagramEmbedImage_(url) {
-  const html = siteFetchText_(url);
-  if (!html) return '';
+function siteInstagramEmbedImage_(html) {
   const tag = /<img[^>]+class="[^"]*EmbeddedMediaImage[^"]*"[^>]*>/i.exec(html);
   if (!tag) return '';
   const srcset = /srcset="([^"]+)"/i.exec(tag[0]);

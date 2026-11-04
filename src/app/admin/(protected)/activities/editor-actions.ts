@@ -5,7 +5,8 @@ import { invalidate, TAGS } from "@/lib/cache";
 import { createActivityRow, getActivityForAdmin, setActivityCover, updateActivityRow } from "@/lib/repo/activities";
 import {
   createActivityFolder,
-  importInstagramCover,
+  importInstagramPhotos,
+  isInstagramPhotoName,
   listPhotosForAdmin,
   MAX_PHOTOS,
   moveActivityFolder,
@@ -34,7 +35,7 @@ function validation(error: z.ZodError): ActionResult<never> {
   return { ok: false, code: "VALIDATION", message: error.issues[0]?.message ?? "입력 값을 확인해 주세요.", fieldErrors };
 }
 
-/** 새 활동: 드라이브 폴더 → 시트 행. 사진 · 인스타 썸네일은 이어서 따로 부른다(요청 하나가 1MB를 넘지 않게). */
+/** 새 활동: 드라이브 폴더 → 시트 행. 사진 · 인스타 사진 가져오기는 이어서 따로 부른다(요청 하나가 1MB를 넘지 않게). */
 export async function createActivityAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
@@ -107,8 +108,8 @@ export async function setActivityCoverAction(input: unknown): Promise<ActionResu
   return { ok: true };
 }
 
-/** 인스타그램 게시물 썸네일을 가져와 대표 사진으로. */
-export async function importInstagramCoverAction(input: unknown): Promise<ActionResult<{ fileId: string; name: string }>> {
+/** 인스타그램 게시물 사진을 모두 가져온다(사진 한도 안에서). 첫 장이 대표 사진. 실패하면 직접 올리도록 안내. */
+export async function importInstagramPhotosAction(input: unknown): Promise<ActionResult<{ count: number; total: number }>> {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
   const parsed = z.object({ id: z.string().regex(ACTIVITY_ID_RE) }).safeParse(input);
@@ -116,12 +117,16 @@ export async function importInstagramCoverAction(input: unknown): Promise<Action
   const activity = await getActivityForAdmin(parsed.data.id);
   if (!activity) return { ok: false, code: "NOT_FOUND", message: "활동을 찾을 수 없어요. 새로고침해 주세요." };
   if (!activity.instagramUrl) return { ok: false, code: "VALIDATION", message: "먼저 인스타그램 게시물 주소를 저장해 주세요." };
-  const saved = await importInstagramCover(activity.folderId, activity.instagramUrl);
-  if (!saved.ok) return { ...saved, message: `${saved.message} 썸네일을 직접 올려 주세요.` };
-  const cover = await setActivityCover(activity.id, saved.data.name);
+  // 예전에 가져온 인스타 사진은 스크립트가 지우고 다시 받으므로, 직접 올린 사진만 한도에서 뺀다.
+  const own = (await listPhotosForAdmin(activity.folderId)).filter((p) => !isInstagramPhotoName(p.name)).length;
+  const limit = MAX_PHOTOS - own;
+  if (limit <= 0) return { ok: false, code: "CONFLICT", message: `사진이 이미 ${MAX_PHOTOS}장이에요. 직접 올린 사진을 지운 뒤 다시 가져와 주세요.` };
+  const saved = await importInstagramPhotos(activity.folderId, activity.instagramUrl, limit);
+  if (!saved.ok) return { ...saved, message: `${saved.message} 사진은 직접 올려 주세요.` };
+  const cover = await setActivityCover(activity.id, saved.data.files[0]!.name);
   if (!cover.ok) return cover;
   invalidate(TAGS.activities, TAGS.drive);
-  return { ok: true, data: saved.data };
+  return { ok: true, data: { count: saved.data.files.length, total: saved.data.total } };
 }
 
 /** 사진 삭제(드라이브 휴지통 → 30일 안에 복구 가능). 대표 사진이면 대표 지정을 비운다. */

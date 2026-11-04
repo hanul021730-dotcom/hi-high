@@ -1,12 +1,12 @@
 "use client";
 // SCR-A07 활동 쓰기 · 수정 (FN-A11). 카페 글쓰기처럼 제목 · 정보 · 본문 · 사진을 한 화면에서.
-// 저장 순서: 글(폴더 · 시트) → 인스타 썸네일 → 사진을 한 장씩(서버 액션 1MB 한도) → 대표 사진.
+// 저장 순서: 글(폴더 · 시트) → 인스타 게시물 사진 전부(실패 시 직접 추가) → 사진을 한 장씩(서버 액션 1MB 한도) → 대표 사진.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   createActivityAction,
-  importInstagramCoverAction,
+  importInstagramPhotosAction,
   setActivityCoverAction,
   trashActivityPhotoAction,
   updateActivityAction,
@@ -174,12 +174,14 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
         return;
       }
       const id = created.data!.id;
-      let instagramCover = false;
+      let imported = 0;
       if (fields.instagramUrl.trim() && importInstagram) {
-        setBusy("인스타그램 썸네일을 가져오고 있어요…");
-        const imported = await importInstagramCoverAction({ id });
-        if (imported.ok) instagramCover = true;
-        else notes.push(imported.message);
+        setBusy("인스타그램 게시물 사진을 가져오고 있어요… (사진이 많으면 30초쯤 걸려요)");
+        const r = await importInstagramPhotosAction({ id });
+        if (r.ok) {
+          imported = r.data?.count ?? 0;
+          if (r.data && r.data.total > r.data.count) notes.push(`게시물 사진 ${r.data.total}장 중 ${r.data.count}장만 가져왔어요(활동당 ${maxPhotos}장).`);
+        } else notes.push(r.message);
       }
       if (pending.length) {
         setBusy(`사진 ${pending.length}장을 올리고 있어요…`);
@@ -190,7 +192,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
           if (!c.ok) notes.push(c.message);
         }
       }
-      const msg = [publish ? "활동을 올리고 바로 공개했어요." : "활동을 저장했어요. 검수 대기에 있어요.", instagramCover ? "인스타 썸네일을 대표 사진으로 넣었어요." : "", ...notes].filter(Boolean).join(" ");
+      const msg = [publish ? "활동을 올리고 바로 공개했어요." : "활동을 저장했어요. 검수 대기에 있어요.", imported ? `인스타 사진 ${imported}장을 가져왔어요(첫 장이 대표).` : "", ...notes].filter(Boolean).join(" ");
       router.push(`/admin/activities/${id}?msg=${encodeURIComponent(msg)}`);
       return;
     }
@@ -248,12 +250,13 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
   const pullInstagram = async () => {
     if (!initial) return;
     setError(null);
-    setBusy("인스타그램 썸네일을 가져오고 있어요…");
-    const r = await importInstagramCoverAction({ id: initial.id });
+    setBusy("인스타그램 게시물 사진을 가져오고 있어요… (사진이 많으면 30초쯤 걸려요)");
+    const r = await importInstagramPhotosAction({ id: initial.id });
     setBusy(null);
     if (r.ok) {
       setPendingCover(null);
-      setMessage("인스타 썸네일을 대표 사진으로 넣었어요.");
+      const more = r.data && r.data.total > r.data.count ? ` (게시물 ${r.data.total}장 중 앞의 ${r.data.count}장)` : "";
+      setMessage(`인스타 사진 ${r.data?.count ?? 0}장을 가져왔어요. 첫 장이 대표 사진이에요.${more}`);
       router.refresh();
     } else setError(r.message);
   };
@@ -325,7 +328,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
             <input type="url" inputMode="url" value={fields.instagramUrl} onChange={set("instagramUrl")} placeholder="https://www.instagram.com/p/…" maxLength={300} aria-invalid={!!fieldErrors.instagramUrl} />
             {mode === "edit" && (
               <button type="button" className="button button-white" onClick={pullInstagram} disabled={locked || !uploadReady || !instagramSaved} title={instagramSaved ? "" : "주소를 먼저 저장해 주세요"}>
-                썸네일 가져오기
+                인스타 사진 가져오기
               </button>
             )}
           </span>
@@ -333,7 +336,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
         </label>
         {mode === "create" && fields.instagramUrl.trim() !== "" && (
           <label className={styles.check}>
-            <input type="checkbox" checked={importInstagram} onChange={(e) => setImportInstagram(e.target.checked)} /> 게시물 썸네일을 대표 사진으로 가져오기 (자르지 않고 원본 비율 그대로)
+            <input type="checkbox" checked={importInstagram} onChange={(e) => setImportInstagram(e.target.checked)} /> 게시물 사진을 모두 가져오기 (첫 장이 대표 사진, 원본 비율 그대로 · 실패하면 아래에서 직접 추가)
           </label>
         )}
 

@@ -118,7 +118,7 @@ type ActionResult<T = undefined> =
 | `updateActivityAction` | `id` + 글 필드 | 행 갱신(헤더 이름으로), 부서가 바뀌면 Apps Script `moveFolder` |
 | `uploadActivityPhotoAction` | FormData `id` · `order` · `file`(≤950KB, JPEG · PNG · WEBP) | 폴더를 시트에서 다시 찾고 10장 한도 확인 → Apps Script `uploadPhoto` |
 | `setActivityCoverAction` | `id` · `fileName` | 폴더 안 파일일 때만 `cover_file_name` 갱신 |
-| `importInstagramCoverAction` | `id` | 저장된 `instagram_url`로 Apps Script `importInstagramCover` → 대표 사진 지정 |
+| `importInstagramPhotosAction` | `id` | 저장된 `instagram_url`로 Apps Script `importInstagramCover { limit }` → 게시물 사진 전부(한도 안) 저장 → 첫 장을 대표로 |
 | `trashActivityPhotoAction` | `id` · `fileId` | 폴더 안 파일일 때만 휴지통으로, 대표였으면 대표 지정 비움 |
 
 ## 3. Route Handler
@@ -204,7 +204,7 @@ type ScheduleItem = {
 서비스 계정은 드라이브 **뷰어**이고 개인 드라이브에 파일을 만들 수 없어서, 쓰기는 공용 계정으로 실행되는 `apps-script/SiteUpload.gs` 웹 앱이 맡는다. `src/lib/google/apps-script.ts`의 `callAppsScript(action, payload)`만 호출한다.
 
 - 요청: `POST {APPS_SCRIPT_UPLOAD_URL}` JSON `{ secret, action, ... }` (리다이렉트 따라감, 45초 제한). 응답: `{ ok: true, ... }` 또는 `{ ok: false, code, message }`.
-- action: `createFolder { dept, date, title }` · `uploadPhoto { folderId, name, mimeType, data(base64) }` · `importInstagramCover { folderId, instagramUrl }` · `trashPhoto { folderId, fileId }` · `moveFolder { folderId, dept }`.
+- action: `createFolder { dept, date, title }` · `uploadPhoto { folderId, name, mimeType, data(base64) }` · `importInstagramCover { folderId, instagramUrl, limit }`(게시물 사진 전부 → `{ files[], total }`, 예전 버전은 첫 장만) · `trashPhoto { folderId, fileId }` · `moveFolder { folderId, dept }`.
 - 스크립트는 비밀값(`SITE_UPLOAD_SECRET`)이 다르면 아무것도 하지 않고, 부서 폴더(`FOLDER_*`) 바로 아래 활동 폴더 안에서만 쓴다.
 
 ## 5. 에러 코드 규약

@@ -38,13 +38,22 @@ export function uploadActivityPhoto(folderId: string, file: { name: string; mime
   );
 }
 
-/** 인스타그램 게시물의 첫 이미지를 폴더에 "000_instagram.jpg"로 저장(자르지 않은 원본 비율). */
-export function importInstagramCover(folderId: string, instagramUrl: string): Promise<Result<{ fileId: string; name: string }>> {
-  return run(() => callAppsScript<{ fileId: string; name: string }>("importInstagramCover", { folderId, instagramUrl }, 50_000), {
-    action: "importInstagramCover",
-    folderId,
-  });
+export type ImportedPhoto = { fileId: string; name: string };
+
+/** 인스타그램 게시물 사진을 모두(최대 limit장) 폴더에 "000_instagram.jpg", "001_…"로 저장(자르지 않은 원본). 첫 장 = 대표. */
+export async function importInstagramPhotos(folderId: string, instagramUrl: string, limit: number): Promise<Result<{ files: ImportedPhoto[]; total: number }>> {
+  const result = await run(
+    () => callAppsScript<{ fileId: string; name: string; files?: ImportedPhoto[]; total?: number }>("importInstagramCover", { folderId, instagramUrl, limit }, 55_000),
+    { action: "importInstagramCover", folderId, limit },
+  );
+  if (!result.ok) return result;
+  // 예전 버전 스크립트는 첫 장만 돌려준다
+  const files = result.data.files?.length ? result.data.files : [{ fileId: result.data.fileId, name: result.data.name }];
+  return { ok: true, data: { files, total: result.data.total ?? files.length } };
 }
+
+/** 인스타에서 가져온 사진인가(다시 가져오면 스크립트가 지우고 새로 받는다). */
+export const isInstagramPhotoName = (name: string) => /^\d{3}_instagram\.jpg$/.test(name);
 
 /** 사진을 드라이브 휴지통으로(30일 안에 복구 가능). */
 export function trashActivityPhoto(folderId: string, fileId: string): Promise<Result<{ fileId: string }>> {
