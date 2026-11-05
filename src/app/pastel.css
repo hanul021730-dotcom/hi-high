@@ -203,7 +203,7 @@ body:has(.landing-page .landing-showcase) .site-footer { display: none; }
 @keyframes heroCaret { 0% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes heroCaretEnd { 0%, 25% { opacity: 1; } 26%, 50% { opacity: 0; } 51%, 75% { opacity: 1; } 76%, 100% { opacity: 0; } }
 /* 메뉴 로고는 큰 로고가 다 작아진 뒤에 나타난다 */
-.topbar[data-morph].is-docked .topbar-brand { transition-delay: .45s; }
+.topbar[data-morph][data-docked] .topbar-brand { transition-delay: .45s; }
 
 /* 스크롤 안내: 아래 가운데 작은 흰색 */
 .hero-scroll { position: absolute; z-index: 41; left: 0; right: 0; bottom: 28px; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 7px; padding: 10px 12px 9px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 62%, transparent); box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 25%, transparent); backdrop-filter: blur(6px); color: var(--paper); font-family: Manrope, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-indent: .22em; transition: opacity .3s ease; animation: heroAppear .6s 2.2s cubic-bezier(.22,1,.36,1) both; }

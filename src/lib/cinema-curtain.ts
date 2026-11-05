@@ -1,11 +1,10 @@
 // SCR-P03 진입 연출: 홈에서 "활동"을 누르면 그 메뉴 자리에서 검은 막이 화면 전체로 부드럽게 퍼지고,
-// 이 탭에서 처음이면 가운데 아이보리 HI-HIGH 워드마크(아래 작은 ARCHIVE)가 살짝 커지며 또렷해지고 글자 안으로 옅은 초록빛이 한 번 지나간다.
+// 메뉴로 들어올 때마다 가운데 아이보리 HI-HIGH 워드마크(아래 작은 ARCHIVE)가 살짝 커지며 또렷해지고 글자 안으로 옅은 초록빛이 한 번 지나간다.
 // 막은 페이지가 바뀌어도 남도록 body에 직접 붙이고, 시네마가 포스터를 준비하면(liftCurtain) 로고가 조금 커지며 사라지는 동시에 막이 걷힌다.
 //   막 퍼짐 0.3초 → 로고 0.4초 → 걷힘 0.45초(합 약 1.15초). 이동 · 포스터 로딩은 막이 퍼지는 동안 바로 시작한다.
 // 느리면 로고를 그대로 둔 채 "불러오는 중"을 조용히 띄우고(반복 · 연장 연출 없음), 8초 뒤나 다른 주소로 가거나 뒤로 가면 무조건 걷는다.
 // 모션 줄이기: 확대 · 빛 없이 짧은 페이드만. 스크롤 잠금은 html[data-intro-lock](pastel.css)이고 막을 걷을 때 반드시 푼다.
 const CURTAIN_ID = "cinema-curtain";
-const SEEN_KEY = "hihigh-archive-intro";
 /** 브라우저 뒤로 · 앞으로 이동 시각(시네마가 돌아온 경우를 알아보려고 상단 메뉴가 적는다) */
 export const NAV_POP_KEY = "hihigh-nav-pop";
 const EXPAND_MS = 300;
@@ -18,17 +17,6 @@ let minEnd = 0;
 const onPop = () => liftCurtain();
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** 이 탭에서 인트로를 처음 보는지(한 번 보면 기록) */
-function firstVisit() {
-  try {
-    if (window.sessionStorage.getItem(SEEN_KEY)) return false;
-    window.sessionStorage.setItem(SEEN_KEY, "1");
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function removeCurtain() {
   window.clearTimeout(safety);
@@ -46,7 +34,7 @@ export function hasCurtain() {
 export function dropCurtain(from: DOMRect): number {
   removeCurtain();
   const reduced = reducedMotion();
-  const intro = firstVisit();
+  const intro = true; // 메뉴로 들어올 때마다(돌아오기 · 뒤로 가기는 이 함수를 거치지 않는다)
   const el = document.createElement("div");
   el.id = CURTAIN_ID;
   el.className = "archive-curtain";

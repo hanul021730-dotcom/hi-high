@@ -54,7 +54,7 @@ export function HeroLogo() {
       if ((root.dataset.logomark === "corner") !== corner) {
         if (corner) root.dataset.logomark = "corner";
         else delete root.dataset.logomark;
-        bar.classList.toggle("is-docked", corner);
+        bar.toggleAttribute("data-docked", corner); // class가 아닌 속성: 상단 메뉴가 다시 그려져도(className) 지워지지 않게
       }
     };
     const request = () => {
@@ -85,7 +85,7 @@ export function HeroLogo() {
       root.removeAttribute("data-logomark-ready");
       delete root.dataset.logomark;
       bar.removeAttribute("data-morph");
-      bar.classList.remove("is-docked");
+      bar.removeAttribute("data-docked");
     };
   }, []);
   return null;

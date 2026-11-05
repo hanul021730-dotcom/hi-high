@@ -15,6 +15,7 @@ const fmt = (n: number) => n.toLocaleString("ko-KR");
 const W = 1000;
 const H = 400;
 const PAD = 24;
+const SEEN_KEY = "hihigh-growth-seen";
 const MAX_SPEED = 0.26; // 보여 주는 진행도의 최대 빠르기(초당). 연도 구간(0~0.68)이 적어도 약 2.6초 걸린다.
 
 type Props = { foundedYear: number; currentYear: number; termCounts: number[]; total: number; members: number; term: number };
@@ -112,6 +113,21 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     };
     // 보여 주는 진행도는 스크롤을 바로 따라가지 않고 빠르기 상한(MAX_SPEED)을 두고 쫓아간다.
     // 자석 스크롤로 한 번에 넘어와도 연도가 한 해씩 읽히는 속도로 올라간다. 대시보드까지 한 번 가면 그 상태로 고정.
+    // 이 탭에서 한 번 대시보드까지 봤으면 다른 페이지에 갔다 와도 처음부터 대시보드(잘린 한 화면)로 둔다
+    const remember = () => {
+      try {
+        window.sessionStorage.setItem(SEEN_KEY, "1");
+      } catch {
+        /* 기억 못 해도 동작에는 문제없음 */
+      }
+    };
+    const seen = () => {
+      try {
+        return window.sessionStorage.getItem(SEEN_KEY) === "1";
+      } catch {
+        return false;
+      }
+    };
     let target = 0;
     let shown = 0;
     let last = 0;
@@ -126,6 +142,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     const lock = () => {
       done = true;
       paint(1);
+      remember();
       // 고정된 뒤에는 같은 대시보드 화면에서 여러 번 멈추지 않게 앞쪽 멈춤 자리를 뺀다
       track.querySelectorAll<HTMLElement>("[data-snap]").forEach((el) => {
         if (el.dataset.p === "1") return;
@@ -141,7 +158,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     let idle = 0;
     let touching = false;
     const collapse = () => {
-      if (touching) return waitIdle();
+      if (touching) return onIdleScroll();
       const stageH = (track.firstElementChild as HTMLElement | null)?.offsetHeight || window.innerHeight;
       const span = Math.max(0, track.offsetHeight - stageH);
       const passed = -track.getBoundingClientRect().top; // 무대 맨 위를 지나 내려간 거리
@@ -158,13 +175,14 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       idle = window.setTimeout(collapse, 260);
     };
     const onTouch = (event: TouchEvent) => {
-      touching = event.type === "touchstart";
+      touching = event.type === "touchstart" || event.type === "touchmove";
       if (!touching) onIdleScroll();
     };
     const waitIdle = () => {
       window.addEventListener("scroll", onIdleScroll, { passive: true });
       window.addEventListener("touchstart", onTouch, { passive: true });
       window.addEventListener("touchend", onTouch, { passive: true });
+      window.addEventListener("touchcancel", onTouch, { passive: true });
       onIdleScroll();
     };
     const stopIdle = () => {
@@ -172,6 +190,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       window.removeEventListener("scroll", onIdleScroll);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchend", onTouch);
+      window.removeEventListener("touchcancel", onTouch);
     };
     const update = (now: number) => {
       frame = 0;
@@ -194,7 +213,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     try {
       target = shown = reduce ? 1 : measure();
       // 이미 지나온 자리에서 열었으면(새로고침 등) 바로 대시보드
-      if (reduce || shown >= 0.92) {
+      if (reduce || shown >= 0.92 || seen()) {
         done = true;
         paint(1);
       } else paint(shown);
@@ -204,7 +223,11 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       return;
     }
     if (done) {
-      if (!reduce) lock();
+      if (!reduce) {
+        lock();
+        stopIdle();
+        collapse(); // 바로 자른다(지금 보는 화면은 그대로 두고 스크롤 위치만 맞춘다)
+      }
       return stopIdle;
     }
     window.addEventListener("scroll", request, { passive: true });
