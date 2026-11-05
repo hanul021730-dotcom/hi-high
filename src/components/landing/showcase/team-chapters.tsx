@@ -16,6 +16,8 @@ const INTRO = 0.5; // 도입 전환 구간(화면 높이 배수)
 const STEP = 0.9; // 부서 하나당 스크롤(화면 높이 배수)
 const SETTLE = 0.3; // 카드가 다 올라와 선 뒤 멈추는 자리(부서 단계 안 위치, 화면 높이 배수)
 const OUTRO = 0.4; // 마지막 카드 뒤 다음 구간 색으로 넘어가는 구간(화면 높이 배수)
+const FOLLOW = 5; // 보여 주는 진행도가 스크롤을 쫓아가는 빠르기
+const MAX_SPEED = 1.1; // 최대 빠르기(초당 화면 높이 배수). 한 장(0.9화면)이 넘어가는 데 약 1초.
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => 1 - Math.pow(1 - v, 3);
 
@@ -39,8 +41,7 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
     const stage = track.firstElementChild as HTMLElement;
     let unit = stage.offsetHeight || window.innerHeight;
     const measure = () => -track.getBoundingClientRect().top / unit;
-    // 터치 화면은 손가락을 바로 따라가도록 조금 더 빨리 쫓아간다(프레임 수와 상관없이 같은 빠르기)
-    const follow = window.matchMedia("(pointer: coarse)").matches ? 16 : 10;
+    // 자석 스크롤로 한 장씩 휙 넘어와도 카드는 부드럽게: 쫓아가는 빠르기(FOLLOW)와 최대 빠르기(MAX_SPEED)를 함께 둔다(프레임 수와 상관없이 같은 빠르기)
     let last = 0;
     const paint = (d: number) => {
       const i = clamp01(d / INTRO); // 도입 진행(제목 흐려짐 · 바탕 바뀜)
@@ -53,11 +54,11 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
       cards.forEach((card, idx) => {
         const q = s - idx;
         const side = idx % 2 === 0 ? 1 : -1;
-        const enter = idx === 0 ? 1 : ease(clamp01((q + 0.1) / 0.36));
+        const enter = idx === 0 ? 1 : ease(clamp01((q + 0.2) / 0.5));
         const leave = idx === n - 1 ? 0 : ease(clamp01((q - 0.78) / 0.42));
         // 첫 카드는 도입 끝에 24px 올라오며 나타나고, 나머지는 아래에서 기울어진 채 올라온다
-        const y = idx === 0 ? `${((1 - k) * 24).toFixed(2)}px` : `${((1 - enter) * 115).toFixed(2)}vh`;
-        const lift = leave * 125;
+        const y = idx === 0 ? `${((1 - k) * 24).toFixed(2)}px` : `${((1 - enter) * 90).toFixed(2)}vh`;
+        const lift = leave * 105;
         const rot = ((1 - enter) * -8 + leave * 6) * side;
         card.style.transform = `translate3d(0, calc(${y} - ${lift.toFixed(2)}vh), 0) rotate(${rot.toFixed(2)}deg)`;
         const shownAmount = idx === 0 ? k : enter;
@@ -80,7 +81,8 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       const gap = target - shown;
-      shown = Math.abs(gap) < 0.0004 ? target : shown + gap * (1 - Math.exp(-follow * dt));
+      const move = Math.sign(gap) * Math.min(Math.abs(gap) * (1 - Math.exp(-FOLLOW * dt)), MAX_SPEED * dt);
+      shown = Math.abs(gap) < 0.0004 ? target : shown + move;
       paint(shown);
       if (shown !== target) anim = requestAnimationFrame(animate);
       else last = 0;

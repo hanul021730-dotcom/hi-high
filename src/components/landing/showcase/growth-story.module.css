@@ -37,6 +37,10 @@
   position: relative;
   height: 300svh;
 }
+/* 대시보드 고정 뒤: 연도 진행 스크롤 구간을 잘라 한 화면 */
+.track[data-collapsed] {
+  height: 100svh;
+}
 .stage {
   position: sticky;
   top: 0;

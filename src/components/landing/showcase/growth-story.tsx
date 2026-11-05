@@ -134,6 +134,44 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       });
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
+      waitIdle();
+    };
+    // 고정 뒤: 연도가 올라가던 스크롤 길이(무대 아래 구간)를 잘라 대시보드를 한 화면짜리 구간으로 만든다.
+    // 손을 떼고 스크롤이 멈췄을 때 한 프레임 안에서 자르고 그만큼 스크롤 위치를 당겨, 보던 화면은 그대로다.
+    let idle = 0;
+    let touching = false;
+    const collapse = () => {
+      if (touching) return waitIdle();
+      const stageH = (track.firstElementChild as HTMLElement | null)?.offsetHeight || window.innerHeight;
+      const span = Math.max(0, track.offsetHeight - stageH);
+      const passed = -track.getBoundingClientRect().top; // 무대 맨 위를 지나 내려간 거리
+      // 자르기 전에 목표 위치를 정해 둔다(자르는 순간 브라우저가 스냅 자리로 먼저 옮길 수 있음)
+      const to = passed > 0 ? window.scrollY - Math.min(passed, span) : -1;
+      track.setAttribute("data-collapsed", "");
+      const keep = track.querySelector<HTMLElement>('[data-p="1"]');
+      if (keep) keep.style.top = "0";
+      if (to >= 0) window.scrollTo({ top: to, behavior: "instant" });
+      stopIdle();
+    };
+    const onIdleScroll = () => {
+      clearTimeout(idle);
+      idle = window.setTimeout(collapse, 260);
+    };
+    const onTouch = (event: TouchEvent) => {
+      touching = event.type === "touchstart";
+      if (!touching) onIdleScroll();
+    };
+    const waitIdle = () => {
+      window.addEventListener("scroll", onIdleScroll, { passive: true });
+      window.addEventListener("touchstart", onTouch, { passive: true });
+      window.addEventListener("touchend", onTouch, { passive: true });
+      onIdleScroll();
+    };
+    const stopIdle = () => {
+      clearTimeout(idle);
+      window.removeEventListener("scroll", onIdleScroll);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchend", onTouch);
     };
     const update = (now: number) => {
       frame = 0;
@@ -167,12 +205,13 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     }
     if (done) {
       if (!reduce) lock();
-      return;
+      return stopIdle;
     }
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", request);
     return () => {
       cancelAnimationFrame(frame);
+      stopIdle();
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
     };
