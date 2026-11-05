@@ -10,12 +10,16 @@ import { useEffect } from "react";
 export function HeroLogo() {
   useEffect(() => {
     const root = document.documentElement;
-    const bar = document.querySelector<HTMLElement>(".topbar");
+    const bar = document.querySelector<HTMLElement>(".gnav");
     const logo = document.querySelector<HTMLElement>("[data-hero-logo]");
     const hand = logo?.querySelector<HTMLElement>("[data-hero-mark]");
-    const box = bar?.querySelector<HTMLElement>(".topbar-logo");
-    const brand = bar?.querySelector<HTMLElement>(".topbar-brand");
-    if (!bar || !logo || !hand || !box || !brand || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const shell = bar?.querySelector<HTMLElement>(".gnav-shell");
+    // 지금 보이는 메뉴 로고(데스크톱은 전체 바, 모바일은 캡슐)
+    const pickBox = () =>
+      Array.from(bar?.querySelectorAll<HTMLElement>(".gnav-logo") ?? []).find((el) => el.getClientRects().length > 0) ??
+      bar?.querySelector<HTMLElement>(".gnav-logo") ??
+      null;
+    if (!bar || !logo || !hand || !shell || !pickBox() || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let threshold = 0;
     let frame = 0;
@@ -24,8 +28,10 @@ export function HeroLogo() {
       if (corner) delete root.dataset.logomark;
       logo.style.transition = "none";
       // 메뉴 로고 이미지 자리(숨김 상태의 translateY를 빼고 잰다)
+      const box = pickBox()!;
       const b = box.getBoundingClientRect();
-      const shift = new DOMMatrixReadOnly(getComputedStyle(brand).transform).m42;
+      // 숨김 상태의 메뉴는 translate로 10px 올라가 있다
+      const shift = Number.parseFloat(getComputedStyle(shell).translate.split(" ")[1] ?? "0") || 0;
       const cs = getComputedStyle(box);
       const inset = (Number.parseFloat(cs.paddingLeft) || 0) + (Number.parseFloat(cs.borderLeftWidth) || 0);
       const target = { left: b.left + inset, top: b.top - shift + inset, size: b.width - 2 * inset };

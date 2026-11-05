@@ -24,15 +24,20 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const config = await getSiteConfig();
+  // 상단 메뉴(2026-11-06): 활동 · 일정 ▾ · 임원진 · 모집 · 커뮤니티 ▾. 회비 내역은 메뉴에서 빼고 주소만 남긴다. 공지사항 페이지는 아직 없다.
   const links: NavLink[] = [
     { label: "활동", href: "/activities" },
-    { label: "일정", href: "/schedule" },
+    {
+      label: "일정",
+      children: [
+        { label: "로드맵", href: "/schedule#roadmap" },
+        { label: "캘린더", href: "/schedule#calendar" },
+      ],
+    },
     { label: "임원진", href: "/executives" },
-    { label: "FAQ", href: "/faq" },
+    { label: "모집", href: "/recruit" }, // 마감 중에도 다음 일정 · 알림 신청을 볼 수 있게 항상 표시
+    { label: "커뮤니티", children: [{ label: "FAQ", href: "/faq" }, ...(config.voice_on ? [{ label: "한마디", href: "/voice" }] : [])] },
   ];
-  if (config.finance_on) links.push({ label: "회비 내역", href: "/finance" });
-  links.push({ label: "모집", href: "/recruit" }); // 마감 중에도 다음 일정 · 알림 신청을 볼 수 있게 항상 표시
-  if (config.voice_on) links.push({ label: "한마디", href: "/voice" });
   const notice = config.notice_on && config.notice_text ? { text: config.notice_text, url: config.notice_url } : undefined;
 
   return (

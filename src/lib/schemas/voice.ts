@@ -10,6 +10,15 @@ export const VOICE_KINDS = ["건의", "칭찬", "불편한 일", "그냥 한마�
 export const VoiceKind = z.enum(VOICE_KINDS);
 export type VoiceKind = z.infer<typeof VoiceKind>;
 
+/** 공개 화면 분류(2026-11-06): 저장된 종류는 그대로 두고 보기 · 쓰기만 두 묶음으로. 건의 · 불편한 일 = 건의사항, 나머지 = 자유글. */
+export const VOICE_GROUPS = ["자유글", "건의사항"] as const;
+export type VoiceGroup = (typeof VOICE_GROUPS)[number];
+/** 쓰기 화면에서 고른 묶음을 저장할 종류 */
+export const VOICE_GROUP_KIND: Record<VoiceGroup, VoiceKind> = { 자유글: "그냥 한마디", 건의사항: "건의" };
+export function voiceGroup(kind: VoiceKind): VoiceGroup {
+  return kind === "건의" || kind === "불편한 일" ? "건의사항" : "자유글";
+}
+
 export const VOICE_SCOPES = ["public", "staff"] as const;
 export const VoiceScope = z.enum(VOICE_SCOPES);
 export type VoiceScope = z.infer<typeof VoiceScope>;

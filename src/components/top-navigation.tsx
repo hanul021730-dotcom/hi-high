@@ -1,35 +1,180 @@
 "use client";
-// FN-C01 상단 메뉴 · FN-P06 공지 띠 (2026-11-05 헤더: 로고 + 글자, 가운데 알약 메뉴, 오른쪽 테두리 버튼 + 채운 버튼). 메뉴 항목 · 신청 주소 · 공지는 서버(layout)가 Config에서 읽어 넘긴다.
-
+// FN-C01 상단 메뉴 · FN-P06 공지 띠 (2026-11-06 리디자인: 상단 바 → 다이내믹 아일랜드형 캡슐).
+// 메뉴: 활동 · 일정 ▾(로드맵 / 캘린더) · 임원진 · 모집 · 커뮤니티 ▾(FAQ / 한마디). 항목은 서버(layout)가 Config에서 읽어 넘긴다.
+// - 데스크톱 맨 위: 전체 상단 바(로고 / 메뉴 5개 / 운영진 로그인 / 활동 신청). 일정 · 커뮤니티는 눌러서 작은 드롭다운.
+// - 일정 거리 아래로 내리면 화면 위쪽 가운데 짧은 캡슐(손 로고 / 지금 구간 · 페이지 이름 / 메뉴 버튼)로 모이고,
+//   충분히 위로 올리면 전체 바로 돌아온다(내릴 때 · 올릴 때 기준을 달리 둬 미세한 방향 변화엔 반복하지 않음).
+// - 캡슐 메뉴 버튼: 캡슐이 아래로 늘어나 전체 메뉴(하위 항목은 아코디언) · 활동 신청 · 운영진 로그인 · 공지를 보여 준다.
+// - 모바일: 처음부터 캡슐. 메뉴가 열려 있거나 안에 키보드 포커스가 있으면 스크롤에 따른 변형을 멈춘다.
+// 상단 바 자리는 높이가 고정된 빈 자리(.gnav)가 지켜 본문이 튀지 않는다. 홈에서는 첫 화면 로고(HeroLogo)가 붙은 뒤 나타난다.
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { dropCurtain, liftCurtain, NAV_POP_KEY } from "@/lib/cinema-curtain";
 
-const noSubscribe = () => () => {};
-
-export type NavLink = { label: string; href: string };
+export type NavLeaf = { label: string; href: string };
+export type NavLink = NavLeaf | { label: string; children: NavLeaf[] };
 export type NavNotice = { text: string; url?: string };
+
+const CAPSULE_BAR = 52; // 캡슐 한 줄 높이(px)
+const MOBILE_QUERY = "(max-width: 760px)";
+const PAGE_NAMES: [string, string][] = [
+  ["/activities", "활동"],
+  ["/schedule", "일정"],
+  ["/executives", "임원진"],
+  ["/recruit", "모집"],
+  ["/faq", "FAQ"],
+  ["/voice", "한마디"],
+  ["/finance", "회비 내역"],
+  ["/about", "소개"],
+  ["/apply", "활동 신청"],
+  ["/privacy", "개인정보 처리방침"],
+];
+const CHAPTER_NAMES: Record<string, string> = { About: "소개", Teams: "부서 소개", Moments: "후기", Join: "소식 받기" };
+
+const noSubscribe = () => () => {};
+const subscribeMobile = (onChange: () => void) => {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+const isGroup = (item: NavLink): item is { label: string; children: NavLeaf[] } => "children" in item;
+const pathOf = (href: string) => href.split("#")[0] ?? href;
+
+function Chevron() {
+  return <i className="gnav-chev" aria-hidden />;
+}
 
 export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; applyUrl: string; notice?: NavNotice }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  // 서버에서 미리 그린 메뉴는 주소를 "/"로 모를 때가 있고, 하이드레이션은 class를 고쳐 주지 않으므로 마운트 뒤 실제 주소로 한 번 더 맞춘다
+  const header = useRef<HTMLElement>(null);
+  const shell = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const triggers = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // 서버에서 미리 그린 메뉴는 주소를 "/"로 모를 때가 있어 마운트 뒤 실제 주소로 한 번 더 맞춘다
   const clientPath = useSyncExternalStore(noSubscribe, () => window.location.pathname, () => null);
   const isLanding = (clientPath ?? pathname) === "/";
+  const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia(MOBILE_QUERY).matches, () => false);
 
+  const [compact, setCompact] = useState(false);
+  const [dropdown, setDropdown] = useState<number | null>(null); // 전체 바의 열린 드롭다운
+  const [panelOpen, setPanelOpen] = useState(false); // 캡슐 펼침
+  const [accordion, setAccordion] = useState<number | null>(null); // 캡슐 안 열린 하위 메뉴
+  const [chapter, setChapter] = useState<string | null>(null);
+  const capsule = mobile || compact;
+
+  const onPage = (href: string) => pathname === pathOf(href) || (pathOf(href) !== "/" && pathname.startsWith(`${pathOf(href)}/`));
+  // 같은 페이지 안 구간(#roadmap · #calendar)은 어느 쪽인지 알 수 없어 하위 항목에는 현재 표시를 하지 않고 묶음에만 한다
+  const active = (href: string) => !href.includes("#") && onPage(href);
+  const groupActive = (item: NavLink) => (isGroup(item) ? item.children.some((c) => onPage(c.href)) : onPage(item.href));
+  const pageName = PAGE_NAMES.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))?.[1];
+  const label = isLanding ? (chapter ?? "HI-HIGH") : (pageName ?? "HI-HIGH");
+
+  const closeAll = useCallback(() => {
+    setDropdown(null);
+    setPanelOpen(false);
+    setAccordion(null);
+  }, []);
+
+  /* ── 스크롤: 전체 바 ↔ 캡슐 (내릴 때 · 올릴 때 기준이 다르다) ── */
+  const menuBusy = dropdown !== null || panelOpen;
+  useEffect(() => {
+    if (mobile) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // 메뉴가 열려 있거나 안에 키보드 포커스가 있으면 그대로 둔다
+      const focused = document.activeElement;
+      if (menuBusy || (focused && header.current?.contains(focused) && focused.matches(":focus-visible"))) return;
+      const y = window.scrollY;
+      const vh = window.innerHeight;
+      const down = isLanding ? vh * 1.1 : 160;
+      const up = isLanding ? vh * 0.7 : 56;
+      setCompact((now) => (now ? y > up : y > down));
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+    };
+  }, [mobile, isLanding, menuBusy]);
+
+  /* ── 홈: 지금 보고 있는 구간 이름 ── */
   useEffect(() => {
     if (!isLanding) return;
-    const updateScroll = () => setScrolled(window.scrollY > 80);
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const mid = window.innerHeight * 0.5;
+      let name: string | null = null;
+      document.querySelectorAll<HTMLElement>("[data-chapter]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) name = CHAPTER_NAMES[el.dataset.chapter ?? ""] ?? el.dataset.chapter ?? null;
+      });
+      setChapter(name);
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", request, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", request);
+    };
   }, [isLanding]);
 
-  // SCR-P03: 뒤로 · 앞으로 이동 시각을 적어 둔다(활동 시네마가 보던 자리를 되살릴지 판단)
+  /* ── 캡슐 펼침 높이: 안 내용 높이만큼(화면을 넘으면 안에서 스크롤) ── */
+  useLayoutEffect(() => {
+    const el = shell.current;
+    const list = panel.current;
+    if (!el || !list) return;
+    const max = window.innerHeight - 28;
+    el.style.setProperty("--open-h", `${Math.min(max, CAPSULE_BAR + list.scrollHeight)}px`);
+  }, [panelOpen, accordion, notice, links]);
+
+  /* ── 닫기: 주소가 바뀌면 · 바깥을 누르면 · Escape ── */
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    closeAll();
+  }
+  useEffect(() => {
+    if (!menuBusy) return;
+    const onDown = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) closeAll();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (dropdown !== null) triggers.current[dropdown]?.focus();
+      else menuButton.current?.focus();
+      closeAll();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuBusy, dropdown, closeAll]);
+  // 캡슐에서 전체 바로 돌아가면 펼침은 닫는다
+  if (!capsule && panelOpen) {
+    setPanelOpen(false);
+    setAccordion(null);
+  }
+  if (capsule && dropdown !== null) setDropdown(null);
+
+  /* ── SCR-P03: 뒤로 · 앞으로 이동 시각(활동 시네마가 보던 자리를 되살릴지 판단) · 남은 진입 막 정리 ── */
   useEffect(() => {
     const onPop = () => {
       try {
@@ -41,69 +186,182 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
-
-  // 활동 진입 막이 남아 있는데 다른 주소로 갔으면(취소 · 오류) 바로 걷는다
   useEffect(() => {
     if (pathname !== "/activities") liftCurtain();
   }, [pathname]);
 
+  /** "활동"은 누른 자리에서 검은 막이 퍼진 뒤 시네마로 */
+  const onLeafClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    closeAll();
+    if (href !== "/activities" || pathname === "/activities" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const wait = dropCurtain(event.currentTarget.getBoundingClientRect());
+    router.prefetch(href);
+    window.setTimeout(() => router.push(href), wait);
+  };
+
+  const noticeNode =
+    notice?.text &&
+    (notice.url ? (
+      <a href={notice.url} target="_blank" rel="noopener noreferrer">
+        {notice.text}
+      </a>
+    ) : (
+      <span>{notice.text}</span>
+    ));
+
   return (
-    <header className={`topbar${isLanding ? " is-landing" : ""}${scrolled && isLanding ? " is-scrolled" : ""}`}>
-      <div className="topbar-inner">
-        <Link className="topbar-brand" href="/" onClick={() => setOpen(false)} aria-label="하이하이 첫 화면">
-          <span className="topbar-logo">
-            <Image src="/images/hihigh-original-hand.png" alt="" width={50} height={50} priority />
-          </span>
-          <span className="topbar-wordmark">HI-HIGH</span>
-        </Link>
-        <nav id="topbar-menu" className={`topbar-nav${open ? " is-open" : ""}`} aria-label="주 메뉴">
-          {links.map((item) => {
-            const active = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={active ? "is-active" : ""}
-                onClick={(event) => {
-                  setOpen(false);
-                  // SCR-P03: "활동"을 누르면 그 자리에서 검은 막이 화면 전체로 퍼진 뒤 시네마로 넘어간다
-                  if (item.href !== "/activities" || pathname === "/activities" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                  event.preventDefault();
-                  const wait = dropCurtain(event.currentTarget.getBoundingClientRect());
-                  router.prefetch(item.href);
-                  window.setTimeout(() => router.push(item.href), wait * 0.6);
-                }}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <a className="topbar-mobile-apply" href={applyUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
-            활동 신청
-          </a>
-        </nav>
-        <a className="topbar-apply" href={applyUrl} target="_blank" rel="noopener noreferrer">
-          활동 신청
-        </a>
-        <Link className="topbar-admin" href="/admin" aria-current={pathname.startsWith("/admin") ? "page" : undefined} onClick={() => setOpen(false)}>
-          운영진 로그인
-        </Link>
-        <button className="topbar-toggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} aria-controls="topbar-menu" onClick={() => setOpen(!open)}>
-          <span />
-          <span />
-          <span />
-        </button>
-      </div>
-      {notice?.text && (
-        <div className="site-notice">
-          {notice.url ? (
-            <a href={notice.url} target="_blank" rel="noopener noreferrer">
-              {notice.text}
+    <header
+      ref={header}
+      className={`gnav${isLanding ? " is-landing" : ""}${notice?.text ? " has-notice" : ""}`}
+      data-state={capsule ? "capsule" : "full"}
+      data-open={(capsule && panelOpen) || undefined}
+    >
+      <div ref={shell} className="gnav-shell">
+        {/* 전체 상단 바 */}
+        <div className="gnav-full" inert={capsule}>
+          <Link className="gnav-brand" href="/" aria-label="하이하이 첫 화면">
+            <span className="gnav-logo">
+              <Image src="/images/hihigh-original-hand.png" alt="" width={50} height={50} priority />
+            </span>
+            <span className="gnav-wordmark">HI-HIGH</span>
+          </Link>
+          <nav className="gnav-menu" aria-label="주 메뉴">
+            <ul>
+              {links.map((item, i) =>
+                isGroup(item) ? (
+                  <li key={item.label} className="gnav-item">
+                    <button
+                      ref={(el) => {
+                        triggers.current[i] = el;
+                      }}
+                      type="button"
+                      className="gnav-link"
+                      data-current={groupActive(item) || undefined}
+                      aria-expanded={dropdown === i}
+                      aria-controls={`gnav-dd-${i}`}
+                      onClick={() => setDropdown(dropdown === i ? null : i)}
+                    >
+                      {item.label}
+                      <Chevron />
+                    </button>
+                    <ul id={`gnav-dd-${i}`} className="gnav-dropdown" hidden={dropdown !== i}>
+                      {item.children.map((c) => (
+                        <li key={c.href}>
+                          <Link href={c.href} aria-current={active(c.href) ? "page" : undefined} onClick={(event) => onLeafClick(event, c.href)}>
+                            {c.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ) : (
+                  <li key={item.href} className="gnav-item">
+                    <Link
+                      href={item.href}
+                      className="gnav-link"
+                      data-current={active(item.href) || undefined}
+                      aria-current={active(item.href) ? "page" : undefined}
+                      onClick={(event) => onLeafClick(event, item.href)}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ),
+              )}
+            </ul>
+          </nav>
+          <div className="gnav-actions">
+            <Link className="gnav-login" href="/admin" aria-current={pathname.startsWith("/admin") ? "page" : undefined}>
+              운영진 로그인
+            </Link>
+            <a className="gnav-apply" href={applyUrl} target="_blank" rel="noopener noreferrer">
+              활동 신청
             </a>
-          ) : (
-            <span>{notice.text}</span>
-          )}
+          </div>
+        </div>
+
+        {/* 캡슐: 손 로고 / 지금 구간 · 페이지 이름 / 메뉴 버튼 */}
+        <div className="gnav-cap" inert={!capsule}>
+          <Link className="gnav-brand" href="/" aria-label="하이하이 첫 화면" onClick={closeAll}>
+            <span className="gnav-logo">
+              <Image src="/images/hihigh-original-hand.png" alt="" width={50} height={50} />
+            </span>
+          </Link>
+          <span className="gnav-label">{label}</span>
+          <button
+            ref={menuButton}
+            type="button"
+            className="gnav-menu-btn"
+            aria-label={panelOpen ? "메뉴 닫기" : "메뉴 열기"}
+            aria-expanded={panelOpen}
+            aria-controls="gnav-panel"
+            onClick={() => {
+              setPanelOpen(!panelOpen);
+              setAccordion(null);
+            }}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
+
+        {/* 캡슐 펼침: 전체 메뉴(하위는 아코디언) · 활동 신청 · 운영진 로그인 · 공지 */}
+        <div ref={panel} id="gnav-panel" className="gnav-panel" inert={!(capsule && panelOpen)}>
+          {noticeNode && <p className="gnav-panel-notice">{noticeNode}</p>}
+          <ul className="gnav-rows" aria-label="주 메뉴">
+            {links.map((item, i) =>
+              isGroup(item) ? (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    className="gnav-row"
+                    data-current={groupActive(item) || undefined}
+                    aria-expanded={accordion === i}
+                    aria-controls={`gnav-acc-${i}`}
+                    onClick={() => setAccordion(accordion === i ? null : i)}
+                  >
+                    {item.label}
+                    <Chevron />
+                  </button>
+                  <ul id={`gnav-acc-${i}`} className="gnav-sub" hidden={accordion !== i}>
+                    {item.children.map((c) => (
+                      <li key={c.href}>
+                        <Link href={c.href} aria-current={active(c.href) ? "page" : undefined} onClick={(event) => onLeafClick(event, c.href)}>
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ) : (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="gnav-row"
+                    data-current={active(item.href) || undefined}
+                    aria-current={active(item.href) ? "page" : undefined}
+                    onClick={(event) => onLeafClick(event, item.href)}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ),
+            )}
+          </ul>
+          <div className="gnav-panel-actions">
+            <a className="gnav-apply" href={applyUrl} target="_blank" rel="noopener noreferrer" onClick={closeAll}>
+              활동 신청
+            </a>
+            <Link className="gnav-login" href="/admin" onClick={closeAll}>
+              운영진 로그인
+            </Link>
+          </div>
+        </div>
+      </div>
+      {noticeNode && (
+        <div className="gnav-notice" inert={capsule}>
+          {noticeNode}
         </div>
       )}
     </header>

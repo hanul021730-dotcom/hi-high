@@ -52,7 +52,7 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
           reveal = p;
           el.style.setProperty("--r", smooth(p).toFixed(4));
           // 셔터가 거의 다 올라오면 상단 메뉴도 위로 비켜 준다(레퍼런스 grail 마지막 화면)
-          document.querySelector(".topbar")?.classList.toggle("is-away", p > 0.85);
+          document.querySelector(".gnav")?.classList.toggle("is-away", p > 0.85);
           document.documentElement.toggleAttribute("data-topbar-away", p > 0.85);
         },
       });
@@ -144,7 +144,7 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(anim);
-      document.querySelector(".topbar")?.classList.remove("is-away");
+      document.querySelector(".gnav")?.classList.remove("is-away");
       document.documentElement.removeAttribute("data-topbar-away");
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);

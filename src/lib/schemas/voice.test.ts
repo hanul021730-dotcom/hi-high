@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasContact, VoiceInputSchema } from "./voice";
+import { hasContact, VOICE_GROUP_KIND, voiceGroup, VoiceInputSchema } from "./voice";
 
 const base = { kind: "칭찬", scope: "public" } as const;
 
@@ -22,5 +22,15 @@ describe("VoiceInputSchema", () => {
   it("종류 · 범위는 정해진 값만", () => {
     expect(VoiceInputSchema.safeParse({ kind: "잡담", scope: "public", body: "열자열자열자열자열자" }).success).toBe(false);
     expect(VoiceInputSchema.safeParse({ kind: "건의", scope: "all", body: "열자열자열자열자열자" }).success).toBe(false);
+  });
+
+  it("공개 분류: 건의 · 불편한 일은 건의사항, 나머지는 자유글", () => {
+    expect(voiceGroup("건의")).toBe("건의사항");
+    expect(voiceGroup("불편한 일")).toBe("건의사항");
+    expect(voiceGroup("칭찬")).toBe("자유글");
+    expect(voiceGroup("그냥 한마디")).toBe("자유글");
+    expect(voiceGroup("봉사/버킷 후기")).toBe("자유글");
+    expect(VOICE_GROUP_KIND.자유글).toBe("그냥 한마디");
+    expect(VOICE_GROUP_KIND.건의사항).toBe("건의");
   });
 });

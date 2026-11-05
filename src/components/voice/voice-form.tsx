@@ -6,7 +6,7 @@ import type { ActionResult } from "@/lib/types";
 
 type Scope = "public" | "staff";
 type State = ActionResult<{ id: string; scope: Scope }> | null;
-type Props = { kinds: readonly string[]; action: (prev: State, formData: FormData) => Promise<State> };
+type Props = { kinds: readonly { label: string; value: string }[]; action: (prev: State, formData: FormData) => Promise<State> };
 
 const BODY_MAX = 500;
 
@@ -34,6 +34,7 @@ export function VoiceForm({ kinds, action }: Props) {
     if (state?.ok && state.data?.scope === "public") router.refresh();
   }, [state, router]);
 
+  const kindLabel = kinds.find((k) => k.value === kind)?.label ?? kind;
   const error = state && !state.ok ? state.message : null;
 
   return (
@@ -48,20 +49,20 @@ export function VoiceForm({ kinds, action }: Props) {
         <div className="voice-options" role="group" aria-label="종류 선택">
           {kinds.map((k) => (
             <button
-              key={k}
+              key={k.value}
               type="button"
               onClick={() => {
-                setKind(k);
+                setKind(k.value);
                 setDone(null);
               }}
             >
-              {k}
+              {k.label}
             </button>
           ))}
         </div>
       ) : (
-        <button type="button" className="voice-bubble me" onClick={() => setKind(null)} aria-label={`종류 ${kind}, 바꾸려면 누르세요`}>
-          {kind} ✓
+        <button type="button" className="voice-bubble me" onClick={() => setKind(null)} aria-label={`종류 ${kindLabel}, 바꾸려면 누르세요`}>
+          {kindLabel} ✓
         </button>
       )}
       <input type="hidden" name="kind" value={kind ?? ""} />

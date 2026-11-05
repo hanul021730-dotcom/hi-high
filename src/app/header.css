@@ -1,109 +1,559 @@
-/* FN-C01 상단 메뉴 (2026-11-05): 로고 + 글자 · 가운데 알약 메뉴 · 오른쪽 테두리 버튼(운영진 로그인) + 채운 버튼(활동 신청).
-   색은 지금 연두 톤 그대로, 토큰만 쓴다. 앞선 파일(site-refresh · landing · pastel · planning-redesign)의 헤더 규칙을 덮는다. */
-.topbar { border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
-.topbar-inner { position: relative; height: 72px; gap: 10px; }
-
-.topbar-brand { gap: 10px; color: var(--ink); }
-.topbar-logo { width: 40px; height: 40px; padding: 5px; border-radius: 11px; background: var(--paper); border: 1px solid var(--line); }
-.topbar-wordmark { font-family: Fredoka, Manrope, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
-
-.topbar-nav { position: absolute; left: 50%; top: 50%; height: auto; margin: 0; gap: 4px; transform: translate(-50%, -50%); }
-.topbar-nav > a { height: auto; padding: 8px 14px; border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .18s ease, background .18s ease; }
-.topbar-nav > a:hover { color: var(--ink); background: color-mix(in srgb, var(--brand-soft) 55%, transparent); }
-.topbar-nav > a.is-active { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--brand-soft) 80%, var(--paper)); }
-.topbar-nav > a.is-active:after { display: none; }
-
-.topbar-admin { order: 2; margin-left: auto; display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted); font-size: 13px; font-weight: 600; transition: color .18s ease, border-color .18s ease, background .18s ease; }
-.topbar-admin:hover, .topbar-admin:focus-visible, .topbar-admin[aria-current="page"] { color: var(--ink); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); background: var(--paper); }
-.topbar-apply { order: 3; min-width: 0; height: 38px; padding: 0 16px; border-radius: 10px; background: var(--deep); color: var(--paper); font-size: 13px; font-weight: 600; transform: none; }
-.topbar-apply:hover, .topbar-apply.is-active { background: color-mix(in srgb, var(--deep) 88%, var(--ink)); transform: none; }
-.topbar-toggle { order: 4; }
-
-/* 홈 맨 위(스크롤 전) 연두 띠 위에서 */
-.topbar.is-landing:not(.is-scrolled) { border-bottom-color: transparent; }
-.topbar.is-landing:not(.is-scrolled) .topbar-brand,
-.topbar.is-landing:not(.is-scrolled) .topbar-wordmark { color: var(--ink); }
-.topbar.is-landing:not(.is-scrolled) .topbar-logo { background: color-mix(in srgb, var(--paper) 80%, transparent); border-color: color-mix(in srgb, var(--brand) 18%, transparent); }
-.topbar.is-landing:not(.is-scrolled) .topbar-nav > a:not(.topbar-mobile-apply) { color: var(--muted); }
-.topbar.is-landing:not(.is-scrolled) .topbar-nav > a:not(.topbar-mobile-apply):hover,
-.topbar.is-landing:not(.is-scrolled) .topbar-nav > a.is-active { color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); }
-.topbar.is-landing:not(.is-scrolled) .topbar-admin { color: var(--muted); background: color-mix(in srgb, var(--paper) 70%, transparent); border-color: color-mix(in srgb, var(--brand) 20%, transparent); }
-.topbar.is-landing:not(.is-scrolled) .topbar-admin:hover { color: var(--ink); }
-.topbar.is-landing:not(.is-scrolled) .topbar-apply { background: var(--deep); color: var(--paper); }
-
-@media (max-width: 900px) {
-  .topbar-nav { gap: 0; }
-  .topbar-nav > a { padding: 7px 10px; font-size: 13px; }
-  .topbar-wordmark { display: none; }
+/* FN-C01 상단 메뉴 (2026-11-06): 전체 상단 바 ↔ 다이내믹 아일랜드형 캡슐. top-navigation.tsx와 짝.
+   예전 .topbar 규칙(site-refresh · landing · pastel · planning-redesign)과 섞이지 않게 새 이름(.gnav-*)만 쓴다. 색은 토큰만. */
+.gnav {
+  --gnav-bar: 68px;
+  --gnav-notice: 34px;
+  --gnav-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --gnav-time: 0.36s;
+  position: relative;
+  z-index: 60;
+  /* 본문 자리: 상태가 바뀌어도 이 높이는 그대로라 본문이 튀지 않는다 */
+  height: var(--gnav-bar);
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+}
+.gnav.has-notice {
+  height: calc(var(--gnav-bar) + var(--gnav-notice));
+}
+/* 홈은 첫 화면 위에 겹친다(서버가 그린 첫 화면에는 is-landing이 빠질 수 있어 :has로도) */
+.gnav.is-landing,
+body:has(.landing-hero--solo) .gnav {
+  height: 0;
+}
+.site-shell:has(.admin-login) .gnav,
+.site-shell:has(.admin-shell) .gnav {
+  display: none;
 }
 
-@media (max-width: 700px) {
-  .topbar-inner { height: 64px; gap: 8px; }
-  .topbar-logo { width: 36px; height: 36px; padding: 4px; }
-  .topbar-wordmark { display: inline; font-size: 17px; }
-  .topbar-admin { height: 36px; padding: 0 11px; font-size: 12px; }
-  .topbar-toggle { width: 36px; height: 36px; border-radius: 10px; border-color: var(--line); background: var(--paper); }
-  .topbar-nav { position: absolute; left: calc((100% - 100vw) / 2); right: calc((100% - 100vw) / 2); top: 100%; transform: none; gap: 2px; padding: 10px 16px 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 16px 24px color-mix(in srgb, var(--ink) 8%, transparent); }
-  .topbar-nav > a { height: 44px; padding: 0 12px; font-size: 15px; display: flex; align-items: center; }
-  .topbar-nav > a.is-active { background: color-mix(in srgb, var(--brand-soft) 80%, var(--paper)); }
-  .topbar-nav > .topbar-mobile-apply { justify-content: center; margin-top: 6px; background: var(--deep); color: var(--paper); font-weight: 600; }
-  .topbar.is-landing:not(.is-scrolled) .topbar-nav.is-open { background: var(--paper); }
-  .topbar.is-landing:not(.is-scrolled) .topbar-nav.is-open > .topbar-mobile-apply { background: var(--deep); color: var(--paper); }
+/* ── 겉 틀: 전체 바일 때는 화면 폭, 캡슐일 때는 가운데 짧은 알약. 크기만 바뀌고 내용은 짧게 페이드 ── */
+.gnav-shell {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  width: 100%;
+  height: var(--gnav-bar);
+  transform: translateX(-50%);
+  border: 1px solid transparent;
+  border-bottom-color: color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: none;
+  transition:
+    width var(--gnav-time) var(--gnav-ease),
+    height var(--gnav-time) var(--gnav-ease),
+    top var(--gnav-time) var(--gnav-ease),
+    border-radius var(--gnav-time) var(--gnav-ease),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow var(--gnav-time) ease,
+    opacity 0.5s ease,
+    translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.gnav[data-state="capsule"] .gnav-shell {
+  top: 14px;
+  width: 252px;
+  height: 52px;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--lime) 16%, transparent);
+  border-radius: 26px;
+  background: var(--forest);
+  box-shadow:
+    0 14px 34px -14px color-mix(in srgb, var(--forest) 70%, transparent),
+    0 2px 6px color-mix(in srgb, var(--forest) 18%, transparent);
+}
+.gnav[data-state="capsule"][data-open] .gnav-shell {
+  width: min(380px, calc(100vw - 24px));
+  height: var(--open-h, 360px);
+  border-radius: 24px;
 }
 
-@media (max-width: 380px) {
-  .topbar-wordmark { display: none; }
+/* ── 전체 바 내용 ── */
+.gnav-full {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: min(1190px, calc(100% - 64px));
+  margin: 0 auto;
+  transition: opacity 0.14s ease 0.12s;
+}
+.gnav[data-state="capsule"] .gnav-full {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+.gnav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  color: var(--ink);
+}
+.gnav-logo {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--paper);
+}
+.gnav-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gnav-wordmark {
+  font-family: Fredoka, Manrope, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.gnav-menu {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+.gnav-menu > ul {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gnav-item {
+  position: relative;
+}
+.gnav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+.gnav-link:hover,
+.gnav-link[aria-expanded="true"] {
+  color: var(--ink);
+}
+/* 지금 위치: 글자 아래 짧은 밑줄 */
+.gnav-link[data-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.gnav-link[data-current]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--deep);
+  transform: translateX(-50%);
+}
+.gnav-link:focus-visible,
+.gnav-login:focus-visible,
+.gnav-apply:focus-visible,
+.gnav-brand:focus-visible,
+.gnav-dropdown a:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+/* 펼침 표시: 작은 꺾쇠(선 두 개) */
+.gnav-chev {
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease, margin 0.2s ease;
+}
+[aria-expanded="true"] > .gnav-chev {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+/* 드롭다운: 바탕 하나에 글자와 여백만 */
+.gnav-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  min-width: 132px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--ink) 35%, transparent);
+  transform: translateX(-50%);
+  animation: gnavDrop 0.18s ease both;
+}
+.gnav-dropdown[hidden] {
+  display: none;
+}
+.gnav-dropdown a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.gnav-dropdown a:hover,
+.gnav-dropdown a[aria-current="page"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--brand-soft) 60%, transparent);
+}
+@keyframes gnavDrop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+.gnav-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: none;
+}
+.gnav-login {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.18s ease;
+}
+.gnav-login:hover,
+.gnav-login[aria-current="page"] {
+  color: var(--ink);
+}
+.gnav-apply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--card-btn);
+  color: var(--card-btn-ink);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.18s ease;
+}
+.gnav-apply:hover {
+  background: var(--forest);
 }
 
-/* SCR-P01 첫 화면(레퍼런스 mandl.design): 손 아이콘이 메뉴 로고 자리로 들어가기 전에는 메뉴를 숨기고, 들어가면([data-docked]) 차례로 나타난다.
-   HeroLogo가 붙이는 [data-morph]일 때만 숨긴다(모션 줄이기 · 스크립트 실패 시 항상 보임). 키보드로 들어오면 바로 보인다. */
-.topbar[data-morph] { transition: background-color .45s ease, border-color .45s ease, box-shadow .45s ease, backdrop-filter .45s ease; }
-.topbar[data-morph]:not([data-docked]):not(:focus-within) { background: transparent; border-bottom-color: transparent; box-shadow: none; backdrop-filter: none; }
-.topbar[data-morph] .topbar-brand,
-.topbar[data-morph] .topbar-nav > a,
-.topbar[data-morph] .topbar-admin,
-.topbar[data-morph] .topbar-apply,
-.topbar[data-morph] .topbar-toggle { transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1), color .18s ease, background .18s ease, border-color .18s ease; }
-.topbar[data-morph]:not([data-docked]):not(:focus-within) .topbar-brand,
-.topbar[data-morph]:not([data-docked]):not(:focus-within) .topbar-nav > a,
-.topbar[data-morph]:not([data-docked]):not(:focus-within) .topbar-admin,
-.topbar[data-morph]:not([data-docked]):not(:focus-within) .topbar-apply,
-.topbar[data-morph]:not([data-docked]):not(:focus-within) .topbar-toggle { opacity: 0; transform: translateY(-10px); pointer-events: none; }
-/* 공지 띠도 첫 화면에서는 숨겼다가 메뉴가 나타날 때 함께 내려온다 */
-.topbar[data-morph] .site-notice { transition: opacity .5s ease .2s, transform .6s cubic-bezier(.2,.7,.2,1) .2s; }
-.topbar[data-morph]:not([data-docked]):not(:focus-within) .site-notice { opacity: 0; transform: translateY(-100%); pointer-events: none; transition-delay: 0s; }
-.topbar[data-morph][data-docked] .topbar-nav > a:nth-child(1) { transition-delay: .06s; }
-.topbar[data-morph][data-docked] .topbar-nav > a:nth-child(2) { transition-delay: .1s; }
-.topbar[data-morph][data-docked] .topbar-nav > a:nth-child(3) { transition-delay: .14s; }
-.topbar[data-morph][data-docked] .topbar-nav > a:nth-child(4) { transition-delay: .18s; }
-.topbar[data-morph][data-docked] .topbar-nav > a:nth-child(5) { transition-delay: .22s; }
-.topbar[data-morph][data-docked] .topbar-nav > a:nth-child(6) { transition-delay: .26s; }
-.topbar[data-morph][data-docked] .topbar-nav > a:nth-child(7) { transition-delay: .3s; }
-.topbar[data-morph][data-docked] .topbar-admin { transition-delay: .3s; }
-.topbar[data-morph][data-docked] .topbar-apply,
-.topbar[data-morph][data-docked] .topbar-toggle { transition-delay: .36s; }
-@media (max-width: 700px) {
-  .topbar[data-morph]:not([data-docked]):not(:focus-within) .topbar-nav.is-open { display: none; }
+/* ── 캡슐 내용 ── */
+.gnav-cap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 0 7px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
 }
-/* 링크로 처음 들어온 순간(HeroLogo가 [data-morph]를 붙이기 전)에도 메뉴 바탕 · 항목이 잠깐 칠해졌다 사라지지 않게,
-   홈에서는 처음부터 숨긴 상태로 그린다. 모션 줄이기면 그대로 보인다. */
-/* 서버가 그린 첫 화면에는 is-landing이 빠질 수 있어 홈 첫 화면(.landing-hero--solo)이 있는지로도 판단한다 */
-body:has(.landing-hero--solo) .topbar { position: fixed; top: 0; left: 0; right: 0; }
+.gnav[data-state="capsule"] .gnav-cap {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.2s ease 0.16s;
+}
+.gnav-cap .gnav-logo {
+  width: 36px;
+  height: 36px;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--archive-ivory);
+}
+.gnav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--archive-ivory);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gnav-menu-btn {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--archive-ivory) 10%, transparent);
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+.gnav-menu-btn:hover {
+  background: color-mix(in srgb, var(--archive-ivory) 18%, transparent);
+}
+.gnav-menu-btn:focus-visible,
+.gnav-cap .gnav-brand:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.gnav-menu-btn span {
+  display: block;
+  width: 15px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--archive-ivory);
+  transition: transform 0.25s var(--gnav-ease);
+}
+.gnav-menu-btn[aria-expanded="true"] span:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+.gnav-menu-btn[aria-expanded="true"] span:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+/* ── 캡슐 펼침: 글자와 여백으로만 정리 ── */
+.gnav-panel {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  right: 0;
+  max-height: calc(var(--open-h, 360px) - 52px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 22px 22px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.gnav[data-open] .gnav-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.22s ease 0.14s;
+}
+.gnav-panel-notice {
+  margin: 0 0 8px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--archive-ivory) 12%, transparent);
+  color: var(--lime);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.gnav-rows,
+.gnav-sub {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gnav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--archive-ivory);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.gnav-row:hover,
+.gnav-row[data-current] {
+  color: var(--lime);
+}
+.gnav-sub {
+  padding: 0 0 8px 4px;
+}
+.gnav-sub[hidden] {
+  display: none;
+}
+.gnav-sub a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding-left: 14px;
+  border-left: 1px solid color-mix(in srgb, var(--archive-ivory) 14%, transparent);
+  color: var(--archive-sage);
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.gnav-sub a:hover,
+.gnav-sub a[aria-current="page"] {
+  color: var(--archive-ivory);
+  border-left-color: var(--lime);
+}
+.gnav-row:focus-visible,
+.gnav-sub a:focus-visible,
+.gnav-panel-actions a:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.gnav-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--archive-ivory) 12%, transparent);
+}
+.gnav-panel-actions .gnav-apply {
+  flex: 1;
+  height: 44px;
+  background: var(--lime);
+  color: var(--forest);
+}
+.gnav-panel-actions .gnav-apply:hover {
+  background: var(--pistachio);
+}
+.gnav-panel-actions .gnav-login {
+  color: var(--archive-sage);
+  font-size: 14px;
+}
+.gnav-panel-actions .gnav-login:hover {
+  color: var(--archive-ivory);
+}
+
+/* ── 공지 띠: 전체 바 바로 아래(캡슐 · 모바일에서는 펼친 메뉴 맨 위로) ── */
+.gnav-notice {
+  position: fixed;
+  top: var(--gnav-bar);
+  left: 0;
+  right: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  height: var(--gnav-notice);
+  padding: 0 20px;
+  background: color-mix(in srgb, var(--brand-soft) 92%, var(--paper));
+  color: var(--deep);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.2s ease, transform 0.3s var(--gnav-ease);
+}
+.gnav-notice a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gnav[data-state="capsule"] .gnav-notice {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+/* ── 모바일: 처음부터 캡슐. 안전 영역 · 터치 영역 ── */
+@media (max-width: 760px) {
+  .gnav,
+  .gnav.has-notice {
+    height: calc(76px + env(safe-area-inset-top, 0px));
+  }
+  .gnav.is-landing,
+  body:has(.landing-hero--solo) .gnav {
+    height: 0;
+  }
+  .gnav .gnav-shell {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    width: min(360px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    height: 52px;
+    overflow: hidden;
+    border-color: color-mix(in srgb, var(--lime) 16%, transparent);
+    border-radius: 26px;
+    background: var(--forest);
+    box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--forest) 70%, transparent);
+  }
+  .gnav[data-open] .gnav-shell {
+    width: min(420px, calc(100vw - 24px));
+    height: var(--open-h, 420px);
+    border-radius: 24px;
+  }
+  .gnav-full,
+  .gnav-notice {
+    display: none;
+  }
+  .gnav .gnav-cap {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .gnav-menu-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ── 홈: 첫 화면 손 로고가 메뉴 로고 자리로 들어간 뒤([data-docked]) 나타난다. 키보드로 들어오면 바로 보인다 ── */
+.gnav[data-morph]:not([data-docked]):not(:focus-within) .gnav-shell,
+.gnav[data-morph]:not([data-docked]):not(:focus-within) .gnav-notice {
+  opacity: 0;
+  translate: 0 -10px;
+  pointer-events: none;
+}
+.gnav[data-morph]:not([data-docked]):not(:focus-within) .gnav-shell * {
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  body:has(.landing-hero--solo) .topbar:not([data-docked]):not(:focus-within) { background: transparent; border-bottom-color: transparent; box-shadow: none; backdrop-filter: none; }
-  body:has(.landing-hero--solo) .topbar:not([data-docked]):not(:focus-within) :is(.topbar-brand, .topbar-nav > a, .topbar-admin, .topbar-apply, .topbar-toggle, .site-notice) { opacity: 0; transform: translateY(-10px); pointer-events: none; animation: none; }
-  .topbar.is-landing:not([data-docked]):not(:focus-within) { background: transparent; border-bottom-color: transparent; box-shadow: none; backdrop-filter: none; }
-  .topbar.is-landing:not([data-docked]):not(:focus-within) .topbar-brand,
-  .topbar.is-landing:not([data-docked]):not(:focus-within) .topbar-nav > a,
-  .topbar.is-landing:not([data-docked]):not(:focus-within) .topbar-admin,
-  .topbar.is-landing:not([data-docked]):not(:focus-within) .topbar-apply,
-  .topbar.is-landing:not([data-docked]):not(:focus-within) .site-notice,
-  .topbar.is-landing:not([data-docked]):not(:focus-within) .topbar-toggle { opacity: 0; transform: translateY(-10px); pointer-events: none; animation: none; }
+  body:has(.landing-hero--solo) .gnav:not([data-docked]):not(:focus-within) :is(.gnav-shell, .gnav-notice) {
+    opacity: 0;
+    translate: 0 -10px;
+    pointer-events: none;
+  }
 }
-/* 첫 화면 메뉴 등장 애니메이션(landing.css)은 HeroLogo가 대신하므로 끈다 */
-.topbar[data-morph].is-landing .topbar-brand,
-.topbar[data-morph].is-landing .topbar-apply,
-.topbar[data-morph].is-landing .topbar-nav > a { animation: none; }
-/* 홈 마지막 화면(소식 받기)이 차오르면 상단 메뉴가 위로 비켜난다. 위로 스크롤하면 돌아온다. */
-.topbar.is-landing { transition: transform .5s cubic-bezier(.2,.7,.2,1), background-color .45s ease, border-color .45s ease, box-shadow .45s ease; }
-.topbar.is-landing.is-away:not(:focus-within) { transform: translateY(-110%); }
+/* 홈 마지막 화면(소식 받기)이 차오르면 위로 비켜난다 */
+.gnav.is-landing.is-away:not(:focus-within) .gnav-shell,
+.gnav.is-landing.is-away:not(:focus-within) .gnav-notice {
+  translate: 0 calc(-100% - 24px);
+}
+
+/* ── 모션 줄이기: 크기 변형 없이 바로 바뀐다 ── */
+@media (prefers-reduced-motion: reduce) {
+  .gnav-shell,
+  .gnav-full,
+  .gnav-cap,
+  .gnav-panel,
+  .gnav-notice,
+  .gnav-chev,
+  .gnav-menu-btn span {
+    transition: none !important;
+  }
+  .gnav-dropdown {
+    animation: none;
+  }
+}
