@@ -4,8 +4,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { dropCurtain } from "@/lib/cinema-curtain";
+
+const noSubscribe = () => () => {};
 
 export type NavLink = { label: string; href: string };
 export type NavNotice = { text: string; url?: string };
@@ -15,7 +17,9 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const isLanding = pathname === "/";
+  // 서버에서 미리 그린 메뉴는 주소를 "/"로 모를 때가 있고, 하이드레이션은 class를 고쳐 주지 않으므로 마운트 뒤 실제 주소로 한 번 더 맞춘다
+  const clientPath = useSyncExternalStore(noSubscribe, () => window.location.pathname, () => null);
+  const isLanding = (clientPath ?? pathname) === "/";
 
   useEffect(() => {
     if (!isLanding) return;

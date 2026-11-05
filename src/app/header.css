@@ -84,7 +84,11 @@
 }
 /* 링크로 처음 들어온 순간(HeroLogo가 [data-morph]를 붙이기 전)에도 메뉴 바탕 · 항목이 잠깐 칠해졌다 사라지지 않게,
    홈에서는 처음부터 숨긴 상태로 그린다. 모션 줄이기면 그대로 보인다. */
+/* 서버가 그린 첫 화면에는 is-landing이 빠질 수 있어 홈 첫 화면(.landing-hero--solo)이 있는지로도 판단한다 */
+body:has(.landing-hero--solo) .topbar { position: fixed; top: 0; left: 0; right: 0; }
 @media (prefers-reduced-motion: no-preference) {
+  body:has(.landing-hero--solo) .topbar:not(.is-docked):not(:focus-within) { background: transparent; border-bottom-color: transparent; box-shadow: none; backdrop-filter: none; }
+  body:has(.landing-hero--solo) .topbar:not(.is-docked):not(:focus-within) :is(.topbar-brand, .topbar-nav > a, .topbar-admin, .topbar-apply, .topbar-toggle) { opacity: 0; transform: translateY(-10px); pointer-events: none; animation: none; }
   .topbar.is-landing:not(.is-docked):not(:focus-within) { background: transparent; border-bottom-color: transparent; box-shadow: none; backdrop-filter: none; }
   .topbar.is-landing:not(.is-docked):not(:focus-within) .topbar-brand,
   .topbar.is-landing:not(.is-docked):not(:focus-within) .topbar-nav > a,
