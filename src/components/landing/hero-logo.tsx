@@ -1,45 +1,52 @@
 "use client";
-// SCR-P01 첫 화면 로고 (FN-C01). 레퍼런스: mandl.design 첫 화면을 그대로 따른다.
-// ① 처음: 큰 로고(손 아이콘 + HI-HIGH)가 살짝 떠오르고 글자가 커서와 함께 한 글자씩 타이핑된다(CSS).
-// ② 스크롤: 큰 로고는 그대로 위로 올라가고, 손 아이콘만 sticky라서 상단 메뉴 로고 높이에서 붙는다.
-// ③ 붙는 순간: 스크롤 양과 상관없이 0.5초 전환으로 메뉴 로고 자리까지 작아지고(:root[data-logomark="corner"]),
-//    큰 글자는 사라지며 메뉴가 나타난다. 위로 올리면 반대로. 모션 줄이기 · 스크립트 실패 시에는 아무것도 바꾸지 않는다.
-import Image from "next/image";
-import { useEffect, useRef } from "react";
+// SCR-P01 첫 화면 로고 (FN-C01). 레퍼런스: mandl.design 첫 화면.
+// ① 처음: 손 아이콘 + HI-HIGH가 살짝 떠오르고 글자가 커서와 함께 한 글자씩 타이핑된다(CSS).
+// ② 스크롤: 로고는 위로 올라가다 화면 위쪽에 붙는다(sticky).
+// ③ 붙는 순간: 스크롤 양과 상관없이 0.6초 전환으로 로고 전체가 왼쪽 위 메뉴 로고 자리까지 쏙 작아지고(:root[data-logomark="corner"]),
+//    다 작아지면 메뉴 로고와 메뉴가 나타난다. 위로 올리면 반대로 다시 커진다.
+// 모션 줄이기 · 스크립트 실패 시에는 아무것도 바꾸지 않는다(메뉴는 처음부터 보임).
+import { useEffect } from "react";
 
 export function HeroLogo() {
-  const track = useRef<HTMLDivElement>(null);
-  const mark = useRef<HTMLSpanElement>(null);
-
   useEffect(() => {
     const root = document.documentElement;
     const bar = document.querySelector<HTMLElement>(".topbar");
-    const place = document.querySelector<HTMLElement>("[data-hero-mark]");
+    const logo = document.querySelector<HTMLElement>("[data-hero-logo]");
+    const hand = logo?.querySelector<HTMLElement>("[data-hero-mark]");
     const box = bar?.querySelector<HTMLElement>(".topbar-logo");
     const brand = bar?.querySelector<HTMLElement>(".topbar-brand");
-    const tr = track.current;
-    const mk = mark.current;
-    if (!bar || !place || !box || !brand || !tr || !mk || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const host = tr.offsetParent as HTMLElement | null;
-    if (!host) return;
+    if (!bar || !logo || !hand || !box || !brand || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let threshold = 0;
     let frame = 0;
     const layout = () => {
-      const p = place.getBoundingClientRect();
-      const h = host.getBoundingClientRect();
+      const corner = root.dataset.logomark === "corner";
+      if (corner) delete root.dataset.logomark;
+      logo.style.transition = "none";
       // 메뉴 로고 이미지 자리(숨김 상태의 translateY를 빼고 잰다)
       const b = box.getBoundingClientRect();
       const shift = new DOMMatrixReadOnly(getComputedStyle(brand).transform).m42;
-      const pad = Number.parseFloat(getComputedStyle(box).paddingLeft) || 0;
-      const border = Number.parseFloat(getComputedStyle(box).borderLeftWidth) || 0;
-      const target = { left: b.left + pad + border, top: b.top - shift + pad + border, size: b.width - 2 * (pad + border) };
-      tr.style.top = `${p.top - h.top}px`;
-      tr.style.left = `${p.left - h.left}px`;
-      tr.style.width = `${p.width}px`;
-      tr.style.setProperty("--mark-top", `${target.top}px`);
-      mk.style.setProperty("--corner", `translateX(${(target.left - p.left).toFixed(2)}px) scale(${(target.size / p.width).toFixed(5)})`);
-      threshold = p.top + window.scrollY - target.top;
+      const cs = getComputedStyle(box);
+      const inset = (Number.parseFloat(cs.paddingLeft) || 0) + (Number.parseFloat(cs.borderLeftWidth) || 0);
+      const target = { left: b.left + inset, top: b.top - shift + inset, size: b.width - 2 * inset };
+      const gutter = Math.max(8, target.top);
+      logo.style.setProperty("--stick", `${gutter}px`);
+      const l = logo.getBoundingClientRect();
+      const h = hand.getBoundingClientRect();
+      // 붙은 자리(top = gutter)에서 손 아이콘이 메뉴 로고와 겹치도록: translate(tx, ty) scale(s), 기준점은 로고 왼쪽 위
+      const s = target.size / h.width;
+      const hx = h.left - l.left;
+      const hy = h.top - l.top;
+      const tx = target.left - l.left - s * hx;
+      const ty = target.top - gutter - s * hy;
+      logo.style.setProperty("--corner", `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(5)})`);
+      // 지금 스크롤 위치와 상관없이 원래 문서 위치 기준으로 붙는 지점을 잰다
+      const stuck = l.top <= gutter + 0.5 && window.scrollY > 0;
+      threshold = stuck ? Number(logo.dataset.threshold ?? 0) : l.top + window.scrollY - gutter;
+      logo.dataset.threshold = String(threshold);
+      void logo.offsetWidth;
+      logo.style.transition = "";
+      if (corner) root.dataset.logomark = "corner";
     };
     const update = () => {
       frame = 0;
@@ -81,12 +88,5 @@ export function HeroLogo() {
       bar.classList.remove("is-docked");
     };
   }, []);
-
-  return (
-    <div ref={track} className="hero-mark-track" aria-hidden>
-      <span ref={mark} className="hero-mark-sticky">
-        <Image src="/images/hihigh-original-hand.png" alt="" width={400} height={376} priority />
-      </span>
-    </div>
-  );
+  return null;
 }

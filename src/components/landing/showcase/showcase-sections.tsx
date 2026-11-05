@@ -292,48 +292,46 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
   );
 }
 
-/** 마지막 화면(grail-app.com 참고): 스크롤하면 진초록 화면이 아래에서 차오르고, 손 아이콘 · 소식 받기 · 하단 정보가 나온다. */
+/** 마지막 화면(grail-app.com 참고): 스크롤하면 진초록 판이 셔터처럼 아래에서 올라오고, 손 아이콘 · 소식 받기(영문) · 하단 정보가 나온다. */
 export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: string; email: string; instagram: string; year: string }) {
   const handle = instagram ? `@${instagram.replace(/\/+$/, "").split("/").pop()}` : "";
   return (
     <section id="join" className={styles.join} data-tone="paper" data-chapter="Join" data-reveal-stage aria-labelledby="join-title">
       <div className={styles.joinStage}>
-        <div className={styles.joinCurtain} aria-hidden />
-        <div className={styles.joinInner}>
-          <div className={styles.joinTop}>
-            <span>Get In Early</span>
-            <span>CHAPTER 05</span>
-          </div>
-          <div className={styles.joinCenter}>
-            <span className={styles.appIcon}>
-              <Image src="/images/hihigh-original-hand.png" alt="" width={96} height={96} />
-            </span>
-            <h2 id="join-title">새 활동 소식을 먼저 받아 보세요</h2>
-            <p>모집이 열리면 가장 먼저 알려 드릴게요.</p>
-            <JoinForm />
-          </div>
-          <footer className={styles.joinFoot}>
-            <div>
-              {email && <a href={`mailto:${email}`}>{email}</a>}
-              <Link href="/privacy">개인정보 · 사진 안내</Link>
-            </div>
-            <div className={styles.joinBrand}>
-              <strong>
-                <Image src="/images/hihigh-original-hand.png" alt="" width={28} height={28} /> {clubName}
-              </strong>
-              <span>작은 실천이 모여 큰 변화를 만듭니다.</span>
-            </div>
-            <div>
-              {instagram && (
-                <a href={instagram} target="_blank" rel="noopener noreferrer">
-                  {handle}
-                </a>
-              )}
-              <span>
-                © {year} {clubName}
+        <div className={styles.joinPanel}>
+          <div className={styles.joinCurtain} aria-hidden />
+          <div className={styles.joinInner}>
+            <div className={styles.joinCenter}>
+              <span className={styles.appIcon}>
+                <Image src="/images/hihigh-original-hand.png" alt="" width={96} height={96} />
               </span>
+              <h2 id="join-title">Be the first to know.</h2>
+              <p>Get an email when new HI-HIGH activities open.</p>
+              <JoinForm />
             </div>
-          </footer>
+            <footer className={styles.joinFoot}>
+              <div>
+                {email && <a href={`mailto:${email}`}>{email}</a>}
+                <Link href="/privacy">개인정보 · 사진 안내</Link>
+              </div>
+              <div className={styles.joinBrand}>
+                <strong>
+                  <Image src="/images/hihigh-original-hand.png" alt="" width={28} height={28} /> {clubName}
+                </strong>
+                <span>작은 실천이 모여 큰 변화를 만듭니다.</span>
+              </div>
+              <div>
+                {instagram && (
+                  <a href={instagram} target="_blank" rel="noopener noreferrer">
+                    {handle}
+                  </a>
+                )}
+                <span>
+                  © {year} {clubName}
+                </span>
+              </div>
+            </footer>
+          </div>
         </div>
       </div>
     </section>

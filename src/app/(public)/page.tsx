@@ -97,6 +97,10 @@ export default async function Home() {
             </h1>
           </div>
         </div>
+        <a className="hero-scroll" href="#about" aria-label="동아리 소개로 스크롤">
+          <i aria-hidden />
+          SCROLL
+        </a>
       </section>
 
       <HeroLogo />
