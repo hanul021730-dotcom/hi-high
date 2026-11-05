@@ -96,6 +96,9 @@ export default async function Home() {
               </span>
             </h1>
           </div>
+          <p className="hero-sub">
+            서울·수도권 대학생 연합 <span className="hero-sub-line">봉사&amp;버킷 동아리</span>
+          </p>
         </div>
         <a className="hero-scroll" href="#about" aria-label="동아리 소개로 스크롤">
           <i aria-hidden />

@@ -3,10 +3,11 @@
 .track {
   --i: 1;
   --k: 1;
+  --x: 0;
   position: relative;
   width: 100vw;
-  /* 붙기 전 한 화면 + 도입 반 화면 + 부서마다 0.9화면 + 끝 여유 */
-  height: calc(100svh + 50svh + var(--n, 3) * 90svh + 20svh);
+  /* 붙기 전 한 화면 + 도입 반 화면 + 부서마다 0.9화면 + 끝 전환 */
+  height: calc(100svh + 50svh + var(--n, 3) * 90svh + 30svh);
   margin-left: calc(50% - 50vw);
 }
 .stage {
@@ -27,11 +28,24 @@
   -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, var(--forest) 30%, transparent 75%);
   opacity: var(--k);
 }
+/* 끝: 다음 구간(일정) 바탕색이 위에서 덮이듯 번진다 */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--brand-soft) 35%, var(--paper));
+  opacity: var(--x);
+  pointer-events: none;
+}
 .intro,
 .words,
 .cards {
   position: absolute;
   inset: 0;
+  z-index: 1;
+}
+.cards {
+  opacity: calc(1 - var(--x));
 }
 
 /* 도입 제목: 살짝 올라가며 흐려진다 */
@@ -51,8 +65,8 @@
   justify-items: center;
   gap: 0.08em;
   font-size: clamp(52px, 7.2vw, 120px);
-  opacity: var(--k);
-  transform: translateY(calc((1 - var(--k)) * 24px));
+  opacity: calc(var(--k) * (1 - var(--x)));
+  transform: translateY(calc((1 - var(--k)) * 24px - var(--x) * 24px));
   /* 카드 반대쪽으로 살짝 비켜서 지금 부서명이 덜 가려진다 */
   transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -174,7 +188,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-top: auto;
+  /* 본문과 태그 사이 빈 곳 가운데 */
+  margin: auto 0;
   padding: 13px 16px;
   border: 1.5px solid color-mix(in srgb, var(--card-btn) 28%, transparent);
   border-radius: 18px;
@@ -200,7 +215,6 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 14px;
 }
 .tags {
   display: flex;
@@ -218,20 +232,6 @@
   font-size: 13px;
   font-weight: 600;
 }
-.button {
-  flex: none;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--card-btn);
-  color: var(--card-btn-ink);
-  font-size: 13px;
-  font-weight: 700;
-  transition: transform 0.2s ease;
-}
-.button:hover {
-  transform: translateY(-2px);
-}
-
 @media (max-width: 900px) {
   .track[data-side] .words {
     translate: none;
@@ -261,7 +261,7 @@
     line-height: 1.75;
   }
   .perk {
-    margin-top: 12px;
+    margin: 12px 0;
     padding: 11px 13px;
   }
   .perk p {
@@ -283,6 +283,9 @@
     overflow: visible;
     padding: 0 0 80px;
     background: var(--forest);
+  }
+  .stage::after {
+    display: none;
   }
   .intro,
   .words,

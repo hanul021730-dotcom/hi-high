@@ -3,10 +3,10 @@
 // 화면에 붙는 무대 하나에서 차례로:
 //   ⓪ 도입: 연두 바탕 가운데 "Our Teams" 제목. 반 화면 정도 스크롤하는 동안 제목이 살짝 올라가며 흐려지고,
 //      바탕이 포레스트 그린으로 바뀐 뒤 영어 부서명 세 줄과 첫 카드가 아래에서 24px 올라오며 나타난다.
+//   ② 끝: 마지막 카드 뒤 0.4화면 동안 내용이 흐려지며 바탕이 다음 구간(일정, mist) 색으로 바뀐다.
 //   ① 부서별: 해당 영어 부서명만 라임색 이탤릭 세리프(나머지는 세이지 산세리프, 시간 기반 교차 전환),
 //      카드는 아래에서 기울어진 채 올라와 서고(봉사부 왼쪽 · 문화부 오른쪽 · 홍보부 왼쪽) 다음 부서로 가면 위로 빠진다.
 // 스크롤을 막지 않고 위치만 보간해서 따라간다(휠 단위로 끊기지 않음). 모션 줄이기 · 스크립트 실패 시에는 정적 화면.
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Team } from "@/components/landing/team-desk";
 import styles from "./team-chapters.module.css";
@@ -14,6 +14,7 @@ import styles from "./team-chapters.module.css";
 const ENGLISH: Record<Team["tint"], string> = { volunteer: "Volunteer", culture: "Culture", promo: "Public Relations" };
 const INTRO = 0.5; // 도입 전환 구간(화면 높이 배수)
 const STEP = 0.9; // 부서 하나당 스크롤(화면 높이 배수)
+const OUTRO = 0.4; // 마지막 카드 뒤 다음 구간 색으로 넘어가는 구간(화면 높이 배수)
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => 1 - Math.pow(1 - v, 3);
 
@@ -38,7 +39,9 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
       const i = clamp01(d / INTRO); // 도입 진행(제목 흐려짐 · 바탕 바뀜)
       const k = ease(clamp01((d - INTRO * 0.45) / (INTRO * 0.55))); // 부서명 · 첫 카드 등장
       const s = (d - INTRO) / STEP; // 부서 단계(0부터)
+      const x = ease(clamp01((d - (INTRO + n * STEP - 0.1)) / OUTRO)); // 끝: 포레스트 → 다음 구간 색
       track.style.setProperty("--i", i.toFixed(4));
+      track.style.setProperty("--x", x.toFixed(4));
       track.style.setProperty("--k", k.toFixed(4));
       cards.forEach((card, idx) => {
         const q = s - idx;
@@ -62,7 +65,7 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
         else track.dataset.side = now % 2 === 0 ? "left" : "right";
       }
       // 바깥 구역 바탕 · 진행 바 색도 포레스트로 맞춘다
-      const tone = i > 0.5 ? "forest" : "leaf";
+      const tone = x > 0.5 ? "mist" : i > 0.5 ? "forest" : "leaf";
       if (section && section.dataset.tone !== tone) section.dataset.tone = tone;
     };
     const animate = () => {
@@ -126,16 +129,6 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
-                {team.link &&
-                  (team.link.external ? (
-                    <a className={styles.button} href={team.link.href} target="_blank" rel="noopener noreferrer">
-                      {team.link.label}
-                    </a>
-                  ) : (
-                    <Link className={styles.button} href={team.link.href}>
-                      {team.link.label}
-                    </Link>
-                  ))}
               </div>
             </article>
           ))}
