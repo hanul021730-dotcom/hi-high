@@ -177,7 +177,7 @@ body:has(.landing-page .landing-showcase) .site-footer { display: none; }
 :root[data-logomark="corner"] .hero-logo { transform: var(--corner, none); opacity: 0; transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .25s ease .5s; }
 .hero-logo-mark { flex: none; display: block; width: .92em; height: .92em; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
 .hero-logo-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.hero-logo-name { margin: 0; font-family: Fredoka, Manrope, sans-serif; font-size: 1em; font-weight: 600; letter-spacing: -.02em; line-height: 1; color: var(--deep); white-space: nowrap; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
+.hero-logo-name { margin: 0; font-family: "Baloo 2", Fredoka, Manrope, sans-serif; font-size: 1em; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: var(--deep); white-space: nowrap; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
 /* 부제: 타이틀 아래, 타이핑이 끝날 즈음 떠오르고 타이틀이 작아지기 시작하면 사라진다 */
 .hero-sub { margin: clamp(18px, 2.4vw, 32px) 0 0; font-family: "Noto Sans KR", Manrope, sans-serif; font-size: clamp(16px, 1.65vw, 24px); font-weight: 600; letter-spacing: -.02em; line-height: 1.5; text-align: center; color: color-mix(in srgb, var(--deep) 78%, transparent); animation: heroAppear .7s 1.75s cubic-bezier(.22,1,.36,1) both; transition: opacity .3s ease, transform .4s cubic-bezier(.22,1,.36,1); }
 :root[data-logomark="corner"] .hero-sub { opacity: 0; transform: translateY(-10px); }
