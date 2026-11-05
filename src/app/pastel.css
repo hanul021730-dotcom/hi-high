@@ -140,3 +140,7 @@ body { background: var(--paper); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .landing-page [data-reveal], .landing-page.is-scroll-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
+
+/* SCR-P01 버티컬 스크롤 스토리(실험): 첫 화면 아래 여백을 줄여 소개가 바로 이어지게 */
+.landing-about.landing-story { padding-top: 112px; padding-bottom: 24px; }
+@media (max-width: 700px) { .landing-about.landing-story { padding-top: 84px; } }

@@ -36,7 +36,7 @@ function ActionLink({ link }: { link: NonNullable<Team["link"]> }) {
 }
 
 /** 방울 속 아이콘: 직접 그린 그림(특정 서비스 로고를 본뜨지 않음) */
-function BubbleIcon({ tint }: { tint: Item["tint"] }) {
+export function BubbleIcon({ tint }: { tint: Item["tint"] }) {
   const gid = useId().replace(/:/g, "");
   if (tint === "volunteer")
     return (

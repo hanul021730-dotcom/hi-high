@@ -1,14 +1,13 @@
 // SCR-P01 홈 (FN-P01~P06). 첫 화면 · 소개 · FAQ 카드는 codex/planning-redesign 디자인 그대로.
 // 부서 소개는 하이하이 컴퓨터(TeamDesk, 폴더를 누르면 소개 창이 펼쳐짐), 그 아래 지표(운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원) · 다가오는 일정(FN-P02, P04). 데이터는 시트 · HI-HIGH에서 읽는다.
 // 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
-// 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다. 지표는 연도 타임라인 → 대시보드(GrowthStory).
+// 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다.
+// 2026-11-05 (실험 codex/design-lab): 첫 화면 아래를 버티컬 스크롤 스토리(StoryFlow)로. 초록 선 하나가 소개 → 부서 → 운영 기록 → 회원 수 → 일정을 잇는다.
 import Link from "next/link";
-import { EmptyState, ErrorNotice } from "@/components/common";
-import { LandingScrollReveal } from "@/components/landing-scroll-reveal";
-import { GrowthStory } from "@/components/landing/growth-story";
-import { TeamDesk, type Team } from "@/components/landing/team-desk";
-import { ScheduleCard } from "@/components/schedule/schedule-card";
-import { COPY, DEPT_STORY } from "@/lib/copy";
+import { StoryFlow } from "@/components/landing/story/story-flow";
+import { StoryIntro, StoryMembers, StoryRecords, StorySchedule, StoryTeams } from "@/components/landing/story/story-sections";
+import type { Team } from "@/components/landing/team-desk";
+import { DEPT_STORY } from "@/lib/copy";
 import { todayKST, toParagraphs } from "@/lib/format";
 import { getUpcomingSchedule } from "@/lib/hihigh";
 import { getPublishedActivities } from "@/lib/repo/activities";
@@ -35,6 +34,7 @@ export default async function Home() {
   ]);
   const intro = toParagraphs(config.about_text)[0] ?? "";
   const thisYear = Number(todayKST().slice(0, 4));
+  const counts = parseTermCounts(config.term_member_counts);
   const photosOf = (items: { coverFileId: string | null; title: string }[]) =>
     items.filter((a) => a.coverFileId).map((a) => ({ id: a.coverFileId!, title: a.title }));
   const teams: Team[] = [
@@ -70,7 +70,6 @@ export default async function Home() {
 
   return (
     <main className="landing-page">
-      <LandingScrollReveal />
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-hero-planes" aria-hidden>
           <span />
@@ -111,88 +110,33 @@ export default async function Home() {
         </a>
       </section>
 
-      <section className="landing-about">
+      <section className="landing-about landing-story">
         <div className="container">
-          <div id="about" className="landing-about-heading">
-            <div>
-              <p className="eyebrow" data-reveal="text">
-                ABOUT HI-HIGH
-              </p>
-              <h2>
-                <span className="landing-about-line" data-reveal="text">
-                  마음을 모아,
-                </span>
-                <span className="landing-about-line" data-reveal="text">
-                  <em>더 높이</em> 함께해요.
-                </span>
-              </h2>
-            </div>
-            <div className="landing-about-copy">
-              <p data-reveal="text">{intro}</p>
-              <a href={config.apply_url} target="_blank" rel="noopener noreferrer" data-reveal="text">
-                활동 함께하기
-              </a>
-            </div>
-          </div>
-          <div className="landing-team-heading">
-            <div>
-              <p className="eyebrow" data-reveal="text">
-                OUR TEAMS
-              </p>
-              <h3 data-reveal="text">서로 다른 재능으로 함께</h3>
-            </div>
-          </div>
-          <TeamDesk teams={teams} about={intro} applyUrl={config.apply_url} />
-        </div>
-      </section>
-
-      <section className="landing-records" aria-label="우리의 기록">
-        <div className="container">
-          <GrowthStory
-            foundedYear={config.founded_year}
-            currentYear={thisYear}
-            term={config.current_term}
-            members={config.member_count}
-            total={config.total_member_count}
-            counts={parseTermCounts(config.term_member_counts)}
-          />
-
-          <div className="section-head" data-reveal="text">
-            <div>
-              <p className="eyebrow">UPCOMING</p>
-              <h2>다가오는 일정</h2>
-            </div>
-            <Link className="text-link" href="/schedule">
-              전체 일정 <span aria-hidden>→</span>
-            </Link>
-          </div>
-          <div className="activity-list">
-            {!scheduleResult.ok ? (
-              <ErrorNotice title={COPY.scheduleFailed} description={COPY.scheduleFailedHint} href={config.apply_url} linkLabel="신청 사이트에서 보기" />
-            ) : scheduleResult.items.length ? (
-              scheduleResult.items.map((item) => <ScheduleCard key={item.id} item={item} applyUrl={config.apply_url} />)
-            ) : (
-              <EmptyState title={COPY.emptySchedule} description="새 활동이 열리면 여기에 나와요." />
-            )}
-          </div>
+          <StoryFlow>
+            <StoryIntro intro={intro} applyUrl={config.apply_url} />
+            <StoryTeams teams={teams} />
+            <StoryRecords foundedYear={config.founded_year} currentYear={thisYear} term={config.current_term} counts={counts} />
+            <StoryMembers members={config.member_count} total={config.total_member_count || counts.reduce((a, b) => a + b, 0)} />
+            <StorySchedule result={scheduleResult} applyUrl={config.apply_url} />
+          </StoryFlow>
         </div>
       </section>
 
       <section className="landing-next" aria-labelledby="landing-faq-title">
         <div className="container">
           <div className="landing-faq-card">
-            <p className="eyebrow" data-reveal="text">
+            <p className="eyebrow">
               MORE ABOUT HI-HIGH
             </p>
-            <h2 id="landing-faq-title" data-reveal="text">
+            <h2 id="landing-faq-title">
               하이하이가 더 궁금한가요?
             </h2>
-            <p className="landing-faq-description" data-reveal="text">
+            <p className="landing-faq-description">
               처음 함께하는 방법부터 활동 일정까지,
               <br />
               궁금한 이야기를 한곳에 모았습니다.
             </p>
-            <Link className="landing-faq-button" href="/faq" data-reveal="text">
+            <Link className="landing-faq-button" href="/faq">
               자주 묻는 질문
             </Link>
           </div>
