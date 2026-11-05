@@ -156,30 +156,20 @@ export function ShowcaseAbout({
 
 export function ShowcaseTeams({ teams }: { teams: Team[] }) {
   return (
-    <section id="teams" className={`${styles.section} ${styles.teams}`} data-tone="leaf" data-chapter="Teams" aria-labelledby="teams-title">
-      {/* 제목은 화면에 머물고, 아래에서 부서 무대가 판처럼 올라와 덮는다 */}
-      <header className={`${styles.head} ${styles.teamsHead}`}>
-        <p className={styles.eyebrow} {...up(0)}>
-          Our Teams
-        </p>
-        <h2 id="teams-title" className={styles.headline} {...up(1)}>
-          서로 다른 재능으로
-          <br />
-          함께 만들어요
-        </h2>
-        <ul className={styles.teamTags} aria-hidden>
-          {teams.map((team, i) => (
-            <li key={team.name} data-tint={team.tint} {...up(2 + i)}>
-              <i />
-              {team.name}
-            </li>
-          ))}
-        </ul>
-        <p className={styles.teamsHint} {...up(5)}>
-          아래로 내리면 부서를 하나씩 만나요
-        </p>
-      </header>
-      <TeamChapters teams={teams} />
+    <section id="teams" className={styles.teams} data-tone="leaf" data-chapter="Teams" aria-labelledby="teams-title">
+      <TeamChapters
+        teams={teams}
+        intro={
+          <header className={styles.head}>
+            <p className={styles.eyebrow}>Our Teams</p>
+            <h2 id="teams-title" className={styles.headline}>
+              서로 다른 재능으로
+              <br />
+              함께 만들어요
+            </h2>
+          </header>
+        }
+      />
     </section>
   );
 }
