@@ -1,11 +1,20 @@
-/* SCR-P01 홈 쇼케이스. 레퍼런스: Apple 제품 페이지(가운데 정렬 · 스크롤로 채워지는 문단 · 페이드업 · 박스 없는 큰 숫자).
+/* SCR-P01 홈 쇼케이스. 레퍼런스: BOAZ(About · Our Tracks · 후기 띠 · 진행 바), grail-app.com(마지막 화면), mandl.design(배경색 전환).
    색은 토큰만. 숨김 상태는 [data-ready]일 때만 써서, 스크립트 실패 · 모션 줄이기에서도 최종 상태가 보인다. */
 .showcase {
   --mono: "Space Mono", ui-monospace, monospace;
-  --gray-word: color-mix(in srgb, var(--muted) 40%, var(--paper));
+  --display: Manrope, "Noto Sans KR", sans-serif;
+  --hair: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* 화면에 들어오면 한 번 올라오기 */
+/* 한 번 올라오기 */
 .showcase [data-up] {
   transition:
     opacity 0.9s ease,
@@ -20,16 +29,64 @@
   transition: none;
 }
 
+/* 오른쪽 진행 바 */
+.progress {
+  position: fixed;
+  top: 50%;
+  right: 22px;
+  z-index: 25;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.progress[data-on] {
+  opacity: 1;
+}
+.progressSegs {
+  display: grid;
+  gap: 8px;
+}
+.progressSeg {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 56px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  overflow: hidden;
+}
+.progressSeg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--deep);
+  transform: scaleY(var(--fill, 0));
+  transform-origin: top;
+}
+.progressLabel {
+  margin-top: calc(var(--at, 0) * 64px + 20px);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: margin-top 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 .eyebrow {
-  margin: 0 0 14px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  margin: 0 0 16px;
+  font-family: var(--display);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--brand);
 }
 .textLink {
   display: inline-block;
-  margin-top: 28px;
+  margin-top: 26px;
   color: var(--brand);
   font-size: 17px;
   font-weight: 700;
@@ -39,7 +96,7 @@
   text-underline-offset: 4px;
 }
 .pending {
-  font-size: 0.4em;
+  font-size: 0.36em;
   letter-spacing: -0.02em;
   color: var(--muted);
 }
@@ -49,168 +106,262 @@
   margin: 0 auto;
 }
 
-/* 1. 소개: 가운데에 붙은 문단, 단어가 차례로 진해짐 */
-.intro {
-  --p: 1;
-  height: 240vh;
+/* About */
+.about {
+  min-height: 100svh;
+  padding: 160px 0 160px;
 }
-.introStage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  max-width: 980px;
-  margin: 0 auto;
-  padding-top: 72px;
-  text-align: center;
+.aboutTop {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 64px;
+  align-items: start;
 }
-.introTitle {
-  margin: 0 0 36px;
-  font-size: clamp(34px, 4.4vw, 60px);
-  line-height: 1.12;
-  letter-spacing: -0.045em;
+.aboutTitle {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(64px, 9.4vw, 150px);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
   color: var(--ink);
 }
-.introTitle span {
-  white-space: nowrap;
-}
-.introTitle em {
-  font-style: normal;
-  color: var(--brand);
-}
-.scrubText {
-  margin: 0;
-  font-size: clamp(24px, 3.2vw, 44px);
+.fillText {
+  margin: 0.4em 0 0;
+  font-size: clamp(22px, 2.5vw, 36px);
   font-weight: 700;
   line-height: 1.45;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   color: var(--ink);
   word-break: keep-all;
 }
-.scrubText span {
-  opacity: clamp(0.18, calc(var(--p) * (var(--n) + 3) - var(--i)), 1);
-  transition: opacity 0.2s linear;
+.fillText span {
+  opacity: clamp(0.16, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1);
+  transition: opacity 0.15s linear;
+}
+.rows {
+  width: min(100%, 64%);
+  margin: 140px 0 0 auto;
+}
+.row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 0 0;
+  border-bottom: 1px solid var(--hair);
+}
+.row dt {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 14px;
+  font-size: clamp(18px, 1.8vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.row dt small {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.row dd {
+  margin: 0 0 -0.08em;
+  font-family: var(--display);
+  font-size: clamp(60px, 8.6vw, 136px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.row dd small {
+  margin-left: 6px;
+  font-size: 0.28em;
+  letter-spacing: 0;
 }
 
-/* 공통 구간: 한 주제가 최소 한 화면을 차지해 다음 제목이 미리 삐져나오지 않는다 */
+/* 공통 구간: 한 주제가 최소 한 화면 */
 .section {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 160px 0;
+  padding: 150px 0;
 }
 .head {
-  max-width: 860px;
-  margin: 0 auto 88px;
+  max-width: 900px;
+  margin: 0 auto 80px;
   text-align: center;
 }
 .headline {
   margin: 0;
-  font-size: clamp(40px, 5.6vw, 80px);
-  line-height: 1.08;
+  font-size: clamp(40px, 5.4vw, 78px);
+  line-height: 1.12;
   letter-spacing: -0.05em;
   color: var(--ink);
 }
-.head .textLink {
-  margin-top: 22px;
-}
 
-/* 2. 부서: 같은 크기의 세 칸 */
-.teams {
+/* 부서 카드(BOAZ Our Tracks) */
+.cards {
   list-style: none;
+  width: 100%;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 56px;
-  align-items: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
-.team {
+.cards > li {
+  min-width: 0;
+}
+.card {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  width: 100%;
+  height: clamp(340px, 32vw, 440px);
+  padding: 26px 0 30px;
+  border: 1px solid var(--hair);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.teamIcon {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  margin-bottom: 22px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--paper), color-mix(in srgb, var(--brand-soft) 70%, var(--paper)));
+.card:hover,
+.card:focus-visible {
+  border-color: var(--brand);
   box-shadow:
-    0 12px 28px color-mix(in srgb, var(--ink) 8%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent);
+    0 0 0 1px var(--brand),
+    0 24px 50px color-mix(in srgb, var(--ink) 10%, transparent);
+  transform: translateY(-4px);
 }
-.teamIcon svg,
-.teamIcon img {
-  width: 56%;
-  height: auto;
+.marquee {
+  overflow: hidden;
+  padding: 5px 0;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
-.team h3 {
-  margin: 0 0 10px;
-  font-size: 28px;
-  letter-spacing: -0.035em;
-  color: var(--ink);
+.marqueeTrack {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  animation: marquee 16s linear infinite;
+  animation-play-state: paused;
 }
-.teamDesc {
-  max-width: 300px;
-  margin: 0 0 16px;
-  font-size: 16px;
-  line-height: 1.65;
+.marquee[data-reverse] .marqueeTrack {
+  animation-direction: reverse;
+}
+.card:hover .marqueeTrack,
+.card:focus-visible .marqueeTrack {
+  animation-play-state: running;
+}
+.marqueeTrack span {
+  padding: 8px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.marqueeTrack span[data-accent] {
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  color: var(--brand);
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.cardDesc {
+  margin-top: auto;
+  padding: 0 30px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
   color: var(--muted);
   word-break: keep-all;
 }
-.tags {
-  list-style: none;
-  margin: 0 0 14px;
+.cardName {
+  padding: 8px 30px 0;
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+/* 부서 상세 창 */
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100svh - 48px);
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  max-width: 320px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 40px 90px color-mix(in srgb, var(--ink) 30%, transparent);
 }
-.tags li {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--brand-soft) 75%, transparent);
-  color: var(--deep);
-  font-size: 12px;
-  font-weight: 600;
+.dialog[open] {
+  animation: dialogIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.more summary {
-  list-style: none;
-  cursor: pointer;
-  color: var(--brand);
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  backdrop-filter: blur(4px);
+}
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+.dialogBody {
+  padding: 34px 34px 28px;
   font-size: 15px;
-  font-weight: 700;
-}
-.more summary::-webkit-details-marker {
-  display: none;
-}
-.more summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.more[open] summary {
-  color: var(--muted);
-}
-.moreBody {
-  max-width: 320px;
-  padding-top: 14px;
-  font-size: 14px;
   line-height: 1.75;
   color: var(--muted);
   word-break: keep-all;
 }
-.moreBody p {
+.dialogBody .eyebrow {
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+.dialogBody h3 {
   margin: 0 0 10px;
+  font-size: 34px;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.dialogLead {
+  margin: 0 0 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.dialogBody p {
+  margin: 0 0 12px;
+}
+.dialogTags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+}
+.dialogTags li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-soft) 80%, transparent);
+  color: var(--deep);
+  font-size: 13px;
+  font-weight: 600;
 }
 .perk b {
   margin-right: 6px;
@@ -220,72 +371,37 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin: 12px 0;
+  margin: 14px 0;
 }
 .photos img {
   width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: 10px;
 }
-.moreBody a {
-  color: var(--brand);
-  font-weight: 700;
-}
-
-/* 3. 숫자: 박스 없이 가운데 한 줄, 큰 그라데이션 숫자 */
-.numbers {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 40px 24px;
-  margin: 0;
-}
-.number {
+.dialogActions {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+  gap: 8px;
+  margin-top: 18px;
 }
-.number dt {
-  order: 2;
-  margin-top: 12px;
-  font-size: 16px;
+.pill,
+.pillGhost {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
   font-weight: 700;
-  color: var(--muted);
+  cursor: pointer;
 }
-.number dd {
-  order: 1;
-  margin: 0;
-  font-size: clamp(56px, 6.6vw, 100px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.055em;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(135deg, var(--deep), var(--brand) 55%, var(--dept-volunteer));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+.pill {
+  background: var(--deep);
+  color: var(--paper);
 }
-.number dd small {
-  margin-left: 4px;
-  font-size: 0.32em;
-  letter-spacing: 0;
-}
-.number .pending {
-  color: var(--muted);
-  -webkit-text-fill-color: var(--muted);
-}
-.number dd.numberSub {
-  order: 3;
-  margin-top: 6px;
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  background: none;
-  color: var(--muted);
+.pillGhost {
+  border: 1px solid var(--hair);
+  background: transparent;
+  color: var(--ink);
 }
 
-/* 4. 일정 */
+/* 일정 */
 .events {
   list-style: none;
   width: 100%;
@@ -299,10 +415,10 @@
   align-items: center;
   gap: 24px;
   padding: 24px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--hair);
 }
 .event:last-child {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--hair);
 }
 .date {
   display: flex;
@@ -365,47 +481,319 @@
   background: color-mix(in srgb, var(--deep) 88%, var(--ink));
 }
 
+/* 후기 띠 */
+.reviews {
+  min-height: 100svh;
+  padding: 150px 0 180px;
+}
+.reviews .head {
+  margin-bottom: 40px;
+}
+.band {
+  display: grid;
+  gap: 26px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 70px 0;
+  transform: rotate(-6deg);
+}
+.bandRow {
+  overflow: visible;
+}
+.bandTrack {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  width: max-content;
+  animation: marquee 80s linear infinite;
+}
+.bandRow[data-dir="right"] .bandTrack {
+  animation-direction: reverse;
+}
+.band:hover .bandTrack {
+  animation-play-state: paused;
+}
+.bandWord {
+  flex: none;
+  font-family: var(--display);
+  font-size: clamp(56px, 7vw, 112px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  white-space: nowrap;
+}
+.reviewCard {
+  flex: none;
+  width: 420px;
+  margin: 0;
+  padding: 24px 28px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.reviewCard figcaption {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.reviewCard figcaption b {
+  color: var(--ink);
+}
+.reviewCard figcaption span {
+  font-weight: 700;
+  color: var(--brand);
+}
+.reviewCard blockquote {
+  display: -webkit-box;
+  margin: 12px 0 0;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+  word-break: keep-all;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+/* 마지막 화면: 진초록이 아래에서 차오르고 소식 받기 */
+.join {
+  --r: 1;
+  height: 240vh;
+}
+.joinStage {
+  position: sticky;
+  top: 0;
+  width: 100vw;
+  height: 100svh;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+}
+.joinCurtain {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 16%, color-mix(in srgb, var(--brand) 55%, var(--deep)) 0, transparent 46%),
+    linear-gradient(180deg, var(--deep), color-mix(in srgb, var(--deep) 75%, var(--ink)));
+  clip-path: circle(calc(var(--r) * 150%) at 50% 100%);
+}
+.joinInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 96px 40px 26px;
+  color: var(--paper);
+  opacity: clamp(0, calc((var(--r) - 0.55) * 3), 1);
+  transform: translateY(calc((1 - var(--r)) * 40px));
+}
+.joinTop {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--display);
+  font-size: 15px;
+  opacity: 0.85;
+}
+.joinCenter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.appIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  border-radius: 32px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand-soft) 92%, var(--paper)), color-mix(in srgb, var(--brand-soft) 70%, var(--brand)));
+  box-shadow:
+    0 0 70px color-mix(in srgb, var(--brand-soft) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--paper) 30%, transparent);
+}
+.appIcon::before {
+  content: "";
+  position: absolute;
+  inset: -140px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-soft) 30%, transparent), transparent 62%);
+}
+.appIcon img {
+  width: 76px;
+  height: auto;
+}
+.joinCenter h2 {
+  margin: 30px 0 8px;
+  font-size: clamp(20px, 2vw, 26px);
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+.joinCenter > p {
+  margin: 0;
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+.joinForm {
+  width: min(100%, 980px);
+  margin-top: 48px;
+}
+.joinField input {
+  width: 100%;
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: clamp(40px, 7.5vw, 110px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  text-align: center;
+  outline: none;
+}
+.joinField input::placeholder {
+  color: color-mix(in srgb, var(--paper) 38%, transparent);
+}
+.joinField input:focus {
+  border-bottom-color: var(--paper);
+}
+.honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.joinRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+  text-align: left;
+}
+.joinAgree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 640px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.joinAgree input {
+  margin-top: 2px;
+  accent-color: var(--brand-soft);
+}
+.joinAgree a {
+  color: var(--paper);
+  text-decoration: underline;
+}
+.joinSubmit {
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--deep);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.joinSubmit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.joinStatus {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+.joinFoot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 16px;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--paper) 85%, transparent);
+}
+.joinFoot > div {
+  display: grid;
+  gap: 6px;
+}
+.joinFoot > div:last-child {
+  text-align: right;
+}
+.joinFoot a {
+  color: var(--paper);
+}
+.joinBrand {
+  justify-items: center;
+  text-align: center;
+}
+.joinBrand strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Fredoka, var(--display);
+  font-size: 22px;
+  color: var(--paper);
+}
+
 @media (max-width: 900px) {
-  .numbers {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 56px 16px;
-  }
-  .teams {
+  .aboutTop {
+    grid-template-columns: 1fr;
     gap: 32px;
+  }
+  .rows {
+    width: 100%;
+    margin-top: 96px;
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    height: 300px;
   }
 }
 
 @media (max-width: 700px) {
-  .intro {
-    height: 190vh;
+  .progress {
+    right: 6px;
   }
-  .introStage {
-    padding-top: 64px;
+  .progressLabel {
+    display: none;
   }
-  .introTitle {
-    margin-bottom: 24px;
+  .progressSeg {
+    height: 34px;
   }
-  .introTitle span {
-    display: block;
+  .about {
+    padding: 110px 0 110px;
+  }
+  .fillText {
+    margin-top: 0;
+  }
+  .row dd {
+    font-size: clamp(48px, 15vw, 64px);
   }
   .section {
-    padding: 120px 0;
+    padding: 110px 0;
   }
   .head {
-    margin-bottom: 56px;
+    margin-bottom: 48px;
   }
   .headline {
-    font-size: clamp(34px, 9vw, 44px);
+    font-size: clamp(32px, 9vw, 42px);
   }
-  .teams {
-    grid-template-columns: 1fr;
-    gap: 72px;
+  .card {
+    height: 270px;
   }
-  .number dd {
-    font-size: clamp(44px, 13vw, 56px);
-  }
-  .number dt {
-    font-size: 14px;
+  /* 터치 화면에서는 태그가 천천히 계속 흐른다 */
+  .marqueeTrack {
+    animation-play-state: running;
+    animation-duration: 26s;
   }
   .event {
     grid-template-columns: 1fr auto;
@@ -415,20 +803,72 @@
   .date {
     grid-column: 1 / -1;
   }
+  .reviews {
+    padding: 110px 0 120px;
+  }
+  .band {
+    gap: 18px;
+    padding: 40px 0;
+  }
+  .bandWord {
+    font-size: 44px;
+  }
+  .reviewCard {
+    width: 280px;
+    padding: 18px 20px;
+  }
+  .join {
+    height: 200vh;
+  }
+  .joinInner {
+    padding: 76px 18px 18px;
+  }
+  .appIcon {
+    width: 96px;
+    height: 96px;
+    border-radius: 26px;
+  }
+  .appIcon img {
+    width: 58px;
+  }
+  .joinField input {
+    font-size: 36px;
+  }
+  .joinFoot {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .joinFoot > div:last-child {
+    text-align: center;
+  }
+}
+@media (hover: none) {
+  .marqueeTrack {
+    animation-play-state: running;
+    animation-duration: 26s;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro {
-    height: auto;
-    --p: 1 !important;
+  .showcase [data-up],
+  .fillText span {
+    transition: none;
   }
-  .introStage {
+  .marqueeTrack,
+  .bandTrack {
+    animation: none;
+  }
+  .join {
+    --r: 1 !important;
+    height: auto;
+  }
+  .joinStage {
     position: relative;
     height: auto;
-    padding: 120px 0 40px;
+    min-height: 100svh;
   }
-  .showcase [data-up],
-  .scrubText span {
-    transition: none;
+  .joinCurtain {
+    clip-path: none;
   }
 }

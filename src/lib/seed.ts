@@ -4,6 +4,7 @@ import type { AdminActivity } from "./schemas/activity";
 import type { SiteConfig } from "./schemas/config";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
 import type { ScheduleItem } from "./schemas/schedule";
+import type { Review } from "./schemas/review";
 import type { Voice } from "./schemas/voice";
 
 export const seedConfig: SiteConfig = {
@@ -145,6 +146,19 @@ export const seedSchedule: ScheduleItem[] = [
   { id: "ACT-20261108-A1", title: "보육원 운동회", date: "2026-11-08", startTime: "10:00", place: "강북 보육원", kind: "봉사", recruiting: true },
   { id: "ACT-20261115-B2", title: "하반기 총회", date: "2026-11-15", startTime: "18:00", place: "학생회관", kind: "버킷", recruiting: true },
   { id: "ACT-20261122-C3", title: "플로깅", date: "2026-11-22", startTime: "14:00", place: "등촌마을", kind: "봉사", recruiting: false },
+];
+
+/** 홈 후기 띠 예시(임시 글). 실제 후기는 운영진 화면 · Reviews 탭에서 관리한다. */
+export const seedReviews: Review[] = [
+  { id: "R-20261101-a001", createdAt: "2026-11-01 10:00", dept: "봉사부", name: "민**", term: 12, body: "어린이집 산타 봉사에서 아이들이 선물 받고 웃던 얼굴이 아직도 생각나요. 조원들과 몇 주 동안 준비한 게 한순간에 보상받은 느낌이었어요.", hidden: false },
+  { id: "R-20261101-a002", createdAt: "2026-11-01 10:01", dept: "봉사부", name: "서**", term: 11, body: "처음엔 봉사 시간 채우려고 들어왔는데, 제과 · 제빵 봉사를 하면서 오히려 제가 위로받는 시간이 됐어요.", hidden: false },
+  { id: "R-20261101-a003", createdAt: "2026-11-01 10:02", dept: "봉사부", name: "준**", term: 12, body: "농활은 선착순 걱정 없이 미리 신청할 수 있어서 좋았어요. 땀 흘리고 다 같이 먹은 저녁이 제일 맛있었어요.", hidden: false },
+  { id: "R-20261101-b001", createdAt: "2026-11-01 10:03", dept: "문화부", name: "지**", term: 12, body: "볼링 모임에서 처음 본 사람들이랑 금방 친해졌어요. 봉사 말고도 같이 노는 시간이 있어서 동아리가 더 좋아졌어요.", hidden: false },
+  { id: "R-20261101-b002", createdAt: "2026-11-01 10:04", dept: "문화부", name: "하**", term: 10, body: "월미도 당일치기는 조원들이 직접 코스를 짜서 더 특별했어요. 버킷리스트를 하나씩 지워 가는 재미가 있어요.", hidden: false },
+  { id: "R-20261101-b003", createdAt: "2026-11-01 10:05", dept: "문화부", name: "유**", term: 11, body: "일일호프 준비하면서 밤새 회의했던 게 제일 기억에 남아요. 힘들었지만 끝나고 나니 다 추억이에요.", hidden: false },
+  { id: "R-20261101-c001", createdAt: "2026-11-01 10:06", dept: "홍보부", name: "도**", term: 12, body: "카드뉴스를 처음 만들어 봤는데, 우리가 한 활동을 기록으로 남기는 일이 생각보다 뿌듯했어요.", hidden: false },
+  { id: "R-20261101-c002", createdAt: "2026-11-01 10:07", dept: "홍보부", name: "채**", term: 11, body: "촬영 담당으로 봉사와 버킷에 우선 참여할 수 있어서 좋았어요. 사진 속에 우리 동아리의 분위기를 담는 게 재밌어요.", hidden: false },
+  { id: "R-20261101-c003", createdAt: "2026-11-01 10:08", dept: "홍보부", name: "윤**", term: 10, body: "인스타그램을 관리하면서 동아리 사람들을 한 명 한 명 더 알게 됐어요. 기자단 활동도 추천해요.", hidden: false },
 ];
 
 export const seedVoices: Voice[] = [

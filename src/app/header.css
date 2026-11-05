@@ -86,3 +86,6 @@
 .topbar[data-morph].is-landing .topbar-brand,
 .topbar[data-morph].is-landing .topbar-apply,
 .topbar[data-morph].is-landing .topbar-nav > a { animation: none; }
+/* 홈 마지막 화면(소식 받기)이 차오르면 상단 메뉴가 위로 비켜난다. 위로 스크롤하면 돌아온다. */
+.topbar.is-landing { transition: transform .5s cubic-bezier(.2,.7,.2,1), background-color .45s ease, border-color .45s ease, box-shadow .45s ease; }
+.topbar.is-landing.is-away:not(:focus-within) { transform: translateY(-110%); }

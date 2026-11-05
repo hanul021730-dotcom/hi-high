@@ -2,7 +2,7 @@
 // FN-P15 모집 알림 신청 — 인증 없는 쓰기. 봇 방지 3중: ① honeypot ② 같은 브라우저 1분 1건(쿠키) ③ IP당 10분 5건(메모리).
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isSheetsConfigured } from "@/lib/env";
+import { isSheetsConfigured, isProduction } from "@/lib/env";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { getSiteConfig } from "@/lib/repo/config";
 import { addRecruitAlert } from "@/lib/repo/recruit-alerts";
@@ -27,7 +27,7 @@ export async function subscribeRecruitAlertAction(input: unknown): Promise<Actio
   try {
     const config = await getSiteConfig();
     const result = await addRecruitAlert({ email: parsed.data.email, term: config.recruit_term });
-    jar.set(RECRUIT_ALERT_COOKIE, "1", { httpOnly: true, sameSite: "lax", path: "/recruit", maxAge: 60, secure: process.env.NODE_ENV === "production" });
+    jar.set(RECRUIT_ALERT_COOKIE, "1", { httpOnly: true, sameSite: "lax", path: "/recruit", maxAge: 60, secure: isProduction() });
     return { ok: true, data: result };
   } catch (error) {
     console.warn("[action:subscribeRecruitAlert]", error instanceof Error ? error.message : error);
@@ -45,4 +45,12 @@ export async function subscribeRecruitAlertFormAction(formData: FormData): Promi
     q.set("msg", result.message);
   }
   redirect(`/recruit?${q.toString()}#recruit-alert`);
+}
+
+export type RecruitAlertState = ActionResult<{ added: boolean }> | null;
+
+/** 홈 마지막 화면 소식 받기(useActionState) 어댑터. 같은 RecruitAlerts 탭에 쌓이고, 모집이 열리면 Apps Script가 안내 메일을 보낸다. */
+export async function subscribeRecruitAlertStateAction(_prev: RecruitAlertState, formData: FormData): Promise<RecruitAlertState> {
+  if (formData.get("agree") !== "on") return { ok: false, code: "VALIDATION", message: "개인정보 수집 · 이용에 동의해 주세요." };
+  return subscribeRecruitAlertAction({ email: formData.get("email"), website: formData.get("website") });
 }

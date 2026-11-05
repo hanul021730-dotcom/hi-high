@@ -12,7 +12,7 @@ export function HeroMorph() {
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>(".topbar");
     const wrap = document.querySelector<HTMLElement>(".landing-title-wrap");
-    const word = wrap?.querySelector<HTMLElement>(".landing-title span");
+    const word = wrap?.querySelector<SVGGraphicsElement>("[data-hero-word] text");
     const brand = bar?.querySelector<HTMLElement>(".topbar-brand");
     if (!bar || !wrap || !word || !brand || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -61,8 +61,8 @@ export function HeroMorph() {
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", remeasure);
     document.fonts?.ready.then(remeasure).catch(() => {});
-    // 첫 등장 애니메이션(약 1초)이 끝난 뒤 위치를 다시 잰다
-    const settle = window.setTimeout(remeasure, 1200);
+    // 글자 그리기(약 3초)가 끝난 뒤 위치를 다시 잰다
+    const settle = window.setTimeout(remeasure, 3000);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(settle);

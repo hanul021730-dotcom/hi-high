@@ -2,16 +2,16 @@
 // 부서 소개는 하이하이 컴퓨터(TeamDesk, 폴더를 누르면 소개 창이 펼쳐짐), 그 아래 지표(운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원) · 다가오는 일정(FN-P02, P04). 데이터는 시트 · HI-HIGH에서 읽는다.
 // 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
 // 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다.
-// 2026-11-05 (실험 codex/design-apple): 첫 화면 아래를 Apple 제품 페이지 방식(가운데 정렬 · 스크롤로 채워지는 문단 · 페이드업 · 큰 숫자)으로.
-import Link from "next/link";
+// 2026-11-05 (실험 codex/design-apple): 첫 화면은 HI-HIGH 글자 그리기만. 아래는 About(숫자 줄) · 부서 카드 · 일정 · 후기 띠 · 소식 받기 마지막 화면(레퍼런스 BOAZ · grail · mandl).
 import { HeroMorph } from "@/components/landing/hero-morph";
 import { ShowcaseMotion } from "@/components/landing/showcase/showcase-motion";
-import { ShowcaseIntro, ShowcaseNumbers, ShowcaseSchedule, ShowcaseTeams } from "@/components/landing/showcase/showcase-sections";
+import { ShowcaseAbout, ShowcaseJoin, ShowcaseReviews, ShowcaseSchedule, ShowcaseTeams } from "@/components/landing/showcase/showcase-sections";
 import type { Team } from "@/components/landing/team-desk";
 import { DEPT_STORY } from "@/lib/copy";
 import { todayKST, toParagraphs } from "@/lib/format";
 import { getUpcomingSchedule } from "@/lib/hihigh";
 import { getPublishedActivities } from "@/lib/repo/activities";
+import { getPublicReviews } from "@/lib/repo/reviews";
 import { getSiteConfig } from "@/lib/repo/config";
 import { withCovers } from "@/lib/repo/images";
 import { parseTermCounts } from "@/lib/schemas/config";
@@ -19,7 +19,7 @@ import type { ScheduleItem } from "@/lib/schemas/schedule";
 
 export default async function Home() {
   const config = await getSiteConfig();
-  const [{ items: recent }, volunteer, culture, scheduleResult] = await Promise.all([
+  const [{ items: recent }, volunteer, culture, scheduleResult, reviews] = await Promise.all([
     getPublishedActivities({ page: 1 }),
     getPublishedActivities({ dept: "봉사부", page: 1 }),
     getPublishedActivities({ dept: "문화부", page: 1 }),
@@ -27,6 +27,7 @@ export default async function Home() {
       (items) => ({ ok: true as const, items }),
       () => ({ ok: false as const, items: [] as ScheduleItem[] }),
     ),
+    getPublicReviews().catch(() => []),
   ]);
   const [recentWithCover, volunteerCovers, cultureCovers] = await Promise.all([
     withCovers(recent.slice(0, 3)),
@@ -71,7 +72,7 @@ export default async function Home() {
 
   return (
     <main className="landing-page">
-      <section className="landing-hero" aria-labelledby="landing-title">
+      <section className="landing-hero landing-hero--solo" aria-labelledby="landing-title">
         <div className="landing-hero-planes" aria-hidden>
           <span />
           <span />
@@ -79,76 +80,45 @@ export default async function Home() {
         </div>
         <div className="landing-hero-grid" aria-hidden />
         <div className="landing-hero-inner container">
-          <p className="landing-hero-eyebrow">
-            VOLUNTEER CLUB <span aria-hidden>✳</span> HI-HIGH
-          </p>
           <div className="landing-title-wrap">
-            <h1 id="landing-title" className="landing-title landing-title--brand">
-              <span>HI-HIGH</span>
+            <h1 id="landing-title" className="hero-draw-title">
+              <svg className="hero-draw" data-hero-word viewBox="0 0 1000 240" role="img" aria-label={config.club_name || "HI-HIGH"}>
+                <defs>
+                  <linearGradient id="hero-draw-fill" x1="0" y1="0" x2="1" y2="0.2">
+                    <stop offset="0" className="hero-stop-a" />
+                    <stop offset="0.5" className="hero-stop-b" />
+                    <stop offset="1" className="hero-stop-c" />
+                  </linearGradient>
+                </defs>
+                <text x="500" y="186" textAnchor="middle">
+                  HI-HIGH
+                </text>
+              </svg>
             </h1>
           </div>
-          <p className="landing-hero-lead">{config.banner_subtitle}</p>
-          <div className="landing-hero-actions">
-            <a className="landing-primary-link" href="#about">
-              하이하이 알아보기
-            </a>
-            <Link className="landing-secondary-link" href="/activities">
-              우리의 기록 보기 <span aria-hidden>→</span>
-            </Link>
-          </div>
-          <div className="landing-hero-note" aria-hidden>
-            <span>
-              SMALL ACTS,
-              <br />
-              GOOD CHANGE.
-            </span>
-            <i>↗</i>
-          </div>
         </div>
-        <a href="#about" className="landing-scroll-cue" aria-label="동아리 소개로 스크롤">
-          <span>SCROLL TO EXPLORE</span>
-          <span aria-hidden>↓</span>
-        </a>
       </section>
 
       <HeroMorph />
       <section className="landing-about landing-story landing-showcase">
         <div className="container">
           <ShowcaseMotion>
-            <ShowcaseIntro intro={intro} applyUrl={config.apply_url} />
-            <ShowcaseTeams teams={teams} />
-            <ShowcaseNumbers
+            <ShowcaseAbout
+              intro={intro}
               foundedYear={config.founded_year}
               currentYear={thisYear}
               term={config.current_term || counts.length}
               members={config.member_count}
               total={config.total_member_count || counts.reduce((a, b) => a + b, 0)}
             />
+            <ShowcaseTeams teams={teams} />
             <ShowcaseSchedule result={scheduleResult} applyUrl={config.apply_url} />
+            <ShowcaseReviews reviews={reviews} />
+            <ShowcaseJoin clubName={config.club_name} email={config.contact_email} instagram={config.instagram_url} year={String(thisYear)} />
           </ShowcaseMotion>
         </div>
       </section>
 
-      <section className="landing-next" aria-labelledby="landing-faq-title">
-        <div className="container">
-          <div className="landing-faq-card">
-            <p className="eyebrow">
-              MORE ABOUT HI-HIGH
-            </p>
-            <h2 id="landing-faq-title">
-              하이하이가 더 궁금한가요?
-            </h2>
-            <p className="landing-faq-description">
-              처음 함께하는 방법부터 활동 일정까지,
-              <br />
-              궁금한 이야기를 한곳에 모았습니다.
-            </p>
-            <Link className="landing-faq-button" href="/faq">
-              자주 묻는 질문
-            </Link>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }
