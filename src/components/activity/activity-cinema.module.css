@@ -125,68 +125,88 @@
   color: var(--dim-text);
 }
 
-/* ── 구석 글씨 · 카운터 ───────────────────── */
+/* ── 구석 글씨 · 카운터: 영화 아카이브처럼 단정하고 밀도 있게. 주요 글자 아이보리, 보조 세이지 그레이(투명도로 흐리게 하지 않는다) ── */
+.cinema {
+  --edge: 30px;
+  --sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+}
 .exit,
 .brand,
 .back {
   position: absolute;
   z-index: 4;
-  top: 22px;
+  top: 24px;
   margin: 0;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 6px 0;
+  font-family: var(--sans);
+  line-height: 1.4;
 }
 .exit,
 .back {
-  left: 26px;
-  padding: 6px 0;
+  left: var(--edge);
   border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--paper) 35%, transparent);
   background: transparent;
-  color: var(--light);
+  color: var(--archive-ivory);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: color 0.2s;
 }
 .exit:hover,
 .back:hover {
-  border-color: var(--light);
+  color: var(--archive-sage);
 }
 .exit:focus-visible,
 .back:focus-visible {
-  outline: 1px solid var(--light);
+  outline: 1px solid var(--archive-ivory);
   outline-offset: 4px;
 }
+/* 작은 워드마크: Pretendard 영문(Inter 기반) 600 */
 .brand {
-  right: 26px;
-  padding: 6px 0;
-  color: var(--dim-text);
+  right: var(--edge);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--archive-ivory);
 }
 .hud {
   position: absolute;
   z-index: 4;
   left: 0;
   right: 0;
-  bottom: 26px;
+  bottom: 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
+  padding: 0 var(--edge);
+  font-family: var(--sans);
   pointer-events: none;
 }
 .counter {
-  font-family: var(--mono);
-  font-size: 22px;
-  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--archive-ivory);
 }
 .counter small {
   font-size: 13px;
-  color: var(--dim-text);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--archive-sage);
 }
 .hint {
-  font-size: 12px;
-  color: var(--dim-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--archive-sage);
 }
 .preview {
   position: absolute;
@@ -317,12 +337,8 @@
   .preview {
     display: none;
   }
-  .hint {
-    padding: 0 24px;
-    text-align: center;
-  }
-  .brand {
-    display: none;
+  .cinema {
+    --edge: 20px;
   }
   .detailInner {
     grid-template-columns: 1fr;

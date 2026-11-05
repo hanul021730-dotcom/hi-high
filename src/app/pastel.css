@@ -13,6 +13,9 @@
   --lime: #d5eda6;
   --sage-ink: #83988b;
   --pistachio: #dce8c5;
+  /* 활동 시네마 · 아카이브 인트로 글자(어두운 바탕): 주요 아이보리, 보조 세이지 그레이 */
+  --archive-ivory: #f0f2e9;
+  --archive-sage: #a7b1a4;
   --card-title: #20382b;
   --card-body: #43563f;
   --card-btn: #294734;
@@ -224,3 +227,17 @@ body:has(.landing-page .landing-showcase) .site-footer { display: none; }
   html:has(.landing-hero--solo) { scroll-snap-type: y mandatory; }
 }
 @media (prefers-reduced-motion: reduce) { .snap-point { display: none; } }
+
+/* SCR-P03 활동 아카이브 진입 막 · 인트로(cinema-curtain.ts가 body에 붙인다). 장식 없이 워드마크와 작은 ARCHIVE만. */
+html[data-intro-lock] { overflow: hidden; }
+.archive-curtain { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 16%, black); pointer-events: none; }
+.archive-mark { display: grid; justify-items: center; gap: 14px; opacity: 0; will-change: transform, opacity, filter; }
+.archive-word {
+  font-family: "Fredoka", "Pretendard Variable", Pretendard, sans-serif; font-weight: 600; font-size: clamp(56px, 13vw, 136px); line-height: 1; letter-spacing: -0.01em;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, var(--archive-ivory) 0 40%, var(--lime) 50%, var(--archive-ivory) 60% 100%);
+  background-size: 300% 100%; background-position: 100% 0;
+}
+.archive-sub { font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.32em; padding-left: 0.32em; color: var(--archive-sage); }
+.archive-wait { margin-top: 18px; font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 13px; font-weight: 500; color: var(--archive-sage); opacity: 0; transition: opacity 0.5s ease; }
+.archive-curtain.is-waiting .archive-wait { opacity: 1; }

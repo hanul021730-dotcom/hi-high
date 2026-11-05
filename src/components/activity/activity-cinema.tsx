@@ -4,7 +4,7 @@
 // 구석의 "활동 나가기"로 첫 화면으로. 참고한 형식: mathiasadolfsson.dev(휘어진 스크린 캐러셀). 패키지 없이 CSS 3D + requestAnimationFrame.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { liftCurtain } from "@/lib/cinema-curtain";
+import { hasCurtain, liftCurtain, NAV_POP_KEY } from "@/lib/cinema-curtain";
 import { formatKoreanDate, toParagraphs } from "@/lib/format";
 import type { Dept } from "@/lib/schemas/common";
 import styles from "./activity-cinema.module.css";
@@ -29,6 +29,33 @@ const GAP = 36; // 화면 사이 간격(px)
 const two = (n: number) => String(n).padStart(2, "0");
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// 돌아왔을 때 자리 복원: 보던 화면 번호 · 열린 활동을 이 탭 세션에 적어 두고,
+// 상세 글(/activities/[id])로 갔다 오거나 브라우저 뒤로 · 앞으로로 들어오면 그대로 되살린다(인트로 · 흘러 들어오기 없이).
+const STATE_KEY = "hihigh-cinema";
+const RETURN_KEY = "hihigh-cinema-return";
+type Saved = { index: number; open: number | null };
+function clearReturn() {
+  try {
+    window.sessionStorage.removeItem(RETURN_KEY);
+    window.sessionStorage.removeItem(NAV_POP_KEY);
+  } catch {
+    /* 없음 */
+  }
+}
+function readReturn(n: number): Saved | null {
+  try {
+    const store = window.sessionStorage;
+    const back = store.getItem(RETURN_KEY) === "1" || Date.now() - Number(store.getItem(NAV_POP_KEY) ?? 0) < 3000;
+    const saved = JSON.parse(store.getItem(STATE_KEY) ?? "null") as Saved | null;
+    if (!back || !saved || !Number.isInteger(saved.index)) return null;
+    const index = clamp(saved.index, 0, Math.max(0, n - 1));
+    const open = saved.open !== null && Number.isInteger(saved.open) && saved.open >= 0 && saved.open < n ? saved.open : null;
+    return { index, open };
+  } catch {
+    return null;
+  }
+}
 
 export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]; preview?: boolean }) {
   const router = useRouter();
@@ -55,16 +82,52 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
     const root = document.documentElement;
     const before = root.style.overflow;
     root.style.overflow = "hidden";
-    // 메뉴에서 퍼진 검은 막을 걷는다(시네마도 검은 화면이라 이어져 보인다)
-    const lift = requestAnimationFrame(() => liftCurtain());
     return () => {
-      cancelAnimationFrame(lift);
       root.style.overflow = before;
+      liftCurtain(); // 어떤 경우에도 막 · 잠금이 남지 않게
     };
   }, []);
 
   useEffect(() => {
     const fast = reducedMotion();
+    const m = motion.current;
+    // ① 돌아온 경우: 보던 자리 · 열린 활동 그대로
+    const saved = readReturn(n);
+    if (saved) {
+      m.pos = m.target = saved.index;
+      const raf = requestAnimationFrame(() => {
+        clearReturn();
+        setIndex(saved.index);
+        setLoaded(100);
+        setReady(true);
+        if (saved.open !== null) setOpen(saved.open);
+        liftCurtain();
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+    clearReturn();
+    // ② 홈에서 막(인트로)을 타고 들어온 경우: 자체 로딩 숫자 없이, 앞쪽 포스터가 준비되면(최대 1.5초) 막을 걷으며 흘러 들어온다
+    if (hasCurtain()) {
+      let cancelled = false;
+      const first = cards.current.slice(0, 3).map((card) => card?.querySelector("img")).filter((img): img is HTMLImageElement => Boolean(img));
+      const loadedAll = Promise.all(first.map((img) => (img.complete ? Promise.resolve() : img.decode().catch(() => undefined))));
+      const cap = new Promise((resolve) => window.setTimeout(resolve, 1500));
+      void Promise.race([loadedAll, cap]).then(() => {
+        if (cancelled) return;
+        // 막이 걷히기 시작하는 순간 포스터가 흘러 들어오며 또렷해진다
+        liftCurtain(() => {
+          if (cancelled) return;
+          setLoaded(100);
+          setReady(true);
+          m.target = 0;
+          if (fast) m.pos = 0;
+        });
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    // ③ 주소로 바로 들어온 경우: 기존 로딩 숫자 연출
     const start = performance.now();
     const length = fast ? 0 : 900;
     let raf = 0;
@@ -80,7 +143,17 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [n]);
+
+  // 지금 보는 자리를 적어 둔다(돌아왔을 때 복원)
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      window.sessionStorage.setItem(STATE_KEY, JSON.stringify({ index, open } satisfies Saved));
+    } catch {
+      /* 저장 못 해도 동작에는 문제없음 */
+    }
+  }, [index, open, ready]);
 
   /* ── 스크린 배치: 볼록한 원통 위에 화면을 감는다 ── */
   useEffect(() => {
@@ -349,9 +422,9 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
         <div className={styles.hud} aria-live="polite">
           <span className={styles.counter}>
             {ready ? two(index + 1) : String(loaded).padStart(3, "0")}
-            {ready && <small> / {two(n)}</small>}
+            {ready && <small>/ {two(n)}</small>}
           </span>
-          <span className={styles.hint}>{ready ? "드래그하거나 휠을 굴려 넘기고, 가운데 화면을 눌러 열어 보세요" : "Loading"}</span>
+          <span className={styles.hint}>{ready ? "드래그하거나 휠로 넘기고, 가운데 활동을 눌러보세요." : "불러오는 중"}</span>
         </div>
       )}
       {preview && <p className={styles.preview}>디자인 시범 화면 · 기존 공개 사진과 임시 글</p>}
@@ -392,7 +465,18 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
                 </ul>
               )}
               <div className={styles.links}>
-                <a href={`/activities/${item.id}`}>이 글만 따로 보기</a>
+                <a
+                  href={`/activities/${item.id}`}
+                  onClick={() => {
+                    try {
+                      window.sessionStorage.setItem(RETURN_KEY, "1");
+                    } catch {
+                      /* 복원만 안 될 뿐 */
+                    }
+                  }}
+                >
+                  이 글만 따로 보기
+                </a>
                 {item.instagramUrl && (
                   <a href={item.instagramUrl} target="_blank" rel="noopener noreferrer">
                     인스타그램에서 보기

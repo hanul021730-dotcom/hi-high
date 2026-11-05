@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { dropCurtain } from "@/lib/cinema-curtain";
+import { dropCurtain, liftCurtain, NAV_POP_KEY } from "@/lib/cinema-curtain";
 
 const noSubscribe = () => () => {};
 
@@ -28,6 +28,24 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
     window.addEventListener("scroll", updateScroll, { passive: true });
     return () => window.removeEventListener("scroll", updateScroll);
   }, [isLanding]);
+
+  // SCR-P03: 뒤로 · 앞으로 이동 시각을 적어 둔다(활동 시네마가 보던 자리를 되살릴지 판단)
+  useEffect(() => {
+    const onPop = () => {
+      try {
+        window.sessionStorage.setItem(NAV_POP_KEY, String(Date.now()));
+      } catch {
+        /* 복원만 안 될 뿐 */
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  // 활동 진입 막이 남아 있는데 다른 주소로 갔으면(취소 · 오류) 바로 걷는다
+  useEffect(() => {
+    if (pathname !== "/activities") liftCurtain();
+  }, [pathname]);
 
   return (
     <header className={`topbar${isLanding ? " is-landing" : ""}${scrolled && isLanding ? " is-scrolled" : ""}`}>
