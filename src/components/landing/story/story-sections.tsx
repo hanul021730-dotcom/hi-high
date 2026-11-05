@@ -54,7 +54,7 @@ export function StoryTeams({ teams }: { teams: Team[] }) {
           const photos = team.photos.slice(0, 3);
           return (
             <li key={team.name} className={styles.dept} data-tint={team.tint}>
-              <span className={styles.deptIcon} data-anchor="dept-icon" {...rise(i)}>
+              <span className={styles.deptIcon} data-anchor="dept-icon">
                 <BubbleIcon tint={team.tint} />
               </span>
               <div className={styles.deptBody}>

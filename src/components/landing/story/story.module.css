@@ -26,23 +26,65 @@
   stroke: var(--line-color);
   stroke-width: 1.6;
   stroke-linecap: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 0;
 }
 .trackPath {
   stroke-width: 2.2;
+}
+/* 첫 화면 아래 '통' 생기는 시작점과, 그리고 있는 선 끝의 빛나는 점 */
+.startDot,
+.head {
+  fill: var(--brand);
+  stroke: color-mix(in srgb, var(--brand-soft) 85%, transparent);
+  paint-order: stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.startDot {
+  stroke-width: 12;
+  transform: scale(0);
+  transition: transform 0.75s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.startDot[data-on] {
+  transform: scale(1);
+}
+.head {
+  stroke-width: 9;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.head[data-on] {
+  opacity: 1;
+}
+.story:not([data-ready]) .startDot {
+  transform: scale(1);
 }
 
 /* 줄 단위로 올라오는 글 */
 .story [data-rise] {
   transition:
-    opacity 0.7s ease,
-    transform 0.85s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: calc(var(--d, 0) * 80ms);
+    opacity 0.9s ease,
+    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.9s ease;
+  transition-delay: calc(var(--d, 0) * 90ms);
 }
 .story[data-ready] [data-rise]:not([data-in]) {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(28px);
+  filter: blur(6px);
+}
+/* 선이 닿을 때 살짝 튀어나오는 것들 */
+.deptIcon,
+.node,
+.dot {
+  transition:
+    transform 0.8s cubic-bezier(0.34, 1.6, 0.5, 1),
+    opacity 0.45s ease,
+    background 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.story[data-ready] .deptIcon:not([data-on]) {
+  opacity: 0;
+  transform: scale(0.5);
 }
 .story [data-rise][data-instant] {
   transition: none;
@@ -80,7 +122,7 @@
   grid-template-columns: 1fr 0.8fr;
   align-items: end;
   gap: 64px;
-  padding: 24px 0 96px var(--indent);
+  padding: 150px 0 120px var(--indent);
 }
 .introTitle {
   margin: 0;
@@ -118,7 +160,7 @@
 }
 .split {
   display: block;
-  height: 120px;
+  height: 300px;
 }
 .depts {
   list-style: none;
@@ -242,7 +284,7 @@
 }
 .merge {
   display: block;
-  height: 150px;
+  height: 320px;
 }
 
 /* 3. 운영 기록: 시작 · 중간 · 현재로 압축한 타임라인 */
@@ -349,6 +391,10 @@
     background 0.35s ease,
     box-shadow 0.35s ease;
 }
+.story[data-ready] .node:not([data-on]),
+.story[data-ready] .dot:not([data-on]) {
+  transform: scale(0.6);
+}
 .node[data-on] {
   background: var(--brand);
   box-shadow: 0 0 0 7px color-mix(in srgb, var(--brand-soft) 90%, transparent);
@@ -363,7 +409,7 @@
   display: grid;
   grid-template-columns: 1.55fr 1fr;
   gap: 48px 72px;
-  padding: 150px 0 0 var(--indent);
+  padding: 260px 0 0 var(--indent);
   align-items: start;
 }
 .group {
@@ -415,7 +461,7 @@
 
 /* 5. 다가오는 일정: 선 위의 점이 날짜 */
 .schedule {
-  padding-top: 150px;
+  padding-top: 260px;
 }
 .scheduleHead {
   display: flex;
@@ -459,7 +505,6 @@
   border: 2px solid var(--line-color);
   border-radius: 50%;
   background: var(--paper);
-  transition: background 0.35s ease;
 }
 .dot[data-on],
 .story:not([data-ready]) .dot {
@@ -546,7 +591,7 @@
     --indent: 64px;
   }
   .intro {
-    padding: 8px 0 64px var(--indent);
+    padding: 96px 0 80px var(--indent);
   }
   .introTitle {
     font-size: clamp(36px, 9vw, 48px);
@@ -555,7 +600,7 @@
     font-size: 15px;
   }
   .split {
-    height: 36px;
+    height: 56px;
   }
   .depts {
     grid-template-columns: 1fr;
@@ -587,7 +632,7 @@
     display: none;
   }
   .merge {
-    height: 64px;
+    height: 110px;
   }
   .figures {
     gap: 20px 40px;
@@ -602,8 +647,8 @@
     margin-right: 4px;
   }
   .members {
-    gap: 48px;
-    padding-top: 72px;
+    gap: 56px;
+    padding-top: 130px;
   }
   .cum .people {
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -624,7 +669,7 @@
     max-width: 210px;
   }
   .schedule {
-    padding-top: 72px;
+    padding-top: 130px;
   }
   .scheduleHead {
     flex-wrap: wrap;
