@@ -1,4 +1,5 @@
 // 루트 레이아웃 (FN-C01): 상단 메뉴 · 공지 띠 · 푸터. 디자인은 codex/planning-redesign 작업본, 데이터는 Config 탭.
+import { SmoothWheel } from "@/components/smooth-wheel";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body>
         <div className="site-shell">
+          <SmoothWheel />
           <SeedBanner show={!isSheetsConfigured()} />
           <TopNavigation links={links} applyUrl={config.apply_url} notice={notice} />
           <div className="site-main">
