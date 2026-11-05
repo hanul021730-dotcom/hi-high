@@ -36,22 +36,12 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
       )}
       <form action={saveSettingsFormAction} className="admin-content">
         <section className="admin-panel">
-          <h2>홈 배너</h2>
-          <p className="muted">홈 첫 화면의 문구예요. 저장하면 10분 안에, [사이트에 바로 반영]을 누르면 즉시 바뀌어요.</p>
-          <div className="field-grid">
-            <label>
-              배너 제목 (40자)
-              <input name="banner_title" defaultValue={c.banner_title} maxLength={40} />
-            </label>
-            <label>
-              배너 부제 (80자)
-              <input name="banner_subtitle" defaultValue={c.banner_subtitle} maxLength={80} />
-            </label>
-            <label>
-              배너 이미지 (드라이브 링크 또는 파일 ID)
-              <input name="banner_file_id" defaultValue={c.banner_file_id} />
-            </label>
-          </div>
+          <h2>About HI-HIGH 소개 문구</h2>
+          <p className="muted">홈 About HI-HIGH(스크롤하면 글자가 차례로 채워지는 문단)와 소개 페이지에 나와요. 빈 줄로 문단을 나누면 홈에는 첫 문단만 나와요. 저장하면 10분 안에, [사이트에 바로 반영]을 누르면 즉시 바뀌어요.</p>
+          <label>
+            소개 문구 (4000자)
+            <textarea name="about_text" rows={5} maxLength={4000} defaultValue={c.about_text} />
+          </label>
         </section>
 
         <section className="admin-panel">

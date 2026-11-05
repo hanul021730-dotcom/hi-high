@@ -55,13 +55,7 @@ export type SiteConfig = z.infer<typeof SiteConfigSchema>;
 
 /** 운영진 화면에서 저장할 수 있는 키 (API 명세서 2.4). 그 외 키는 무시한다. */
 export const SettingsInputSchema = z.object({
-  banner_title: z.string().trim().max(40),
-  banner_subtitle: z.string().trim().max(80),
-  banner_file_id: z
-    .string()
-    .trim()
-    .max(200)
-    .transform((v) => extractDriveId(v)),
+  about_text: z.string().trim().max(4000),
   member_count: z.coerce.number().int().min(0).max(999),
   total_member_count: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(99999)),
   term_member_counts: z
