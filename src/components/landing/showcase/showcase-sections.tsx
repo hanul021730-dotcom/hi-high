@@ -11,6 +11,7 @@ import type { Review, ReviewDept } from "@/lib/schemas/review";
 import type { ScheduleItem } from "@/lib/schemas/schedule";
 import { JoinForm } from "./join-form";
 import styles from "./showcase.module.css";
+import { MarqueeTrack } from "./marquee-track";
 import { TeamChapters } from "./team-chapters";
 
 const PENDING = "집계 중";
@@ -263,7 +264,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
           )[];
           return (
             <div key={row.dept} className={styles.bandRow} data-dir={row.dir}>
-              <div className={styles.bandTrack}>
+              <MarqueeTrack dir={row.dir} className={styles.bandTrack}>
                 {[0, 1].map((copy) =>
                   half.map((item) =>
                     "word" in item ? (
@@ -283,7 +284,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
                     ),
                   ),
                 )}
-              </div>
+              </MarqueeTrack>
             </div>
           );
         })}

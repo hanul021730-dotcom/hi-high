@@ -481,8 +481,10 @@
 .bandRow[data-dir="right"] .bandTrack {
   animation-direction: reverse;
 }
-.band:hover .bandTrack {
-  animation-play-state: paused;
+/* 스크립트가 움직이면 CSS 애니메이션은 끈다(마우스를 올린 줄만 천천히 느려짐) */
+.bandTrack[data-driven] {
+  animation: none;
+  will-change: transform;
 }
 .bandWord {
   flex: none;
