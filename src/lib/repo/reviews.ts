@@ -5,7 +5,7 @@ import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
 import { nowKST, todayKST } from "@/lib/format";
-import { appendRow, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
+import { addTab, appendRow, hasTab, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
 import { REVIEW_TAB, ReviewRowSchema, type Review, type ReviewInput } from "@/lib/schemas/review";
 import { seedReviews } from "@/lib/seed";
 
@@ -36,6 +36,8 @@ async function readAll(opts: { cached: boolean }): Promise<{ items: Review[]; he
   return { items, header: tab.header, rowById };
 }
 
+const COLUMNS = ["id", "created_at", "dept", "name", "term", "body", "hidden"];
+
 const byNewest = (a: Review, b: Review) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
 
 /** 홈 후기 띠: 숨기지 않은 후기, 최신순. */
@@ -44,17 +46,19 @@ export const getPublicReviews = cache(async (): Promise<Review[]> => {
   return items.filter((r) => !r.hidden).sort(byNewest);
 });
 
-/** 운영진 목록(캐시 없음): 숨긴 것까지. */
-export async function listReviewsForAdmin(): Promise<Review[]> {
+/** 운영진 목록(캐시 없음): 숨긴 것까지. 시트에 Reviews 탭이 아직 없으면 빈 목록 + missing(첫 추가 때 탭을 만든다). */
+export async function listReviewsForAdmin(): Promise<{ items: Review[]; missing: boolean }> {
+  if (isSheetsConfigured() && !(await hasTab(REVIEW_TAB))) return { items: [], missing: true };
   const { items } = await readAll({ cached: false });
-  return [...items].sort(byNewest);
+  return { items: [...items].sort(byNewest), missing: false };
 }
 
 export async function addReview(input: ReviewInput): Promise<WriteResult<{ id: string }>> {
   if (!isSheetsConfigured()) return { ok: false, code: "UPSTREAM", message: "시트가 연결되지 않아 저장할 수 없어요." };
+  if (!(await hasTab(REVIEW_TAB))) await addTab(REVIEW_TAB, COLUMNS);
   const tabs = await readTabs([REVIEW_TAB]);
   const header = tabs[REVIEW_TAB]?.header ?? [];
-  for (const col of ["id", "created_at", "dept", "name", "term", "body", "hidden"]) {
+  for (const col of COLUMNS) {
     if (!header.includes(col)) return { ok: false, code: "UPSTREAM", message: `${REVIEW_TAB} 탭에 '${col}' 열이 없어요.` };
   }
   const id = `R-${todayKST().replace(/-/g, "")}-${randomBytes(2).toString("hex")}`;

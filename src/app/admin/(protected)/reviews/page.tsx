@@ -9,7 +9,15 @@ import { addReviewFormAction, setReviewHiddenFormAction } from "./actions";
 export const metadata: Metadata = { title: "후기 관리", robots: { index: false, follow: false } };
 
 export default async function AdminReviews({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
-  const [items, sp] = await Promise.all([listReviewsForAdmin(), searchParams]);
+  const [list, sp] = await Promise.all([
+    listReviewsForAdmin().catch((error: unknown) => {
+      console.warn("[admin:reviews] list failed", error);
+      return null;
+    }),
+    searchParams,
+  ]);
+  const items = list?.items ?? [];
+  const missing = list?.missing ?? false;
   const sheets = isSheetsConfigured();
   const sheetLink = sheets ? sheetUrl(await getSheetGid(REVIEW_TAB).catch(() => null)) : null;
 
@@ -42,6 +50,16 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
         {!sheets && (
           <div className="admin-alert" role="note">
             지금은 예시 데이터라 추가 · 내리기가 저장되지 않아요. 시트를 연결하면 Reviews 탭에 저장돼요.
+          </div>
+        )}
+        {!list && (
+          <div className="admin-alert" role="alert">
+            시트에서 후기를 읽지 못했어요. 잠시 후 새로고침해 주세요.
+          </div>
+        )}
+        {missing && (
+          <div className="admin-message" role="note">
+            시트에 아직 {REVIEW_TAB} 탭이 없어요. 첫 후기를 추가하면 탭이 자동으로 만들어져요.
           </div>
         )}
         <section className="admin-panel">

@@ -13,22 +13,22 @@ export function JoinForm() {
   const [agree, setAgree] = useState(false);
   const status =
     state === null
-      ? "Recruiting news only. No spam."
+      ? "모집 소식만 보내요. 광고는 없어요."
       : state.ok
         ? state.data?.added === false
-          ? "You're already on the list."
-          : "Thanks! We'll email you when recruiting opens."
+          ? "이미 알림을 신청한 메일이에요."
+          : "신청했어요! 모집이 열리면 메일로 알려 드릴게요."
         : state.code === "VALIDATION"
           ? state.message.includes("동의")
-            ? "Please agree to the privacy notice first."
-            : "Please check your email address."
+            ? "개인정보 수집 · 이용에 먼저 동의해 주세요."
+            : "이메일 주소를 확인해 주세요."
           : state.code === "CONFLICT"
-            ? "Too many requests. Please try again in a moment."
-            : "We couldn't save it right now. Please try again later.";
+            ? "요청이 많아요. 잠시 후 다시 시도해 주세요."
+            : "지금은 저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
   return (
     <form action={action} className={styles.joinForm} noValidate>
       <label className={styles.joinField}>
-        <span className={styles.srOnly}>Email address</span>
+        <span className={styles.srOnly}>이메일 주소</span>
         <input name="email" type="email" required autoComplete="email" inputMode="email" placeholder="your@email.com" disabled={done} value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       <input className={styles.honey} name="website" tabIndex={-1} autoComplete="off" aria-hidden />
@@ -36,11 +36,11 @@ export function JoinForm() {
         <label className={styles.joinAgree}>
           <input type="checkbox" name="agree" required disabled={done} checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>
-            I agree to the collection and use of my email for recruitment notices. (<Link href="/privacy">Privacy</Link>)
+            모집 알림을 위한 이메일 수집 · 이용에 동의해요. (<Link href="/privacy">개인정보 안내</Link>)
           </span>
         </label>
         <button type="submit" className={styles.joinSubmit} disabled={pending || done}>
-          {done ? "Subscribed" : pending ? "Sending" : "Notify me"}
+          {done ? "신청 완료" : pending ? "보내는 중" : "알림 받기"}
         </button>
       </div>
       <p className={styles.joinStatus} role="status" aria-live="polite">

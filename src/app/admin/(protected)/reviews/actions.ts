@@ -12,7 +12,10 @@ export async function addReviewAction(input: unknown): Promise<ActionResult<{ id
   if (!auth.ok) return auth;
   const parsed = ReviewInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "입력 값을 확인해 주세요." };
-  const result = await addReview(parsed.data);
+  const result = await addReview(parsed.data).catch((error: unknown) => {
+    console.warn("[admin:reviews] add failed", error);
+    return { ok: false as const, code: "UPSTREAM" as const, message: "시트에 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  });
   if (!result.ok) return result;
   invalidate(TAGS.reviews);
   return { ok: true, data: result.data };
@@ -23,7 +26,10 @@ export async function setReviewHiddenAction(input: unknown): Promise<ActionResul
   if (!auth.ok) return auth;
   const parsed = SetReviewHiddenInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "VALIDATION", message: "입력 값을 확인해 주세요." };
-  const result = await setReviewHidden(parsed.data.id, parsed.data.hidden);
+  const result = await setReviewHidden(parsed.data.id, parsed.data.hidden).catch((error: unknown) => {
+    console.warn("[admin:reviews] hide failed", error);
+    return { ok: false as const, code: "UPSTREAM" as const, message: "시트에 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  });
   if (!result.ok) return result;
   invalidate(TAGS.reviews);
   return { ok: true, data: result.data };
