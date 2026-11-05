@@ -112,24 +112,25 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
         <div className={styles.cards}>
           {teams.map((team, i) => (
             <article key={team.name} className={styles.card} data-card data-side={i % 2 === 0 ? "left" : "right"} aria-labelledby={`team-${team.tint}`}>
-              <p className={styles.index}>
-                <span>0{i + 1}</span> {team.name} · {ENGLISH[team.tint]}
+              <p className={styles.dept}>
+                {team.name} · {ENGLISH[team.tint]}
               </p>
               <h3 id={`team-${team.tint}`} className={styles.title}>
                 {team.description}
               </h3>
               <p className={styles.body}>{team.story.role}</p>
-              <div className={styles.perk}>
-                <b>혜택</b>
-                <p>{team.story.perk}</p>
-              </div>
-              <div className={styles.foot}>
-                <ul className={styles.tags} aria-label={`${team.name} 주요 활동`}>
-                  {team.story.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
+              <p className={styles.sub}>주요 활동</p>
+              <p className={styles.list}>
+                {team.story.highlights.map((item, k) => (
+                  <span key={item}>
+                    {k > 0 && <span aria-hidden> · </span>}
+                    <span className={styles.item}>{item}</span>
+                  </span>
+                ))}
+              </p>
+              <hr className={styles.rule} />
+              <p className={styles.sub}>부서 혜택</p>
+              <p className={styles.perk}>{team.story.perk}</p>
             </article>
           ))}
         </div>
