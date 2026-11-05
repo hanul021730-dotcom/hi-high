@@ -1,5 +1,5 @@
 "use client";
-// FN-C01 상단 메뉴 · FN-P06 공지 띠 (codex/planning-redesign 디자인). 메뉴 항목 · 신청 주소 · 공지는 서버(layout)가 Config에서 읽어 넘긴다.
+// FN-C01 상단 메뉴 · FN-P06 공지 띠 (2026-11-05 헤더: 로고 + 글자, 가운데 알약 메뉴, 오른쪽 테두리 버튼 + 채운 버튼). 메뉴 항목 · 신청 주소 · 공지는 서버(layout)가 Config에서 읽어 넘긴다.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -32,6 +32,7 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
           <span className="topbar-logo">
             <Image src="/images/hihigh-original-hand.png" alt="" width={50} height={50} priority />
           </span>
+          <span className="topbar-wordmark">HI-HIGH</span>
         </Link>
         <nav id="topbar-menu" className={`topbar-nav${open ? " is-open" : ""}`} aria-label="주 메뉴">
           {links.map((item) => {

@@ -1,0 +1,56 @@
+/* FN-C01 상단 메뉴 (2026-11-05): 로고 + 글자 · 가운데 알약 메뉴 · 오른쪽 테두리 버튼(운영진 로그인) + 채운 버튼(활동 신청).
+   색은 지금 연두 톤 그대로, 토큰만 쓴다. 앞선 파일(site-refresh · landing · pastel · planning-redesign)의 헤더 규칙을 덮는다. */
+.topbar { border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); box-shadow: none; }
+.topbar-inner { position: relative; height: 72px; gap: 10px; }
+
+.topbar-brand { gap: 10px; color: var(--ink); }
+.topbar-logo { width: 40px; height: 40px; padding: 5px; border-radius: 11px; background: var(--paper); border: 1px solid var(--line); }
+.topbar-wordmark { font-family: Manrope, "Noto Sans KR", sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -0.04em; color: var(--ink); }
+
+.topbar-nav { position: absolute; left: 50%; top: 50%; height: auto; margin: 0; gap: 4px; transform: translate(-50%, -50%); }
+.topbar-nav > a { height: auto; padding: 8px 14px; border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .18s ease, background .18s ease; }
+.topbar-nav > a:hover { color: var(--ink); background: color-mix(in srgb, var(--brand-soft) 55%, transparent); }
+.topbar-nav > a.is-active { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--brand-soft) 80%, var(--paper)); }
+.topbar-nav > a.is-active:after { display: none; }
+
+.topbar-admin { order: 2; margin-left: auto; display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted); font-size: 13px; font-weight: 600; transition: color .18s ease, border-color .18s ease, background .18s ease; }
+.topbar-admin:hover, .topbar-admin:focus-visible, .topbar-admin[aria-current="page"] { color: var(--ink); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); background: var(--paper); }
+.topbar-apply { order: 3; min-width: 0; height: 38px; padding: 0 16px; border-radius: 10px; background: var(--deep); color: var(--paper); font-size: 13px; font-weight: 600; transform: none; }
+.topbar-apply:hover, .topbar-apply.is-active { background: color-mix(in srgb, var(--deep) 88%, var(--ink)); transform: none; }
+.topbar-toggle { order: 4; }
+
+/* 홈 맨 위(스크롤 전) 연두 띠 위에서 */
+.topbar.is-landing:not(.is-scrolled) { border-bottom-color: transparent; }
+.topbar.is-landing:not(.is-scrolled) .topbar-brand,
+.topbar.is-landing:not(.is-scrolled) .topbar-wordmark { color: var(--ink); }
+.topbar.is-landing:not(.is-scrolled) .topbar-logo { background: color-mix(in srgb, var(--paper) 80%, transparent); border-color: color-mix(in srgb, var(--brand) 18%, transparent); }
+.topbar.is-landing:not(.is-scrolled) .topbar-nav > a:not(.topbar-mobile-apply) { color: var(--muted); }
+.topbar.is-landing:not(.is-scrolled) .topbar-nav > a:not(.topbar-mobile-apply):hover,
+.topbar.is-landing:not(.is-scrolled) .topbar-nav > a.is-active { color: var(--ink); background: color-mix(in srgb, var(--paper) 70%, transparent); }
+.topbar.is-landing:not(.is-scrolled) .topbar-admin { color: var(--muted); background: color-mix(in srgb, var(--paper) 70%, transparent); border-color: color-mix(in srgb, var(--brand) 20%, transparent); }
+.topbar.is-landing:not(.is-scrolled) .topbar-admin:hover { color: var(--ink); }
+.topbar.is-landing:not(.is-scrolled) .topbar-apply { background: var(--deep); color: var(--paper); }
+
+@media (max-width: 900px) {
+  .topbar-nav { gap: 0; }
+  .topbar-nav > a { padding: 7px 10px; font-size: 13px; }
+  .topbar-wordmark { display: none; }
+}
+
+@media (max-width: 700px) {
+  .topbar-inner { height: 64px; gap: 8px; }
+  .topbar-logo { width: 36px; height: 36px; padding: 4px; }
+  .topbar-wordmark { display: inline; font-size: 17px; }
+  .topbar-admin { height: 36px; padding: 0 11px; font-size: 12px; }
+  .topbar-toggle { width: 36px; height: 36px; border-radius: 10px; border-color: var(--line); background: var(--paper); }
+  .topbar-nav { position: absolute; left: calc((100% - 100vw) / 2); right: calc((100% - 100vw) / 2); top: 100%; transform: none; gap: 2px; padding: 10px 16px 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 16px 24px color-mix(in srgb, var(--ink) 8%, transparent); }
+  .topbar-nav > a { height: 44px; padding: 0 12px; font-size: 15px; display: flex; align-items: center; }
+  .topbar-nav > a.is-active { background: color-mix(in srgb, var(--brand-soft) 80%, var(--paper)); }
+  .topbar-nav > .topbar-mobile-apply { justify-content: center; margin-top: 6px; background: var(--deep); color: var(--paper); font-weight: 600; }
+  .topbar.is-landing:not(.is-scrolled) .topbar-nav.is-open { background: var(--paper); }
+  .topbar.is-landing:not(.is-scrolled) .topbar-nav.is-open > .topbar-mobile-apply { background: var(--deep); color: var(--paper); }
+}
+
+@media (max-width: 380px) {
+  .topbar-wordmark { display: none; }
+}

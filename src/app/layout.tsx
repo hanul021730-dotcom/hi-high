@@ -5,6 +5,7 @@ import Link from "next/link";
 import { SeedBanner } from "@/components/common";
 import { TopNavigation, type NavLink } from "@/components/top-navigation";
 import { isSheetsConfigured, publicEnv } from "@/lib/env";
+import { todayKST } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import "./globals.css";
 import "./brand.css";
@@ -12,6 +13,7 @@ import "./site-refresh.css";
 import "./landing.css";
 import "./pastel.css";
 import "./planning-redesign.css";
+import "./header.css";
 
 export const metadata: Metadata = {
   title: { default: "하이하이 | 함께하는 봉사 동아리", template: "%s | 하이하이" },
@@ -74,7 +76,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 </div>
               </div>
               <p className="footer-copyright">
-                © {new Date().getFullYear()} {config.club_name}. All rights reserved.
+                © {todayKST().slice(0, 4)} {config.club_name}. All rights reserved.
               </p>
             </footer>
           </div>
