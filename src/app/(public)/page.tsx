@@ -4,6 +4,7 @@
 // 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다.
 // 2026-11-05 (실험 codex/design-apple): 첫 화면 아래를 Apple 제품 페이지 방식(가운데 정렬 · 스크롤로 채워지는 문단 · 페이드업 · 큰 숫자)으로.
 import Link from "next/link";
+import { HeroMorph } from "@/components/landing/hero-morph";
 import { ShowcaseMotion } from "@/components/landing/showcase/showcase-motion";
 import { ShowcaseIntro, ShowcaseNumbers, ShowcaseSchedule, ShowcaseTeams } from "@/components/landing/showcase/showcase-sections";
 import type { Team } from "@/components/landing/team-desk";
@@ -110,6 +111,7 @@ export default async function Home() {
         </a>
       </section>
 
+      <HeroMorph />
       <section className="landing-about landing-story landing-showcase">
         <div className="container">
           <ShowcaseMotion>

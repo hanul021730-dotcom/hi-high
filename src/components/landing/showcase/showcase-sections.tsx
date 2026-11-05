@@ -16,7 +16,7 @@ const fmt = (n: number) => n.toLocaleString("ko-KR");
 export function ShowcaseIntro({ intro, applyUrl }: { intro: string; applyUrl: string }) {
   const words = intro.split(/\s+/).filter(Boolean);
   return (
-    <section id="about" className={styles.intro} data-scrub style={{ "--n": words.length } as React.CSSProperties} aria-labelledby="showcase-about-title">
+    <section id="about" className={styles.intro} data-scrub data-tone="paper" style={{ "--n": words.length } as React.CSSProperties} aria-labelledby="showcase-about-title">
       <div className={styles.introStage}>
         <p className={styles.eyebrow}>ABOUT HI-HIGH</p>
         <h2 id="showcase-about-title" className={styles.introTitle}>
@@ -41,7 +41,7 @@ export function ShowcaseIntro({ intro, applyUrl }: { intro: string; applyUrl: st
 
 export function ShowcaseTeams({ teams }: { teams: Team[] }) {
   return (
-    <section id="teams" className={styles.section} aria-labelledby="showcase-teams-title">
+    <section id="teams" className={styles.section} data-tone="leaf" aria-labelledby="showcase-teams-title">
       <header className={styles.head}>
         <p className={styles.eyebrow} {...up(0)}>
           OUR TEAMS
@@ -121,7 +121,7 @@ export function ShowcaseNumbers({
     { label: "누적 활동 회원", value: total, unit: "명" },
   ];
   return (
-    <section id="records" className={styles.section} aria-labelledby="showcase-numbers-title">
+    <section id="records" className={styles.section} data-tone="sage" aria-labelledby="showcase-numbers-title">
       <header className={styles.head}>
         <p className={styles.eyebrow} {...up(0)}>
           HI-HIGH IN NUMBERS
@@ -154,7 +154,7 @@ export function ShowcaseNumbers({
 
 export function ShowcaseSchedule({ result, applyUrl }: { result: { ok: boolean; items: ScheduleItem[] }; applyUrl: string }) {
   return (
-    <section id="schedule" className={styles.section} aria-labelledby="showcase-schedule-title">
+    <section id="schedule" className={styles.section} data-tone="mist" aria-labelledby="showcase-schedule-title">
       <header className={styles.head}>
         <p className={styles.eyebrow} {...up(0)}>
           UPCOMING

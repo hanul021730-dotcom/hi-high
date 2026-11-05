@@ -144,3 +144,10 @@ body { background: var(--paper); color: var(--ink); }
 /* SCR-P01 버티컬 스크롤 스토리(실험): 첫 화면 아래 여백을 줄여 소개가 바로 이어지게 */
 .landing-about.landing-story { padding-top: 112px; padding-bottom: 24px; }
 @media (max-width: 700px) { .landing-about.landing-story { padding-top: 84px; } }
+
+/* SCR-P01 쇼케이스(실험): 구간마다 배경색이 부드럽게 바뀐다(레퍼런스 mandl.design). ShowcaseMotion이 화면 가운데 구간의 data-tone을 붙인다. */
+.landing-about.landing-showcase { padding-top: 0; padding-bottom: 0; background-image: none; background-color: var(--paper); transition: background-color .9s ease; }
+.landing-about.landing-showcase[data-tone="leaf"] { background-color: color-mix(in srgb, var(--brand-soft) 80%, var(--paper)); }
+.landing-about.landing-showcase[data-tone="sage"] { background-color: color-mix(in srgb, var(--brand) 22%, var(--brand-soft)); }
+.landing-about.landing-showcase[data-tone="mist"] { background-color: color-mix(in srgb, var(--brand-soft) 35%, var(--paper)); }
+@media (prefers-reduced-motion: reduce) { .landing-about.landing-showcase { transition: none; } }

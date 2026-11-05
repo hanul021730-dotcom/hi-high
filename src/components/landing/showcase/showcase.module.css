@@ -44,6 +44,7 @@
   color: var(--muted);
 }
 .narrow {
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
 }
@@ -91,12 +92,16 @@
 }
 .scrubText span {
   opacity: clamp(0.18, calc(var(--p) * (var(--n) + 3) - var(--i)), 1);
-  transition: opacity 0.25s linear;
+  transition: opacity 0.2s linear;
 }
 
-/* 공통 구간 */
+/* 공통 구간: 한 주제가 최소 한 화면을 차지해 다음 제목이 미리 삐져나오지 않는다 */
 .section {
-  padding: 160px 0 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 160px 0;
 }
 .head {
   max-width: 860px;
@@ -283,6 +288,7 @@
 /* 4. 일정 */
 .events {
   list-style: none;
+  width: 100%;
   max-width: 880px;
   margin: 0 auto;
   padding: 0;
@@ -383,7 +389,7 @@
     display: block;
   }
   .section {
-    padding-top: 120px;
+    padding: 120px 0;
   }
   .head {
     margin-bottom: 56px;
