@@ -1,0 +1,428 @@
+/* SCR-P01 홈 쇼케이스. 레퍼런스: Apple 제품 페이지(가운데 정렬 · 스크롤로 채워지는 문단 · 페이드업 · 박스 없는 큰 숫자).
+   색은 토큰만. 숨김 상태는 [data-ready]일 때만 써서, 스크립트 실패 · 모션 줄이기에서도 최종 상태가 보인다. */
+.showcase {
+  --mono: "Space Mono", ui-monospace, monospace;
+  --gray-word: color-mix(in srgb, var(--muted) 40%, var(--paper));
+}
+
+/* 화면에 들어오면 한 번 올라오기 */
+.showcase [data-up] {
+  transition:
+    opacity 0.9s ease,
+    transform 1.05s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--d, 0) * 110ms);
+}
+.showcase[data-ready] [data-up]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(40px);
+}
+.showcase [data-up][data-instant] {
+  transition: none;
+}
+
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--brand);
+}
+.textLink {
+  display: inline-block;
+  margin-top: 28px;
+  color: var(--brand);
+  font-size: 17px;
+  font-weight: 700;
+}
+.textLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pending {
+  font-size: 0.4em;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+}
+.narrow {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* 1. 소개: 가운데에 붙은 문단, 단어가 차례로 진해짐 */
+.intro {
+  --p: 1;
+  height: 240vh;
+}
+.introStage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 980px;
+  margin: 0 auto;
+  padding-top: 72px;
+  text-align: center;
+}
+.introTitle {
+  margin: 0 0 36px;
+  font-size: clamp(34px, 4.4vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.introTitle span {
+  white-space: nowrap;
+}
+.introTitle em {
+  font-style: normal;
+  color: var(--brand);
+}
+.scrubText {
+  margin: 0;
+  font-size: clamp(24px, 3.2vw, 44px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.scrubText span {
+  opacity: clamp(0.18, calc(var(--p) * (var(--n) + 3) - var(--i)), 1);
+  transition: opacity 0.25s linear;
+}
+
+/* 공통 구간 */
+.section {
+  padding: 160px 0 0;
+}
+.head {
+  max-width: 860px;
+  margin: 0 auto 88px;
+  text-align: center;
+}
+.headline {
+  margin: 0;
+  font-size: clamp(40px, 5.6vw, 80px);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.head .textLink {
+  margin-top: 22px;
+}
+
+/* 2. 부서: 같은 크기의 세 칸 */
+.teams {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.teamIcon {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--paper), color-mix(in srgb, var(--brand-soft) 70%, var(--paper)));
+  box-shadow:
+    0 12px 28px color-mix(in srgb, var(--ink) 8%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+.teamIcon svg,
+.teamIcon img {
+  width: 56%;
+  height: auto;
+}
+.team h3 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.teamDesc {
+  max-width: 300px;
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.tags {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 320px;
+}
+.tags li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-soft) 75%, transparent);
+  color: var(--deep);
+  font-size: 12px;
+  font-weight: 600;
+}
+.more summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 700;
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.more[open] summary {
+  color: var(--muted);
+}
+.moreBody {
+  max-width: 320px;
+  padding-top: 14px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.moreBody p {
+  margin: 0 0 10px;
+}
+.perk b {
+  margin-right: 6px;
+  color: var(--deep);
+}
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.photos img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.moreBody a {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+/* 3. 숫자: 박스 없이 가운데 한 줄, 큰 그라데이션 숫자 */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px 24px;
+  margin: 0;
+}
+.number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.number dt {
+  order: 2;
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.number dd {
+  order: 1;
+  margin: 0;
+  font-size: clamp(56px, 6.6vw, 100px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, var(--deep), var(--brand) 55%, var(--dept-volunteer));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.number dd small {
+  margin-left: 4px;
+  font-size: 0.32em;
+  letter-spacing: 0;
+}
+.number .pending {
+  color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
+}
+.number dd.numberSub {
+  order: 3;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  background: none;
+  color: var(--muted);
+}
+
+/* 4. 일정 */
+.events {
+  list-style: none;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0;
+}
+.event {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.event:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.date {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+}
+.date b {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.date span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.eventBody {
+  min-width: 0;
+}
+.eventBody h3 {
+  margin: 4px 0;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.eventTags {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+.eventTags span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand-soft) 75%, transparent);
+  color: var(--deep);
+  font-size: 11px;
+  font-weight: 700;
+}
+.eventTags span:nth-child(2):not([data-open]) {
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+  color: var(--muted);
+}
+.eventMeta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.apply {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--deep);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.apply:hover {
+  background: color-mix(in srgb, var(--deep) 88%, var(--ink));
+}
+
+@media (max-width: 900px) {
+  .numbers {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 56px 16px;
+  }
+  .teams {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 700px) {
+  .intro {
+    height: 190vh;
+  }
+  .introStage {
+    padding-top: 64px;
+  }
+  .introTitle {
+    margin-bottom: 24px;
+  }
+  .introTitle span {
+    display: block;
+  }
+  .section {
+    padding-top: 120px;
+  }
+  .head {
+    margin-bottom: 56px;
+  }
+  .headline {
+    font-size: clamp(34px, 9vw, 44px);
+  }
+  .teams {
+    grid-template-columns: 1fr;
+    gap: 72px;
+  }
+  .number dd {
+    font-size: clamp(44px, 13vw, 56px);
+  }
+  .number dt {
+    font-size: 14px;
+  }
+  .event {
+    grid-template-columns: 1fr auto;
+    gap: 8px 16px;
+    padding: 18px 0;
+  }
+  .date {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    height: auto;
+    --p: 1 !important;
+  }
+  .introStage {
+    position: relative;
+    height: auto;
+    padding: 120px 0 40px;
+  }
+  .showcase [data-up],
+  .scrubText span {
+    transition: none;
+  }
+}

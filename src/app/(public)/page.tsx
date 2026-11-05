@@ -2,10 +2,10 @@
 // 부서 소개는 하이하이 컴퓨터(TeamDesk, 폴더를 누르면 소개 창이 펼쳐짐), 그 아래 지표(운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원) · 다가오는 일정(FN-P02, P04). 데이터는 시트 · HI-HIGH에서 읽는다.
 // 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
 // 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다.
-// 2026-11-05 (실험 codex/design-lab): 첫 화면 아래를 버티컬 스크롤 스토리(StoryFlow)로. 초록 선 하나가 소개 → 부서 → 운영 기록 → 회원 수 → 일정을 잇는다.
+// 2026-11-05 (실험 codex/design-apple): 첫 화면 아래를 Apple 제품 페이지 방식(가운데 정렬 · 스크롤로 채워지는 문단 · 페이드업 · 큰 숫자)으로.
 import Link from "next/link";
-import { StoryFlow } from "@/components/landing/story/story-flow";
-import { StoryIntro, StoryMembers, StoryRecords, StorySchedule, StoryTeams } from "@/components/landing/story/story-sections";
+import { ShowcaseMotion } from "@/components/landing/showcase/showcase-motion";
+import { ShowcaseIntro, ShowcaseNumbers, ShowcaseSchedule, ShowcaseTeams } from "@/components/landing/showcase/showcase-sections";
 import type { Team } from "@/components/landing/team-desk";
 import { DEPT_STORY } from "@/lib/copy";
 import { todayKST, toParagraphs } from "@/lib/format";
@@ -110,15 +110,20 @@ export default async function Home() {
         </a>
       </section>
 
-      <section className="landing-about landing-story">
+      <section className="landing-about landing-story landing-showcase">
         <div className="container">
-          <StoryFlow>
-            <StoryIntro intro={intro} applyUrl={config.apply_url} />
-            <StoryTeams teams={teams} />
-            <StoryRecords foundedYear={config.founded_year} currentYear={thisYear} term={config.current_term} counts={counts} />
-            <StoryMembers members={config.member_count} total={config.total_member_count || counts.reduce((a, b) => a + b, 0)} />
-            <StorySchedule result={scheduleResult} applyUrl={config.apply_url} />
-          </StoryFlow>
+          <ShowcaseMotion>
+            <ShowcaseIntro intro={intro} applyUrl={config.apply_url} />
+            <ShowcaseTeams teams={teams} />
+            <ShowcaseNumbers
+              foundedYear={config.founded_year}
+              currentYear={thisYear}
+              term={config.current_term || counts.length}
+              members={config.member_count}
+              total={config.total_member_count || counts.reduce((a, b) => a + b, 0)}
+            />
+            <ShowcaseSchedule result={scheduleResult} applyUrl={config.apply_url} />
+          </ShowcaseMotion>
         </div>
       </section>
 
