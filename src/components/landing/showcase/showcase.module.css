@@ -447,6 +447,61 @@
   background: color-mix(in srgb, var(--deep) 88%, var(--ink));
 }
 
+/* 부서 소개 머리말: 화면에 머물고(sticky) 부서 무대가 아래에서 올라와 덮는다 */
+.teams {
+  justify-content: flex-start;
+  padding-bottom: 0;
+}
+.teamsHead {
+  position: sticky;
+  top: 22svh;
+  margin-bottom: 26svh;
+}
+.teamTags {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.teamTags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--deep) 22%, transparent);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--deep);
+}
+.teamTags li i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+  animation: tagPulse 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0) * 0.3s);
+}
+@keyframes tagPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 0.45;
+  }
+}
+.teamsHint {
+  margin: 22px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 /* 후기 띠 */
 .reviews {
   min-height: 100svh;
