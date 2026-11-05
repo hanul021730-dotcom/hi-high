@@ -251,8 +251,13 @@ html[data-intro-lock] { overflow: hidden; }
 .archive-wait { margin-top: 18px; font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 13px; font-weight: 500; color: var(--archive-sage); opacity: 0; transition: opacity 0.5s ease; }
 .archive-curtain.is-waiting .archive-wait { opacity: 1; }
 
-/* SCR-P05 일정: 로드맵(앞으로 6개월, 달별 흐름). 상단 메뉴 "일정 ▾"에서 #roadmap · #calendar로 바로 온다. */
-.schedule-anchor { scroll-margin-top: 96px; }
+/* SCR-P05 일정: 로드맵 · 캘린더 탭(서로 다른 주소). 로드맵은 앞으로 6개월, 달별 흐름. */
+.schedule-tabs { display: flex; gap: 28px; margin-top: 28px; border-bottom: 1px solid var(--line); }
+.schedule-tabs a { position: relative; padding: 12px 2px 14px; color: var(--muted); font-size: 16px; font-weight: 500; transition: color .18s ease; }
+.schedule-tabs a:hover { color: var(--ink); }
+.schedule-tabs a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.schedule-tabs a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--deep); }
+.schedule-tabs a:focus-visible { outline: 2px solid var(--deep); outline-offset: 4px; border-radius: 6px; }
 .roadmap { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .roadmap-month { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
 .roadmap-month h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }

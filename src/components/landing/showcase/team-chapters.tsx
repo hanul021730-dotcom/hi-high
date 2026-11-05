@@ -80,11 +80,18 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
       anim = 0;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      const gap = target - shown;
+      // 무대 밖(시작 전 · 끝난 뒤)은 화면이 같으니 그 구간을 천천히 지나가지 않는다. 멀리서 한 번에 넘어오면(뒤로 가기 ·
+      // 위 구간이 접히며 위치가 당겨질 때 등) 마지막 한 장만큼만 움직여 보여 준다(몇 초씩 늦게 따라오지 않게).
+      const lo = -0.05;
+      const hi = INTRO + n * STEP + OUTRO;
+      shown = Math.min(hi, Math.max(lo, shown));
+      const goal = Math.min(hi, Math.max(lo, target));
+      if (Math.abs(goal - shown) > STEP * 1.2) shown = goal - Math.sign(goal - shown) * STEP;
+      const gap = goal - shown;
       const move = Math.sign(gap) * Math.min(Math.abs(gap) * (1 - Math.exp(-FOLLOW * dt)), MAX_SPEED * dt);
-      shown = Math.abs(gap) < 0.0004 ? target : shown + move;
+      shown = Math.abs(gap) < 0.0004 ? goal : shown + move;
       paint(shown);
-      if (shown !== target) anim = requestAnimationFrame(animate);
+      if (shown !== goal) anim = requestAnimationFrame(animate);
       else last = 0;
     };
     const onScroll = () => {
@@ -129,7 +136,8 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
           {teams.map((team, i) => (
             <article key={team.name} className={styles.card} data-card data-side={i % 2 === 0 ? "left" : "right"} aria-labelledby={`team-${team.tint}`}>
               <p className={styles.dept}>
-                {team.name} · {ENGLISH[team.tint]}
+                <span className={styles.deptName}>{team.name}</span>
+                <span className={styles.deptEn}>{ENGLISH[team.tint]}</span>
               </p>
               <h3 id={`team-${team.tint}`} className={styles.title}>
                 {team.description}

@@ -65,9 +65,7 @@ export function ShowcaseTeams({ teams }: { teams: Team[] }) {
           <header className={styles.head}>
             <p className={styles.eyebrow}>Our Teams</p>
             <h2 id="teams-title" className={styles.headline}>
-              서로 다른 재능으로
-              <br />
-              함께 만들어요
+              부서 소개
             </h2>
           </header>
         }

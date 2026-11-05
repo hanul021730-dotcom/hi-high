@@ -23,7 +23,8 @@ const SHRINK_AFTER = 50; // 아래로 이만큼(px) 쌓이면 캡슐로
 const MOBILE_QUERY = "(max-width: 760px)";
 const PAGE_NAMES: [string, string][] = [
   ["/activities", "활동"],
-  ["/schedule", "일정"],
+  ["/schedule/roadmap", "로드맵"],
+  ["/schedule", "캘린더"],
   ["/executives", "임원진"],
   ["/recruit", "모집"],
   ["/faq", "FAQ"],
@@ -72,6 +73,8 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
   const onPage = (href: string) => pathname === pathOf(href) || (pathOf(href) !== "/" && pathname.startsWith(`${pathOf(href)}/`));
   // 같은 페이지 안 구간(#roadmap · #calendar)은 어느 쪽인지 알 수 없어 하위 항목에는 현재 표시를 하지 않고 묶음에만 한다
   const active = (href: string) => !href.includes("#") && onPage(href);
+  // 하위 항목(로드맵 /schedule/roadmap · 캘린더 /schedule)은 주소가 정확히 같을 때만 현재 표시
+  const childActive = (href: string) => !href.includes("#") && pathname === pathOf(href);
   const groupActive = (item: NavLink) => (isGroup(item) ? item.children.some((c) => onPage(c.href)) : onPage(item.href));
   const pageName = PAGE_NAMES.find(([p]) => pathname === p || pathname.startsWith(`${p}/`))?.[1];
   const label = isLanding ? (chapter ?? "HI-HIGH") : (pageName ?? "HI-HIGH");
@@ -291,7 +294,7 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
                     <ul id={`gnav-dd-${i}`} className="gnav-dropdown" hidden={dropdown !== i}>
                       {item.children.map((c) => (
                         <li key={c.href}>
-                          <Link href={c.href} aria-current={active(c.href) ? "page" : undefined} onClick={(event) => onLeafClick(event, c.href)}>
+                          <Link href={c.href} aria-current={childActive(c.href) ? "page" : undefined} onClick={(event) => onLeafClick(event, c.href)}>
                             {c.label}
                           </Link>
                         </li>
@@ -370,7 +373,7 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
                   <ul id={`gnav-acc-${i}`} className="gnav-sub" hidden={accordion !== i}>
                     {item.children.map((c) => (
                       <li key={c.href}>
-                        <Link href={c.href} aria-current={active(c.href) ? "page" : undefined} onClick={(event) => onLeafClick(event, c.href)}>
+                        <Link href={c.href} aria-current={childActive(c.href) ? "page" : undefined} onClick={(event) => onLeafClick(event, c.href)}>
                           {c.label}
                         </Link>
                       </li>

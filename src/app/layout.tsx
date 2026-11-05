@@ -30,8 +30,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     {
       label: "일정",
       children: [
-        { label: "로드맵", href: "/schedule#roadmap" },
-        { label: "캘린더", href: "/schedule#calendar" },
+        { label: "로드맵", href: "/schedule/roadmap" },
+        { label: "캘린더", href: "/schedule" },
       ],
     },
     { label: "임원진", href: "/executives" },
