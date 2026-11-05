@@ -226,6 +226,10 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
           {years[0]}년부터 {currentYear}년까지 누적 회원 {fmt(last)}명, 운영 기간 {finalYears}년, 현재 활동 회원 {fmt(members)}명, 운영 기수 {term}기.
         </p>
       </div>
+      {/* 멈추는 자리: 이야기 시작 · 마지막 연도 · 대시보드(진행도 0 · 0.68 · 1, 무대 아래 200svh 구간) */}
+      {[0, 0.68, 1].map((p) => (
+        <span key={p} className="snap-point" data-snap="growth" style={{ top: `${p * 200}svh` }} aria-hidden />
+      ))}
     </div>
   );
 }

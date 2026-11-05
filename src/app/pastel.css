@@ -170,7 +170,7 @@ body { background: var(--paper); color: var(--ink); }
 .topbar.is-landing { position: fixed; top: 0; left: 0; right: 0; }
 body:has(.landing-page .landing-showcase) .site-footer { display: none; }
 .landing-page { position: relative; }
-.landing-hero.landing-hero--solo { position: relative; min-height: 100svh; display: block; padding: 0; overflow: clip; }
+.landing-hero.landing-hero--solo { scroll-snap-align: start; position: relative; min-height: 100svh; display: block; padding: 0; overflow: clip; }
 .landing-hero--solo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28vh; background: linear-gradient(to bottom, transparent, var(--paper)); pointer-events: none; }
 /* 로고가 위에 붙어 메뉴 로고 자리로 작아지는 동안 상단 메뉴보다 위에 그려지도록(클릭은 통과) */
 .landing-hero--solo .landing-hero-inner { position: relative; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100svh; padding: 0; pointer-events: none; }
@@ -216,3 +216,11 @@ body:has(.landing-page .landing-showcase) .site-footer { display: none; }
 
 /* 후기 띠 · 마지막 화면은 화면 전체 폭으로 펼쳐지므로 바깥 구역에서 가로로 자른다 */
 .landing-about.landing-showcase { overflow-x: clip; }
+
+/* 홈 스크롤 자석(FN-C01 보조): 정보 화면마다 한 번씩 멈춘다.
+   휴대폰(터치)은 CSS 스냅으로 빠르게 쓸어도 한 장씩, 마우스 · 터치패드는 smooth-wheel.tsx가 같은 [data-snap] 자리로 부드럽게 붙인다. */
+.snap-point { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:has(.landing-hero--solo) { scroll-snap-type: y mandatory; }
+}
+@media (prefers-reduced-motion: reduce) { .snap-point { display: none; } }

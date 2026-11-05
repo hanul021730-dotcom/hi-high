@@ -99,6 +99,7 @@
   padding: 0;
 }
 .aboutIntro {
+  position: relative;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -143,6 +144,7 @@
 
 /* 후기 띠 */
 .reviews {
+  scroll-snap-align: start;
   min-height: 100svh;
   padding: 150px 0 180px;
 }
@@ -224,6 +226,7 @@
 
 /* 마지막 화면: 진초록이 아래에서 차오르고 소식 받기 */
 .join {
+  scroll-snap-align: start;
   --r: 1;
   height: 240vh;
 }

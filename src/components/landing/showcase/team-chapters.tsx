@@ -14,6 +14,7 @@ import styles from "./team-chapters.module.css";
 const ENGLISH: Record<Team["tint"], string> = { volunteer: "Volunteer", culture: "Culture", promo: "Public Relations" };
 const INTRO = 0.5; // 도입 전환 구간(화면 높이 배수)
 const STEP = 0.9; // 부서 하나당 스크롤(화면 높이 배수)
+const SETTLE = 0.3; // 카드가 다 올라와 선 뒤 멈추는 자리(부서 단계 안 위치, 화면 높이 배수)
 const OUTRO = 0.4; // 마지막 카드 뒤 다음 구간 색으로 넘어가는 구간(화면 높이 배수)
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => 1 - Math.pow(1 - v, 3);
@@ -148,6 +149,10 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
           ))}
         </div>
       </div>
+      {/* 멈추는 자리: 도입 제목, 그리고 부서 카드마다 다 올라와 선 위치(같은 묶음 안에서는 한 장씩 넘어간다) */}
+      {[0, ...teams.map((_, i) => INTRO + i * STEP + SETTLE)].map((d) => (
+        <span key={d} className="snap-point" data-snap="teams" style={{ top: `${d * 100}svh` }} aria-hidden />
+      ))}
     </div>
   );
 }

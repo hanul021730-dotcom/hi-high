@@ -67,7 +67,7 @@ export default async function Home() {
 
   return (
     <main className="landing-page">
-      <section className="landing-hero landing-hero--solo" aria-labelledby="landing-title">
+      <section className="landing-hero landing-hero--solo" data-snap="" aria-labelledby="landing-title">
         <div className="landing-hero-planes" aria-hidden>
           <span />
           <span />

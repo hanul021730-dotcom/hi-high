@@ -37,6 +37,8 @@ export function ShowcaseAbout({
   return (
     <section id="about" className={styles.about} data-tone="paper" data-chapter="About" aria-labelledby="about-title">
       <div className={styles.aboutIntro}>
+        {/* 손가락 · 휠 스크롤이 멈추는 자리: 소개 문장이 다 진해진 위치 */}
+        <span className="snap-point" data-snap="" style={{ top: "20svh" }} aria-hidden />
         <p id="about-title" className={styles.eyebrow} {...up(0)}>
           About HI-HIGH
         </p>
@@ -84,7 +86,7 @@ const ROWS: { dept: ReviewDept; word: string; dir: "right" | "left" }[] = [
 export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
   if (reviews.length === 0) return null;
   return (
-    <section id="reviews" className={styles.reviews} data-tone="sage" data-chapter="Moments" aria-labelledby="reviews-title">
+    <section id="reviews" className={styles.reviews} data-tone="sage" data-chapter="Moments" data-snap="" aria-labelledby="reviews-title">
       <header className={styles.head}>
         <p className={styles.eyebrow} {...up(0)}>
           Moments
@@ -137,7 +139,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
 export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: string; email: string; instagram: string; year: string }) {
   const handle = instagram ? `@${instagram.replace(/\/+$/, "").split("/").pop()}` : "";
   return (
-    <section id="join" className={styles.join} data-tone="paper" data-chapter="Join" data-reveal-stage aria-labelledby="join-title">
+    <section id="join" className={styles.join} data-tone="paper" data-chapter="Join" data-snap="" data-reveal-stage aria-labelledby="join-title">
       <div className={styles.joinStage}>
         <div className={styles.joinPanel}>
           <div className={styles.joinCurtain} aria-hidden />
