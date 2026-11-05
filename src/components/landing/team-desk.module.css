@@ -17,7 +17,8 @@
   color: var(--ink);
   isolation: isolate;
   overflow: hidden;
-  background: var(--paper);
+  /* 배경색을 따로 깔지 않고 아래 빛만 가장자리에서 서서히 사라지게 해 다음 구역과 이어지게 한다 */
+  background: transparent;
 }
 /* 은은하게 번지며 천천히 움직이는 빛(메시 그라데이션) */
 .wrap::before {
@@ -32,6 +33,8 @@
     radial-gradient(30% 34% at 64% 82%, color-mix(in srgb, var(--peach) 70%, transparent), transparent 70%),
     radial-gradient(26% 30% at 30% 80%, color-mix(in srgb, var(--brand-soft) 95%, transparent), transparent 70%);
   filter: blur(28px);
+  mask-image: linear-gradient(transparent 4%, black 26%, black 66%, transparent 92%), linear-gradient(90deg, transparent 2%, black 22%, black 78%, transparent 98%);
+  mask-composite: intersect;
   animation: mesh 22s ease-in-out infinite alternate;
 }
 @keyframes mesh {
