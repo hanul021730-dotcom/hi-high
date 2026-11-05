@@ -150,7 +150,6 @@ body { background: var(--paper); color: var(--ink); }
 .landing-about.landing-showcase[data-tone="leaf"] { background-color: color-mix(in srgb, var(--brand-soft) 80%, var(--paper)); }
 .landing-about.landing-showcase[data-tone="sage"] { background-color: color-mix(in srgb, var(--brand) 22%, var(--brand-soft)); }
 .landing-about.landing-showcase[data-tone="mist"] { background-color: color-mix(in srgb, var(--brand-soft) 35%, var(--paper)); }
-.landing-about.landing-showcase[data-tone="night"] { background-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .landing-about.landing-showcase { transition: none; } }
 
 /* SCR-P01 실험(codex/design-apple): 홈에서는 상단 메뉴가 첫 화면 위에 떠 있고(색이 꽉 차게), 하단 정보는 마지막 화면에 들어가 있어 기존 하단을 숨긴다. */

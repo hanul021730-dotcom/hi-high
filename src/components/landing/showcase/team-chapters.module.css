@@ -1,76 +1,69 @@
-/* SCR-P01 부서 소개: 글자 띠 → 왼쪽 설명 스크롤 + 오른쪽 방울 고정 → 글자 띠. 레퍼런스: contentarchitecture.dev */
+/* SCR-P01 부서 소개: 부서마다 한 장. 왼쪽 설명만 스크롤, 오른쪽은 고정된 채 사진이 떠다닌다. 레퍼런스: contentarchitecture.dev */
 .chapters {
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  margin-top: 40px;
+  margin-top: 24px;
 }
-
-/* 글자 띠(캔버스). color = 어두운 칸, outline-color = 밝은 글자 (스크립트가 읽어 쓴다) */
-.wipe {
-  display: block;
-  width: 100%;
-  height: 340px;
-  color: var(--ink);
-  outline-color: var(--paper);
-  outline-style: none;
+.chapter + .chapter .body {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  background: var(--ink);
-  color: var(--paper);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  width: min(1240px, calc(100% - 48px));
+  margin: 0 auto;
+  color: var(--ink);
 }
 
 .text {
-  padding: 8vh max(24px, calc((100vw - 1180px) / 2)) 30vh;
-  padding-right: 6vw;
+  padding: 14svh 4vw 16svh 0;
 }
 .intro {
-  min-height: 70svh;
+  min-height: 46svh;
 }
 .index,
 .kicker {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--paper) 62%, transparent);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
 }
 .name {
-  margin: 0 0 28px;
+  margin: 0 0 22px;
   font-family: var(--display);
-  font-size: clamp(56px, 8vw, 120px);
+  font-size: clamp(52px, 6.6vw, 96px);
   line-height: 1;
   letter-spacing: -0.05em;
-  color: var(--paper);
+  color: var(--ink);
 }
 .lead {
-  max-width: 30ch;
+  max-width: 24ch;
   margin: 0;
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: clamp(21px, 2vw, 28px);
   line-height: 1.5;
   letter-spacing: -0.02em;
   word-break: keep-all;
 }
 .count {
-  margin: 22px 0 0;
+  margin: 18px 0 0;
   font-size: 15px;
-  color: color-mix(in srgb, var(--paper) 62%, transparent);
+  color: var(--muted);
 }
 .block {
-  min-height: 60svh;
+  min-height: 30svh;
   max-width: 34ch;
-  font-size: clamp(17px, 1.4vw, 20px);
+  font-size: clamp(16px, 1.3vw, 19px);
   line-height: 1.75;
   word-break: keep-all;
 }
+.block:last-child {
+  min-height: 0;
+}
 .block p {
   margin: 0;
-}
-.block .kicker {
-  margin-bottom: 14px;
 }
 .list {
   margin: 0;
@@ -78,18 +71,18 @@
   list-style: none;
 }
 .list li {
-  padding: 14px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
-  font-size: clamp(20px, 1.8vw, 26px);
+  padding: 12px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  font-size: clamp(19px, 1.6vw, 24px);
   letter-spacing: -0.02em;
 }
 .pill {
   display: inline-flex;
-  margin-top: 28px;
+  margin-top: 26px;
   padding: 12px 22px;
   border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 15px;
   font-weight: 700;
   transition: transform 0.2s ease;
@@ -98,101 +91,93 @@
   transform: translateY(-2px);
 }
 
-/* 오른쪽: 화면에 붙은 채 방울이 떠다닌다 */
+/* 오른쪽: 화면에 붙은 채 사진이 떠다닌다(원래 비율 그대로, 잘리지 않음) */
 .stage {
   position: relative;
 }
-.bubbles {
+.floaters {
   position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
+  top: 72px;
+  height: calc(100svh - 72px);
 }
-.bubble {
+.photo,
+.chip {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: calc(var(--s) * 1%);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--brand-soft) 45%, transparent), color-mix(in srgb, var(--brand) 30%, transparent) 70%);
-  border: 1px solid color-mix(in srgb, var(--paper) 30%, transparent);
-  box-shadow:
-    inset 0 -18px 40px color-mix(in srgb, var(--ink) 35%, transparent),
-    0 24px 60px color-mix(in srgb, var(--ink) 60%, transparent);
-  animation: float var(--dur) ease-in-out var(--delay) infinite;
+  margin: 0;
+  animation: drift var(--dur) ease-in-out var(--delay) infinite;
 }
-/* 방울 윗부분 반짝임 */
-.bubble::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse 34% 20% at 34% 20%, color-mix(in srgb, var(--paper) 55%, transparent), transparent 70%),
-    radial-gradient(circle at 70% 85%, color-mix(in srgb, var(--paper) 14%, transparent), transparent 40%);
-  pointer-events: none;
+.photo {
+  max-width: var(--w);
 }
-.bubble img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 36svh;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  border: 6px solid var(--paper);
+  box-shadow: 0 22px 50px color-mix(in srgb, var(--ink) 18%, transparent);
 }
-.bubble b {
-  padding: 0 14%;
-  font-size: clamp(13px, 1.2vw, 17px);
+.chip {
+  padding: 16px 24px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 12%, transparent);
+  font-size: clamp(16px, 1.4vw, 21px);
   font-weight: 700;
-  line-height: 1.35;
-  text-align: center;
-  word-break: keep-all;
-  color: var(--paper);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-@keyframes float {
+@keyframes drift {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) rotate(var(--r));
   }
-  25% {
-    transform: translate3d(10px, -18px, 0) scale(1.02);
+  33% {
+    transform: translate3d(8px, -16px, 0) rotate(calc(var(--r) + 1.5deg));
   }
-  50% {
-    transform: translate3d(-6px, -30px, 0) scale(0.99);
-  }
-  75% {
-    transform: translate3d(-12px, -12px, 0) scale(1.01);
+  66% {
+    transform: translate3d(-8px, -8px, 0) rotate(calc(var(--r) - 1deg));
   }
 }
 
 @media (max-width: 900px) {
-  .wipe {
-    height: 220px;
-  }
   .body {
     grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 44px);
   }
-  /* 모바일: 방울을 위에 두고 그 아래 설명이 이어진다 */
+  /* 모바일: 사진이 위, 설명이 아래 */
   .stage {
     order: -1;
   }
-  .bubbles {
+  .floaters {
     position: relative;
-    height: min(100vw, 520px);
+    top: 0;
+    height: min(92vw, 460px);
+    margin-top: 48px;
+  }
+  .photo img {
+    max-height: 46vw;
+    border-width: 4px;
   }
   .text {
-    padding: 24px 22px 80px;
+    padding: 8px 0 72px;
   }
   .intro,
   .block {
     min-height: 0;
-    margin-bottom: 56px;
+    margin-bottom: 44px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble {
+  .photo,
+  .chip {
     animation: none;
+    transform: rotate(var(--r));
   }
 }

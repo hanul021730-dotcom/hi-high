@@ -1,164 +1,40 @@
-"use client";
-// SCR-P01 부서 소개 (레퍼런스: contentarchitecture.dev 기능 소개 구간).
-// 부서마다 ① 글자 띠가 밝은 바탕에서 어두운 바탕으로 번지고(GlyphWipe in) ② 왼쪽 설명(소개 · 하는 일 · 활동 · 혜택)만 스크롤되고
-// 오른쪽은 화면에 붙은 채 활동 사진이 방울 속에서 둥둥 떠다닌다 ③ 다시 글자 띠가 밝은 바탕으로 걷히고 다음 부서로 넘어간다.
-// 글자 띠는 캔버스로 그리고(장식, 스크린리더 제외), 스크롤 위치에 따라 경계가 움직이며 일부 글자가 바뀐다. 모션 줄이기면 멈춘 그림.
+// SCR-P01 부서 소개 (레퍼런스: contentarchitecture.dev 기능 소개 구간의 "왼쪽은 스크롤, 오른쪽은 고정" 형식).
+// 부서마다 한 장: 바탕색이 부서 색으로 부드럽게 바뀌고(data-tone), 왼쪽 설명만 스크롤되며 오른쪽은 화면에 붙은 채
+// 활동 사진이 원래 비율 그대로(잘리지 않게) 살짝 기울어진 채 둥둥 떠다닌다. 사진이 모자라면 활동 이름 조각으로 채운다.
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import type { Team } from "@/components/landing/team-desk";
 import styles from "./team-chapters.module.css";
 
+const TONE: Record<Team["tint"], string> = { volunteer: "leaf", culture: "sage", promo: "mist" };
 const LABEL: Record<Team["tint"], string> = { volunteer: "VOLUNTEER", culture: "CULTURE", promo: "PROMOTION" };
 
-/** 0~1 사이 고정 난수(칸 위치마다 늘 같은 값) */
-function noise(a: number, b: number, salt: number) {
-  const x = Math.sin(a * 127.1 + b * 311.7 + salt * 74.7) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-function GlyphWipe({ words, dir }: { words: string; dir: "in" | "out" }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const text = words.toUpperCase();
-    let cols = 0;
-    let rows = 0;
-    let cw = 0;
-    let ch = 0;
-    let tick = 0;
-    let frame = 0;
-    let timer = 0;
-    let visible = false;
-    let dark = "";
-    let light = "";
-
-    const size = () => {
-      const cs = getComputedStyle(canvas);
-      dark = cs.color;
-      light = cs.outlineColor;
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cw = w < 700 ? 10 : 13;
-      ch = w < 700 ? 16 : 20;
-      cols = Math.ceil(w / cw);
-      rows = Math.ceil(h / ch);
-      ctx.font = `600 ${w < 700 ? 10 : 12}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-    };
-
-    const draw = () => {
-      frame = 0;
-      const r = canvas.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-      // 스크롤할수록 들어올 때는 어두운 쪽이, 나갈 때는 밝은 쪽이 넓어진다
-      const shift = reduce ? 0 : (dir === "in" ? p - 0.5 : 0.5 - p) * 0.5;
-      ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-      for (let y = 0; y < rows; y++) {
-        const t = (y + 0.5) / rows;
-        const d = Math.min(1.2, Math.max(-0.2, (dir === "in" ? t : 1 - t) + shift));
-        const edge = Math.pow(Math.max(0, d), 1.6);
-        for (let x = 0; x < cols; x++) {
-          const v = noise(x, y, 1);
-          const flip = noise(x, y, 2);
-          const live = flip < 0.07 ? tick : 0;
-          const glyph = text[(y * 7 + x + live * 3) % text.length] ?? " ";
-          const cx = x * cw + cw / 2;
-          const cy = y * ch + ch / 2;
-          if (v < edge - 0.03) {
-            ctx.fillStyle = dark;
-            ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
-            ctx.globalAlpha = 0.14;
-            ctx.fillStyle = light;
-            ctx.fillText(glyph, cx, cy);
-            ctx.globalAlpha = 1;
-          } else if (v < edge + 0.07) {
-            if (flip < 0.55) {
-              ctx.fillStyle = dark;
-              ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5);
-              ctx.fillStyle = light;
-            } else ctx.fillStyle = dark;
-            ctx.fillText(glyph, cx, cy);
-          } else if (v < d + 0.16 && flip > 0.45) {
-            ctx.globalAlpha = 0.5;
-            ctx.fillStyle = dark;
-            ctx.fillText(glyph, cx, cy);
-            ctx.globalAlpha = 1;
-          }
-        }
-      }
-    };
-    const request = () => {
-      if (!frame && visible) frame = requestAnimationFrame(draw);
-    };
-
-    size();
-    draw();
-    const io = new IntersectionObserver(([entry]) => {
-      visible = !!entry?.isIntersecting;
-      window.clearInterval(timer);
-      if (visible && !reduce) {
-        timer = window.setInterval(() => {
-          tick++;
-          request();
-        }, 110);
-        request();
-      }
-    });
-    io.observe(canvas);
-    const onResize = () => {
-      size();
-      draw();
-    };
-    if (!reduce) window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", onResize);
-    return () => {
-      io.disconnect();
-      window.clearInterval(timer);
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", request);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [words, dir]);
-
-  return <canvas ref={ref} className={styles.wipe} data-dir={dir} aria-hidden />;
-}
-
-// 방울 자리(오른쪽 화면 기준 %): 크기 · 위치 · 떠다니는 속도가 조금씩 다르다
+// 사진 자리(오른쪽 화면 기준 %): 너비 · 위치 · 기울기 · 떠다니는 속도가 조금씩 다르다. 높이는 사진 비율대로.
 const SPOTS = [
-  { x: 14, y: 14, s: 42, dur: 9, delay: 0 },
-  { x: 58, y: 8, s: 30, dur: 11, delay: -3 },
-  { x: 52, y: 44, s: 40, dur: 10, delay: -6 },
-  { x: 8, y: 58, s: 30, dur: 12, delay: -2 },
-  { x: 40, y: 74, s: 22, dur: 8, delay: -5 },
-  { x: 76, y: 70, s: 18, dur: 13, delay: -8 },
-];
+  { x: 4, y: 8, w: 48, r: -4, dur: 9, delay: 0 },
+  { x: 58, y: 2, w: 40, r: 3, dur: 11, delay: -3 },
+  { x: 52, y: 50, w: 44, r: -2, dur: 10, delay: -6 },
+  { x: 2, y: 56, w: 42, r: 4, dur: 12, delay: -2 },
+]
 
-function Bubbles({ team }: { team: Team }) {
-  const words = [...team.story.highlights, team.story.english];
+function Floaters({ team }: { team: Team }) {
+  const photos = team.photos.slice(0, SPOTS.length);
+  const words = [...team.story.highlights];
   return (
-    <div className={styles.bubbles}>
+    <div className={styles.floaters}>
       {SPOTS.map((spot, i) => {
-        const photo = team.photos[i];
-        const style = { "--x": `${spot.x}%`, "--y": `${spot.y}%`, "--s": spot.s, "--dur": `${spot.dur}s`, "--delay": `${spot.delay}s` } as React.CSSProperties;
-        return (
-          <span key={i} className={styles.bubble} style={style} data-photo={photo ? "" : undefined}>
-            {photo ? (
-              // 공개 활동 대표 사진(이미지 중계 API)
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={`/api/img/${photo.id}?w=600`} alt={photo.title} loading="lazy" />
-            ) : (
-              <b aria-hidden>{words[(i - team.photos.length) % words.length]}</b>
-            )}
+        const photo = photos[i];
+        const word = photo ? null : words[(i - photos.length) % words.length];
+        if (!photo && !word) return null;
+        const style = { "--x": `${spot.x}%`, "--y": `${spot.y}%`, "--w": `${spot.w}%`, "--r": `${spot.r}deg`, "--dur": `${spot.dur}s`, "--delay": `${spot.delay}s` } as React.CSSProperties;
+        return photo ? (
+          <figure key={i} className={styles.photo} style={style}>
+            {/* 공개 활동 대표 사진(이미지 중계 API). 원래 비율 그대로 보여 준다 */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/api/img/${photo.id}?w=700`} alt={photo.title} loading="lazy" />
+          </figure>
+        ) : (
+          <span key={i} className={styles.chip} style={style} aria-hidden>
+            {word}
           </span>
         );
       })}
@@ -167,12 +43,9 @@ function Bubbles({ team }: { team: Team }) {
 }
 
 function Chapter({ team, index }: { team: Team; index: number }) {
-  // 글자 띠는 고정폭 칸에 맞게 영문만 쓴다
-  const words = `${team.story.english} · ${LABEL[team.tint]} · HI-HIGH · SINCE 2021 · ${LABEL[team.tint]} TEAM · `;
   return (
-    <article className={styles.chapter} data-tint={team.tint} aria-labelledby={`team-${team.tint}`}>
-      <GlyphWipe words={words} dir="in" />
-      <div className={styles.body} data-tone="night">
+    <article className={styles.chapter} data-tint={team.tint} data-tone={TONE[team.tint]} aria-labelledby={`team-${team.tint}`}>
+      <div className={styles.body}>
         <div className={styles.text}>
           <header className={styles.intro}>
             <p className={styles.index}>
@@ -212,10 +85,9 @@ function Chapter({ team, index }: { team: Team; index: number }) {
           </section>
         </div>
         <div className={styles.stage}>
-          <Bubbles team={team} />
+          <Floaters team={team} />
         </div>
       </div>
-      <GlyphWipe words={words} dir="out" />
     </article>
   );
 }

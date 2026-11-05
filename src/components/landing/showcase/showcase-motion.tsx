@@ -127,10 +127,11 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
       }
       const mid = vh * 0.5;
       if (host) {
-        const active = toned.find((el) => {
+        // 겹쳐 있으면 안쪽(문서 순서상 나중) 구간의 색을 쓴다(부서 장마다 색이 바뀜)
+        const active = toned.filter((el) => {
           const r = el.getBoundingClientRect();
           return r.top <= mid && r.bottom > mid;
-        });
+        }).pop();
         const tone = active?.dataset.tone ?? "paper";
         if (host.dataset.tone !== tone) host.dataset.tone = tone;
       }

@@ -46,16 +46,6 @@
 .progress[data-on] {
   opacity: 1;
 }
-/* 부서 소개의 어두운 구간에서는 진행 바를 밝게 */
-:global(.landing-showcase[data-tone="night"]) .progressSeg {
-  background: color-mix(in srgb, var(--paper) 22%, transparent);
-}
-:global(.landing-showcase[data-tone="night"]) .progressSeg::after {
-  background: var(--paper);
-}
-:global(.landing-showcase[data-tone="night"]) .progressLabel {
-  color: var(--paper);
-}
 .progressSegs {
   display: grid;
   gap: 8px;
