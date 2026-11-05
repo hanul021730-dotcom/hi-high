@@ -55,12 +55,10 @@ body:has(.landing-hero--solo) .gnav {
   width: 252px;
   height: 52px;
   overflow: hidden;
-  border-color: color-mix(in srgb, var(--lime) 16%, transparent);
+  border-color: var(--cap-line);
   border-radius: 26px;
-  background: var(--forest);
-  box-shadow:
-    0 14px 34px -14px color-mix(in srgb, var(--forest) 70%, transparent),
-    0 2px 6px color-mix(in srgb, var(--forest) 18%, transparent);
+  background: var(--cap-bg);
+  box-shadow: var(--cap-shadow);
 }
 .gnav[data-state="capsule"][data-open] .gnav-shell {
   width: min(380px, calc(100vw - 24px));
@@ -282,19 +280,31 @@ body:has(.landing-hero--solo) .gnav {
   pointer-events: auto;
   transition: opacity 0.2s ease 0.16s;
 }
-.gnav-cap .gnav-logo {
-  width: 36px;
-  height: 36px;
-  padding: 5px;
-  border: 0;
+/* 손 로고만(바탕 원 없음). 누르는 영역은 40px 그대로 */
+.gnav-cap .gnav-brand {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--archive-ivory);
+  transition: background-color 0.15s ease;
+}
+.gnav-cap .gnav-brand:hover {
+  background: var(--cap-btn);
+}
+.gnav-cap .gnav-logo {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 .gnav-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--archive-ivory);
+  color: var(--cap-ink);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -313,16 +323,16 @@ body:has(.landing-hero--solo) .gnav {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--archive-ivory) 10%, transparent);
+  background: var(--cap-btn);
   cursor: pointer;
   transition: background-color 0.18s ease;
 }
 .gnav-menu-btn:hover {
-  background: color-mix(in srgb, var(--archive-ivory) 18%, transparent);
+  background: color-mix(in srgb, var(--cap-btn) 82%, var(--cap-sub));
 }
 .gnav-menu-btn:focus-visible,
 .gnav-cap .gnav-brand:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--cap-ink);
   outline-offset: 2px;
 }
 .gnav-menu-btn span {
@@ -330,7 +340,7 @@ body:has(.landing-hero--solo) .gnav {
   width: 15px;
   height: 1.5px;
   border-radius: 2px;
-  background: var(--archive-ivory);
+  background: var(--cap-ink);
   transition: transform 0.25s var(--gnav-ease);
 }
 .gnav-menu-btn[aria-expanded="true"] span:first-child {
@@ -349,7 +359,7 @@ body:has(.landing-hero--solo) .gnav {
   max-height: calc(var(--open-h, 360px) - 52px);
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 6px 22px 22px;
+  padding: 6px 12px 22px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.12s ease;
@@ -360,10 +370,10 @@ body:has(.landing-hero--solo) .gnav {
   transition: opacity 0.22s ease 0.14s;
 }
 .gnav-panel-notice {
-  margin: 0 0 8px;
+  margin: 0 10px 8px;
   padding: 0 0 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--archive-ivory) 12%, transparent);
-  color: var(--lime);
+  border-bottom: 1px solid var(--cap-line);
+  color: var(--cap-sub);
   font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
@@ -380,24 +390,30 @@ body:has(.landing-hero--solo) .gnav {
   justify-content: space-between;
   width: 100%;
   min-height: 48px;
-  padding: 0 4px;
+  padding: 0 10px;
   border: 0;
+  border-radius: 12px;
   background: none;
-  color: var(--archive-ivory);
+  color: var(--cap-ink);
   font: inherit;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   text-align: left;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: background-color 0.15s ease;
+}
+/* 선택 · 펼침: 진한 글자 + 굵기 600 */
+.gnav-row[data-current],
+.gnav-row[aria-expanded="true"] {
+  font-weight: 600;
 }
 .gnav-row:hover,
-.gnav-row[data-current] {
-  color: var(--lime);
+.gnav-row:focus-visible {
+  background: var(--cap-btn);
 }
 .gnav-sub {
-  padding: 0 0 8px 4px;
+  padding: 0 0 8px 14px;
 }
 .gnav-sub[hidden] {
   display: none;
@@ -407,47 +423,59 @@ body:has(.landing-hero--solo) .gnav {
   align-items: center;
   min-height: 40px;
   padding-left: 14px;
-  border-left: 1px solid color-mix(in srgb, var(--archive-ivory) 14%, transparent);
-  color: var(--archive-sage);
+  border-left: 1px solid var(--cap-line);
+  border-radius: 0 10px 10px 0;
+  color: var(--cap-sub);
   font-size: 15px;
   font-weight: 500;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.gnav-sub a[aria-current="page"] {
+  color: var(--cap-ink);
+  font-weight: 600;
 }
 .gnav-sub a:hover,
-.gnav-sub a[aria-current="page"] {
-  color: var(--archive-ivory);
-  border-left-color: var(--lime);
+.gnav-sub a:focus-visible {
+  color: var(--cap-ink);
+  background: var(--cap-btn);
 }
 .gnav-row:focus-visible,
 .gnav-sub a:focus-visible,
 .gnav-panel-actions a:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--cap-ink);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 .gnav-panel-actions {
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-top: 14px;
+  margin: 14px 10px 0;
   padding-top: 18px;
-  border-top: 1px solid color-mix(in srgb, var(--archive-ivory) 12%, transparent);
+  border-top: 1px solid var(--cap-line);
 }
 .gnav-panel-actions .gnav-apply {
   flex: 1;
   height: 44px;
-  background: var(--lime);
-  color: var(--forest);
+  background: var(--cap-apply);
+  color: var(--cap-apply-ink);
 }
 .gnav-panel-actions .gnav-apply:hover {
-  background: var(--pistachio);
+  background: color-mix(in srgb, var(--cap-apply) 86%, var(--cap-ink));
 }
 .gnav-panel-actions .gnav-login {
-  color: var(--archive-sage);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--cap-sub);
   font-size: 14px;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
-.gnav-panel-actions .gnav-login:hover {
-  color: var(--archive-ivory);
+.gnav-panel-actions .gnav-login:hover,
+.gnav-panel-actions .gnav-login:focus-visible {
+  color: var(--cap-ink);
+  background: var(--cap-btn);
 }
 
 /* ── 공지 띠: 전체 바 바로 아래(캡슐 · 모바일에서는 펼친 메뉴 맨 위로) ── */
@@ -495,10 +523,10 @@ body:has(.landing-hero--solo) .gnav {
     width: min(360px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
     height: 52px;
     overflow: hidden;
-    border-color: color-mix(in srgb, var(--lime) 16%, transparent);
+    border-color: var(--cap-line);
     border-radius: 26px;
-    background: var(--forest);
-    box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--forest) 70%, transparent);
+    background: var(--cap-bg);
+    box-shadow: var(--cap-shadow);
   }
   .gnav[data-open] .gnav-shell {
     width: min(420px, calc(100vw - 24px));

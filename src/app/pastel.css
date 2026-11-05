@@ -16,6 +16,15 @@
   /* 활동 시네마 · 아카이브 인트로 글자(어두운 바탕): 주요 아이보리, 보조 세이지 그레이 */
   --archive-ivory: #f0f2e9;
   --archive-sage: #a7b1a4;
+  /* 상단 캡슐 메뉴(밝은 세이지): 바탕 · 주요 글자 · 보조 글자 · 버튼 바탕(호버 · 포커스) · 활동 신청 · 테두리 · 그림자 */
+  --cap-bg: #e8eedf;
+  --cap-ink: #263e30;
+  --cap-sub: #586b54;
+  --cap-btn: #dce5d4;
+  --cap-apply: #31563d;
+  --cap-apply-ink: #f3f6ed;
+  --cap-line: rgba(49, 86, 61, 0.12);
+  --cap-shadow: 0 6px 18px rgba(30, 55, 35, 0.1);
   --card-title: #20382b;
   --card-body: #43563f;
   --card-btn: #294734;
