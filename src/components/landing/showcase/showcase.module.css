@@ -105,18 +105,13 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.pending {
-  font-size: 0.36em;
-  letter-spacing: -0.02em;
-  color: var(--muted);
-}
 .narrow {
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
 }
 
-/* About: 소개 → 시계 장면 → 사람 장면 */
+/* About: 스크롤과 함께 채워지는 소개 (그 뒤 성장 이야기는 growth-story) */
 .about {
   padding: 0;
 }
@@ -143,218 +138,6 @@
 .fillText span {
   opacity: clamp(0.16, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1);
   transition: opacity 0.15s linear;
-}
-
-/* 화면에 머무는 장면(스크롤을 천천히 써서 변화를 보여 준다) */
-.scene {
-  --p: 1;
-  height: 240vh;
-}
-.sceneStage {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 72px;
-  padding-top: 72px;
-}
-.sceneLabel {
-  margin: 0;
-  font-size: clamp(17px, 1.6vw, 22px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--deep);
-}
-.sceneValue {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  margin: 10px 0 0;
-  font-family: var(--display);
-  font-size: clamp(84px, 11vw, 176px);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.sceneValue small,
-.clockValue small {
-  margin-bottom: 0.14em;
-  font-size: 0.28em;
-  letter-spacing: 0;
-}
-
-/* 시계: 기수가 시(時)처럼 둘레에 놓이고 바늘이 돈다 */
-.yearRun {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 26px 0 0;
-  font-family: var(--mono);
-  font-size: 18px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.yearRun span {
-  position: relative;
-  width: 120px;
-  height: 2px;
-  background: var(--hair);
-}
-.yearRun span::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--brand);
-  transform: scaleX(var(--p));
-  transform-origin: left;
-}
-.yearRun b {
-  color: var(--ink);
-  font-weight: 700;
-}
-.clock {
-  position: relative;
-  width: min(64vh, 540px);
-  aspect-ratio: 1;
-}
-.clock svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.clockFace {
-  fill: color-mix(in srgb, var(--brand-soft) 45%, var(--paper));
-  stroke: var(--hair);
-  stroke-width: 2;
-}
-.clockArc {
-  fill: none;
-  stroke: var(--brand);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: calc(1 - var(--p));
-  transform: rotate(-90deg);
-  transform-origin: 200px 200px;
-}
-.hour circle {
-  fill: var(--paper);
-  stroke: var(--brand);
-  stroke-width: 2;
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0.7);
-  transition:
-    transform 0.5s cubic-bezier(0.34, 1.8, 0.5, 1),
-    fill 0.3s ease;
-}
-.hour text {
-  font-family: var(--display);
-  font-size: 20px;
-  font-weight: 700;
-  fill: color-mix(in srgb, var(--muted) 60%, transparent);
-  transition: fill 0.3s ease;
-}
-.hour[data-on] circle,
-.showcase:not([data-ready]) .hour circle {
-  fill: var(--brand);
-  transform: scale(1.15);
-}
-.hour[data-on] text,
-.showcase:not([data-ready]) .hour text {
-  fill: var(--ink);
-}
-.hand {
-  transform: rotate(calc(var(--p) * 360deg));
-  transform-origin: 200px 200px;
-}
-.hand line {
-  stroke: var(--ink);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.hand circle {
-  fill: var(--ink);
-}
-.clockCenter {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  pointer-events: none;
-}
-.clockValue {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4px;
-  margin: 6px 0 0;
-  font-family: var(--display);
-  font-size: clamp(56px, 6.4vw, 104px);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 사람: 스크롤할수록 뿅뿅 튀어나온다 */
-.peopleStage {
-  grid-template-columns: 1fr 1.25fr;
-}
-.currentLine {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 28px 0 0;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.currentLine b {
-  color: var(--ink);
-}
-.curDot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--deep);
-}
-.people {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 16px 12px;
-  width: min(100%, 580px);
-  justify-self: end;
-}
-.person {
-  width: 100%;
-  height: auto;
-  fill: var(--brand);
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transition:
-    transform 0.55s cubic-bezier(0.34, 1.9, 0.5, 1),
-    opacity 0.2s ease;
-}
-.person:nth-child(3n) {
-  fill: color-mix(in srgb, var(--brand) 55%, var(--brand-soft));
-}
-.person:nth-child(7n + 2) {
-  fill: var(--deep);
-}
-.showcase[data-ready] .person:not([data-on]) {
-  opacity: 0;
-  transform: scale(0.2) translateY(12px);
-}
-.peopleIdle .person {
-  opacity: 0.25;
 }
 
 /* 공통 구간: 한 주제가 최소 한 화면 */
@@ -476,7 +259,6 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
   padding: 70px 0;
-  transform: rotate(-6deg);
 }
 .bandRow {
   overflow: visible;
@@ -750,47 +532,6 @@
   .aboutIntro {
     padding: 110px 0;
   }
-  .scene {
-    height: 200vh;
-  }
-  .sceneStage,
-  .peopleStage {
-    grid-template-columns: 1fr;
-    align-content: center;
-    justify-items: center;
-    gap: 28px;
-    padding-top: 64px;
-    text-align: center;
-  }
-  .sceneValue {
-    justify-content: center;
-    font-size: clamp(64px, 20vw, 88px);
-  }
-  .yearRun {
-    justify-content: center;
-    margin-top: 14px;
-    font-size: 15px;
-  }
-  .yearRun span {
-    width: 64px;
-  }
-  .clock {
-    width: min(76vw, 340px);
-  }
-  .currentLine {
-    justify-content: center;
-    margin-top: 16px;
-    font-size: 16px;
-  }
-  .people {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 12px 10px;
-    width: min(100%, 340px);
-    justify-self: center;
-  }
-  .person:nth-child(n + 41) {
-    display: none;
-  }
   .section {
     padding: 110px 0;
   }
@@ -857,15 +598,6 @@
   .showcase [data-up],
   .fillText span {
     transition: none;
-  }
-  .scene {
-    --p: 1 !important;
-    height: auto;
-  }
-  .sceneStage {
-    position: relative;
-    height: auto;
-    padding: 96px 0;
   }
   .bandTrack {
     animation: none;

@@ -9,14 +9,13 @@ import { COPY } from "@/lib/copy";
 import { parseDate, weekdayOf } from "@/lib/format";
 import type { Review, ReviewDept } from "@/lib/schemas/review";
 import type { ScheduleItem } from "@/lib/schemas/schedule";
+import { GrowthStory } from "./growth-story";
 import { JoinForm } from "./join-form";
 import styles from "./showcase.module.css";
 import { MarqueeTrack } from "./marquee-track";
 import { TeamChapters } from "./team-chapters";
 
-const PENDING = "집계 중";
 const up = (d = 0) => ({ "data-up": "", style: { "--d": d } as React.CSSProperties });
-const fmt = (n: number) => n.toLocaleString("ko-KR");
 
 /** About: 스크롤과 함께 채워지는 소개 → 시계 장면(운영 기간 · 운영 기수) → 사람 장면(누적 · 현재 활동 회원).
  *  시계: 기수가 시계의 시(時)처럼 둘레에 놓이고, 스크롤하면 바늘이 돌며 기수가 하나씩 켜지고 연도가 흐른다.
@@ -28,6 +27,7 @@ export function ShowcaseAbout({
   term,
   members,
   total,
+  termCounts,
 }: {
   intro: string;
   foundedYear: number;
@@ -35,11 +35,9 @@ export function ShowcaseAbout({
   term: number;
   members: number;
   total: number;
+  termCounts: number[];
 }) {
   const words = intro.split(/\s+/).filter(Boolean);
-  const years = foundedYear ? Math.max(0, currentYear - foundedYear) : 0;
-  const hours = Math.min(Math.max(term, 1), 24);
-  const PEOPLE = 60;
   return (
     <section id="about" className={styles.about} data-tone="paper" data-chapter="About" aria-labelledby="about-title">
       <div className={styles.aboutIntro}>
@@ -55,101 +53,7 @@ export function ShowcaseAbout({
         </p>
       </div>
 
-      <div className={styles.scene} data-scene="clock" style={{ "--hours": hours } as React.CSSProperties}>
-        <div className={styles.sceneStage}>
-          <div className={styles.clockInfo}>
-            <p className={styles.sceneLabel}>운영 기간</p>
-            <p className={styles.sceneValue}>
-              {foundedYear ? (
-                <>
-                  <b data-scene-to={years}>{years}</b>
-                  <small>년</small>
-                </>
-              ) : (
-                <span className={styles.pending}>{PENDING}</span>
-              )}
-            </p>
-            {foundedYear > 0 && (
-              <p className={styles.yearRun}>
-                {foundedYear}
-                <span aria-hidden />
-                <b data-scene-to={currentYear} data-from={foundedYear} data-plain="1">
-                  {currentYear}
-                </b>
-              </p>
-            )}
-          </div>
-          <div className={styles.clock} role="img" aria-label={term ? `운영 기수 ${term}기` : "운영 기수 집계 중"}>
-            <svg viewBox="0 0 400 400" aria-hidden>
-              <circle className={styles.clockFace} cx="200" cy="200" r="186" />
-              <circle className={styles.clockArc} cx="200" cy="200" r="186" pathLength={1} />
-              {Array.from({ length: hours }, (_, i) => {
-                const a = ((i + 1) / hours) * Math.PI * 2;
-                const x = 200 + Math.sin(a) * 150;
-                const y = 200 - Math.cos(a) * 150;
-                return (
-                  <g key={i} className={styles.hour} style={{ "--h": i + 1 } as React.CSSProperties}>
-                    <circle cx={200 + Math.sin(a) * 186} cy={200 - Math.cos(a) * 186} r="7" />
-                    <text x={x} y={y} dy="0.35em" textAnchor="middle">
-                      {i + 1}
-                    </text>
-                  </g>
-                );
-              })}
-              <g className={styles.hand}>
-                <line x1="200" y1="104" x2="200" y2="66" />
-              </g>
-            </svg>
-            <div className={styles.clockCenter}>
-              <p className={styles.sceneLabel}>운영 기수</p>
-              <p className={styles.clockValue}>
-                {term ? (
-                  <>
-                    <b data-scene-to={term} data-from={1}>
-                      {term}
-                    </b>
-                    <small>기</small>
-                  </>
-                ) : (
-                  <span className={styles.pending}>{PENDING}</span>
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className={styles.scene} data-scene="people">
-        <div className={`${styles.sceneStage} ${styles.peopleStage}`}>
-          <div className={styles.peopleInfo}>
-            <p className={styles.sceneLabel}>누적 활동 회원</p>
-            <p className={styles.sceneValue}>
-              {total ? (
-                <>
-                  <b data-scene-to={total} data-locale="1">
-                    {fmt(total)}
-                  </b>
-                  <small>명</small>
-                </>
-              ) : (
-                <span className={styles.pending}>{PENDING}</span>
-              )}
-            </p>
-            <p className={styles.currentLine}>
-              <span className={styles.curDot} aria-hidden />
-              현재 활동 회원 <b>{members ? `${fmt(members)}명` : PENDING}</b>
-            </p>
-          </div>
-          <div className={`${styles.people}${total ? "" : ` ${styles.peopleIdle}`}`} aria-hidden>
-            {Array.from({ length: PEOPLE }, (_, i) => (
-              <svg key={i} viewBox="0 0 24 30" className={styles.person} data-pop={i}>
-                <circle cx="12" cy="7.5" r="5.2" />
-                <path d="M2.5 29v-4.6c0-5.4 4.2-9.3 9.5-9.3s9.5 3.9 9.5 9.3V29z" />
-              </svg>
-            ))}
-          </div>
-        </div>
-      </div>
+      <GrowthStory foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
     </section>
   );
 }

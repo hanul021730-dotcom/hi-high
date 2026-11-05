@@ -5,7 +5,7 @@
 
 .topbar-brand { gap: 10px; color: var(--ink); }
 .topbar-logo { width: 40px; height: 40px; padding: 5px; border-radius: 11px; background: var(--paper); border: 1px solid var(--line); }
-.topbar-wordmark { font-family: Manrope, "Noto Sans KR", sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -0.04em; color: var(--ink); }
+.topbar-wordmark { font-family: Fredoka, Manrope, sans-serif; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
 
 .topbar-nav { position: absolute; left: 50%; top: 50%; height: auto; margin: 0; gap: 4px; transform: translate(-50%, -50%); }
 .topbar-nav > a { height: auto; padding: 8px 14px; border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .18s ease, background .18s ease; }

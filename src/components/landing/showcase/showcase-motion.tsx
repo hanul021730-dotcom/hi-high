@@ -4,9 +4,8 @@
 // 2) [data-up]: 화면에 들어오면 한 번 올라온다. 이미 지나친 것은 바로 보인다.
 // 3) [data-tone]: 화면 가운데 구간의 색을 바깥 구역(.landing-showcase)에 붙여 배경이 부드럽게 바뀐다. 레퍼런스: mandl.design.
 // 4) [data-chapter]: 오른쪽 진행 바(구간마다 한 칸, 지금 구간 이름 표시).
-// 아래 셋은 스크롤 위치를 목표로 삼아 진행도를 부드럽게 따라간다(보간 — 휠 단위로 끊기지 않고, 스크롤이 멈춰도 끝까지 이어서 움직임).
-// 5) [data-scene]: 화면에 머무는 인포그래픽(시계 · 사람). 바늘 · 기수 · 숫자 · 사람 아이콘이 바뀐다.
-// 6) [data-reveal-stage]: 마지막 화면이 셔터처럼 아래에서 올라온다(--r). 레퍼런스: grail-app.com.
+// 아래는 스크롤 위치를 목표로 삼아 진행도를 부드럽게 따라간다(보간 — 휠 단위로 끊기지 않고, 스크롤이 멈춰도 끝까지 이어서 움직임).
+// 5) [data-reveal-stage]: 마지막 화면이 셔터처럼 아래에서 올라온다(--r). 레퍼런스: grail-app.com.
 // 모션 줄이기 · 스크립트 실패 시에는 최종 상태(숨김은 [data-ready]일 때만).
 import { useEffect, useRef } from "react";
 import styles from "./showcase.module.css";
@@ -39,36 +38,6 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
 
     // ── 보간으로 움직이는 것들 ──
     const driven: Driven[] = [];
-    /** 화면에 붙은 장면: 붙어 있는 동안 앞 80%에서 바뀌고 나머지는 다 된 상태. */
-    const pinned = (el: HTMLElement, vh: number) => {
-      const r = el.getBoundingClientRect();
-      const run = Math.max(1, el.offsetHeight - vh);
-      return r.top > vh ? 0 : r.bottom < 0 ? 1 : clamp01(-r.top / (run * 0.8));
-    };
-    for (const el of wrap.querySelectorAll<HTMLElement>("[data-scene]")) {
-      const nums = Array.from(el.querySelectorAll<HTMLElement>("[data-scene-to]"));
-      const hours = Array.from(el.querySelectorAll<SVGGElement>(`.${styles.hour}`));
-      const pops = Array.from(el.querySelectorAll<SVGElement>("[data-pop]"));
-      driven.push({
-        target: 0,
-        shown: 0,
-        rate: 0.1,
-        measure: (vh) => pinned(el, vh),
-        paint: (p) => {
-          el.style.setProperty("--p", p.toFixed(4));
-          for (const n of nums) {
-            const from = Number(n.dataset.from ?? 0);
-            const to = Number(n.dataset.sceneTo);
-            const v = Math.round(from + (to - from) * p);
-            const text = n.dataset.locale ? v.toLocaleString("ko-KR") : String(v);
-            if (n.textContent !== text) n.textContent = text;
-          }
-          hours.forEach((h, i) => h.toggleAttribute("data-on", p * hours.length >= i + 1 - 0.001));
-          const visible = pops.filter((pop) => getComputedStyle(pop).display !== "none");
-          visible.forEach((pop, i) => pop.toggleAttribute("data-on", p * visible.length >= i + 1 - 0.001));
-        },
-      });
-    }
     for (const el of wrap.querySelectorAll<HTMLElement>("[data-reveal-stage]")) {
       driven.push({
         target: 0,

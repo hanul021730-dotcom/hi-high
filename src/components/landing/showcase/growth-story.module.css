@@ -1,0 +1,300 @@
+/* SCR-P01 성장 이야기: 연도 진행 → 대시보드. --f(연도 위치), --t(대시보드 전환 0~1)는 스크립트가 넣는다. 없으면 최종 대시보드.
+   자리는 "이야기(0)"와 "대시보드(1)" 두 벌을 변수로 두고 --t로 섞는다. 같은 요소가 그대로 옮겨 간다(교체 · 다시 그리기 없음). */
+.track {
+  --t: 1;
+  --ty: 1;
+  --tt: 1;
+  /* 이야기 자리 */
+  --year-x0: 30%;
+  --year-y0: 50%;
+  --year-size0: clamp(110px, 14vw, 220px);
+  --total-x0: 60%;
+  --total-y0: 50%;
+  --total-ax0: 0;
+  --total-size0: clamp(56px, 6.4vw, 104px);
+  --graph-l0: 0%;
+  --graph-t0: 16%;
+  --graph-w0: 100%;
+  --graph-h0: 76%;
+  /* 대시보드 자리 */
+  --frame-x: 7%;
+  --frame-y: 11%;
+  --year-x1: 85%;
+  --year-y1: 19%;
+  --year-size1: 44px;
+  --total-x1: 33%;
+  --total-y1: 27%;
+  --metric-size: clamp(34px, 3.2vw, 48px);
+  --graph-l1: 15%;
+  --graph-t1: 47%;
+  --graph-w1: 72%;
+  --graph-h1: 34%;
+  --m-run: 13%;
+  --m-now: 53%;
+  --m-term: 73%;
+  --m-y: 27%;
+  --m-y2: 27%;
+  position: relative;
+  height: 300svh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 둥근 외곽 프레임 하나 */
+.frame {
+  position: absolute;
+  inset: var(--frame-y) var(--frame-x) 7% var(--frame-x);
+  border: 1.5px solid color-mix(in srgb, var(--deep) 22%, transparent);
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  opacity: var(--t);
+  transform: scale(calc(0.96 + var(--t) * 0.04));
+}
+
+/* 그래프 */
+.graph {
+  position: absolute;
+  left: calc(var(--graph-l0) * (1 - var(--t)) + var(--graph-l1) * var(--t));
+  top: calc(var(--graph-t0) * (1 - var(--t)) + var(--graph-t1) * var(--t));
+  width: calc(var(--graph-w0) * (1 - var(--t)) + var(--graph-w1) * var(--t));
+  height: calc(var(--graph-h0) * (1 - var(--t)) + var(--graph-h1) * var(--t));
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.plot {
+  position: relative;
+  opacity: calc(0.45 + var(--t) * 0.55);
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--brand) calc(40% + var(--t) * 60%), transparent);
+  stroke-width: calc(3px + var(--t) * 0.5px);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.area {
+  fill: color-mix(in srgb, var(--brand) calc(8% + var(--t) * 6%), transparent);
+}
+.dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--deep);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+/* 축 · 눈금: 대시보드에서 선명해진다 */
+.gridLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--y) * 100%);
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 16%, transparent);
+  opacity: var(--t);
+}
+.gridLine i {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: -0.7em;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.axis {
+  position: relative;
+  height: 28px;
+  border-top: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  opacity: var(--t);
+}
+.axis span {
+  position: absolute;
+  top: 8px;
+  left: calc(var(--x) * 100%);
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* 연도 띠 */
+.years {
+  --gap: 0.95em;
+  position: absolute;
+  left: calc(var(--year-x0) * (1 - var(--t)) + var(--year-x1) * var(--t));
+  top: calc(var(--year-y0) * (1 - var(--ty)) + var(--year-y1) * var(--ty));
+  width: 0;
+  height: 0;
+  font-size: calc(var(--year-size0) * (1 - var(--ty)) + var(--year-size1) * var(--ty));
+  font-family: Fredoka, Manrope, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.year {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--deep);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+
+/* 오른쪽 수치 → 누적 회원 칸 */
+.totalBox {
+  position: absolute;
+  left: calc(var(--total-x0) * (1 - var(--tt)) + var(--total-x1) * var(--tt));
+  top: calc(var(--total-y0) * (1 - var(--tt)) + var(--total-y1) * var(--tt));
+  transform: translate(calc(var(--total-ax0) * (1 - var(--tt)) * -100%), calc((1 - var(--tt)) * -50%));
+  text-align: left;
+}
+.label,
+.metrics dt {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.totalValue,
+.metrics dd {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  line-height: 1;
+  color: var(--deep);
+}
+.totalValue b {
+  font-family: Fredoka, Manrope, sans-serif;
+  font-size: calc(var(--total-size0) * (1 - var(--tt)) + var(--metric-size) * var(--tt));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.totalValue small,
+.metrics small {
+  font-size: 18px;
+  font-weight: 700;
+}
+.run {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+  opacity: calc(1 - var(--t) * 1.4);
+}
+
+/* 대시보드에서만 나타나는 지표: 여백으로 구분 */
+.metrics {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+  opacity: clamp(0, calc(var(--t) * 1.6 - 0.6), 1);
+  transform: translateY(calc((1 - var(--t)) * 16px));
+}
+.metrics > div {
+  position: absolute;
+}
+.metrics dd b {
+  font-family: Fredoka, Manrope, sans-serif;
+  font-size: var(--metric-size);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.mRun {
+  left: var(--m-run);
+  top: var(--m-y);
+}
+.mNow {
+  left: var(--m-now);
+  top: var(--m-y);
+}
+.mTerm {
+  left: var(--m-term);
+  top: var(--m-y2);
+}
+
+@media (max-width: 760px) {
+  .track {
+    --year-x0: 50%;
+    --year-y0: 30%;
+    --year-size0: clamp(84px, 24vw, 120px);
+    --total-x0: 50%;
+    --total-y0: 60%;
+    --total-ax0: 0.5;
+    --total-size0: clamp(48px, 13vw, 64px);
+    --graph-t0: 22%;
+    --graph-h0: 70%;
+    --frame-x: 3%;
+    --frame-y: 9%;
+    --year-x1: 82%;
+    --year-y1: 15%;
+    --year-size1: 26px;
+    --total-x1: 52%;
+    --total-y1: 23%;
+    --metric-size: 30px;
+    --graph-l1: 16%;
+    --graph-t1: 56%;
+    --graph-w1: 74%;
+    --graph-h1: 28%;
+    --m-run: 9%;
+    --m-now: 9%;
+    --m-term: 52%;
+    --m-y: 23%;
+    --m-y2: 38%;
+  }
+  .mNow {
+    top: 38%;
+  }
+  .label,
+  .metrics dt {
+    font-size: 13px;
+  }
+  .totalValue small,
+  .metrics small {
+    font-size: 15px;
+  }
+  .run {
+    font-size: 16px;
+    text-align: center;
+  }
+  .axis span {
+    font-size: 10px;
+  }
+  .gridLine i {
+    font-size: 10px;
+  }
+}
+
+/* 모션 줄이기: 붙이지 않고 최종 대시보드만 */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+  }
+}

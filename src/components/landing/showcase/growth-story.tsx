@@ -1,0 +1,229 @@
+"use client";
+// SCR-P01 About 다음 성장 이야기 (운영 기간 · 누적 회원). 화면에 붙은 무대 하나에서 스크롤 진행도(p)를 바로 따라간다(보간 없음, 휠 · 터치 가로채지 않음).
+// ① 연도 진행(p 0~0.68): 시작 연도 → 현재 연도가 아래에서 위로 올라오고(가운데 크고 진하게, 위아래 작고 흐리게),
+//    뒤에는 그 시점까지의 누적 회원 그래프가 왼쪽 아래 → 오른쪽 위로 그려진다. 오른쪽엔 그 연도의 누적 회원 · 운영 기간.
+// ② 대시보드 전환(p 0.7~0.92): 가운데 연도는 작아지며 오른쪽 위로, 같은 그래프는 줄어들어 아래로, 누적 회원 숫자는 숫자 칸으로 옮겨 가고
+//    둥근 테두리 하나 안에 운영 기간 · 누적 회원 · 현재 활동 회원 · 운영 기수가 여백으로 나뉘어 놓인다. 축 · 눈금이 선명해진다.
+// 모션 줄이기 · 스크립트 실패 시에는 최종 대시보드(--t: 1).
+// 데이터: Config term_member_counts(기수별 인원, 한 해 두 기수로 나눔)를 연도별로 더한 누적값. 마지막 해는 누적 회원 합계와 맞춘다.
+import { useEffect, useMemo, useRef } from "react";
+import styles from "./growth-story.module.css";
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+const fmt = (n: number) => n.toLocaleString("ko-KR");
+const W = 1000;
+const H = 400;
+const PAD = 24;
+
+type Props = { foundedYear: number; currentYear: number; termCounts: number[]; total: number; members: number; term: number };
+
+/** 연도별 누적 회원: 기수를 연도 수로 고르게 나눠(보통 한 해 두 기수) 그해 마지막 기수까지 더한다. */
+export function yearlyTotals(foundedYear: number, currentYear: number, termCounts: number[], total: number) {
+  const years = foundedYear > 0 && currentYear >= foundedYear ? Array.from({ length: currentYear - foundedYear + 1 }, (_, i) => foundedYear + i) : [currentYear];
+  const per = termCounts.length / years.length;
+  let acc = 0;
+  let used = 0;
+  const values = years.map((_, i) => {
+    const upto = i === years.length - 1 ? termCounts.length : Math.round((i + 1) * per);
+    while (used < upto) acc += termCounts[used++] ?? 0;
+    return acc;
+  });
+  if (total > 0) values[values.length - 1] = total;
+  return { years, values };
+}
+
+export function GrowthStory({ foundedYear, currentYear, termCounts, total, members, term }: Props) {
+  const root = useRef<HTMLDivElement>(null);
+  const { years, values } = useMemo(() => yearlyTotals(foundedYear, currentYear, termCounts, total), [foundedYear, currentYear, termCounts, total]);
+  const n = years.length;
+  const max = Math.max(1, ...values);
+  const pts = values.map((v, i) => ({ x: n === 1 ? W : (i / (n - 1)) * W, y: H - PAD - (v / max) * (H - PAD * 2) }));
+  // 부드러운 곡선(이웃 점 기울기로 만든 3차 곡선)
+  const line = pts
+    .map((pt, i) => {
+      if (i === 0) return `M${pt.x},${pt.y}`;
+      const a = pts[i - 2] ?? pts[i - 1]!;
+      const b = pts[i - 1]!;
+      const c = pts[i + 1] ?? pt;
+      const c1 = { x: b.x + (pt.x - a.x) / 6, y: b.y + (pt.y - a.y) / 6 };
+      const c2 = { x: pt.x - (c.x - b.x) / 6, y: pt.y - (c.y - b.y) / 6 };
+      return `C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${pt.x},${pt.y}`;
+    })
+    .join(" ");
+  const area = `${line} L${W},${H} L0,${H} Z`;
+  const opYears = (y: number) => (foundedYear > 0 ? Math.max(0, y - foundedYear) : 0);
+  const finalYears = opYears(currentYear);
+
+  useEffect(() => {
+    const track = root.current;
+    if (!track) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reel = Array.from(track.querySelectorAll<HTMLElement>("[data-year]"));
+    const clip = track.querySelector<SVGRectElement>("[data-clip]");
+    const dot = track.querySelector<HTMLElement>("[data-dot]");
+    const totalEl = track.querySelector<HTMLElement>("[data-total]");
+    const run = track.querySelector<HTMLElement>("[data-run]");
+    let frame = 0;
+    let lastYear = -1;
+
+    const yAt = (f: number) => {
+      // f: 0 ~ n-1 (연도 위치) → 그래프 높이(0~1, 위가 0)
+      const i = Math.min(n - 1, Math.floor(f));
+      const k = f - i;
+      const a = pts[i]!;
+      const b = pts[i + 1] ?? a;
+      return (a.y + (b.y - a.y) * k) / H;
+    };
+    const paint = (p: number) => {
+      const f = n === 1 ? 0 : clamp01(p / 0.68) * (n - 1); // 지금 연도 위치(소수)
+      const raw = clamp01((p - 0.7) / 0.22); // 대시보드 전환
+      const t = ease(raw);
+      // 연도는 먼저 작아지며 위로 올라가고(겹치지 않게), 누적 회원 숫자는 조금 늦게 칸으로 옮겨 간다
+      track.style.setProperty("--t", t.toFixed(4));
+      track.style.setProperty("--ty", ease(clamp01(raw * 1.7)).toFixed(4));
+      track.style.setProperty("--tt", ease(clamp01((raw - 0.25) / 0.75)).toFixed(4));
+      track.style.setProperty("--f", f.toFixed(4));
+      // 연도 띠: 지금 위치와 가까울수록 크고 진하게
+      reel.forEach((el, i) => {
+        const d = Math.abs(i - f);
+        const near = clamp01(1 - d);
+        const scale = 0.42 + 0.58 * near;
+        const opacity = (0.16 + 0.84 * near) * (i === Math.round(f) ? 1 : 1 - t);
+        el.style.transform = `translate(-50%, calc(${(i - f).toFixed(4)} * var(--gap) - 50%)) scale(${scale.toFixed(4)})`;
+        el.style.opacity = d > 2.2 ? "0" : opacity.toFixed(3);
+      });
+      const frac = n === 1 ? 1 : f / (n - 1);
+      clip?.setAttribute("width", String(Math.max(0.001, frac * W)));
+      if (dot) {
+        dot.style.left = `${(frac * 100).toFixed(3)}%`;
+        dot.style.top = `${(yAt(f) * 100).toFixed(3)}%`;
+      }
+      const i = Math.min(n - 1, Math.floor(f));
+      const v = Math.round(values[i]! + ((values[i + 1] ?? values[i]!) - values[i]!) * (f - i));
+      if (totalEl) totalEl.textContent = fmt(v);
+      const year = years[Math.round(f)]!;
+      if (year !== lastYear && run) {
+        lastYear = year;
+        const yrs = opYears(year);
+        run.textContent = yrs > 0 ? `운영 ${yrs}년` : "운영 첫해";
+      }
+    };
+    const update = () => {
+      frame = 0;
+      const r = track.getBoundingClientRect();
+      const span = Math.max(1, track.offsetHeight - window.innerHeight);
+      paint(reduce ? 1 : clamp01(-r.top / span));
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    try {
+      update();
+      track.setAttribute("data-ready", "");
+    } catch (error) {
+      console.warn("growth story init failed", error);
+      return;
+    }
+    if (reduce) return;
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+    };
+    // pts · values는 props에서만 바뀐다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n, max]);
+
+  const last = values[values.length - 1] ?? 0;
+  const ticks = [0, 0.5, 1].map((k) => Math.round(max * k));
+
+  return (
+    <div ref={root} className={styles.track} style={{ "--n": n } as React.CSSProperties}>
+      <div className={styles.stage}>
+        <div className={styles.frame} aria-hidden />
+
+        {/* 그래프: 이야기 동안은 뒤에 옅게, 대시보드에서는 아래 칸으로 줄어들며 축이 드러난다 */}
+        <div className={styles.graph} aria-hidden>
+          <div className={styles.plot}>
+            {ticks.map((v, i) => (
+              <span key={i} className={styles.gridLine} style={{ "--y": 1 - (PAD + (v / max) * (H - PAD * 2)) / H } as React.CSSProperties}>
+                <i>{fmt(v)}</i>
+              </span>
+            ))}
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+              <defs>
+                <clipPath id="growth-clip">
+                  <rect data-clip x="0" y="0" width={W} height={H} />
+                </clipPath>
+              </defs>
+              <g clipPath="url(#growth-clip)">
+                <path className={styles.area} d={area} />
+                <path className={styles.line} d={line} />
+              </g>
+            </svg>
+            <span className={styles.dot} data-dot style={{ left: "100%", top: `${((pts[pts.length - 1]?.y ?? 0) / H) * 100}%` }} />
+          </div>
+          <div className={styles.axis}>
+            {years.map((y, i) => (
+              <span key={y} style={{ "--x": n === 1 ? 1 : i / (n - 1) } as React.CSSProperties}>
+                {y}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* 연도 띠 → 대시보드 오른쪽 위 연도 */}
+        <div className={styles.years} aria-hidden>
+          {years.map((y, i) => (
+            <span key={y} className={styles.year} data-year style={i === n - 1 ? undefined : { opacity: 0 }}>
+              {y}
+            </span>
+          ))}
+        </div>
+
+        {/* 오른쪽 수치 → 대시보드 누적 회원 칸 */}
+        <div className={styles.totalBox}>
+          <p className={styles.label}>누적 회원</p>
+          <p className={styles.totalValue}>
+            <b data-total>{fmt(last)}</b>
+            <small>명</small>
+          </p>
+          <p className={styles.run} data-run aria-hidden>
+            {finalYears > 0 ? `운영 ${finalYears}년` : "운영 첫해"}
+          </p>
+        </div>
+
+        {/* 대시보드에서만 나타나는 나머지 지표 */}
+        <dl className={styles.metrics}>
+          <div className={styles.mRun}>
+            <dt>운영 기간</dt>
+            <dd>
+              <b>{finalYears || "-"}</b>
+              <small>년</small>
+            </dd>
+          </div>
+          <div className={styles.mNow}>
+            <dt>현재 활동 회원</dt>
+            <dd>
+              <b>{members ? fmt(members) : "-"}</b>
+              <small>명</small>
+            </dd>
+          </div>
+          <div className={styles.mTerm}>
+            <dt>운영 기수</dt>
+            <dd>
+              <b>{term || "-"}</b>
+              <small>기</small>
+            </dd>
+          </div>
+        </dl>
+        <p className={styles.srOnly}>
+          {years[0]}년부터 {currentYear}년까지 누적 회원 {fmt(last)}명, 운영 기간 {finalYears}년, 현재 활동 회원 {fmt(members)}명, 운영 기수 {term}기.
+        </p>
+      </div>
+    </div>
+  );
+}
