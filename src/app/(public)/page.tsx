@@ -6,28 +6,22 @@
 import Image from "next/image";
 import { HeroLogo } from "@/components/landing/hero-logo";
 import { ShowcaseMotion } from "@/components/landing/showcase/showcase-motion";
-import { ShowcaseAbout, ShowcaseJoin, ShowcaseReviews, ShowcaseSchedule, ShowcaseTeams } from "@/components/landing/showcase/showcase-sections";
+import { ShowcaseAbout, ShowcaseJoin, ShowcaseReviews, ShowcaseTeams } from "@/components/landing/showcase/showcase-sections";
 import type { Team } from "@/components/landing/team-desk";
 import { DEPT_STORY } from "@/lib/copy";
 import { todayKST, toParagraphs } from "@/lib/format";
-import { getUpcomingSchedule } from "@/lib/hihigh";
 import { getPublishedActivities } from "@/lib/repo/activities";
 import { getPublicReviews } from "@/lib/repo/reviews";
 import { getSiteConfig } from "@/lib/repo/config";
 import { withCovers } from "@/lib/repo/images";
 import { parseTermCounts } from "@/lib/schemas/config";
-import type { ScheduleItem } from "@/lib/schemas/schedule";
 
 export default async function Home() {
   const config = await getSiteConfig();
-  const [{ items: recent }, volunteer, culture, scheduleResult, reviews] = await Promise.all([
+  const [{ items: recent }, volunteer, culture, reviews] = await Promise.all([
     getPublishedActivities({ page: 1 }),
     getPublishedActivities({ dept: "봉사부", page: 1 }),
     getPublishedActivities({ dept: "문화부", page: 1 }),
-    getUpcomingSchedule(3).then(
-      (items) => ({ ok: true as const, items }),
-      () => ({ ok: false as const, items: [] as ScheduleItem[] }),
-    ),
     getPublicReviews().catch(() => []),
   ]);
   const [recentWithCover, volunteerCovers, cultureCovers] = await Promise.all([
@@ -120,7 +114,6 @@ export default async function Home() {
               termCounts={counts}
             />
             <ShowcaseTeams teams={teams} />
-            <ShowcaseSchedule result={scheduleResult} applyUrl={config.apply_url} />
             <ShowcaseReviews reviews={reviews} />
             <ShowcaseJoin clubName={config.club_name} email={config.contact_email} instagram={config.instagram_url} year={String(thisYear)} />
           </ShowcaseMotion>

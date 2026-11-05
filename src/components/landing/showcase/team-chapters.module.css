@@ -28,12 +28,12 @@
   -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, var(--forest) 30%, transparent 75%);
   opacity: var(--k);
 }
-/* 끝: 다음 구간(일정) 바탕색이 위에서 덮이듯 번진다 */
+/* 끝: 다음 구간(후기) 바탕색이 번진다 */
 .stage::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--brand-soft) 35%, var(--paper));
+  background: color-mix(in srgb, var(--brand) 22%, var(--brand-soft));
   opacity: var(--x);
   pointer-events: none;
 }

@@ -3,12 +3,8 @@
 // data-tone: 구간 배경색, data-chapter: 오른쪽 진행 바의 구간 이름. 움직임은 ShowcaseMotion이 붙인다.
 import Image from "next/image";
 import Link from "next/link";
-import { EmptyState, ErrorNotice } from "@/components/common";
 import type { Team } from "@/components/landing/team-desk";
-import { COPY } from "@/lib/copy";
-import { parseDate, weekdayOf } from "@/lib/format";
 import type { Review, ReviewDept } from "@/lib/schemas/review";
-import type { ScheduleItem } from "@/lib/schemas/schedule";
 import { GrowthStory } from "./growth-story";
 import { JoinForm } from "./join-form";
 import styles from "./showcase.module.css";
@@ -78,75 +74,13 @@ export function ShowcaseTeams({ teams }: { teams: Team[] }) {
   );
 }
 
-export function ShowcaseSchedule({ result, applyUrl }: { result: { ok: boolean; items: ScheduleItem[] }; applyUrl: string }) {
-  return (
-    <section id="schedule" className={styles.section} data-tone="mist" data-chapter="Schedule" aria-labelledby="schedule-title">
-      <header className={styles.head}>
-        <p className={styles.eyebrow} {...up(0)}>
-          Upcoming
-        </p>
-        <h2 id="schedule-title" className={styles.headline} {...up(1)}>
-          다가오는 일정
-        </h2>
-        <Link className={styles.textLink} href="/schedule" {...up(2)}>
-          전체 일정
-        </Link>
-      </header>
-      {!result.ok ? (
-        <div className={styles.narrow}>
-          <ErrorNotice title={COPY.scheduleFailed} description={COPY.scheduleFailedHint} href={applyUrl} linkLabel="신청 사이트에서 보기" />
-        </div>
-      ) : result.items.length ? (
-        <ol className={styles.events}>
-          {result.items.map((item, i) => {
-            const d = parseDate(item.date);
-            return (
-              <li key={item.id} className={styles.event} {...up(i)}>
-                <time dateTime={item.date} className={styles.date}>
-                  {d ? (
-                    <>
-                      <b>
-                        {d.m}.{String(d.d).padStart(2, "0")}
-                      </b>
-                      <span>{weekdayOf(item.date)}</span>
-                    </>
-                  ) : (
-                    <span>일정 미정</span>
-                  )}
-                </time>
-                <div className={styles.eventBody}>
-                  <p className={styles.eventTags}>
-                    <span>{item.kind}</span>
-                    {item.recruiting !== null && <span data-open={item.recruiting ? "" : undefined}>{item.recruiting ? "모집 중" : "마감"}</span>}
-                  </p>
-                  <h3>{item.title}</h3>
-                  <p className={styles.eventMeta}>
-                    {item.place ?? "장소 미정"} · {item.startTime ?? "시간 미정"}
-                  </p>
-                </div>
-                <a className={styles.apply} href={applyUrl} target="_blank" rel="noopener noreferrer" aria-label={`${item.title} 신청하기`}>
-                  신청하기
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <div className={styles.narrow}>
-          <EmptyState title={COPY.emptySchedule} description="새 활동이 열리면 여기에 나와요." />
-        </div>
-      )}
-    </section>
-  );
-}
-
 const ROWS: { dept: ReviewDept; word: string; dir: "right" | "left" }[] = [
   { dept: "봉사부", word: "VOLUNTEER", dir: "right" },
   { dept: "문화부", word: "CULTURE", dir: "left" },
   { dept: "홍보부", word: "PROMOTION", dir: "right" },
 ];
 
-/** 후기 띠(BOAZ 후기 참고): 기울어진 띠 세 줄이 번갈아 반대로 흐른다. 부서마다 한 줄, 사이사이 큰 영문 부서명. */
+/** 후기 띠: 수평 띠 세 줄이 번갈아 반대로 흐른다. 부서마다 한 줄, 사이사이 큰 영문 부서명. 마우스를 올린 줄만 느려진다(MarqueeTrack). */
 export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
   if (reviews.length === 0) return null;
   return (

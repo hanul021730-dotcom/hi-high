@@ -156,7 +156,7 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
       <div ref={bar} className={styles.progress} aria-hidden>
         <span className={styles.progressLabel} data-label />
         <div className={styles.progressSegs}>
-          {["About", "Teams", "Schedule", "Moments", "Join"].map((name) => (
+          {["About", "Teams", "Moments", "Join"].map((name) => (
             <span key={name} className={styles.progressSeg} data-seg={name} />
           ))}
         </div>
