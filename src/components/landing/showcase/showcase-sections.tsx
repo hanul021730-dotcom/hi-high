@@ -17,7 +17,9 @@ const PENDING = "집계 중";
 const up = (d = 0) => ({ "data-up": "", style: { "--d": d } as React.CSSProperties });
 const fmt = (n: number) => n.toLocaleString("ko-KR");
 
-/** About: 왼쪽 큰 제목, 오른쪽 스크롤로 채워지는 소개, 아래 숫자 줄(BOAZ About). */
+/** About: 스크롤과 함께 채워지는 소개 → 시계 장면(운영 기간 · 운영 기수) → 사람 장면(누적 · 현재 활동 회원).
+ *  시계: 기수가 시계의 시(時)처럼 둘레에 놓이고, 스크롤하면 바늘이 돌며 기수가 하나씩 켜지고 연도가 흐른다.
+ *  사람: 스크롤할수록 사람 아이콘이 뿅뿅 튀어나오며 누적 인원이 늘어난다(아이콘 하나 = 여러 명). 현재 활동 회원은 따로 적는다. */
 export function ShowcaseAbout({
   intro,
   foundedYear,
@@ -35,20 +37,14 @@ export function ShowcaseAbout({
 }) {
   const words = intro.split(/\s+/).filter(Boolean);
   const years = foundedYear ? Math.max(0, currentYear - foundedYear) : 0;
-  const rows = [
-    { label: "운영 기간", sub: foundedYear ? `SINCE ${foundedYear}` : "", value: foundedYear ? years : 0, unit: "년" },
-    { label: "운영 기수", sub: "", value: term, unit: "기" },
-    { label: "현재 활동 회원", sub: "", value: members, unit: "명" },
-    { label: "누적 활동 회원", sub: "", value: total, unit: "명" },
-  ];
+  const hours = Math.min(Math.max(term, 1), 24);
+  const PEOPLE = 60;
   return (
     <section id="about" className={styles.about} data-tone="paper" data-chapter="About" aria-labelledby="about-title">
-      <div className={styles.aboutTop}>
-        <h2 id="about-title" className={styles.aboutTitle} {...up(0)}>
-          About
-          <br />
-          HI-HIGH
-        </h2>
+      <div className={styles.aboutIntro}>
+        <p id="about-title" className={styles.eyebrow} {...up(0)}>
+          About HI-HIGH
+        </p>
         <p className={styles.fillText} data-fill style={{ "--n": words.length } as React.CSSProperties}>
           {words.map((word, i) => (
             <span key={i} style={{ "--i": i } as React.CSSProperties}>
@@ -57,28 +53,102 @@ export function ShowcaseAbout({
           ))}
         </p>
       </div>
-      <dl className={styles.rows}>
-        {rows.map((row) => (
-          <div key={row.label} className={styles.row}>
-            <dt>
-              {row.label}
-              {row.sub && <small>{row.sub}</small>}
-            </dt>
-            <dd>
-              {row.value ? (
+
+      <div className={styles.scene} data-scene="clock" style={{ "--hours": hours } as React.CSSProperties}>
+        <div className={styles.sceneStage}>
+          <div className={styles.clockInfo}>
+            <p className={styles.sceneLabel}>운영 기간</p>
+            <p className={styles.sceneValue}>
+              {foundedYear ? (
                 <>
-                  <b data-count={row.value} data-locale="1">
-                    {fmt(row.value)}
-                  </b>
-                  <small>{row.unit}</small>
+                  <b data-scene-to={years}>{years}</b>
+                  <small>년</small>
                 </>
               ) : (
                 <span className={styles.pending}>{PENDING}</span>
               )}
-            </dd>
+            </p>
+            {foundedYear > 0 && (
+              <p className={styles.yearRun}>
+                {foundedYear}
+                <span aria-hidden />
+                <b data-scene-to={currentYear} data-from={foundedYear} data-plain="1">
+                  {currentYear}
+                </b>
+              </p>
+            )}
           </div>
-        ))}
-      </dl>
+          <div className={styles.clock} role="img" aria-label={term ? `운영 기수 ${term}기` : "운영 기수 집계 중"}>
+            <svg viewBox="0 0 400 400" aria-hidden>
+              <circle className={styles.clockFace} cx="200" cy="200" r="186" />
+              <circle className={styles.clockArc} cx="200" cy="200" r="186" pathLength={1} />
+              {Array.from({ length: hours }, (_, i) => {
+                const a = ((i + 1) / hours) * Math.PI * 2;
+                const x = 200 + Math.sin(a) * 150;
+                const y = 200 - Math.cos(a) * 150;
+                return (
+                  <g key={i} className={styles.hour} style={{ "--h": i + 1 } as React.CSSProperties}>
+                    <circle cx={200 + Math.sin(a) * 186} cy={200 - Math.cos(a) * 186} r="7" />
+                    <text x={x} y={y} dy="0.35em" textAnchor="middle">
+                      {i + 1}
+                    </text>
+                  </g>
+                );
+              })}
+              <g className={styles.hand}>
+                <line x1="200" y1="104" x2="200" y2="66" />
+              </g>
+            </svg>
+            <div className={styles.clockCenter}>
+              <p className={styles.sceneLabel}>운영 기수</p>
+              <p className={styles.clockValue}>
+                {term ? (
+                  <>
+                    <b data-scene-to={term} data-from={1}>
+                      {term}
+                    </b>
+                    <small>기</small>
+                  </>
+                ) : (
+                  <span className={styles.pending}>{PENDING}</span>
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.scene} data-scene="people">
+        <div className={`${styles.sceneStage} ${styles.peopleStage}`}>
+          <div className={styles.peopleInfo}>
+            <p className={styles.sceneLabel}>누적 활동 회원</p>
+            <p className={styles.sceneValue}>
+              {total ? (
+                <>
+                  <b data-scene-to={total} data-locale="1">
+                    {fmt(total)}
+                  </b>
+                  <small>명</small>
+                </>
+              ) : (
+                <span className={styles.pending}>{PENDING}</span>
+              )}
+            </p>
+            <p className={styles.currentLine}>
+              <span className={styles.curDot} aria-hidden />
+              현재 활동 회원 <b>{members ? `${fmt(members)}명` : PENDING}</b>
+            </p>
+          </div>
+          <div className={`${styles.people}${total ? "" : ` ${styles.peopleIdle}`}`} aria-hidden>
+            {Array.from({ length: PEOPLE }, (_, i) => (
+              <svg key={i} viewBox="0 0 24 30" className={styles.person} data-pop={i}>
+                <circle cx="12" cy="7.5" r="5.2" />
+                <path d="M2.5 29v-4.6c0-5.4 4.2-9.3 9.5-9.3s9.5 3.9 9.5 9.3V29z" />
+              </svg>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

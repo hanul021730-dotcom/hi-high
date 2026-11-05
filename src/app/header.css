@@ -55,8 +55,8 @@
   .topbar-wordmark { display: none; }
 }
 
-/* SCR-P01 첫 화면(레퍼런스 mandl.design): 큰 HI-HIGH가 로고 자리로 들어가기 전에는 메뉴를 숨기고, 들어가면(.is-docked) 차례로 나타난다.
-   HeroMorph가 붙이는 [data-morph]일 때만 숨긴다(모션 줄이기 · 스크립트 실패 시 항상 보임). 키보드로 들어오면 바로 보인다. */
+/* SCR-P01 첫 화면(레퍼런스 mandl.design): 손 아이콘이 메뉴 로고 자리로 들어가기 전에는 메뉴를 숨기고, 들어가면(.is-docked) 차례로 나타난다.
+   HeroLogo가 붙이는 [data-morph]일 때만 숨긴다(모션 줄이기 · 스크립트 실패 시 항상 보임). 키보드로 들어오면 바로 보인다. */
 .topbar[data-morph] { transition: background-color .45s ease, border-color .45s ease, box-shadow .45s ease, backdrop-filter .45s ease; }
 .topbar[data-morph]:not(.is-docked):not(:focus-within) { background: transparent; border-bottom-color: transparent; box-shadow: none; backdrop-filter: none; }
 .topbar[data-morph] .topbar-brand,
@@ -82,7 +82,7 @@
 @media (max-width: 700px) {
   .topbar[data-morph]:not(.is-docked):not(:focus-within) .topbar-nav.is-open { display: none; }
 }
-/* 첫 화면 메뉴 등장 애니메이션(landing.css)은 HeroMorph가 대신하므로 끈다 */
+/* 첫 화면 메뉴 등장 애니메이션(landing.css)은 HeroLogo가 대신하므로 끈다 */
 .topbar[data-morph].is-landing .topbar-brand,
 .topbar[data-morph].is-landing .topbar-apply,
 .topbar[data-morph].is-landing .topbar-nav > a { animation: none; }

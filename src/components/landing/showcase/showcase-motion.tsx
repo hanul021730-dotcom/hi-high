@@ -6,6 +6,7 @@
 // 4) [data-tone]: 화면 가운데 구간의 색을 바깥 구역(.landing-showcase)에 붙여 배경이 부드럽게 바뀐다. 레퍼런스: mandl.design.
 // 5) [data-chapter]: 오른쪽 진행 바(구간마다 한 칸, 지금 구간 이름 표시).
 // 6) [data-reveal-stage]: 마지막 화면이 아래에서 차오른다(--r, 되돌아감). 레퍼런스: grail-app.com.
+// 7) [data-scene]: 화면에 머무는 인포그래픽(시계 · 사람). 진행도를 부드럽게 따라가며(보간) 바늘 · 기수 · 숫자 · 사람 아이콘이 바뀐다.
 // 모션 줄이기 · 스크립트 실패 시에는 최종 상태(숨김은 [data-ready]일 때만).
 import { useEffect, useRef } from "react";
 import styles from "./showcase.module.css";
@@ -35,7 +36,46 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
     for (const seg of allSegs) seg.hidden = !names.has(seg.dataset.seg);
     const segs = chapters.map((el) => allSegs.find((seg) => seg.dataset.seg === el.dataset.chapter));
     const label = rail?.querySelector<HTMLElement>("[data-label]") ?? null;
+    const scenes = Array.from(wrap.querySelectorAll<HTMLElement>("[data-scene]")).map((el) => ({
+      el,
+      target: 0,
+      shown: 0,
+      nums: Array.from(el.querySelectorAll<HTMLElement>("[data-scene-to]")),
+      hours: Array.from(el.querySelectorAll<SVGGElement>(`.${styles.hour}`)),
+      pops: Array.from(el.querySelectorAll<SVGElement>("[data-pop]")),
+    }));
     let frame = 0;
+    let anim = 0;
+
+    const paintScene = (sc: (typeof scenes)[number]) => {
+      const p = sc.shown;
+      sc.el.style.setProperty("--p", p.toFixed(4));
+      for (const el of sc.nums) {
+        const from = Number(el.dataset.from ?? 0);
+        const to = Number(el.dataset.sceneTo);
+        const v = Math.round(from + (to - from) * p);
+        const text = el.dataset.locale ? v.toLocaleString("ko-KR") : String(v);
+        if (el.textContent !== text) el.textContent = text;
+      }
+      sc.hours.forEach((h, i) => h.toggleAttribute("data-on", p * sc.hours.length >= i + 1 - 0.001));
+      const visible = sc.pops.filter((el) => getComputedStyle(el).display !== "none");
+      visible.forEach((el, i) => el.toggleAttribute("data-on", p * visible.length >= i + 1 - 0.001));
+    };
+    /** 장면 진행도를 목표까지 부드럽게 옮긴다(스크롤이 멈춰도 끝까지 이어서 움직임). */
+    const animate = () => {
+      anim = 0;
+      let moving = false;
+      for (const sc of scenes) {
+        const gap = sc.target - sc.shown;
+        if (Math.abs(gap) < 0.0015) sc.shown = sc.target;
+        else {
+          sc.shown += gap * 0.1;
+          moving = true;
+        }
+        paintScene(sc);
+      }
+      if (moving) anim = requestAnimationFrame(animate);
+    };
 
     const update = () => {
       frame = 0;
@@ -54,6 +94,13 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
           const text = Math.round(to * ease(p)).toLocaleString("ko-KR");
           if (el.textContent !== text) el.textContent = text;
         }
+        for (const sc of scenes) {
+          const r = sc.el.getBoundingClientRect();
+          const run = Math.max(1, sc.el.offsetHeight - vh);
+          // 화면에 붙은 동안 앞 80%에서 바뀌고, 나머지는 다 된 상태를 보여 준다
+          sc.target = r.top > vh ? 0 : r.bottom < 0 ? 1 : clamp01(-r.top / (run * 0.8));
+        }
+        if (!anim) anim = requestAnimationFrame(animate);
         for (const el of ups) {
           if (el.hasAttribute("data-in")) continue;
           const r = el.getBoundingClientRect();
@@ -89,6 +136,7 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
         const first = chapters[0]?.getBoundingClientRect();
         // 마지막 화면이 거의 다 차오르면 상단 메뉴도 위로 비켜 준다(레퍼런스 grail 마지막 화면)
         document.querySelector(".topbar")?.classList.toggle("is-away", reveal > 0.82);
+        document.documentElement.toggleAttribute("data-topbar-away", reveal > 0.82);
         // 첫 구간에 들어서면 보이고, 마지막 화면이 차오르면 숨는다
         rail.toggleAttribute("data-on", !!first && first.top < vh * 0.6 && reveal < 0.5);
         if (label && current >= 0) {
@@ -103,6 +151,10 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
     };
     try {
       update();
+      for (const sc of scenes) {
+        sc.shown = reduce ? 1 : sc.target;
+        paintScene(sc);
+      }
       for (const el of ups) if (el.hasAttribute("data-in")) el.setAttribute("data-instant", "");
       if (!reduce) wrap.setAttribute("data-ready", "");
     } catch (error) {
@@ -113,7 +165,9 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
     window.addEventListener("resize", request);
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(anim);
       document.querySelector(".topbar")?.classList.remove("is-away");
+      document.documentElement.removeAttribute("data-topbar-away");
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
     };

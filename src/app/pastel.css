@@ -155,18 +155,41 @@ body { background: var(--paper); color: var(--ink); }
 /* SCR-P01 실험(codex/design-apple): 홈에서는 상단 메뉴가 첫 화면 위에 떠 있고(색이 꽉 차게), 하단 정보는 마지막 화면에 들어가 있어 기존 하단을 숨긴다. */
 .topbar.is-landing { position: fixed; top: 0; left: 0; right: 0; }
 body:has(.landing-page .landing-showcase) .site-footer { display: none; }
+.landing-page { position: relative; }
 .landing-hero.landing-hero--solo { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 0; }
 .landing-hero--solo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28vh; background: linear-gradient(to bottom, transparent, var(--paper)); pointer-events: none; }
 .landing-hero--solo .landing-hero-inner { position: relative; z-index: 1; display: grid; place-items: center; min-height: 100svh; padding: 0; }
-.landing-hero--solo .landing-title-wrap { width: min(88vw, 1100px); }
-.hero-draw-title { margin: 0; }
-.hero-draw { display: block; width: 100%; height: auto; overflow: visible; }
-.hero-draw text { font-family: Fredoka, Manrope, sans-serif; font-size: 230px; font-weight: 600; letter-spacing: -6px; fill: url(#hero-draw-fill); fill-opacity: 0; stroke: var(--deep); stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: heroDraw 2.6s cubic-bezier(.55,.05,.25,1) .35s forwards, heroFill 1.2s ease 1.9s forwards; }
-.hero-stop-a { stop-color: var(--deep); }
-.hero-stop-b { stop-color: var(--brand); }
-.hero-stop-c { stop-color: color-mix(in srgb, var(--brand) 55%, var(--dept-volunteer)); }
-@keyframes heroDraw { to { stroke-dashoffset: 0; } }
-@keyframes heroFill { to { fill-opacity: 1; stroke-opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hero-draw text { animation: none; stroke-dashoffset: 0; fill-opacity: 1; stroke-opacity: 0; } }
+
+/* 첫 화면 로고(레퍼런스 mandl.design): 손 아이콘 + HI-HIGH. 떠오르기 0.6초, 한 글자씩 타이핑 + 커서 */
+.hero-logo { display: flex; align-items: center; gap: .08em; width: fit-content; max-width: 92vw; font-size: min(15.4vw, 290px); line-height: 1; transition: opacity .5s cubic-bezier(.22,1,.36,1); animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
+.hero-logo-mark { flex: none; display: block; width: .92em; height: .92em; }
+.hero-logo-mark img, .hero-mark-sticky img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hero-logo-name { margin: 0; font-family: Fredoka, Manrope, sans-serif; font-size: 1em; font-weight: 600; letter-spacing: -.02em; line-height: 1; color: var(--deep); white-space: nowrap; }
+.hero-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-type { display: inline-flex; align-items: flex-end; }
+/* 글자 자리는 처음부터 잡아 두고(가운데 정렬이 흔들리지 않게) 한 글자씩 보이게 한다. 커서는 지금 쓰는 글자 뒤에 붙는다 */
+.hero-type > span { position: relative; display: inline-block; animation: heroType 1ms linear both; animation-delay: calc(.9s + var(--i) * .1s); }
+.hero-type > span:nth-child(n + 4) { color: var(--brand); }
+.hero-type > span::after { content: ""; position: absolute; right: -.07em; bottom: .12em; width: .06em; height: .74em; border-radius: .02em; background: var(--brand); opacity: 0; animation: heroCaret .1s step-end both; animation-delay: calc(.9s + var(--i) * .1s); }
+.hero-type > span[data-last]::after { animation: heroCaretEnd 2s linear both; animation-delay: calc(.9s + var(--i) * .1s); }
+@keyframes heroAppear { from { opacity: 0; transform: translateY(9px); } }
+@keyframes heroType { from { visibility: hidden; } }
+@keyframes heroCaret { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes heroCaretEnd { 0%, 25% { opacity: 1; } 26%, 50% { opacity: 0; } 51%, 75% { opacity: 1; } 76%, 100% { opacity: 0; } }
+
+/* 손 아이콘만 sticky로 따라오다 메뉴 로고 자리로 0.5초에 작아진다 */
+.hero-mark-track { position: absolute; bottom: 0; z-index: 35; visibility: hidden; pointer-events: none; overflow-anchor: none; }
+.hero-mark-sticky { position: sticky; top: var(--mark-top, 16px); display: block; aspect-ratio: 1; transform-origin: 0 0; transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .35s ease; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
+:root[data-logomark-ready] .hero-mark-track { visibility: visible; }
+:root[data-logomark-ready] .hero-logo-mark { visibility: hidden; }
+:root[data-logomark="corner"] .hero-mark-sticky { transform: var(--corner, none); }
+:root[data-logomark="corner"] .hero-logo { opacity: 0; }
+:root[data-logomark-ready] .topbar.is-landing .topbar-logo img { opacity: 0; }
+:root[data-topbar-away] .hero-mark-sticky { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo, .hero-mark-sticky { animation: none; }
+  .hero-type > span { animation: none; }
+  .hero-type > span::after { display: none; }
+}
 /* 후기 띠 · 마지막 화면은 화면 전체 폭으로 펼쳐지므로 바깥 구역에서 가로로 자른다 */
 .landing-about.landing-showcase { overflow-x: clip; }

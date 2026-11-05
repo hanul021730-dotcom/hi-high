@@ -3,7 +3,8 @@
 // 2026-11-04: 활동 갤러리(카드뉴스) 섹션은 /activities와 겹쳐서 뺐다.
 // 2026-11-05: 최근 활동 · 활동왕 · 누적 활동(건) 카드를 뺐다.
 // 2026-11-05 (실험 codex/design-apple): 첫 화면은 HI-HIGH 글자 그리기만. 아래는 About(숫자 줄) · 부서 카드 · 일정 · 후기 띠 · 소식 받기 마지막 화면(레퍼런스 BOAZ · grail · mandl).
-import { HeroMorph } from "@/components/landing/hero-morph";
+import Image from "next/image";
+import { HeroLogo } from "@/components/landing/hero-logo";
 import { ShowcaseMotion } from "@/components/landing/showcase/showcase-motion";
 import { ShowcaseAbout, ShowcaseJoin, ShowcaseReviews, ShowcaseSchedule, ShowcaseTeams } from "@/components/landing/showcase/showcase-sections";
 import type { Team } from "@/components/landing/team-desk";
@@ -80,26 +81,25 @@ export default async function Home() {
         </div>
         <div className="landing-hero-grid" aria-hidden />
         <div className="landing-hero-inner container">
-          <div className="landing-title-wrap">
-            <h1 id="landing-title" className="hero-draw-title">
-              <svg className="hero-draw" data-hero-word viewBox="0 0 1000 240" role="img" aria-label={config.club_name || "HI-HIGH"}>
-                <defs>
-                  <linearGradient id="hero-draw-fill" x1="0" y1="0" x2="1" y2="0.2">
-                    <stop offset="0" className="hero-stop-a" />
-                    <stop offset="0.5" className="hero-stop-b" />
-                    <stop offset="1" className="hero-stop-c" />
-                  </linearGradient>
-                </defs>
-                <text x="500" y="186" textAnchor="middle">
-                  HI-HIGH
-                </text>
-              </svg>
+          <div className="hero-logo" data-hero-logo>
+            <span className="hero-logo-mark" data-hero-mark aria-hidden>
+              <Image src="/images/hihigh-original-hand.png" alt="" width={400} height={376} priority />
+            </span>
+            <h1 id="landing-title" className="hero-logo-name">
+              <span className="hero-sr">HI-HIGH</span>
+              <span className="hero-type" aria-hidden>
+                {"HI-HIGH".split("").map((ch, i, all) => (
+                  <span key={i} data-last={i === all.length - 1 ? "" : undefined} style={{ "--i": i } as React.CSSProperties}>
+                    {ch}
+                  </span>
+                ))}
+              </span>
             </h1>
           </div>
         </div>
       </section>
 
-      <HeroMorph />
+      <HeroLogo />
       <section className="landing-about landing-story landing-showcase">
         <div className="container">
           <ShowcaseMotion>
