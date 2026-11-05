@@ -36,6 +36,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="ko">
+      <head>
+        {/* 첫 화면 HI-HIGH(Fredoka) · 부서 소개 선택 부서명(Playfair Display 이탤릭) 웹 글꼴.
+            globals.css의 @import는 빌드에서 묶이며 빠지므로 여기서 직접 불러온다. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font -- 앱 라우터 루트 레이아웃이라 모든 페이지에 한 번 적용된다 */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" />
+      </head>
       <body>
         <div className="site-shell">
           <SeedBanner show={!isSheetsConfigured()} />
