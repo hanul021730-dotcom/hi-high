@@ -17,6 +17,10 @@
   --card-body: #43563f;
   --card-btn: #294734;
   --card-btn-ink: #f0f5e7;
+  /* 첫 화면 HI-HIGH 글자 그라데이션(planning-redesign 브랜드 타이틀) */
+  --title-a: #205244;
+  --title-b: #3e8061;
+  --title-c: #729544;
 }
 
 body { background: var(--paper); color: var(--ink); }
@@ -177,17 +181,19 @@ body:has(.landing-page .landing-showcase) .site-footer { display: none; }
 :root[data-logomark="corner"] .hero-logo { transform: var(--corner, none); opacity: 0; transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .25s ease .5s; }
 .hero-logo-mark { flex: none; display: block; width: .92em; height: .92em; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
 .hero-logo-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.hero-logo-name { margin: 0; font-family: Nunito, Fredoka, Manrope, sans-serif; font-size: 1em; font-weight: 800; letter-spacing: 0; line-height: 1; color: var(--deep); white-space: nowrap; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
+.hero-logo-name { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; font-size: 1em; font-weight: 600; letter-spacing: -.025em; line-height: 1; color: var(--deep); white-space: nowrap; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both, hihighTitleBreath 3.8s ease-in-out 2s infinite; }
 /* 부제: 타이틀 아래, 타이핑이 끝날 즈음 떠오르고 타이틀이 작아지기 시작하면 사라진다 */
 .hero-sub { margin: clamp(18px, 2.4vw, 32px) 0 0; font-family: "Noto Sans KR", Manrope, sans-serif; font-size: clamp(16px, 1.65vw, 24px); font-weight: 600; letter-spacing: -.02em; line-height: 1.5; text-align: center; color: color-mix(in srgb, var(--deep) 78%, transparent); animation: heroAppear .7s 1.75s cubic-bezier(.22,1,.36,1) both; transition: opacity .3s ease, transform .4s cubic-bezier(.22,1,.36,1); }
 :root[data-logomark="corner"] .hero-sub { opacity: 0; transform: translateY(-10px); }
 @media (max-width: 700px) { .hero-sub-line { display: block; } }
 .hero-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hero-type { display: inline-flex; align-items: flex-end; }
+.hero-type { display: inline-flex; align-items: flex-end; background: linear-gradient(100deg, var(--title-a) 0%, var(--title-b) 49%, var(--title-c) 100%); -webkit-background-clip: text; background-clip: text; }
+.hero-type > span { color: transparent; -webkit-text-fill-color: transparent; }
+/* 글자가 천천히 어두워졌다 밝아진다 */
+@keyframes hihighTitleBreath { 0%, 100% { filter: brightness(1.1) saturate(1.08); } 50% { filter: brightness(.68) saturate(.88); } }
 /* 글자 자리는 처음부터 잡아 두고(가운데 정렬이 흔들리지 않게) 한 글자씩 보이게 한다. 커서는 지금 쓰는 글자 뒤에 붙는다 */
 .hero-type > span { position: relative; display: inline-block; animation: heroType 1ms linear both; animation-delay: calc(.9s + var(--i) * .1s); }
-.hero-type > span:nth-child(n + 4) { color: var(--brand); }
-.hero-type > span::after { content: ""; position: absolute; right: -.07em; bottom: .12em; width: .06em; height: .74em; border-radius: .02em; background: var(--brand); opacity: 0; animation: heroCaret .1s step-end both; animation-delay: calc(.9s + var(--i) * .1s); }
+.hero-type > span::after { content: ""; position: absolute; right: -.07em; bottom: .12em; width: .06em; height: .74em; border-radius: .02em; background: var(--title-b); opacity: 0; animation: heroCaret .1s step-end both; animation-delay: calc(.9s + var(--i) * .1s); }
 .hero-type > span[data-last]::after { animation: heroCaretEnd 2s linear both; animation-delay: calc(.9s + var(--i) * .1s); }
 @keyframes heroAppear { from { opacity: 0; transform: translateY(9px); } }
 @keyframes heroType { from { visibility: hidden; } }
