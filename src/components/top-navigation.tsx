@@ -3,7 +3,7 @@
 // 메뉴: 활동 · 일정 ▾(로드맵 / 캘린더) · 임원진 · 모집 · 커뮤니티 ▾(FAQ / 한마디). 항목은 서버(layout)가 Config에서 읽어 넘긴다.
 // - 데스크톱 맨 위: 전체 상단 바(로고 / 메뉴 5개 / 운영진 로그인 / 활동 신청). 일정 · 커뮤니티는 눌러서 작은 드롭다운.
 // - 일정 거리 아래로 내리면 화면 위쪽 가운데 짧은 캡슐(손 로고 / 지금 구간 · 페이지 이름 / 메뉴 버튼)로 모이고,
-//   충분히 위로 올리면 전체 바로 돌아온다(내릴 때 · 올릴 때 기준을 달리 둬 미세한 방향 변화엔 반복하지 않음).
+//   위로 조금(약 16px)만 올려도 페이지 중간에서 전체 바로 돌아오고 다시 내리면(약 50px) 캡슐로. 맨 위에서는 항상 전체 바.
 // - 캡슐 메뉴 버튼: 캡슐이 아래로 늘어나 전체 메뉴(하위 항목은 아코디언) · 활동 신청 · 운영진 로그인 · 공지를 보여 준다.
 // - 모바일: 처음부터 캡슐. 메뉴가 열려 있거나 안에 키보드 포커스가 있으면 스크롤에 따른 변형을 멈춘다.
 // 상단 바 자리는 높이가 고정된 빈 자리(.gnav)가 지켜 본문이 튀지 않는다. 홈에서는 첫 화면 로고(HeroLogo)가 붙은 뒤 나타난다.
@@ -18,6 +18,8 @@ export type NavLink = NavLeaf | { label: string; children: NavLeaf[] };
 export type NavNotice = { text: string; url?: string };
 
 const CAPSULE_BAR = 52; // 캡슐 한 줄 높이(px)
+const RESTORE_AFTER = 16; // 위로 이만큼(px) 쌓이면 전체 바로
+const SHRINK_AFTER = 50; // 아래로 이만큼(px) 쌓이면 캡슐로
 const MOBILE_QUERY = "(max-width: 760px)";
 const PAGE_NAMES: [string, string][] = [
   ["/activities", "활동"],
@@ -80,32 +82,62 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
     setAccordion(null);
   }, []);
 
-  /* ── 스크롤: 전체 바 ↔ 캡슐 (내릴 때 · 올릴 때 기준이 다르다) ── */
+  /* ── 스크롤(데스크톱): 내리면 캡슐, 올리면 페이지 중간에서도 전체 바 ──
+     같은 방향으로 쌓인 거리로 판단한다(위로 약 16px · 아래로 약 50px, 방향이 바뀌면 다시 0부터).
+     손떨림 · 관성 끝의 작은 되튐에는 반응하지 않는다. 맨 위 구역에서는 항상 전체 바. */
   const menuBusy = dropdown !== null || panelOpen;
   useEffect(() => {
     if (mobile) return;
     let frame = 0;
+    let lastY = window.scrollY;
+    let dir = 0;
+    let travel = 0;
+    let first = true;
     const update = () => {
       frame = 0;
+      const y = window.scrollY;
+      const delta = y - lastY;
+      lastY = y;
+      // 맨 위 구역: 홈은 첫 화면(로고가 메뉴 자리로 들어가는 구간)까지, 다른 페이지는 80px
+      const top = isLanding ? window.innerHeight * 1.1 : 80;
+      if (y <= top) {
+        dir = 0;
+        travel = 0;
+        setCompact(false);
+        first = false;
+        return;
+      }
+      // 처음(새로고침 · 앞뒤 이동으로 중간에서 열림): 캡슐로 시작
+      if (first) {
+        first = false;
+        setCompact(true);
+        return;
+      }
       // 메뉴가 열려 있거나 안에 키보드 포커스가 있으면 그대로 둔다
       const focused = document.activeElement;
-      if (menuBusy || (focused && header.current?.contains(focused) && focused.matches(":focus-visible"))) return;
-      const y = window.scrollY;
-      const vh = window.innerHeight;
-      const down = isLanding ? vh * 1.1 : 160;
-      const up = isLanding ? vh * 0.7 : 56;
-      setCompact((now) => (now ? y > up : y > down));
+      if (menuBusy || (focused && header.current?.contains(focused) && focused.matches(":focus-visible"))) {
+        dir = 0;
+        travel = 0;
+        return;
+      }
+      if (delta === 0) return;
+      const now = delta > 0 ? 1 : -1;
+      if (now !== dir) {
+        dir = now;
+        travel = 0;
+      }
+      travel += Math.abs(delta);
+      if (dir > 0 && travel >= SHRINK_AFTER) setCompact(true);
+      if (dir < 0 && travel >= RESTORE_AFTER) setCompact(false);
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    update();
+    request();
     window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", request);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", request);
-      window.removeEventListener("resize", request);
     };
   }, [mobile, isLanding, menuBusy]);
 
