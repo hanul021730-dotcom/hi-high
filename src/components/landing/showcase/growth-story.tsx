@@ -15,6 +15,7 @@ const fmt = (n: number) => n.toLocaleString("ko-KR");
 const W = 1000;
 const H = 400;
 const PAD = 24;
+const MAX_SPEED = 0.26; // 보여 주는 진행도의 최대 빠르기(초당). 연도 구간(0~0.68)이 적어도 약 2.6초 걸린다.
 
 type Props = { foundedYear: number; currentYear: number; termCounts: number[]; total: number; members: number; term: number };
 
@@ -109,25 +110,65 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
         run.textContent = yrs > 0 ? `운영 ${yrs}년` : "운영 첫해";
       }
     };
-    const update = () => {
-      frame = 0;
+    // 보여 주는 진행도는 스크롤을 바로 따라가지 않고 빠르기 상한(MAX_SPEED)을 두고 쫓아간다.
+    // 자석 스크롤로 한 번에 넘어와도 연도가 한 해씩 읽히는 속도로 올라간다. 대시보드까지 한 번 가면 그 상태로 고정.
+    let target = 0;
+    let shown = 0;
+    let last = 0;
+    let done = false;
+    const measure = () => {
       const r = track.getBoundingClientRect();
       // 무대(100svh) 높이 기준: 휴대폰 주소창이 들락날락해도 진행도가 튀지 않게
       const stageH = (track.firstElementChild as HTMLElement | null)?.offsetHeight || window.innerHeight;
       const span = Math.max(1, track.offsetHeight - stageH);
-      paint(reduce ? 1 : clamp01(-r.top / span));
+      return clamp01(-r.top / span);
+    };
+    const lock = () => {
+      done = true;
+      paint(1);
+      // 고정된 뒤에는 같은 대시보드 화면에서 여러 번 멈추지 않게 앞쪽 멈춤 자리를 뺀다
+      track.querySelectorAll<HTMLElement>("[data-snap]").forEach((el) => {
+        if (el.dataset.p === "1") return;
+        el.removeAttribute("data-snap");
+        el.hidden = true;
+      });
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+    };
+    const update = (now: number) => {
+      frame = 0;
+      if (done) return;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      const gap = target - shown;
+      const move = Math.sign(gap) * Math.min(Math.abs(gap) * (1 - Math.exp(-5 * dt)), MAX_SPEED * dt);
+      shown = Math.abs(gap) < 0.0005 ? target : shown + move;
+      paint(shown);
+      if (shown >= 0.92) return lock(); // 대시보드가 다 만들어진 순간(이후 화면은 같다)
+      if (shown !== target) frame = requestAnimationFrame(update);
+      else last = 0;
     };
     const request = () => {
+      if (done) return;
+      target = measure();
       if (!frame) frame = requestAnimationFrame(update);
     };
     try {
-      update();
+      target = shown = reduce ? 1 : measure();
+      // 이미 지나온 자리에서 열었으면(새로고침 등) 바로 대시보드
+      if (reduce || shown >= 0.92) {
+        done = true;
+        paint(1);
+      } else paint(shown);
       track.setAttribute("data-ready", "");
     } catch (error) {
       console.warn("growth story init failed", error);
       return;
     }
-    if (reduce) return;
+    if (done) {
+      if (!reduce) lock();
+      return;
+    }
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", request);
     return () => {
@@ -228,7 +269,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       </div>
       {/* 멈추는 자리: 이야기 시작 · 마지막 연도 · 대시보드(진행도 0 · 0.68 · 1, 무대 아래 200svh 구간) */}
       {[0, 0.68, 1].map((p) => (
-        <span key={p} className="snap-point" data-snap="growth" style={{ top: `${p * 200}svh` }} aria-hidden />
+        <span key={p} className="snap-point" data-snap="growth" data-p={p} style={{ top: `${p * 200}svh` }} aria-hidden />
       ))}
     </div>
   );
