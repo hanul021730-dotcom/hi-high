@@ -205,9 +205,13 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       if (shown !== target) frame = requestAnimationFrame(update);
       else last = 0;
     };
+    let finishing = false;
     const request = () => {
       if (done) return;
-      target = measure();
+      // 대시보드 자리까지 한 번 내려왔으면 바로 위로 올려도 끝까지 마저 그리고 고정 · 자르기(중간에 멈춰 긴 구간이 남지 않게)
+      const now = measure();
+      if (now >= 0.92) finishing = true;
+      target = finishing ? 1 : now;
       if (!frame) frame = requestAnimationFrame(update);
     };
     try {
