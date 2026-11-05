@@ -83,63 +83,74 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
   }, []);
 
   /* ── 스크롤(데스크톱): 내리면 캡슐, 올리면 페이지 중간에서도 전체 바 ──
-     같은 방향으로 쌓인 거리로 판단한다(위로 약 16px · 아래로 약 50px, 방향이 바뀌면 다시 0부터).
-     손떨림 · 관성 끝의 작은 되튐에는 반응하지 않는다. 맨 위 구역에서는 항상 전체 바. */
+     실제 스크롤로 같은 방향에 쌓인 거리로만 판단한다(위로 약 16px · 아래로 약 50px, 방향이 바뀌면 다시 0부터).
+     클릭 · 포커스 · 드롭다운 열림 · 레이아웃 변화는 판단에 넣지 않는다:
+     - 판단 기록(직전 위치 · 방향 · 쌓인 거리)은 ref에 두고, 메뉴가 열리고 닫힐 때마다 지금 위치에서 0부터 다시 잰다.
+     - 이 효과는 메뉴 열림이 바뀌어도 다시 시작하지 않는다(예전에는 다시 시작하며 "처음 연 페이지"로 보고 캡슐로 바꿨다).
+     맨 위 구역에서는 항상 전체 바. */
   const menuBusy = dropdown !== null || panelOpen;
+  const busyRef = useRef(menuBusy);
+  const scrollTrack = useRef({ lastY: 0, dir: 0, travel: 0 });
+  const restartTracking = () => {
+    scrollTrack.current = { lastY: window.scrollY, dir: 0, travel: 0 };
+  };
+  useEffect(() => {
+    busyRef.current = menuBusy;
+    // 열 때 · 닫을 때 모두 지금 위치에서 새로 잰다(닫자마자 예전 스크롤 값으로 줄어들지 않게)
+    restartTracking();
+  }, [menuBusy]);
   useEffect(() => {
     if (mobile) return;
     let frame = 0;
-    let lastY = window.scrollY;
-    let dir = 0;
-    let travel = 0;
-    let first = true;
+    const topZone = () => (isLanding ? window.innerHeight * 1.1 : 80); // 홈은 첫 화면(로고가 메뉴 자리로 들어가는 구간)까지
+    const set = (next: boolean) => {
+      setCompact((now) => {
+        if (now !== next) restartTracking(); // 형태가 바뀌면 거리도 새로
+        return next;
+      });
+    };
+    // 이 페이지를 처음 그릴 때 한 번만: 맨 위 구역 아래(새로고침 · 앞뒤 이동으로 중간에서 열림)면 캡슐로 시작
+    restartTracking();
+    const startFrame = requestAnimationFrame(() => set(window.scrollY > topZone()));
     const update = () => {
       frame = 0;
+      const t = scrollTrack.current;
       const y = window.scrollY;
-      const delta = y - lastY;
-      lastY = y;
-      // 맨 위 구역: 홈은 첫 화면(로고가 메뉴 자리로 들어가는 구간)까지, 다른 페이지는 80px
-      const top = isLanding ? window.innerHeight * 1.1 : 80;
-      if (y <= top) {
-        dir = 0;
-        travel = 0;
-        setCompact(false);
-        first = false;
+      const delta = y - t.lastY;
+      t.lastY = y;
+      if (y <= topZone()) {
+        t.dir = 0;
+        t.travel = 0;
+        set(false);
         return;
       }
-      // 처음(새로고침 · 앞뒤 이동으로 중간에서 열림): 캡슐로 시작
-      if (first) {
-        first = false;
-        setCompact(true);
-        return;
-      }
-      // 메뉴가 열려 있거나 안에 키보드 포커스가 있으면 그대로 둔다
+      // 메뉴가 열려 있거나 안에 키보드 포커스가 있으면 형태를 잠근다(쌓인 거리도 버림)
       const focused = document.activeElement;
-      if (menuBusy || (focused && header.current?.contains(focused) && focused.matches(":focus-visible"))) {
-        dir = 0;
-        travel = 0;
+      if (busyRef.current || (focused && header.current?.contains(focused) && focused.matches(":focus-visible"))) {
+        t.dir = 0;
+        t.travel = 0;
         return;
       }
       if (delta === 0) return;
       const now = delta > 0 ? 1 : -1;
-      if (now !== dir) {
-        dir = now;
-        travel = 0;
+      if (now !== t.dir) {
+        t.dir = now;
+        t.travel = 0;
       }
-      travel += Math.abs(delta);
-      if (dir > 0 && travel >= SHRINK_AFTER) setCompact(true);
-      if (dir < 0 && travel >= RESTORE_AFTER) setCompact(false);
+      t.travel += Math.abs(delta);
+      if (t.dir > 0 && t.travel >= SHRINK_AFTER) set(true);
+      else if (t.dir < 0 && t.travel >= RESTORE_AFTER) set(false);
     };
-    const request = () => {
+    const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    request();
-    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", request);
+      cancelAnimationFrame(startFrame);
+      window.removeEventListener("scroll", onScroll);
     };
-  }, [mobile, isLanding, menuBusy]);
+  }, [mobile, isLanding]);
 
   /* ── 홈: 지금 보고 있는 구간 이름 ── */
   useEffect(() => {
