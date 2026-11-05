@@ -1,89 +1,173 @@
-/* SCR-P01 부서 소개: 부서마다 한 장. 왼쪽 설명만 스크롤, 오른쪽은 고정된 채 사진이 떠다닌다. 레퍼런스: contentarchitecture.dev */
-.chapters {
+/* SCR-P01 부서 소개: 무대(화면에 붙음) 가운데 부서 이름 세 줄 + 차례로 올라오는 부서 카드. 레퍼런스: anfalova.art */
+.track {
+  position: relative;
   width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-top: 24px;
+  height: calc((var(--n, 3) + 1) * 100svh);
+  margin: 0 0 0 calc(50% - 50vw);
 }
-.chapter + .chapter .body {
-  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+/* 바탕: 가운데로 모이는 옅은 점 무늬 */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, var(--ink) 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, var(--ink) 30%, transparent 75%);
+}
+.words,
+.cards {
+  position: absolute;
+  inset: 0;
 }
 
-.body {
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 부서 이름 세 줄 */
+.words {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  width: min(1240px, calc(100% - 48px));
-  margin: 0 auto;
-  color: var(--ink);
+  align-content: center;
+  justify-items: center;
+  padding-left: min(14vw, 200px);
 }
-
-.text {
-  padding: 14svh 4vw 16svh 0;
+.word {
+  display: grid;
+  place-items: center;
+  font-size: clamp(84px, 11.5vw, 190px);
+  line-height: 1.08;
 }
-.intro {
-  min-height: 46svh;
+.plain,
+.script {
+  grid-area: 1 / 1;
+  display: flex;
+  white-space: nowrap;
 }
-.index,
-.kicker {
-  margin: 0 0 16px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--ink) 55%, transparent);
-}
-.name {
-  margin: 0 0 22px;
+.plain {
   font-family: var(--display);
-  font-size: clamp(52px, 6.6vw, 96px);
-  line-height: 1;
+  font-weight: 800;
   letter-spacing: -0.05em;
   color: var(--ink);
 }
+.script {
+  font-family: "Nanum Brush Script", var(--display);
+  font-size: 1.22em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--brand);
+}
+.plain > span,
+.script > span {
+  display: inline-block;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s ease;
+  transition-delay: calc(var(--i) * 0.07s);
+}
+.script > span {
+  opacity: 0;
+  transform: translateY(0.28em) rotate(-4deg);
+  filter: blur(6px);
+}
+.word[data-active] .plain > span {
+  opacity: 0;
+  transform: translateY(-0.22em);
+  filter: blur(6px);
+}
+.word[data-active] .script > span {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* 부서 카드: 이름 왼쪽을 살짝 덮는 자리에서 아래 → 가운데 → 위로 */
+.cards {
+  pointer-events: none;
+}
+.card {
+  position: absolute;
+  left: max(24px, calc(50% - min(40vw, 600px)));
+  top: calc(50% - min(270px, 37svh));
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 34vw);
+  height: min(540px, 74svh);
+  padding: 30px 30px 28px;
+  border-radius: 24px;
+  background: var(--deep);
+  color: var(--paper);
+  box-shadow: 0 30px 70px color-mix(in srgb, var(--ink) 28%, transparent);
+  transform: translate3d(0, 115vh, 0) rotate(-8deg);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.card[data-current] {
+  pointer-events: auto;
+}
+.index {
+  margin: 0 0 18px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--paper) 65%, transparent);
+}
 .lead {
-  max-width: 24ch;
-  margin: 0;
-  font-size: clamp(21px, 2vw, 28px);
-  line-height: 1.5;
-  letter-spacing: -0.02em;
+  margin: 0 0 18px;
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
   word-break: keep-all;
 }
-.count {
-  margin: 18px 0 0;
+.role,
+.perk {
+  margin: 0 0 12px;
   font-size: 15px;
-  color: var(--muted);
-}
-.block {
-  min-height: 30svh;
-  max-width: 34ch;
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.75;
+  line-height: 1.65;
   word-break: keep-all;
+  color: color-mix(in srgb, var(--paper) 86%, transparent);
 }
-.block:last-child {
-  min-height: 0;
+.perk b {
+  margin-right: 4px;
+  color: var(--paper);
 }
-.block p {
-  margin: 0;
+.foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
 }
 .list {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.list li {
-  padding: 12px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  font-size: clamp(19px, 1.6vw, 24px);
-  letter-spacing: -0.02em;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
 }
 .pill {
-  display: inline-flex;
-  margin-top: 26px;
-  padding: 12px 22px;
+  flex: none;
+  padding: 10px 16px;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 15px;
+  background: var(--paper);
+  color: var(--deep);
+  font-size: 13px;
   font-weight: 700;
   transition: transform 0.2s ease;
 }
@@ -91,93 +175,77 @@
   transform: translateY(-2px);
 }
 
-/* 오른쪽: 화면에 붙은 채 사진이 떠다닌다(원래 비율 그대로, 잘리지 않음) */
-.stage {
-  position: relative;
-}
-.floaters {
-  position: sticky;
-  top: 72px;
-  height: calc(100svh - 72px);
-}
-.photo,
-.chip {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  margin: 0;
-  animation: drift var(--dur) ease-in-out var(--delay) infinite;
-}
-.photo {
-  max-width: var(--w);
-}
-.photo img {
-  display: block;
-  max-width: 100%;
-  max-height: 36svh;
-  width: auto;
-  height: auto;
-  border-radius: 14px;
-  border: 6px solid var(--paper);
-  box-shadow: 0 22px 50px color-mix(in srgb, var(--ink) 18%, transparent);
-}
-.chip {
-  padding: 16px 24px;
-  border-radius: 999px;
-  background: var(--paper);
-  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 12%, transparent);
-  font-size: clamp(16px, 1.4vw, 21px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(var(--r));
-  }
-  33% {
-    transform: translate3d(8px, -16px, 0) rotate(calc(var(--r) + 1.5deg));
-  }
-  66% {
-    transform: translate3d(-8px, -8px, 0) rotate(calc(var(--r) - 1deg));
-  }
-}
-
 @media (max-width: 900px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr);
-    width: calc(100% - 44px);
+  .words {
+    align-content: start;
+    padding: 13svh 0 0;
   }
-  /* 모바일: 사진이 위, 설명이 아래 */
-  .stage {
-    order: -1;
+  .word {
+    font-size: clamp(56px, 17vw, 120px);
+    line-height: 1.02;
   }
-  .floaters {
-    position: relative;
-    top: 0;
-    height: min(92vw, 460px);
-    margin-top: 48px;
+  .card {
+    left: 20px;
+    right: 20px;
+    top: auto;
+    bottom: 3svh;
+    width: auto;
+    height: auto;
+    max-height: 60svh;
+    padding: 22px 22px 20px;
   }
-  .photo img {
-    max-height: 46vw;
-    border-width: 4px;
+  .lead {
+    font-size: 20px;
+    margin-bottom: 12px;
   }
-  .text {
-    padding: 8px 0 72px;
+  .role,
+  .perk {
+    font-size: 14px;
+    margin-bottom: 10px;
   }
-  .intro,
-  .block {
-    min-height: 0;
-    margin-bottom: 44px;
+  .foot {
+    margin-top: 6px;
   }
 }
 
+/* 모션 줄이기: 무대를 풀고 카드를 차례로 보여 준다 */
 @media (prefers-reduced-motion: reduce) {
-  .photo,
-  .chip {
-    animation: none;
-    transform: rotate(var(--r));
+  .track {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+    overflow: visible;
+    padding: 40px 0;
+  }
+  .words,
+  .cards {
+    position: relative;
+    inset: auto;
+  }
+  .words {
+    padding: 0;
+  }
+  .cards {
+    display: grid;
+    gap: 20px;
+    justify-items: center;
+    padding: 40px 20px 0;
+    pointer-events: auto;
+  }
+  .card {
+    position: relative;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    width: min(520px, 100%);
+    height: auto;
+    transform: none;
+    opacity: 1;
+  }
+  .plain > span,
+  .script > span {
+    transition: none;
   }
 }

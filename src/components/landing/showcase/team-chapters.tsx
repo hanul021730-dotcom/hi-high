@@ -1,103 +1,142 @@
-// SCR-P01 부서 소개 (레퍼런스: contentarchitecture.dev 기능 소개 구간의 "왼쪽은 스크롤, 오른쪽은 고정" 형식).
-// 부서마다 한 장: 바탕색이 부서 색으로 부드럽게 바뀌고(data-tone), 왼쪽 설명만 스크롤되며 오른쪽은 화면에 붙은 채
-// 활동 사진이 원래 비율 그대로(잘리지 않게) 살짝 기울어진 채 둥둥 떠다닌다. 사진이 모자라면 활동 이름 조각으로 채운다.
+"use client";
+// SCR-P01 부서 소개 (레퍼런스: anfalova.art 작업 과정 구간).
+// 화면에 붙은 무대 가운데 봉사부 · 문화부 · 홍보부가 크게 세 줄로 있고, 스크롤하면 차례로
+//   ① 해당 부서 글자가 초록 붓글씨로 한 글자씩 바뀌고(시간 기반 전환)
+//   ② 해당 부서 카드가 아래에서 기울어진 채 올라와 똑바로 서고, 다음 부서로 넘어가면 위로 빠져나간다(스크롤 위치를 보간해서 따라감).
+// 카드에는 부서 소개 · 하는 일 · 혜택 · 활동 · 링크가 들어간다. 모션 줄이기 · 스크립트 실패 시에는 카드가 차례로 쌓인 정적 화면.
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import type { Team } from "@/components/landing/team-desk";
 import styles from "./team-chapters.module.css";
 
-const TONE: Record<Team["tint"], string> = { volunteer: "leaf", culture: "sage", promo: "mist" };
 const LABEL: Record<Team["tint"], string> = { volunteer: "VOLUNTEER", culture: "CULTURE", promo: "PROMOTION" };
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (v: number) => 1 - Math.pow(1 - v, 3);
 
-// 사진 자리(오른쪽 화면 기준 %): 너비 · 위치 · 기울기 · 떠다니는 속도가 조금씩 다르다. 높이는 사진 비율대로.
-const SPOTS = [
-  { x: 4, y: 8, w: 48, r: -4, dur: 9, delay: 0 },
-  { x: 58, y: 2, w: 40, r: 3, dur: 11, delay: -3 },
-  { x: 52, y: 50, w: 44, r: -2, dur: 10, delay: -6 },
-  { x: 2, y: 56, w: 42, r: 4, dur: 12, delay: -2 },
-]
-
-function Floaters({ team }: { team: Team }) {
-  const photos = team.photos.slice(0, SPOTS.length);
-  const words = [...team.story.highlights];
-  return (
-    <div className={styles.floaters}>
-      {SPOTS.map((spot, i) => {
-        const photo = photos[i];
-        const word = photo ? null : words[(i - photos.length) % words.length];
-        if (!photo && !word) return null;
-        const style = { "--x": `${spot.x}%`, "--y": `${spot.y}%`, "--w": `${spot.w}%`, "--r": `${spot.r}deg`, "--dur": `${spot.dur}s`, "--delay": `${spot.delay}s` } as React.CSSProperties;
-        return photo ? (
-          <figure key={i} className={styles.photo} style={style}>
-            {/* 공개 활동 대표 사진(이미지 중계 API). 원래 비율 그대로 보여 준다 */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/img/${photo.id}?w=700`} alt={photo.title} loading="lazy" />
-          </figure>
-        ) : (
-          <span key={i} className={styles.chip} style={style} aria-hidden>
-            {word}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-function Chapter({ team, index }: { team: Team; index: number }) {
-  return (
-    <article className={styles.chapter} data-tint={team.tint} data-tone={TONE[team.tint]} aria-labelledby={`team-${team.tint}`}>
-      <div className={styles.body}>
-        <div className={styles.text}>
-          <header className={styles.intro}>
-            <p className={styles.index}>
-              0{index + 1} / {LABEL[team.tint]}
-            </p>
-            <h3 id={`team-${team.tint}`} className={styles.name}>
-              {team.name}
-            </h3>
-            <p className={styles.lead}>{team.description}</p>
-            {team.count != null && team.count > 0 && <p className={styles.count}>지금까지 활동 {team.count}개</p>}
-          </header>
-          <section className={styles.block}>
-            <p className={styles.kicker}>001 / 하는 일</p>
-            <p>{team.story.role}</p>
-          </section>
-          <section className={styles.block}>
-            <p className={styles.kicker}>002 / 이런 활동을 해요</p>
-            <ul className={styles.list}>
-              {team.story.highlights.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </section>
-          <section className={styles.block}>
-            <p className={styles.kicker}>003 / 부원 혜택</p>
-            <p>{team.story.perk}</p>
-            {team.link &&
-              (team.link.external ? (
-                <a className={styles.pill} href={team.link.href} target="_blank" rel="noopener noreferrer">
-                  {team.link.label}
-                </a>
-              ) : (
-                <Link className={styles.pill} href={team.link.href}>
-                  {team.link.label}
-                </Link>
-              ))}
-          </section>
-        </div>
-        <div className={styles.stage}>
-          <Floaters team={team} />
-        </div>
-      </div>
-    </article>
-  );
+function Letters({ text }: { text: string }) {
+  return Array.from(text).map((ch, i) => (
+    <span key={i} style={{ "--i": i } as React.CSSProperties}>
+      {ch}
+    </span>
+  ));
 }
 
 export function TeamChapters({ teams }: { teams: Team[] }) {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const section = root.current;
+    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-card]"));
+    const words = Array.from(section.querySelectorAll<HTMLElement>("[data-word]"));
+    const n = cards.length;
+    let target = 0;
+    let shown = 0;
+    let anim = 0;
+    let active = -2;
+
+    /** 구간 진행도 → 단계 s(-0.25 ~ n). 카드 i는 s가 i~i+1일 때 차례. */
+    const measure = () => {
+      const r = section.getBoundingClientRect();
+      const run = Math.max(1, section.offsetHeight - window.innerHeight);
+      return clamp01(-r.top / run) * (n + 0.25) - 0.25;
+    };
+    const paint = (s: number) => {
+      cards.forEach((card, i) => {
+        const q = s - i;
+        const last = i === n - 1;
+        const enter = ease(clamp01((q + 0.05) / 0.4)); // 올라와 똑바로 서기
+        const leave = last ? 0 : ease(clamp01((q - 0.78) / 0.42)); // 다음 카드가 올 때 위로 빠지기
+        const y = (1 - enter) * 115 - leave * 125;
+        const rot = (1 - enter) * -8 + leave * 6;
+        card.style.transform = `translate3d(0, ${y.toFixed(2)}vh, 0) rotate(${rot.toFixed(2)}deg)`;
+        card.style.opacity = (enter * (1 - leave * 0.6)).toFixed(3);
+        card.toggleAttribute("data-current", enter > 0.6 && leave < 0.4);
+      });
+      const now = s < -0.05 ? -1 : Math.min(n - 1, Math.floor(s + 0.05));
+      if (now !== active) {
+        active = now;
+        words.forEach((w, i) => w.toggleAttribute("data-active", i === now));
+      }
+    };
+    const animate = () => {
+      anim = 0;
+      const gap = target - shown;
+      shown = Math.abs(gap) < 0.0005 ? target : shown + gap * 0.11;
+      paint(shown);
+      if (shown !== target) anim = requestAnimationFrame(animate);
+    };
+    const onScroll = () => {
+      target = measure();
+      if (!anim) anim = requestAnimationFrame(animate);
+    };
+    try {
+      target = shown = measure();
+      paint(shown);
+      section.setAttribute("data-ready", "");
+    } catch (error) {
+      console.warn("team stage init failed", error);
+      return;
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(anim);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
   return (
-    <div className={styles.chapters}>
-      {teams.map((team, i) => (
-        <Chapter key={team.name} team={team} index={i} />
-      ))}
+    <div ref={root} className={styles.track} style={{ "--n": teams.length } as React.CSSProperties}>
+      <div className={styles.stage}>
+        <div className={styles.words} aria-hidden>
+          {teams.map((team) => (
+            <span key={team.name} className={styles.word} data-word>
+              <span className={styles.plain}>
+                <Letters text={team.name} />
+              </span>
+              <span className={styles.script}>
+                <Letters text={team.name} />
+              </span>
+            </span>
+          ))}
+        </div>
+        <div className={styles.cards}>
+          {teams.map((team, i) => (
+            <article key={team.name} className={styles.card} data-card aria-labelledby={`team-${team.tint}`}>
+              <p className={styles.index}>
+                0{i + 1} / {LABEL[team.tint]}
+              </p>
+              <h3 id={`team-${team.tint}`} className={styles.lead}>
+                <span className={styles.srOnly}>{team.name}: </span>
+                {team.description}
+              </h3>
+              <p className={styles.role}>{team.story.role}</p>
+              <p className={styles.perk}>
+                <b>혜택</b> {team.story.perk}
+              </p>
+              <div className={styles.foot}>
+                <ul className={styles.list}>
+                  {team.story.highlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                {team.link &&
+                  (team.link.external ? (
+                    <a className={styles.pill} href={team.link.href} target="_blank" rel="noopener noreferrer">
+                      {team.link.label}
+                    </a>
+                  ) : (
+                    <Link className={styles.pill} href={team.link.href}>
+                      {team.link.label}
+                    </Link>
+                  ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
