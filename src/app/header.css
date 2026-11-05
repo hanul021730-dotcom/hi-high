@@ -82,6 +82,16 @@
 @media (max-width: 700px) {
   .topbar[data-morph]:not(.is-docked):not(:focus-within) .topbar-nav.is-open { display: none; }
 }
+/* 링크로 처음 들어온 순간(HeroLogo가 [data-morph]를 붙이기 전)에도 메뉴 바탕 · 항목이 잠깐 칠해졌다 사라지지 않게,
+   홈에서는 처음부터 숨긴 상태로 그린다. 모션 줄이기면 그대로 보인다. */
+@media (prefers-reduced-motion: no-preference) {
+  .topbar.is-landing:not(.is-docked):not(:focus-within) { background: transparent; border-bottom-color: transparent; box-shadow: none; backdrop-filter: none; }
+  .topbar.is-landing:not(.is-docked):not(:focus-within) .topbar-brand,
+  .topbar.is-landing:not(.is-docked):not(:focus-within) .topbar-nav > a,
+  .topbar.is-landing:not(.is-docked):not(:focus-within) .topbar-admin,
+  .topbar.is-landing:not(.is-docked):not(:focus-within) .topbar-apply,
+  .topbar.is-landing:not(.is-docked):not(:focus-within) .topbar-toggle { opacity: 0; transform: translateY(-10px); pointer-events: none; animation: none; }
+}
 /* 첫 화면 메뉴 등장 애니메이션(landing.css)은 HeroLogo가 대신하므로 끈다 */
 .topbar[data-morph].is-landing .topbar-brand,
 .topbar[data-morph].is-landing .topbar-apply,
