@@ -11,7 +11,7 @@ import type { Review, ReviewDept } from "@/lib/schemas/review";
 import type { ScheduleItem } from "@/lib/schemas/schedule";
 import { JoinForm } from "./join-form";
 import styles from "./showcase.module.css";
-import { TeamCards } from "./team-cards";
+import { TeamChapters } from "./team-chapters";
 
 const PENDING = "집계 중";
 const up = (d = 0) => ({ "data-up": "", style: { "--d": d } as React.CSSProperties });
@@ -166,7 +166,7 @@ export function ShowcaseTeams({ teams }: { teams: Team[] }) {
           함께 만들어요
         </h2>
       </header>
-      <TeamCards teams={teams} />
+      <TeamChapters teams={teams} />
     </section>
   );
 }

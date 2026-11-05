@@ -31,9 +31,9 @@ export default async function Home() {
     getPublicReviews().catch(() => []),
   ]);
   const [recentWithCover, volunteerCovers, cultureCovers] = await Promise.all([
-    withCovers(recent.slice(0, 3)),
-    withCovers(volunteer.items.slice(0, 3)),
-    withCovers(culture.items.slice(0, 3)),
+    withCovers(recent.slice(0, 6)),
+    withCovers(volunteer.items.slice(0, 6)),
+    withCovers(culture.items.slice(0, 6)),
   ]);
   const intro = toParagraphs(config.about_text)[0] ?? "";
   const thisYear = Number(todayKST().slice(0, 4));
@@ -65,7 +65,7 @@ export default async function Home() {
       description: config.dept_promo_desc,
       count: null,
       // 활동 카드 표지는 홍보부가 만든 카드뉴스다
-      photos: photosOf(recentWithCover.slice(0, 3)),
+      photos: photosOf(recentWithCover.slice(0, 6)),
       story: DEPT_STORY.홍보부,
       link: config.instagram_url ? { href: config.instagram_url, label: "인스타그램에서 보기", external: true } : null,
     },

@@ -46,6 +46,16 @@
 .progress[data-on] {
   opacity: 1;
 }
+/* 부서 소개의 어두운 구간에서는 진행 바를 밝게 */
+:global(.landing-showcase[data-tone="night"]) .progressSeg {
+  background: color-mix(in srgb, var(--paper) 22%, transparent);
+}
+:global(.landing-showcase[data-tone="night"]) .progressSeg::after {
+  background: var(--paper);
+}
+:global(.landing-showcase[data-tone="night"]) .progressLabel {
+  color: var(--paper);
+}
 .progressSegs {
   display: grid;
   gap: 8px;
@@ -368,304 +378,6 @@
   color: var(--ink);
 }
 
-/* 부서: 같은 크기의 박스 세 개. 스크롤하면 오른쪽에서 밀려 들어오고(--s), 마우스를 올리면 위쪽 그래픽만 움직인다 */
-.cards {
-  list-style: none;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-.cards > li {
-  min-width: 0;
-  opacity: calc(0.15 + var(--s, 1) * 0.85);
-  transform: translateX(calc((1 - var(--s, 1)) * 60vw));
-}
-.card {
-  --dur: 0.7s;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  display: flex;
-  flex-direction: column;
-  height: clamp(360px, 30vw, 420px);
-  padding: 26px 30px 28px;
-  border: 1px solid var(--hair);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--paper) 72%, transparent);
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-.card:hover,
-.card[data-active],
-.card:focus-within {
-  border-color: var(--brand);
-  box-shadow:
-    0 0 0 1px var(--brand),
-    0 24px 50px color-mix(in srgb, var(--ink) 9%, transparent);
-}
-.artBox {
-  display: flex;
-  align-items: center;
-  height: 150px;
-}
-.art {
-  width: 176px;
-  height: auto;
-  overflow: visible;
-}
-.art * {
-  transition:
-    transform var(--dur) var(--ease),
-    opacity var(--dur) var(--ease),
-    stroke-dashoffset var(--dur) var(--ease);
-}
-.cardText {
-  margin-top: auto;
-}
-.cardName {
-  margin: 0 0 8px;
-  font-size: clamp(28px, 2.6vw, 38px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  color: var(--ink);
-}
-.cardDesc {
-  min-height: 3.2em;
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
-  word-break: keep-all;
-}
-.cardMore {
-  margin-top: 14px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--brand);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.cardMore:hover,
-.cardMore:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* 봉사부: 씨앗에서 새싹이 자란다 */
-.soil {
-  fill: color-mix(in srgb, var(--brand-soft) 90%, var(--brand));
-}
-.seed {
-  fill: color-mix(in srgb, var(--deep) 70%, var(--brand));
-}
-.stem {
-  fill: none;
-  stroke: var(--brand);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 0.82;
-}
-.leaf {
-  fill: var(--brand);
-  transform: scale(0);
-  transition-delay: 0s;
-}
-.leafL {
-  transform-origin: 80px 56px;
-}
-.leafR {
-  fill: color-mix(in srgb, var(--brand) 70%, var(--brand-soft));
-  transform-origin: 81px 46px;
-}
-.card:is(:hover, [data-active], :focus-within) .stem {
-  stroke-dashoffset: 0;
-}
-.card:is(:hover, [data-active], :focus-within) .leaf {
-  transform: scale(1);
-  transition-delay: 0.12s;
-}
-
-/* 문화부: 겹친 티켓 두 장이 펼쳐진다 */
-.ticket path {
-  fill: var(--paper);
-  stroke: var(--brand);
-  stroke-width: 2;
-}
-.ticket line {
-  stroke: var(--brand);
-  stroke-width: 2;
-  stroke-dasharray: 3 4;
-}
-.ticket rect {
-  fill: color-mix(in srgb, var(--brand) 55%, var(--brand-soft));
-}
-.ticketBack path {
-  fill: color-mix(in srgb, var(--brand-soft) 85%, var(--paper));
-}
-.ticket {
-  transform-origin: 80px 104px;
-}
-.ticketBack {
-  transform: translate(3px, -3px) rotate(-3deg);
-}
-.ticketFront {
-  transform: rotate(2deg);
-}
-.card:is(:hover, [data-active], :focus-within) .ticketBack {
-  transform: translate(-16px, -2px) rotate(-15deg);
-}
-.card:is(:hover, [data-active], :focus-within) .ticketFront {
-  transform: translate(16px, 4px) rotate(12deg);
-}
-
-/* 홍보부: 흩어진 사진과 글이 제자리를 찾아 카드뉴스가 된다 */
-.newsFrame {
-  fill: var(--paper);
-  stroke: var(--brand);
-  stroke-width: 2;
-  opacity: 0;
-}
-.newsPhoto {
-  fill: color-mix(in srgb, var(--brand-soft) 80%, var(--brand));
-}
-.newsLine {
-  fill: var(--brand);
-}
-.newsDot {
-  fill: var(--deep);
-}
-.newsBit {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.newsPhoto {
-  transform: translate(-34px, 2px) rotate(-12deg) scale(0.9);
-}
-.newsLine:nth-of-type(3) {
-  transform: translate(38px, -6px) rotate(14deg);
-}
-.newsLine:nth-of-type(4) {
-  transform: translate(-30px, 14px) rotate(-18deg);
-}
-.newsDot {
-  transform: translate(44px, -44px) rotate(22deg);
-}
-.card:is(:hover, [data-active], :focus-within) .newsFrame {
-  opacity: 1;
-}
-.card:is(:hover, [data-active], :focus-within) .newsBit {
-  transform: none;
-}
-
-/* 부서 상세 창 */
-.dialog {
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100svh - 48px);
-  padding: 0;
-  border: 0;
-  border-radius: 28px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 40px 90px color-mix(in srgb, var(--ink) 30%, transparent);
-}
-.dialog[open] {
-  animation: dialogIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.dialog::backdrop {
-  background: color-mix(in srgb, var(--ink) 40%, transparent);
-  backdrop-filter: blur(4px);
-}
-@keyframes dialogIn {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.98);
-  }
-}
-.dialogBody {
-  padding: 34px 34px 28px;
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--muted);
-  word-break: keep-all;
-}
-.dialogBody .eyebrow {
-  margin-bottom: 6px;
-  font-size: 16px;
-}
-.dialogBody h3 {
-  margin: 0 0 10px;
-  font-size: 34px;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-.dialogLead {
-  margin: 0 0 14px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.dialogBody p {
-  margin: 0 0 12px;
-}
-.dialogTags {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 14px;
-  padding: 0;
-}
-.dialogTags li {
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--brand-soft) 80%, transparent);
-  color: var(--deep);
-  font-size: 13px;
-  font-weight: 600;
-}
-.perk b {
-  margin-right: 6px;
-  color: var(--deep);
-}
-.photos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 14px 0;
-}
-.photos img {
-  width: 100%;
-  height: auto;
-  border-radius: 10px;
-}
-.dialogActions {
-  display: flex;
-  gap: 8px;
-  margin-top: 18px;
-}
-.pill,
-.pillGhost {
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.pill {
-  background: var(--deep);
-  color: var(--paper);
-}
-.pillGhost {
-  border: 1px solid var(--hair);
-  background: transparent;
-  color: var(--ink);
-}
-
-/* 일정 */
 .events {
   list-style: none;
   width: 100%;
@@ -1018,15 +730,6 @@
   color: var(--paper);
 }
 
-@media (max-width: 900px) {
-  .cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .card {
-    height: 320px;
-  }
-}
-
 @media (max-width: 700px) {
   .progress {
     right: 6px;
@@ -1089,16 +792,6 @@
   }
   .headline {
     font-size: clamp(32px, 9vw, 42px);
-  }
-  .card {
-    height: 330px;
-    padding: 22px 22px 24px;
-  }
-  .artBox {
-    height: 120px;
-  }
-  .art {
-    width: 150px;
   }
   .event {
     grid-template-columns: 1fr auto;
@@ -1169,13 +862,6 @@
   }
   .bandTrack {
     animation: none;
-  }
-  .art * {
-    transition: none;
-  }
-  .cards > li {
-    opacity: 1;
-    transform: none;
   }
   .join {
     --r: 1 !important;

@@ -6,8 +6,7 @@
 // 4) [data-chapter]: 오른쪽 진행 바(구간마다 한 칸, 지금 구간 이름 표시).
 // 아래 셋은 스크롤 위치를 목표로 삼아 진행도를 부드럽게 따라간다(보간 — 휠 단위로 끊기지 않고, 스크롤이 멈춰도 끝까지 이어서 움직임).
 // 5) [data-scene]: 화면에 머무는 인포그래픽(시계 · 사람). 바늘 · 기수 · 숫자 · 사람 아이콘이 바뀐다.
-// 6) [data-slide]: 부서 박스가 오른쪽에서 왼쪽으로 밀려 들어온다(--s, 박스마다 조금씩 늦게).
-// 7) [data-reveal-stage]: 마지막 화면이 셔터처럼 아래에서 올라온다(--r). 레퍼런스: grail-app.com.
+// 6) [data-reveal-stage]: 마지막 화면이 셔터처럼 아래에서 올라온다(--r). 레퍼런스: grail-app.com.
 // 모션 줄이기 · 스크립트 실패 시에는 최종 상태(숨김은 [data-ready]일 때만).
 import { useEffect, useRef } from "react";
 import styles from "./showcase.module.css";
@@ -67,22 +66,6 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
           hours.forEach((h, i) => h.toggleAttribute("data-on", p * hours.length >= i + 1 - 0.001));
           const visible = pops.filter((pop) => getComputedStyle(pop).display !== "none");
           visible.forEach((pop, i) => pop.toggleAttribute("data-on", p * visible.length >= i + 1 - 0.001));
-        },
-      });
-    }
-    const slides = Array.from(wrap.querySelectorAll<HTMLElement>("[data-slide]"));
-    if (slides.length) {
-      const list = slides[0]!.parentElement!;
-      driven.push({
-        target: 0,
-        shown: 0,
-        rate: 0.09,
-        measure: (vh) => {
-          const r = list.getBoundingClientRect();
-          return r.top > vh ? 0 : clamp01((vh - r.top) / (vh * 0.6));
-        },
-        paint: (p) => {
-          slides.forEach((li, i) => li.style.setProperty("--s", smooth(clamp01(p * 1.6 - i * 0.15)).toFixed(4)));
         },
       });
     }
