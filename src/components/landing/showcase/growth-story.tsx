@@ -112,7 +112,9 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     const update = () => {
       frame = 0;
       const r = track.getBoundingClientRect();
-      const span = Math.max(1, track.offsetHeight - window.innerHeight);
+      // 무대(100svh) 높이 기준: 휴대폰 주소창이 들락날락해도 진행도가 튀지 않게
+      const stageH = (track.firstElementChild as HTMLElement | null)?.offsetHeight || window.innerHeight;
+      const span = Math.max(1, track.offsetHeight - stageH);
       paint(reduce ? 1 : clamp01(-r.top / span));
     };
     const request = () => {

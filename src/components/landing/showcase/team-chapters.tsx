@@ -34,7 +34,13 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
     let active = -2;
 
     /** 무대가 화면에 붙은 뒤 내려간 거리(화면 높이 배수, 붙기 전에는 음수) */
-    const measure = () => -track.getBoundingClientRect().top / window.innerHeight;
+    // 화면 높이는 무대(100svh) 높이로 잰다. 휴대폰 주소창이 들어가고 나올 때 innerHeight가 바뀌어 진행도가 튀는 것을 막는다.
+    const stage = track.firstElementChild as HTMLElement;
+    let unit = stage.offsetHeight || window.innerHeight;
+    const measure = () => -track.getBoundingClientRect().top / unit;
+    // 터치 화면은 손가락을 바로 따라가도록 조금 더 빨리 쫓아간다(프레임 수와 상관없이 같은 빠르기)
+    const follow = window.matchMedia("(pointer: coarse)").matches ? 16 : 10;
+    let last = 0;
     const paint = (d: number) => {
       const i = clamp01(d / INTRO); // 도입 진행(제목 흐려짐 · 바탕 바뀜)
       const k = ease(clamp01((d - INTRO * 0.45) / (INTRO * 0.55))); // 부서명 · 첫 카드 등장
@@ -68,16 +74,23 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
       const tone = x > 0.5 ? "sage" : i > 0.5 ? "forest" : "leaf";
       if (section && section.dataset.tone !== tone) section.dataset.tone = tone;
     };
-    const animate = () => {
+    const animate = (now: number) => {
       anim = 0;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
       const gap = target - shown;
-      shown = Math.abs(gap) < 0.0004 ? target : shown + gap * 0.12;
+      shown = Math.abs(gap) < 0.0004 ? target : shown + gap * (1 - Math.exp(-follow * dt));
       paint(shown);
       if (shown !== target) anim = requestAnimationFrame(animate);
+      else last = 0;
     };
     const onScroll = () => {
       target = measure();
       if (!anim) anim = requestAnimationFrame(animate);
+    };
+    const onResize = () => {
+      unit = stage.offsetHeight || window.innerHeight;
+      onScroll();
     };
     try {
       target = shown = measure();
@@ -88,11 +101,11 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
       return;
     }
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(anim);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       if (section) section.dataset.tone = "leaf";
     };
   }, []);
