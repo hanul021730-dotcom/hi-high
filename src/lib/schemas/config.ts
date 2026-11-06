@@ -52,6 +52,7 @@ export const SiteConfigSchema = z.object({
   recruit_notify_email: text(120, "hihigh0909@naver.com"), // 접수 알림 메일(Apps Script가 읽는다, FN-P15a)
   recruit_folder_id: text(80), // 드라이브 지원서 폴더 ID(공용 계정 소유). 접수된 지원서를 {기수}기/ 로 복사한다. 비면 복사하지 않는다
   voice_on: bool,
+  notices_on: bool, // 공지사항 게시판(BL-47). 한 줄 공지 띠 notice_on과는 다른 설정이다
 });
 
 export type SiteConfig = z.infer<typeof SiteConfigSchema>;
@@ -93,6 +94,7 @@ export const SettingsInputSchema = z.object({
     .max(200)
     .transform((v) => extractDriveId(v)),
   voice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  notices_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
 });
 
 export type SettingsInput = z.infer<typeof SettingsInputSchema>;

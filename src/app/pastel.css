@@ -267,3 +267,19 @@ html[data-intro-lock] { overflow: hidden; }
 @media (max-width: 700px) {
   .roadmap-month { grid-template-columns: 1fr; gap: 12px; }
 }
+/* 공지사항 목록 · 상세 (SCR-P11, FN-P20) */
+.notice-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); max-width: 900px; }
+.notice-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; align-items: baseline; padding: 20px 4px; border-bottom: 1px solid var(--line); color: var(--ink); }
+.notice-row:hover strong { color: var(--brand); }
+.notice-row:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
+.notice-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.notice-row-head strong { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
+.notice-row-excerpt { grid-column: 1; min-width: 0; font-size: 14px; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+.notice-row time { grid-column: 2; grid-row: 1; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.notice-title { word-break: keep-all; overflow-wrap: anywhere; }
+.notice-body p { white-space: pre-line; overflow-wrap: anywhere; }
+.notice-body a { color: var(--brand); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) {
+  .notice-row { grid-template-columns: 1fr; }
+  .notice-row time { grid-column: 1; grid-row: auto; }
+}

@@ -5,6 +5,7 @@ import type { Applicant } from "./schemas/applicant";
 import type { AdminActivity } from "./schemas/activity";
 import type { FaqItem } from "./schemas/faq";
 import type { SiteConfig } from "./schemas/config";
+import type { Notice } from "./schemas/notice";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
 import type { ScheduleItem } from "./schemas/schedule";
 import type { Review } from "./schemas/review";
@@ -47,6 +48,7 @@ export const seedConfig: SiteConfig = {
   recruit_folder_id: "",
   recruit_notify_email: "hihigh0909@naver.com",
   voice_on: true,
+  notices_on: true,
 };
 
 export const seedActivities: AdminActivity[] = [
@@ -329,3 +331,10 @@ export const seedVoices: Voice[] = [
   { id: "V-20260920-1e2f", createdAt: "2026-09-20 12:11", kind: "봉사/버킷 후기", scope: "public", body: "보육원 운동회 준비하면서 아이들이 먼저 이름 불러 줘서 뭉클했어요. 다음에도 꼭 가고 싶어요.", hidden: false, note: "", month: "2026-09" },
 ];
 
+
+/** 공지사항 예시(임시 글). 실제 글은 운영진 화면 · Notices 탭에서 쓴다. */
+export const seedNotices: Notice[] = [
+  { id: "NT-20261101-a001", date: "2026-11-01", title: "공지사항 게시판을 열었어요", body: "하이하이 소식을 이곳에 모아 둘게요.\n\n활동 일정은 /schedule 에서, 활동 신청은 /apply 에서 할 수 있어요.", pinned: true, hidden: false, seq: 2 },
+  { id: "NT-20261103-a002", date: "2026-11-03", title: "11월 정기 모임 안내", body: "11월 정기 모임 장소와 시간은 단체 카톡방 공지를 확인해 주세요.\n\n처음 오는 부원도 편하게 오세요. 궁금한 점은 /faq 에 정리해 두었어요.", pinned: false, hidden: false, seq: 3 },
+  { id: "NT-20261020-a003", date: "2026-10-20", title: "중간고사 기간 활동 쉬어 가요", body: "시험 기간 2주 동안은 봉사와 버킷이 열리지 않아요. 시험이 끝나면 다시 만나요.", pinned: false, hidden: false, seq: 4 },
+];

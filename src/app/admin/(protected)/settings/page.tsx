@@ -136,6 +136,9 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           <label className="checkbox-label">
             <input type="checkbox" name="voice_on" defaultChecked={c.voice_on} /> 한마디(대나무숲) 받기 (메뉴에 “한마디” 표시, 끄면 제출도 막혀요)
           </label>
+          <label className="checkbox-label">
+            <input type="checkbox" name="notices_on" defaultChecked={c.notices_on} /> 공지사항 게시판 열기 (커뮤니티 메뉴에 “공지사항” 표시 · 운영진 화면에서 글쓰기. 끄면 메뉴와 공개 화면에서 사라지고 글은 그대로 보관돼요)
+          </label>
         </section>
 
         <section className="admin-panel">

@@ -295,3 +295,7 @@
 .slider-item img{width:100%;height:100%;object-fit:contain}
 .slider-arrow{width:auto;height:34px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:700}
 @media(max-width:640px){.slider-item{height:min(68dvh,520px)}}
+/* SCR-A10 공지사항 관리: 수정 폼을 펼치면 줄 전체 폭을 쓴다 (FN-A14) */
+.notice-admin-list .resource-item>.tag{margin-left:6px}
+.notice-admin-list .resource-actions{flex-wrap:wrap;align-items:center}
+.notice-admin-list li:has(.resource-edit[open]) .resource-actions{display:contents}
