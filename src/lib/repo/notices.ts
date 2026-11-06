@@ -18,6 +18,8 @@ function parse(tab: SheetTab | undefined): { items: Notice[]; rowById: Map<strin
   const items: Notice[] = [];
   const rowById = new Map<string, number>();
   for (const row of tab?.rows ?? []) {
+    // pinned · hidden 열을 체크박스로 만들면 빈 줄에도 FALSE가 들어 있다 — id와 제목이 없으면 빈 줄로 보고 건너뛴다
+    if ((row.cells["id"] ?? "").trim() === "" && (row.cells["title"] ?? "").trim() === "") continue;
     const parsed = NoticeRowSchema.safeParse(row.cells);
     if (!parsed.success) {
       console.warn("[repo:notices] invalid row", { row: row.rowNumber, id: row.cells["id"], issues: parsed.error.issues.map((i) => i.path.join(".")) });
