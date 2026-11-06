@@ -21,7 +21,7 @@
 | 위치 | 내용 | 원래 있던 곳 |
 | --- | --- | --- |
 | `2026-11-04_OneDrive_기획문서_v2.4/` | 기획 · 설계 · 개발 · 운영 · 일정 · 발표자료 문서 22개 + `00_시작하기_Claude_Code.md` + `README.md`. 2026-11-04 08:44에 저장된 v2.4 그대로 | OneDrive `01_기획` ~ `06_발표자료` |
-| `2026-11-04_repo-seed/` | 화면 시안 HTML 2개(`hihigh-screens.html` · `activities-carousel.html`), Claude Code에 넣던 프롬프트 3개, 첫 PR 3개의 설명 초안(`PR1~3.md`) | OneDrive `repo-seed/patches/` |
+| `2026-11-04_repo-seed/` | 화면 시안 HTML 2개(`hihigh-screens.html` · `activities-carousel.html`), Claude Code에 넣던 프롬프트 3개, 첫 PR 3개의 설명 초안(`PR1~3.md`), `patches.zip`(처음 세 PR의 패치 3개), `seed-files.zip`(처음 레포에 넣은 설정 파일 22개: `CLAUDE.md` · `.github` · `.claude/commands` · `apps-script` 초기판 등 — 풀어 두면 `.gitignore` · 워크플로가 동작해 버려서 묶어 둠) | OneDrive `repo-seed/` |
 | `2026-11-04_다음_작업_이어하기.md` | 11/04 저녁 기준 인수인계 메모(그때의 상태 · 할 일 8개 · 결정 사항). 지금 할 일은 `docs/05_일정관리/04_다음_작업_순서.md` | OneDrive 최상위 |
 | `2026-10-30_01_기획.zip` | 10/29 저녁의 기획 문서 4개(서비스기획서 · 요구사항정의서 · 기능명세서 · 화면설계서) — 가장 이른 판 | OneDrive 최상위 |
 
@@ -35,7 +35,7 @@
 | `archive/seed/feat/sheets-data-layer` | 시트 데이터 계층(커밋 5개) |
 | `rescue/docs-ops-log-2` · `rescue/BL-34-activity-detail` | 옛 클론에만 있던 커밋 2개 |
 
-OneDrive `repo-seed/patches/`의 패치 파일 3개(`01-docs-and-rules.patch` · `02-remove-apply-form.patch` · `03-sheets-data-layer.patch`)와 `hihigh-branches.bundle`은 위 `archive/seed/*` 브랜치와 같은 내용이라 따로 넣지 않았다. `repo-seed`의 설정 파일(`.editorconfig` · `eslint.config.mjs` 등)도 그 브랜치에 있다.
+OneDrive `repo-seed/patches/hihigh-branches.bundle`은 위 `archive/seed/*` 브랜치 4개와 같은 내용이라 파일로는 넣지 않았다(브랜치 끝 커밋이 묶음의 것과 같음을 확인).
 
 **넣지 않은 것**: `api.txt` · `environment variables.txt`(비밀 값). 값은 Vercel 환경변수에만 둔다.
 
