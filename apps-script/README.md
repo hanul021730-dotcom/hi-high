@@ -48,6 +48,10 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 
 확인: 웹 앱 URL을 브라우저로 열면 `{"ok":true,"service":"hihigh-site-upload"}`가 보인다.
 
+### 올릴 때 (`clasp`)
+
+`.claspignore`가 스크립트 4개 파일(`appsscript.json` · `Code.gs` · `RecruitAlerts.gs` · `SiteUpload.gs`)만 올리게 한다. 운영에 올릴 때: `copy .clasp.prod.json .clasp.json; clasp push -f; clasp deploy --description "…"` → 새 배포의 웹 앱 주소(`https://script.google.com/macros/s/{배포 ID}/exec`)를 Vercel `APPS_SCRIPT_UPLOAD_URL`에. 권한(스코프)이 바뀐 뒤 첫 배포는 편집기에서 함수를 한 번 실행해 **권한 승인**을 해야 웹 앱이 열린다(안 하면 HTTP 403). 이미 있는 배포를 새 코드로 바꿀 때는 배포 관리 → 수정 → 새 버전(주소 유지).
+
 ### 지원서 드라이브 복사 (`saveApplication` · `trashRecruitTerm`, FN-P15a)
 
 같은 웹 앱이 사이트가 S3에 받은 지원서를 드라이브 지원서 폴더의 `{기수}기/`로 복사한다(사이트가 5분짜리 주소를 넘기면 받아서 저장). 30일 삭제 때는 그 폴더를 휴지통으로 보낸다. 폴더는 사이트 설정의 **드라이브 지원서 폴더**에서 오고, 스크립트 속성 `RECRUIT_FOLDER_ID`를 넣으면 그 폴더로만 허용한다(선택). 코드를 올린 뒤 **새 버전으로 배포**해야 동작한다. 순서는 `docs/04_운영/06_AWS_S3_지원서저장소_설정.md` 7-1.
