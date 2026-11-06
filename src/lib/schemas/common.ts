@@ -5,6 +5,16 @@ export const DEPTS = ["홍보부", "문화부", "봉사부", "공통"] as const;
 export const Dept = z.enum(DEPTS);
 export type Dept = z.infer<typeof Dept>;
 
+/** 활동 필터 · 새 활동에서 고를 수 있는 부서. 홍보부는 예전 행을 읽기 위해서만 DEPTS에 남긴다. */
+export const ACTIVITY_DEPTS = ["봉사부", "문화부"] as const satisfies readonly Dept[];
+/** 새 활동의 부서 선택지: 부서 + 소속 없음(시트 값은 "공통"). MT · OT 같은 동아리 전체 활동용. */
+export const ACTIVITY_DEPT_CHOICES = ["봉사부", "문화부", "공통"] as const satisfies readonly Dept[];
+
+/** 화면 표시용 이름. 시트 값 "공통"은 "소속 없음"으로 보여 준다. */
+export function deptLabel(dept: Dept): string {
+  return dept === "공통" ? "소속 없음" : dept;
+}
+
 export const ACTIVITY_TYPES = ["카드뉴스", "기획", "봉사", "버킷", "기타"] as const;
 export const ActivityType = z.enum(ACTIVITY_TYPES);
 export type ActivityType = z.infer<typeof ActivityType>;

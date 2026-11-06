@@ -22,6 +22,8 @@ export const SiteConfigSchema = z.object({
   banner_subtitle: text(120, "서로 하이파이브하는 봉사 동아리"),
   banner_file_id: text(80),
   member_count: int(0),
+  total_member_count: int(0),
+  term_member_counts: text(400),
   founded_year: int(0),
   notice_on: bool,
   notice_text: text(80),
@@ -56,14 +58,16 @@ export type SiteConfig = z.infer<typeof SiteConfigSchema>;
 
 /** 운영진 화면에서 저장할 수 있는 키 (API 명세서 2.4). 그 외 키는 무시한다. */
 export const SettingsInputSchema = z.object({
-  banner_title: z.string().trim().max(40),
-  banner_subtitle: z.string().trim().max(80),
-  banner_file_id: z
+  about_text: z.string().trim().max(4000),
+  member_count: z.coerce.number().int().min(0).max(999),
+  total_member_count: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(99999)),
+  term_member_counts: z
     .string()
     .trim()
-    .max(200)
-    .transform((v) => extractDriveId(v)),
-  member_count: z.coerce.number().int().min(0).max(999),
+    .max(400)
+    .refine((v) => v === "" || /^\d{1,4}(\s*,\s*\d{1,4})*$/.test(v), "기수별 인원은 1기부터 숫자를 쉼표로 이어 적어 주세요 (예: 38, 57, 97)"),
+  founded_year: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().refine((n) => n === 0 || (n >= 1900 && n <= 2100), "연도를 4자리로 적어 주세요")),
+  current_term: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(999)),
   notice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   notice_text: z.string().trim().max(60),
   notice_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
@@ -101,4 +105,13 @@ export function extractDriveId(value: string): string {
   const m = /\/d\/([A-Za-z0-9_-]{20,})/.exec(v) ?? /[?&]id=([A-Za-z0-9_-]{20,})/.exec(v) ?? /folders\/([A-Za-z0-9_-]{20,})/.exec(v);
   if (m?.[1]) return m[1];
   return /^[A-Za-z0-9_-]{20,}$/.test(v) ? v : "";
+}
+
+/** 기수별 인원 문자열("38, 57, 97")을 숫자 배열로. 1기부터 순서대로, 잘못된 칸은 건너뛴다. */
+export function parseTermCounts(value: string): number[] {
+  return value
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => /^\d+$/.test(part))
+    .map(Number);
 }

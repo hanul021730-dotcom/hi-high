@@ -36,10 +36,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             </p>
           )}
           <button className="button button-dark submit-button" disabled={!configured}>
-            들어가기 →
+            들어가기
           </button>
         </form>
-        <Link href="/">← 사이트로 돌아가기</Link>
+        <Link href="/">사이트로 돌아가기</Link>
       </div>
     </main>
   );

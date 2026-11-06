@@ -1,0 +1,891 @@
+/* SCR-P01 부서 소개: 하이하이 컴퓨터 + 펼쳐지는 메일 창. 색은 globals.css 토큰만 쓴다. */
+.wrap {
+  --display: "Black Han Sans", "Noto Sans KR", sans-serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+  /* 갱지 같은 크림색: 복숭아 + 연두 */
+  --sheet: color-mix(in srgb, color-mix(in srgb, var(--peach) 38%, var(--brand-soft)) 62%, var(--paper));
+  --green: color-mix(in srgb, var(--dept-volunteer) 78%, var(--ink));
+  /* 은빛 흰 몸체 */
+  --shell: color-mix(in srgb, var(--paper) 93%, var(--ink));
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='0.55'/></svg>");
+  position: relative;
+  margin: 34px calc(50% - 50vw) 0;
+  padding: 40px 16px 56px;
+  min-height: 720px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  isolation: isolate;
+  overflow: hidden;
+  /* 배경색을 따로 깔지 않고 아래 빛만 가장자리에서 서서히 사라지게 해 다음 구역과 이어지게 한다 */
+  background: transparent;
+}
+/* 은은하게 번지며 천천히 움직이는 빛(메시 그라데이션) */
+.wrap::before {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(26% 34% at 24% 34%, color-mix(in srgb, var(--mint) 90%, transparent), transparent 70%),
+    radial-gradient(24% 32% at 78% 28%, color-mix(in srgb, var(--lavender) 90%, transparent), transparent 70%),
+    radial-gradient(30% 34% at 64% 82%, color-mix(in srgb, var(--peach) 70%, transparent), transparent 70%),
+    radial-gradient(26% 30% at 30% 80%, color-mix(in srgb, var(--brand-soft) 95%, transparent), transparent 70%);
+  filter: blur(28px);
+  mask-image: linear-gradient(transparent 4%, black 26%, black 66%, transparent 92%), linear-gradient(90deg, transparent 2%, black 22%, black 78%, transparent 98%);
+  mask-composite: intersect;
+  animation: mesh 22s ease-in-out infinite alternate;
+}
+@keyframes mesh {
+  from {
+    transform: translate3d(-2%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, -3%, 0) scale(1.06);
+  }
+}
+
+/* ── 유리 방울(공통) ───────────────────── */
+.bubble,
+.orb {
+  --tone: var(--dept-volunteer);
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* 가운데는 비치고 가장자리로 갈수록 색이 맺히는 비눗방울 */
+  background:
+    radial-gradient(circle at 72% 82%, color-mix(in srgb, var(--paper) 70%, transparent) 0 6%, transparent 16%),
+    radial-gradient(circle at 66% 74%, color-mix(in srgb, var(--tone) 20%, transparent), transparent 52%),
+    radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--paper) 12%, transparent) 48%, color-mix(in srgb, var(--tone) 18%, color-mix(in srgb, var(--paper) 40%, transparent)) 100%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--paper) 80%, transparent),
+    inset -8px -12px 20px color-mix(in srgb, var(--tone) 20%, transparent),
+    inset 10px 12px 18px color-mix(in srgb, var(--paper) 75%, transparent),
+    0 18px 28px -12px color-mix(in srgb, var(--ink) 28%, transparent);
+  backdrop-filter: blur(6px) saturate(1.4);
+  -webkit-backdrop-filter: blur(6px) saturate(1.4);
+}
+/* 무지갯빛 테두리 */
+.bubble::after,
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    color-mix(in srgb, var(--lavender) 95%, transparent),
+    color-mix(in srgb, var(--mint) 95%, transparent),
+    color-mix(in srgb, var(--peach) 95%, transparent),
+    color-mix(in srgb, var(--dept-promo) 35%, transparent),
+    color-mix(in srgb, var(--lavender) 95%, transparent)
+  );
+  mask: radial-gradient(circle, transparent 56%, black 71%);
+  -webkit-mask: radial-gradient(circle, transparent 56%, black 71%);
+  opacity: 0.95;
+  pointer-events: none;
+}
+/* 반짝이는 하이라이트 */
+.bubble::before,
+.orb::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 11%;
+  left: 18%;
+  width: 34%;
+  height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 95%, transparent), transparent);
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+.orb {
+  --tone: var(--dept-promo);
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  animation: drift 11s ease-in-out infinite;
+}
+.orb[data-n="1"] {
+  left: 9%;
+  top: 16%;
+  width: 92px;
+  --tone: var(--dept-volunteer);
+}
+.orb[data-n="2"] {
+  right: 8%;
+  top: 52%;
+  width: 150px;
+  animation-duration: 14s;
+  animation-delay: -4s;
+}
+.orb[data-n="3"] {
+  left: 15%;
+  bottom: 10%;
+  width: 54px;
+  --tone: var(--dept-culture);
+  animation-duration: 9s;
+  animation-delay: -2s;
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1, 1);
+  }
+  25% {
+    transform: translate(5px, -11px) scale(1.03, 0.97);
+  }
+  50% {
+    transform: translate(-3px, -17px) scale(0.98, 1.03);
+  }
+  75% {
+    transform: translate(-7px, -6px) scale(1.02, 0.98);
+  }
+}
+
+/* ── 컴퓨터 ───────────────────── */
+.stage {
+  perspective: 1600px;
+}
+.computer {
+  --w: min(700px, 88vw);
+  width: var(--w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    transform 0.4s ease-out,
+    opacity 0.4s;
+}
+.wrap[data-open] .computer {
+  opacity: 0.35;
+  transform: scale(0.97);
+}
+.case {
+  width: 100%;
+  padding: 14px 14px 0;
+  border-radius: 26px 26px 22px 22px;
+  background:
+    var(--noise),
+    linear-gradient(165deg, color-mix(in srgb, var(--paper) 70%, var(--shell)) 0%, var(--shell) 45%, color-mix(in srgb, var(--shell) 88%, var(--ink)) 100%);
+  background-size:
+    160px 160px,
+    auto;
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--paper) 80%, transparent),
+    inset 0 -3px 0 color-mix(in srgb, var(--ink) 10%, transparent),
+    0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
+    0 30px 60px -20px color-mix(in srgb, var(--deep) 35%, transparent);
+}
+.bezel {
+  padding: 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 92%, var(--deep));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 10%, transparent);
+}
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 6px;
+  container-type: size;
+  /* 모던한 바탕화면: 파스텔 빛이 번진 흰 바탕 */
+  background:
+    radial-gradient(42% 52% at 14% 22%, color-mix(in srgb, var(--mint) 95%, transparent), transparent 72%),
+    radial-gradient(44% 56% at 86% 20%, color-mix(in srgb, var(--lavender) 95%, transparent), transparent 72%),
+    radial-gradient(50% 60% at 72% 92%, color-mix(in srgb, var(--peach) 85%, transparent), transparent 72%),
+    radial-gradient(46% 52% at 18% 88%, color-mix(in srgb, var(--brand-soft) 95%, transparent), transparent 72%),
+    var(--paper);
+}
+/* 유리 반사 */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--paper) 22%, transparent) 0 22%, transparent 22.2% 100%);
+}
+.menubar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 7cqh;
+  padding: 0 2.4cqw;
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  font-family: var(--mono);
+  font-size: clamp(8px, 1.7cqw, 11px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.menuLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.menuLogo img {
+  width: auto;
+  height: 4.4cqh;
+}
+.desktop {
+  position: relative;
+  height: 93cqh;
+}
+.icons {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icons li {
+  position: absolute;
+  translate: -50% -50%;
+}
+.icon {
+  --tone: var(--dept-volunteer);
+  --px: 0px;
+  --py: 0px;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transform: translate(var(--px), var(--py));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.icon[data-tint="culture"] {
+  --tone: var(--dept-culture);
+}
+.icon[data-tint="promo"] {
+  --tone: var(--dept-promo);
+}
+.icon[data-tint="join"] {
+  --tone: var(--brand);
+}
+.icon:focus-visible {
+  outline: none;
+}
+.icon:focus-visible .bubble {
+  outline: 2px solid var(--deep);
+  outline-offset: 4px;
+}
+.float {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8cqh;
+  animation: drift var(--dur, 8s) ease-in-out var(--delay, 0s) infinite;
+}
+.bubble {
+  width: clamp(48px, 15cqw, 112px);
+}
+.bubble svg,
+.bubbleLogo {
+  position: relative;
+  z-index: 1;
+  width: 60%;
+  height: auto;
+  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--ink) 18%, transparent));
+}
+.bubbleLogo {
+  width: 46%;
+  mix-blend-mode: multiply;
+  filter: none;
+}
+/* 누르면 말랑하게 */
+.icon:hover .bubble {
+  animation: jelly 0.7s ease-out both;
+}
+@keyframes jelly {
+  0% {
+    scale: 1;
+  }
+  30% {
+    scale: 1.14 0.92;
+  }
+  50% {
+    scale: 0.95 1.08;
+  }
+  70% {
+    scale: 1.06 0.97;
+  }
+  100% {
+    scale: 1.07;
+  }
+}
+.iconLabel {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 80%, transparent);
+  font-size: clamp(10px, 2.1cqw, 14px);
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.icon:hover .iconLabel,
+.icon:focus-visible .iconLabel {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* 아이콘 그림 색 */
+.svgPaper {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.svgShade {
+  fill: color-mix(in srgb, var(--paper) 82%, var(--ink));
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.svgLine {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.svgSeal {
+  fill: var(--dept-volunteer);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.svgPaperFill {
+  fill: var(--paper);
+}
+.svgPaperStroke {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.svgMotion {
+  fill: none;
+  stroke: var(--dept-culture);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.svgShoe {
+  fill: var(--dept-culture);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.svgSole {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.svgLens {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3.6;
+}
+
+.chin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+}
+.grille {
+  position: absolute;
+  left: 22px;
+  width: 54px;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 30%, transparent) 0 2px, transparent 2px 6px);
+  border-radius: 2px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.badge img {
+  width: 18px;
+  height: auto;
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+.led {
+  position: absolute;
+  right: 24px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dept-volunteer);
+  box-shadow: 0 0 8px var(--dept-volunteer);
+}
+.neck {
+  width: 18%;
+  height: 64px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--shell) 85%, var(--ink)), var(--shell) 40%, color-mix(in srgb, var(--shell) 88%, var(--ink)));
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+}
+.foot {
+  width: 40%;
+  height: 16px;
+  border-radius: 50% / 100% 100% 40% 40%;
+  background: linear-gradient(180deg, var(--shell), color-mix(in srgb, var(--shell) 80%, var(--ink)));
+  box-shadow: 0 16px 24px -6px color-mix(in srgb, var(--deep) 35%, transparent);
+}
+
+/* ── 펼쳐지는 창: 맥 메일 창처럼 부드럽게 ───────────────────── */
+.panel {
+  --accent: var(--dept-volunteer);
+  --win: color-mix(in srgb, var(--paper) 94%, var(--ink));
+  --rule: color-mix(in srgb, var(--ink) 12%, transparent);
+  --soft-text: color-mix(in srgb, var(--ink) 55%, transparent);
+  position: absolute;
+  z-index: 5;
+  inset: 22px max(24px, calc(50% - 580px)) 30px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 0 0;
+  border-radius: 14px;
+  background: var(--win);
+  font-family: "Noto Sans KR", "DM Sans", sans-serif;
+  /* 비스듬히 깔린 판 그림자 + 부드러운 그림자 */
+  box-shadow:
+    -22px 22px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+    0 40px 80px -30px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.panel[data-tint="culture"] {
+  --accent: var(--dept-culture);
+}
+.panel[data-tint="promo"] {
+  --accent: var(--dept-promo);
+}
+.panel[data-tint="join"] {
+  --accent: var(--brand);
+}
+.titlebar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 48px;
+  padding: 0 18px 0 22px;
+  background: color-mix(in srgb, var(--ink) 92%, var(--dept-promo));
+  color: var(--paper);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 70%, black);
+}
+.windowTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.lights {
+  display: flex;
+  gap: 9px;
+}
+.lights > * {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, black 18%, transparent);
+}
+.lightClose {
+  background: color-mix(in srgb, var(--dept-culture) 75%, red);
+  cursor: pointer;
+}
+.lightClose:hover {
+  filter: brightness(1.1);
+}
+.lightClose:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+.lightMin {
+  background: color-mix(in srgb, orange 50%, gold);
+}
+.lightMax {
+  background: color-mix(in srgb, var(--dept-volunteer) 60%, limegreen);
+}
+/* 받는 사람 · 제목 같은 줄 */
+.field {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  margin: 0 26px;
+  border-bottom: 1px solid var(--rule);
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--soft-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.tabs button:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+.tabs button[aria-current] {
+  background: var(--accent);
+  color: var(--paper);
+}
+.tabs button:focus-visible,
+.footClose:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.article {
+  --accent: var(--dept-volunteer);
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.article[data-tint="culture"] {
+  --accent: var(--dept-culture);
+}
+.article[data-tint="promo"] {
+  --accent: var(--dept-promo);
+}
+.article[data-tint="join"] {
+  --accent: var(--brand);
+}
+.mail {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  padding: 28px 26px 26px;
+}
+.letter {
+  min-width: 0;
+}
+.kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.heading {
+  margin: 4px 0 14px;
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+.lead {
+  margin: 0 0 8px;
+  font-size: clamp(15px, 1.2vw, 17px);
+  font-weight: 700;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.body {
+  margin: 0;
+  font-size: clamp(14px, 1.1vw, 15.5px);
+  line-height: 1.85;
+  word-break: keep-all;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--paper));
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  font-size: 13px;
+  font-weight: 700;
+}
+.perk {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.perk span {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.perk p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+/* 폴라로이드: 원본 비율 그대로, 살짝 기울여 겹쳐 붙인다 */
+.polaroids {
+  position: relative;
+  min-width: 0;
+  min-height: 340px;
+  container-type: size;
+}
+.polaroid {
+  position: absolute;
+  margin: 0;
+  padding: 9px 9px 30px;
+  border-radius: 3px;
+  background: white;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 14%, transparent),
+    0 16px 30px -10px color-mix(in srgb, var(--ink) 30%, transparent);
+  transition:
+    rotate 0.3s ease,
+    scale 0.3s ease;
+}
+.polaroid:hover {
+  z-index: 2;
+  rotate: 0deg;
+  scale: 1.03;
+}
+.polaroid img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: var(--mw, 60cqw);
+  max-height: var(--mh, 60cqh);
+  border-radius: 1px;
+}
+.polaroids[data-count="1"] .polaroid {
+  --mw: 72cqw;
+  --mh: 86cqh;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  rotate: -2.5deg;
+}
+.polaroids[data-count="2"] .polaroid {
+  --mw: 54cqw;
+  --mh: 70cqh;
+}
+.polaroids[data-count="2"] .polaroid:nth-child(1) {
+  left: 2%;
+  top: 2%;
+  rotate: -4deg;
+}
+.polaroids[data-count="2"] .polaroid:nth-child(2) {
+  right: 2%;
+  bottom: 2%;
+  rotate: 3.5deg;
+}
+.polaroids[data-count="3"] .polaroid,
+.polaroids[data-count="4"] .polaroid {
+  --mw: 44cqw;
+  --mh: 50cqh;
+}
+.polaroids .polaroid:nth-child(1):not(:only-child) {
+  left: 0;
+  top: 0;
+  rotate: -5deg;
+}
+.polaroids[data-count="3"] .polaroid:nth-child(2),
+.polaroids[data-count="4"] .polaroid:nth-child(2) {
+  right: 2%;
+  top: 4%;
+  rotate: 4deg;
+}
+.polaroids[data-count="3"] .polaroid:nth-child(3),
+.polaroids[data-count="4"] .polaroid:nth-child(3) {
+  left: 22%;
+  bottom: 0;
+  rotate: -1.5deg;
+}
+.polaroids[data-count="4"] .polaroid:nth-child(4) {
+  right: 0;
+  bottom: 6%;
+  rotate: 5deg;
+}
+.noTiles {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  font-size: 13px;
+  color: var(--soft-text);
+}
+.joinArt {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.joinArt img {
+  width: 90%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+/* 아래 버튼 줄 */
+.footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 26px;
+  border-top: 2px solid var(--rule);
+  background: color-mix(in srgb, var(--paper) 60%, var(--win));
+}
+.action {
+  padding: 9px 16px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  transition: filter 0.2s;
+}
+.action:hover {
+  filter: brightness(1.08);
+}
+.action:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.footClose {
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--soft-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.footClose:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+}
+
+/* ── 좁은 화면: 창은 화면 전체로 ── */
+@media (max-width: 760px) {
+  .wrap {
+    min-height: 0;
+    padding: 28px 12px 40px;
+  }
+  .computer {
+    --w: 94vw;
+  }
+  .case {
+    padding: 9px 9px 0;
+    border-radius: 18px 18px 14px 14px;
+  }
+  .bezel {
+    padding: 6px;
+    border-radius: 10px;
+  }
+  .orb {
+    display: none;
+  }
+  .chin {
+    height: 34px;
+  }
+  .grille {
+    left: 14px;
+    width: 36px;
+  }
+  .led {
+    right: 16px;
+  }
+  .neck {
+    height: 36px;
+  }
+  .wrap[data-open] {
+    z-index: 1000;
+  }
+  .panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .field {
+    margin: 0 18px;
+  }
+  .mail {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 22px 18px 28px;
+  }
+  .polaroids {
+    min-height: 0;
+    height: 340px;
+  }
+  .footer {
+    padding: 12px 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .computer {
+    transition: none;
+  }
+  .wrap::before,
+  .orb,
+  .float,
+  .icon:hover .bubble {
+    animation: none;
+  }
+}

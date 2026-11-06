@@ -12,6 +12,7 @@ const TABS = [
   ["/admin/ledger", "정산 장부", "₩"],
   ["/admin/voice", "한마디", "💬"],
   ["/admin/applicants", "지원자", "📄"],
+  ["/admin/reviews", "후기 관리", "✎"],
 ] as const;
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
@@ -34,7 +35,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
         </nav>
         <div className="sidebar-bottom">
           <a href="/" target="_blank" rel="noopener noreferrer">
-            ↗ 공개 사이트 보기
+            공개 사이트 보기
           </a>
           <form action={logoutAction}>
             <button type="submit">로그아웃</button>

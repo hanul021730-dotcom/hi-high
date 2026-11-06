@@ -97,6 +97,27 @@ export async function getSheetGid(tab: string): Promise<number | null> {
   return data.sheets?.find((s) => s.properties.title === tab)?.properties.sheetId ?? null;
 }
 
+/** 탭이 있는지(캐시 없음). 탭이 없으면 values 읽기가 400으로 실패하므로 그 전에 확인할 때 쓴다. */
+export async function hasTab(tab: string): Promise<boolean> {
+  const res = await googleFetch("sheets", `${BASE}/${sheetId()}?fields=sheets.properties.title`, { cache: "no-store" });
+  const data = (await res.json()) as { sheets?: { properties: { title: string } }[] };
+  return !!data.sheets?.some((s) => s.properties.title === tab);
+}
+
+/** 새 탭을 만들고 1행에 헤더를 쓴다(운영진이 처음 저장할 때 탭이 없으면). */
+export async function addTab(tab: string, header: string[]): Promise<void> {
+  await googleFetch("sheets", `${BASE}/${sheetId()}:batchUpdate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requests: [{ addSheet: { properties: { title: tab } } }] }),
+  });
+  await googleFetch("sheets", `${BASE}/${sheetId()}/values/${encodeURIComponent(`${tab}!A1`)}?valueInputOption=RAW`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ values: [header] }),
+  });
+}
+
 export function sheetUrl(gid: number | null): string {
   return `https://docs.google.com/spreadsheets/d/${sheetId()}/edit${gid == null ? "" : `#gid=${gid}`}`;
 }

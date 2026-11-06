@@ -161,7 +161,7 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           )}
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
-              시트에서 열기 ↗
+              시트에서 열기
             </a>
           )}
         </div>

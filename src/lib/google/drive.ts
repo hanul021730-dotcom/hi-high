@@ -4,19 +4,26 @@ import { cacheOptions, TAGS } from "@/lib/cache";
 import { googleFetch, UpstreamError } from "./auth";
 
 const BASE = "https://www.googleapis.com/drive/v3/files";
-export const MAX_PHOTOS = 10;
 
 export type DrivePhoto = { id: string; name: string; mimeType: string; size: number | null; thumbnailLink: string | null };
 
 type FileMeta = { id: string; name: string; mimeType: string; size?: string; thumbnailLink?: string };
 
-/** 활동 폴더의 이미지 목록(이름순, 최대 10). */
-export async function listFolderImages(folderId: string): Promise<DrivePhoto[]> {
+/** 활동 폴더의 이미지 전부(이름순, 장수 제한 없음 — 페이지를 넘겨 모두 읽는다). fresh면 캐시 없이(운영진 편집 화면). */
+export async function listFolderImages(folderId: string, opts: { fresh?: boolean } = {}): Promise<DrivePhoto[]> {
   const q = encodeURIComponent(`'${folderId}' in parents and mimeType contains 'image/' and trashed=false`);
-  const url = `${BASE}?q=${q}&fields=files(id,name,mimeType,size,thumbnailLink)&orderBy=name&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true`;
-  const res = await googleFetch("drive", url, cacheOptions(TAGS.drive));
-  const data = (await res.json()) as { files?: FileMeta[] };
-  return (data.files ?? []).slice(0, MAX_PHOTOS).map(toPhoto);
+  const base = `${BASE}?q=${q}&fields=nextPageToken,files(id,name,mimeType,size,thumbnailLink)&orderBy=name&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true`;
+  const out: DrivePhoto[] = [];
+  let pageToken: string | undefined;
+  for (let page = 0; page < 20; page += 1) {
+    const url = pageToken ? `${base}&pageToken=${encodeURIComponent(pageToken)}` : base;
+    const res = await googleFetch("drive", url, opts.fresh ? { cache: "no-store" } : cacheOptions(TAGS.drive));
+    const data = (await res.json()) as { files?: FileMeta[]; nextPageToken?: string };
+    out.push(...(data.files ?? []).map(toPhoto));
+    pageToken = data.nextPageToken;
+    if (!pageToken) break;
+  }
+  return out;
 }
 
 export async function getFileMeta(fileId: string): Promise<DrivePhoto | null> {

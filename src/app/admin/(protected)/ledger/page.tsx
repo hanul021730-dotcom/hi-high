@@ -14,7 +14,7 @@ export default function AdminLedger() {
         </div>
         <div className="admin-top-actions">
           <a className="status-pill" href="/admin/ledger/app" target="_blank" rel="noopener noreferrer">
-            새 창에서 크게 열기 ↗
+            새 창에서 크게 열기
           </a>
         </div>
       </header>

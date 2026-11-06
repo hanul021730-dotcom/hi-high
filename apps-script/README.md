@@ -33,3 +33,34 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 2. `installApplicantTrigger` 1회 실행 → 권한 승인. 설치 시점의 마지막 행은 "이미 본 것"으로 둔다.
 3. 테스트(TC-23 ①): dev 시트 `Applicants`에 행을 직접 추가 → 1분 안에 메일 1통(제목 `[지원] 12기 홍길동`), 같은 행 수정 → 메일 없음. `applicantStatus` 로 상태 확인.
 4. 하루 100건이 넘을 것 같으면 속성 `DIGEST_MODE=TRUE`(건수만 보냄).
+
+
+## 운영진 활동 쓰기 · 사진 저장 창구 (`SiteUpload.gs`, FN-A11)
+
+사이트 운영진 화면(`/admin/activities/new`)에서 활동을 쓰고 사진을 올리면, 사이트 서버가 이 웹 앱에 요청해 공용 계정 드라이브의 부서 폴더 아래에 활동 폴더와 사진을 만든다. 서비스 계정은 계속 **뷰어**다(개인 드라이브에는 서비스 계정이 파일을 만들 수 없음).
+
+1. `clasp push`(또는 편집기 파일 옆 ＋ → 스크립트 → 이름 `SiteUpload` → 내용 붙여넣기) — 테스트 프로젝트(`hihigh-form-dev`) 먼저. `Code.gs`가 예전 버전이어도 된다(이 파일은 혼자 동작).
+2. 사진 폴더: 아카이브가 공유 문서함이라 공용 계정이 폴더를 만들 수 없으면, 스크립트 속성 `SITE_SA_EMAIL`(사이트 서비스 계정 이메일)을 넣고 편집기에서 **`siteSetupFolders` 1회 실행** → 공용 계정 내 드라이브에 `HI-HIGH 사이트 사진 (dev)/문화부 · 봉사부 · 공통 · 홍보부`를 만들고 비어 있는 `FOLDER_*` 속성을 채운 뒤 서비스 계정에 뷰어 공유. 운영 프로젝트에서는 `SITE_ROOT_NAME`=`HI-HIGH 사이트 사진`을 먼저 넣고 실행(테스트 사진과 섞이지 않게). 이미 있는 `FOLDER_*` 값은 덮어쓰지 않는다.
+3. 스크립트 속성 `SITE_UPLOAD_SECRET` 추가: 24자 이상 무작위. 예) PowerShell `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
+4. 배포 → 새 배포 → 유형 **웹 앱** → 실행 계정 **나** · 액세스 **모든 사용자** → 권한 승인(외부 URL 접근 권한이 새로 붙는다).
+5. 웹 앱 URL(`https://script.google.com/macros/s/…/exec`)을 Vercel `APPS_SCRIPT_UPLOAD_URL`, 같은 비밀값을 `APPS_SCRIPT_UPLOAD_SECRET`에 넣고 재배포. Preview는 dev 프로젝트, Production은 운영 프로젝트 값.
+6. 코드를 고친 뒤에는 **배포 관리 → 기존 배포 수정 → 새 버전**으로 올려야 URL이 그대로 유지된다.
+
+확인: 웹 앱 URL을 브라우저로 열면 `{"ok":true,"service":"hihigh-site-upload"}`가 보인다.
+### 인스타그램 공식 API 연결 (권장)
+
+구글 서버에서 인스타그램 공개 페이지를 읽으면 "로그인 필요"로 막히는 경우가 많다. 공식 API(무료)를 연결하면 동아리 계정 게시물의 사진을 안정적으로 가져온다. 2026-11 기준 새 Meta 앱은 **통합 로그인(Unified login)** 방식으로 안내된다.
+
+1. 동아리 인스타를 프로페셔널 계정(크리에이터 · 비즈니스)으로 전환.
+2. developers.facebook.com(페이스북 계정 로그인) → 앱 만들기(Instagram 사용 사례) → 비즈니스 포트폴리오 선택(무료, 이름 · 이메일만) → "API setup with Unified login".
+3. 앱 역할에 동아리 인스타 계정을 테스터로 추가하고, 인스타 웹 `instagram.com/accounts/manage_access` → 테스터 초대에서 수락.
+4. "1. 앱 구성" → 새로운 구성 만들기(권한은 `instagram_basic`만 있으면 된다) · 리디렉션 URL에 사이트 주소 저장 → 토큰 생성(시스템 사용자 토큰, 만료 없음).
+5. 스크립트 속성 `IG_ACCESS_TOKEN`에 토큰 저장(채팅 · 레포에 올리지 않는다) → 편집기에서 `siteCheckInstagramApi` 실행.
+   - 로그에 "인스타 계정 ID 후보"가 나오면 그 숫자를 `IG_USER_ID` 속성에 넣고 다시 실행 → `연결된 계정(통합 로그인 · 만료 없음): @…`이면 성공.
+   - 예전 Instagram 로그인 토큰(60일)이면 `IG_USER_ID` 없이 바로 성공하고, `siteInstallTokenRefresh`를 1회 실행해 매주 자동 갱신.
+
+공식 API는 **연결된 동아리 계정의 게시물만** 찾는다. 토큰이 없거나 못 찾으면 아래 공개 페이지 방식으로 한 번 더 시도한다.
+
+인스타그램 게시물 사진은 공개 임베드 페이지의 게시물 데이터(`contextJSON`)에서 **모두** 찾고(없으면 임베드 이미지 1장 → og:image), `000_instagram.jpg`부터 장수 제한 없이 저장한다(사이트가 5장씩 나눠 요청). 비공개 · 로그인 필요 게시물이거나 인스타그램이 요청을 막으면 실패하고, 운영진 화면에서 사진을 직접 올리면 된다.
+
+코드를 고친 뒤에는 **배포 → 배포 관리 → ✏️ 수정 → 버전: 새 버전 → 배포**로 올린다(웹 앱 주소는 그대로).

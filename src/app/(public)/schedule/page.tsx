@@ -1,8 +1,10 @@
-// SCR-P05 일정 (FN-P12): HI-HIGH 신청 사이트 일정을 달력 + 목록으로. 실패하면 영역에서 안내.
+// SCR-P05 일정 · 캘린더 탭 (FN-P12): HI-HIGH 신청 사이트 일정을 달력 + 이달 목록으로. 실패하면 영역에서 안내.
+// 로드맵은 별도 탭(/schedule/roadmap). 상단 메뉴 "일정 ▾"의 로드맵 · 캘린더가 각각 이어진다.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, ErrorNotice, PageHeader } from "@/components/common";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
+import { ScheduleTabs } from "@/components/schedule/schedule-tabs";
 import { COPY } from "@/lib/copy";
 import { shiftMonth, thisMonthKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
@@ -28,6 +30,7 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
   return (
     <main>
       <PageHeader eyebrow="CALENDAR" title="하이하이의 일정" description="다가오는 모임과 봉사 활동을 확인하고, 신청은 신청 사이트에서 해요." />
+      <ScheduleTabs current="calendar" />
       <section className="container section compact">
         <div className="section-head">
           <div>
@@ -43,9 +46,6 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
             <Link href={`/schedule?month=${shiftMonth(month, 1)}`} aria-label="다음 달">
               →
             </Link>
-            <a className="text-link" href={config.apply_url} target="_blank" rel="noopener noreferrer">
-              신청 사이트 ↗
-            </a>
           </div>
         </div>
 
