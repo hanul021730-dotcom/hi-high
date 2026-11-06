@@ -50,7 +50,6 @@ export const SiteConfigSchema = z.object({
   recruit_next_notice: text(80),
   recruit_schedule: text(600), // 한 줄에 하나 `단계|기간` (FN-P15)
   recruit_notify_email: text(120, "hihigh0909@naver.com"), // 접수 알림 메일(Apps Script가 읽는다, FN-P15a)
-  recruit_folder_id: text(80), // 드라이브 recruit/ 루트 폴더 ID(서비스 계정 편집자)
   voice_on: bool,
 });
 
@@ -87,25 +86,11 @@ export const SettingsInputSchema = z.object({
   recruit_next_notice: z.string().trim().max(80),
   recruit_schedule: z.string().trim().max(600, "접수 일정은 600자까지예요"),
   recruit_notify_email: z.string().trim().max(120).refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "이메일 주소를 확인해 주세요"),
-  recruit_folder_id: z
-    .string()
-    .trim()
-    .max(200)
-    .transform((v) => extractDriveId(v)),
   voice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
 });
 
 export type SettingsInput = z.infer<typeof SettingsInputSchema>;
 export const SETTINGS_KEYS = Object.keys(SettingsInputSchema.shape) as (keyof SettingsInput)[];
-
-/** 드라이브 링크(…/d/{id}/…, ?id={id}) 또는 ID 자체에서 파일 ID를 뽑는다. */
-export function extractDriveId(value: string): string {
-  const v = value.trim();
-  if (v === "") return "";
-  const m = /\/d\/([A-Za-z0-9_-]{20,})/.exec(v) ?? /[?&]id=([A-Za-z0-9_-]{20,})/.exec(v) ?? /folders\/([A-Za-z0-9_-]{20,})/.exec(v);
-  if (m?.[1]) return m[1];
-  return /^[A-Za-z0-9_-]{20,}$/.test(v) ? v : "";
-}
 
 /** 기수별 인원 문자열("38, 57, 97")을 숫자 배열로. 1기부터 순서대로, 잘못된 칸은 건너뛴다. */
 export function parseTermCounts(value: string): number[] {

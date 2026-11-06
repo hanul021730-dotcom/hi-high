@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, ApplicationInputSchema, applicantsToCsv, applicationFileName, normalizeContact, parseSchedule, scheduleEndDate, scheduleStatus, validateApplicationFile } from "./applicant";
+import { addDays, ApplicationInputSchema, applicantsToCsv, applicationFileName, applicationObjectKey, MAX_FILE_BYTES, normalizeContact, objectFileName, parseSchedule, scheduleEndDate, scheduleStatus, validateApplicationFile } from "./applicant";
 
 describe("normalizeContact · ApplicationInputSchema", () => {
   it("숫자만 뽑아 010-0000-0000 으로", () => {
@@ -17,10 +17,11 @@ describe("normalizeContact · ApplicationInputSchema", () => {
 });
 
 describe("validateApplicationFile", () => {
-  it("pdf · docx · hwp · hwpx 10MB 이하만", () => {
+  it("pdf · docx · hwp · hwpx 20MB 이하만", () => {
     expect(validateApplicationFile({ name: "a.pdf", type: "application/pdf", size: 3_000_000 })).toEqual({ ok: true, ext: "pdf" });
     expect(validateApplicationFile({ name: "a.HWP", type: "", size: 10 })).toEqual({ ok: true, ext: "hwp" });
-    expect(validateApplicationFile({ name: "a.pdf", type: "application/pdf", size: 15 * 1024 * 1024 })).toMatchObject({ ok: false, message: "10MB 이하 파일만 올릴 수 있어요" });
+    expect(validateApplicationFile({ name: "a.pdf", type: "application/pdf", size: 15 * 1024 * 1024 })).toMatchObject({ ok: true, ext: "pdf" }); // 사진이 든 지원서
+    expect(validateApplicationFile({ name: "a.pdf", type: "application/pdf", size: MAX_FILE_BYTES + 1 })).toMatchObject({ ok: false, message: "20MB 이하 파일만 올릴 수 있어요" });
   });
   it("실행 파일 · 이미지 · MIME 불일치는 거절", () => {
     expect(validateApplicationFile({ name: "a.exe", type: "application/octet-stream", size: 10 }).ok).toBe(false);
@@ -30,6 +31,11 @@ describe("validateApplicationFile", () => {
   });
   it("파일명 규칙", () => {
     expect(applicationFileName("12", "홍 길/동", "010-1234-5678", "pdf")).toBe("12_홍길동_5678.pdf");
+    // 저장소 키: 환경 폴더 / 기수 폴더 / 파일명 + 무작위 꼬리(같은 이름끼리 덮어쓰지 않게). 경로를 벗어나는 글자는 빠진다
+    const key = applicationObjectKey({ prefix: "dev", term: "12", name: "홍 길/동", contact: "010-1234-5678", ext: "pdf", nonce: "a1b2c3d4" });
+    expect(key).toBe("dev/12기/12_홍길동_5678_a1b2c3d4.pdf");
+    expect(applicationObjectKey({ prefix: "prod", term: "../13", name: "../../x", contact: "010-1234-5678", ext: "hwp", nonce: "../zz" })).toBe("prod/13기/13_....x_5678_zz.hwp"); // 슬래시가 빠져 폴더를 벗어나지 못한다
+    expect(objectFileName(key)).toBe("12_홍길동_5678_a1b2c3d4.pdf");
   });
 });
 

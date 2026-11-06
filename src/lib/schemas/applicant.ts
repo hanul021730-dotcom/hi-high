@@ -9,7 +9,9 @@ export const APPLICANT_STATUSES = ["received", "reviewed", "done"] as const;
 export type ApplicantStatus = (typeof APPLICANT_STATUSES)[number];
 export const APPLICANT_STATUS_LABEL: Record<ApplicantStatus, string> = { received: "접수", reviewed: "검토", done: "완료" };
 
-export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** 파일은 브라우저가 저장소(S3)로 직접 올리므로 서버 요청 한도와 무관하다. 사진이 든 지원서를 넉넉히 받는 크기. */
+export const MAX_FILE_MB = 20;
+export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
 /** 허용 확장자 → 허용 MIME(브라우저마다 달라서 비어 있거나 octet-stream도 허용). 실행 파일은 여기 없으므로 자연히 거부된다. */
 export const ALLOWED_FILES: Record<string, readonly string[]> = {
   pdf: ["application/pdf"],
@@ -39,16 +41,33 @@ export function validateApplicationFile(file: { name: string; type: string; size
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const mimes = ALLOWED_FILES[ext];
   if (!mimes) return { ok: false, message: "pdf · docx · hwp · hwpx 파일만 올릴 수 있어요" };
-  if (file.size > MAX_FILE_BYTES) return { ok: false, message: "10MB 이하 파일만 올릴 수 있어요" };
+  if (file.size > MAX_FILE_BYTES) return { ok: false, message: `${MAX_FILE_MB}MB 이하 파일만 올릴 수 있어요` };
   const type = (file.type || "").toLowerCase();
   if (!GENERIC_MIMES.includes(type) && !mimes.includes(type)) return { ok: false, message: "파일 형식이 확장자와 달라요. 다른 파일로 시도해 주세요" };
   return { ok: true, ext };
 }
 
-/** 드라이브 파일명 `{기수}_{이름}_{연락처 뒤 4자리}.{ext}`. 파일명에 못 쓰는 글자는 뺀다. */
+/** 파일명 `{기수}_{이름}_{연락처 뒤 4자리}.{ext}`. 파일명에 못 쓰는 글자는 뺀다. */
 export function applicationFileName(term: string, name: string, contact: string, ext: string): string {
   const safe = name.replace(/[\\/:*?"<>|\s]+/g, "").slice(0, 20) || "지원자";
   return `${term}_${safe}_${contact.replace(/\D/g, "").slice(-4)}.${ext}`;
+}
+
+/**
+ * 저장소 키 `{구분}/{기수}기/{기수}_{이름}_{연락처 뒤 4}_{무작위}.{ext}`. 무작위 꼬리가 있어 같은 이름끼리 덮어쓰지 않는다.
+ * 구분(prefix)은 dev · prod처럼 환경을 나누는 폴더.
+ */
+export function applicationObjectKey(input: { prefix: string; term: string; name: string; contact: string; ext: string; nonce: string }): string {
+  const term = input.term.replace(/[^0-9A-Za-z가-힣-]+/g, "").slice(0, 10) || "0";
+  const nonce = input.nonce.replace(/[^0-9a-z]+/g, "").slice(0, 12) || "0";
+  const base = applicationFileName(term, input.name, input.contact, input.ext);
+  const withNonce = base.replace(/(.[^.]+)$/, `_${nonce}$1`);
+  return `${input.prefix}/${term}기/${withNonce}`;
+}
+
+/** 저장소 키의 마지막 조각(내려받을 때 파일 이름). */
+export function objectFileName(key: string): string {
+  return key.split("/").pop() || "application";
 }
 
 // ── 접수 일정 (`단계|기간` 줄) ──

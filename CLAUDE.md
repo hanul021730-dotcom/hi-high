@@ -3,7 +3,7 @@
 ## 프로젝트 한 줄
 HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사이트. **공개 8화면 + 운영진 5화면 + 구글폼 자동화 1개**가 전부다(범위: `docs/01_기획/01_서비스기획서.md` 4장). 활동 **신청**은 이 레포가 아니라 기존 HI-HIGH 신청 사이트(AWS)가 맡는다.
 
-- 데이터: 구글 스프레드시트 `club-data`(Sheets API v4) · 구글 드라이브(활동 사진) · HI-HIGH 신청 사이트 `GET /activities`(일정, 읽기만)
+- 데이터: 구글 스프레드시트 `club-data`(Sheets API v4) · 구글 드라이브(활동 사진) · AWS S3 비공개 버킷(지원서 파일, 브라우저 직접 업로드 — ADR-17) · HI-HIGH 신청 사이트 `GET /activities`(일정, 읽기만)
 - 스택: Next.js **16.4.3** App Router · React 19 · TypeScript strict · 일반 CSS + `globals.css` 토큰(Tailwind · shadcn 없음, ADR-14) · zod · google-auth-library + fetch · bcryptjs · jose · Vitest · **npm**
 - 배포: Vercel Hobby (PR = Preview, `main` = Production, 지금 주소 hihigh.vercel.app)
 - 환경변수가 없으면 `src/lib/seed.ts`의 예시 데이터로 동작한다(CI · 첫 배포용). 운영 값은 시트에만 있다.
@@ -64,3 +64,5 @@ HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사�
 | 새 화면 · 기능 번호 붙이기(다음 번호 · 겹침 규칙) | `docs/03_개발/10_번호_규약.md` |
 | 운영 작업 기록(시트 · 드라이브 · 배포 설정) | `docs/04_운영/04_운영_작업_기록.md` |
 | 지원서 사이트 제출 리스크 · 테스트 순서 | `docs/04_운영/05_지원서_사이트제출_리스크.md` |
+| 지원서 저장소(S3) 만들기 · 환경변수 · 막혔을 때 | `docs/04_운영/06_AWS_S3_지원서저장소_설정.md` |
+| 결제 · 계정 목록(공용 계정으로 넘길 것) | `docs/04_운영/02_인수인계_체크리스트.md` G장 |

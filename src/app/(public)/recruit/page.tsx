@@ -10,7 +10,7 @@ import { todayKST, toParagraphs } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getTemplates } from "@/lib/repo/templates";
 import { parseSchedule, scheduleStatus } from "@/lib/schemas/applicant";
-import { submitApplicationFormAction, subscribeRecruitAlertFormAction } from "./actions";
+import { completeApplicationAction, prepareApplicationAction, subscribeRecruitAlertFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "모집 · 지원" };
 
@@ -108,7 +108,7 @@ export default async function Recruit() {
             ) : (
               <>
                 <p className="muted">구글 로그인 없이 바로 제출돼요. 제출하면 운영진에게 알림이 가요.</p>
-                <ApplicationForm action={submitApplicationFormAction} contactEmail={config.contact_email} />
+                <ApplicationForm prepare={prepareApplicationAction} complete={completeApplicationAction} contactEmail={config.contact_email} />
               </>
             )}
           </section>

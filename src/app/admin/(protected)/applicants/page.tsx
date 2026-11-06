@@ -92,7 +92,7 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
               </p>
             ) : purgeDue ? (
               <>
-                <p className="muted">모집 종료 후 30일이 지났어요. 아래 버튼을 누르면 ① 드라이브 recruit/{term}기/ 파일 삭제 ② 시트의 이름 · 연락처 · 파일 링크 비우기 ③ 완료 표시(Config recruit_purged_{term})가 한 번에 돼요. 합격자 파일도 입부 처리가 끝났는지 먼저 확인해 주세요.</p>
+                <p className="muted">모집 종료 후 30일이 지났어요. 아래 버튼을 누르면 ① 저장소(S3)의 {term}기 지원서 파일 삭제 ② 시트의 이름 · 연락처 · 파일 링크 비우기 ③ 완료 표시(Config recruit_purged_{term})가 한 번에 돼요. 합격자 파일도 입부 처리가 끝났는지 먼저 확인해 주세요.</p>
                 <form action={purgeApplicantsFormAction}>
                   <input type="hidden" name="term" value={term} />
                   <input type="hidden" name="status_filter" value={status} />
@@ -119,9 +119,9 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                 <strong>{a.purged ? "(삭제됨)" : a.name}</strong>
                 <span>{a.contact}</span>
                 <span className={`tag ${a.status === "done" ? "tag-green" : a.status === "reviewed" ? "" : "tag-gray"}`}>{APPLICANT_STATUS_LABEL[a.status]}</span>
-                {a.fileUrl && (
-                  <a className="text-link" href={a.fileUrl} target="_blank" rel="noopener noreferrer">
-                    파일 열기 ↗
+                {a.fileId && (
+                  <a className="text-link" href={`/admin/applicants/file/${a.id}`}>
+                    지원서 내려받기 ↓
                   </a>
                 )}
                 <span className="muted applicant-id">{a.id}</span>
