@@ -19,19 +19,21 @@ export type StarInput = {
 };
 
 export type PlacedStar<T extends StarInput = StarInput> = T & { x: number; y: number; month: string; cluster: string; order: number };
-export type StarCluster = { key: string; term: number; month: string; x: number; y: number; order: number };
-export type StarZone = { term: number; x0: number; x1: number; y0: number; y1: number; cx: number; cy: number };
+/** labelX · labelY: 월 이름 자리(무리 위쪽) */
+export type StarCluster = { key: string; term: number; month: string; x: number; y: number; order: number; labelX: number; labelY: number };
+/** labelX · labelY: 기수 이름 자리(구역 맨 위) */
+export type StarZone = { term: number; x0: number; x1: number; y0: number; y1: number; cx: number; cy: number; labelX: number; labelY: number };
 export type StarLine = { from: string; to: string };
 export type StarMap<T extends StarInput = StarInput> = { stars: PlacedStar<T>[]; clusters: StarCluster[]; zones: StarZone[]; lines: StarLine[]; width: number; height: number };
 
 export const MAP = {
-  height: 1000,
-  monthWidth: 240, // 한 달이 차지하는 가로 길이
-  termGap: 260, // 기수가 바뀔 때 더 띄우는 거리
+  height: 1400,
+  monthWidth: 250, // 한 달이 차지하는 가로 길이
+  termGap: 300, // 기수가 바뀔 때 더 띄우는 거리
   padX: 360,
-  wave: 150, // 흐름이 위아래로 휘는 정도
-  minGap: 60, // 일반 별 사이 최소 거리(모바일 터치 간격)
-  majorGap: 88, // 주요 별 둘레 최소 거리
+  wave: 380, // 흐름이 위아래로 휘는 정도(가운데 좁은 띠에 몰리지 않게)
+  minGap: 62, // 일반 별 사이 최소 거리(모바일 터치 간격)
+  majorGap: 92, // 주요 별 둘레 최소 거리
 } as const;
 
 /** 문자열 → 0 ~ 1 사이 고정 값(같은 id면 늘 같은 값). FNV-1a. */
@@ -51,7 +53,7 @@ const monthIndex = (ym: string) => {
 
 /** 흐름의 세로 위치(완만한 두 겹 물결) */
 export function flowY(x: number): number {
-  return MAP.height / 2 + MAP.wave * Math.sin(x / 1150) + MAP.wave * 0.38 * Math.sin(x / 470 + 1.3);
+  return MAP.height / 2 + MAP.wave * Math.sin(x / 1300) + MAP.wave * 0.36 * Math.sin(x / 520 + 1.3);
 }
 
 export function buildStarMap<T extends StarInput>(input: readonly T[]): StarMap<T> {
@@ -68,7 +70,9 @@ export function buildStarMap<T extends StarInput>(input: readonly T[]): StarMap<
     let c = clusterMap.get(key);
     if (!c) {
       const x = MAP.padX + (monthIndex(month) - firstMonth) * MAP.monthWidth + (item.term - firstTerm) * MAP.termGap;
-      c = { key, term: item.term, month, x, y: flowY(x), order: 0, members: [] };
+      // 무리 가운데: 은하 흐름 위에서 위아래로 조금씩 벗어나게(무리마다 다른 높이)
+      const y = flowY(x) + (hash01(key, 7) - 0.5) * 380;
+      c = { key, term: item.term, month, x, y, order: 0, labelX: x, labelY: y, members: [] };
       clusterMap.set(key, c);
     }
     c.members.push(item);
@@ -81,20 +85,28 @@ export function buildStarMap<T extends StarInput>(input: readonly T[]): StarMap<
   const byId = [...items].sort((a, b) => a.id.localeCompare(b.id));
   for (const item of byId) {
     const c = clusterMap.get(`${item.term}:${item.start.slice(0, 7)}`)!;
-    const spread = 120; // 무리 크기와 상관없이 고정(별이 늘어도 기존 별 자리가 바뀌지 않게). 붐비면 겹침 피하기가 밀어낸다
+    // 무리 모양: 무리마다 다른 기울기 · 길쭉함 · 넓이(달 이름으로 정해져 별 수와 상관없음 → 별이 늘어도 기존 별 자리 그대로)
+    const tilt = hash01(c.key, 8) * Math.PI;
+    const stretch = 0.85 + hash01(c.key, 9) * 1.5;
+    const spread = 90 + hash01(c.key, 10) * 90;
+    const shape = (a: number, r: number) => {
+      const lx = Math.cos(a) * r * stretch;
+      const ly = (Math.sin(a) * r) / Math.sqrt(stretch);
+      return { dx: lx * Math.cos(tilt) - ly * Math.sin(tilt), dy: lx * Math.sin(tilt) + ly * Math.cos(tilt) };
+    };
     const angle = hash01(item.id, 1) * Math.PI * 2;
-    const radius = (0.35 + 0.65 * hash01(item.id, 2)) * spread;
-    const clampY = (v: number) => Math.min(MAP.height - 60, Math.max(60, v));
+    const radius = Math.sqrt(hash01(item.id, 2)) * spread;
+    const clampY = (v: number) => Math.min(MAP.height - 80, Math.max(80, v));
     const free = (px: number, py: number) => placed.every((o) => Math.hypot(px - o.x, py - o.y) >= (item.major || o.major ? MAP.majorGap : MAP.minGap));
-    let x = c.x + Math.cos(angle) * radius + (item.offset?.x ?? 0);
-    let y = clampY(c.y + Math.sin(angle) * radius * 0.8 + (item.offset?.y ?? 0));
+    const first = shape(angle, radius);
+    let x = c.x + first.dx + (item.offset?.x ?? 0);
+    let y = clampY(c.y + first.dy + (item.offset?.y ?? 0));
     if (!item.offset && !free(x, y)) {
       // 해시 자리에서 시작해 나선으로 조금씩 넓혀 가며 처음 비는 자리(결정적)
       for (let k = 1; k < 400; k++) {
-        const a = angle + k * 0.62;
-        const r = radius + k * 6;
-        const cx = c.x + Math.cos(a) * r;
-        const cy = clampY(c.y + Math.sin(a) * r * 0.8);
+        const d = shape(angle + k * 0.62, radius + k * 5);
+        const cx = c.x + d.dx;
+        const cy = clampY(c.y + d.dy);
         if (free(cx, cy)) {
           x = cx;
           y = cy;
@@ -106,17 +118,31 @@ export function buildStarMap<T extends StarInput>(input: readonly T[]): StarMap<
   }
   const stars = placed.sort((a, b) => a.term - b.term || a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
 
-  // 별자리 선: 같은 무리 안에서 날짜순으로 이웃한 별 일부만(가까운 것만)
+  // 별자리 선: 무리마다 가까운 별끼리 잇는 최소 연결(가지) 중 일부만 — 모든 별을 잇지 않는다
   const lines: StarLine[] = [];
   for (const c of clusters) {
     const members = stars.filter((s) => s.cluster === c.key);
-    for (let i = 0; i + 1 < members.length; i++) {
-      const a = members[i]!;
-      const b = members[i + 1]!;
-      if (hash01(a.id + b.id, 3) < 0.28) continue;
-      if (Math.hypot(a.x - b.x, a.y - b.y) > 190) continue;
-      lines.push({ from: a.id, to: b.id });
+    if (members.length < 2) continue;
+    const inTree = [members[0]!];
+    const rest = members.slice(1);
+    while (rest.length) {
+      let best = { i: 0, from: inTree[0]!, d: Infinity };
+      rest.forEach((m, i) => {
+        for (const t of inTree) {
+          const d = Math.hypot(m.x - t.x, m.y - t.y);
+          if (d < best.d) best = { i, from: t, d };
+        }
+      });
+      const next = rest.splice(best.i, 1)[0]!;
+      inTree.push(next);
+      if (best.d <= 175 && hash01(best.from.id + next.id, 3) > 0.3) lines.push({ from: best.from.id, to: next.id });
     }
+  }
+  // 월 이름은 그 달 별무리 바로 위
+  for (const c of clusters) {
+    const members = stars.filter((s) => s.cluster === c.key);
+    c.labelX = members.reduce((sum, m) => sum + m.x, 0) / members.length;
+    c.labelY = Math.min(...members.map((m) => m.y)) - 48;
   }
 
   // 구역(기수)
@@ -127,9 +153,9 @@ export function buildStarMap<T extends StarInput>(input: readonly T[]): StarMap<
     const x1 = Math.max(...own.map((s) => s.x)) + 120;
     const y0 = Math.min(...own.map((s) => s.y)) - 120;
     const y1 = Math.max(...own.map((s) => s.y)) + 120;
-    zones.push({ term, x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 });
+    zones.push({ term, x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, labelX: x0 + 40, labelY: y0 - 30 });
   }
 
   const width = Math.max(...stars.map((s) => s.x)) + MAP.padX;
-  return { stars, clusters: clusters.map((c) => ({ key: c.key, term: c.term, month: c.month, x: c.x, y: c.y, order: c.order })), zones, lines, width, height: MAP.height };
+  return { stars, clusters: clusters.map((c) => ({ key: c.key, term: c.term, month: c.month, x: c.x, y: c.y, order: c.order, labelX: c.labelX, labelY: c.labelY })), zones, lines, width, height: MAP.height };
 }

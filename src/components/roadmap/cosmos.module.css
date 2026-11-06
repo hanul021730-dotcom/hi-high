@@ -22,47 +22,46 @@
   cursor: grabbing;
 }
 
-/* ── 배경: 먼 별 · 성운 · 가까운 별(시차) ── */
+/* ── 배경: 먼 별 · 은하 띠 성운 · 가까운 별(시차는 스크립트가 background-position · transform으로) ── */
 .sky {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .far,
-.mid {
-  position: absolute;
-  top: -300px;
-  left: -500px;
-  width: 1px;
-  height: 1px;
-  border-radius: 50%;
-  will-change: transform;
-}
-.mid {
-  width: 1.6px;
-  height: 1.6px;
-}
-.nebula {
-  position: absolute;
-  inset: -25%;
-  background:
-    radial-gradient(ellipse 30% 22% at 32% 42%, color-mix(in srgb, var(--cosmos-nebula) 34%, transparent), transparent 70%),
-    radial-gradient(ellipse 26% 20% at 68% 58%, color-mix(in srgb, var(--cosmos-nebula) 26%, transparent), transparent 72%),
-    radial-gradient(ellipse 20% 16% at 52% 30%, color-mix(in srgb, var(--lime) 7%, transparent), transparent 70%);
-  filter: blur(30px);
-  will-change: transform;
-}
-.nebula::after {
-  content: "";
+.near {
   position: absolute;
   inset: 0;
-  background: inherit;
-  opacity: 0.6;
-  animation: drift 90s ease-in-out infinite alternate;
+  background-repeat: repeat;
+}
+.far {
+  background-size: 1024px 1024px;
+  opacity: 0.9;
+}
+.near {
+  background-size: 1400px 1400px;
+}
+/* 은하 띠: 활동 흐름과 같은 높이를 따라가고, 거의 눈치채지 못할 만큼 천천히 흐른다 */
+.bandWrap {
+  position: absolute;
+  inset: 0 -60px;
+  animation: drift 160s ease-in-out infinite alternate;
+}
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1000px;
+  margin-top: -500px;
+  background-repeat: repeat-x;
+  background-size: 2400px 1000px;
+  opacity: 0.95;
+  will-change: transform, background-position;
 }
 @keyframes drift {
   to {
-    transform: translate3d(4%, -3%, 0) scale(1.06);
+    transform: translate3d(-40px, 6px, 0);
   }
 }
 
@@ -81,29 +80,30 @@
 .zone {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--cosmos-nebula) 20%, transparent), transparent 68%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--cosmos-nebula) 14%, transparent), transparent 66%);
   pointer-events: none;
 }
-.zoneLabel {
-  position: absolute;
-  top: 10%;
-  left: 8%;
-  font-size: calc(15px / var(--s));
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: color-mix(in srgb, var(--archive-sage) 80%, transparent);
-  white-space: nowrap;
-}
+.zoneLabel,
 .monthLabel {
   position: absolute;
-  transform: translate(-50%, -50%);
-  font-size: calc(11px / var(--s));
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.zoneLabel {
+  transform: translate(0, -100%);
+  font-size: calc(17px / var(--s));
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: color-mix(in srgb, var(--star-ivory) 62%, transparent);
+}
+.monthLabel {
+  transform: translate(-50%, -100%);
+  font-size: calc(11.5px / var(--s));
   font-weight: 500;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--archive-sage) 62%, transparent);
-  white-space: nowrap;
-  pointer-events: none;
+  color: color-mix(in srgb, var(--archive-sage) 75%, transparent);
 }
 .lines {
   position: absolute;
@@ -113,13 +113,15 @@
   pointer-events: none;
 }
 .lines line {
-  stroke: color-mix(in srgb, var(--star-ivory) 22%, transparent);
-  stroke-width: 1;
+  stroke: color-mix(in srgb, var(--star-ivory) 16%, transparent);
+  stroke-width: 0.8;
 }
 
-/* ── 활동 별: 누르는 영역은 화면에서 늘 44px ── */
+/* ── 활동 별: 중심광 + 번지는 빛(+ 주요 행사는 절제된 십자 빛). 누르는 영역은 화면에서 늘 44px ── */
 .star {
-  --d: 6px;
+  --d: 3.6px; /* 중심광 */
+  --h: 30px; /* 번지는 빛 */
+  --grow: calc(0.5 + 0.5 / var(--s)); /* 확대해도 너무 커지지 않게 */
   position: absolute;
   display: grid;
   place-items: center;
@@ -134,57 +136,133 @@
   -webkit-tap-highlight-color: transparent;
 }
 .star[data-major] {
-  --d: 13px;
+  --d: 6px;
+  --h: 64px;
+}
+.star > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
 }
 .dot {
-  width: calc(var(--d) * (0.55 + 0.45 / var(--s)));
-  height: calc(var(--d) * (0.55 + 0.45 / var(--s)));
-  border-radius: 50%;
+  width: calc(var(--d) * var(--grow));
+  height: calc(var(--d) * var(--grow));
+  margin: calc(var(--d) * var(--grow) / -2) 0 0 calc(var(--d) * var(--grow) / -2);
   background: var(--star-ivory);
-  box-shadow: 0 0 calc(8px / var(--s)) color-mix(in srgb, var(--star-ivory) 60%, transparent);
-  animation: twinkle var(--tw, 4s) ease-in-out var(--td, 0s) infinite alternate;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-.star[data-major] .dot {
-  background: radial-gradient(circle, var(--star-ivory) 0 45%, color-mix(in srgb, var(--lime) 80%, var(--star-ivory)) 100%);
   box-shadow:
-    0 0 calc(18px / var(--s)) color-mix(in srgb, var(--lime) 55%, transparent),
-    0 0 calc(54px / var(--s)) color-mix(in srgb, var(--lime) 20%, transparent);
+    0 0 calc(3px * var(--grow)) var(--star-ivory),
+    0 0 calc(7px * var(--grow)) color-mix(in srgb, var(--star-ivory) 55%, transparent);
+  animation: core calc(var(--tw, 5s) * 0.7) ease-in-out var(--td, 0s) infinite alternate;
+}
+.halo {
+  width: calc(var(--h) * var(--grow));
+  height: calc(var(--h) * var(--grow));
+  margin: calc(var(--h) * var(--grow) / -2) 0 0 calc(var(--h) * var(--grow) / -2);
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+.halo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--star-ivory) 42%, transparent) 0,
+    color-mix(in srgb, var(--lime) 14%, transparent) 26%,
+    color-mix(in srgb, var(--cosmos-nebula) 6%, transparent) 46%,
+    transparent 68%
+  );
+  animation: breathe var(--tw, 5s) ease-in-out var(--td, 0s) infinite alternate;
+}
+.star[data-major] .halo::before {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--star-ivory) 55%, transparent) 0,
+    color-mix(in srgb, var(--lime) 20%, transparent) 22%,
+    color-mix(in srgb, var(--lime) 7%, transparent) 42%,
+    transparent 68%
+  );
+}
+/* 주요 행사: 가늘고 짧은 십자 빛 */
+.flare {
+  width: calc(var(--h) * 1.15 * var(--grow));
+  height: calc(var(--h) * 1.15 * var(--grow));
+  margin: calc(var(--h) * 1.15 * var(--grow) / -2) 0 0 calc(var(--h) * 1.15 * var(--grow) / -2);
+  opacity: 0.5;
+  animation: breathe var(--tw, 5s) ease-in-out var(--td, 0s) infinite alternate;
+}
+.flare::before,
+.flare::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--star-ivory) 85%, transparent) 50%, transparent);
+}
+.flare::after {
+  transform: rotate(90deg);
+  opacity: 0.7;
 }
 /* 예정 활동: 속이 빈 고리(색만으로 구분하지 않음) */
 .star[data-status="upcoming"] .dot {
+  width: calc(7px * var(--grow));
+  height: calc(7px * var(--grow));
+  margin: calc(7px * var(--grow) / -2) 0 0 calc(7px * var(--grow) / -2);
   background: transparent;
-  border: calc(1.6px / var(--s)) solid var(--star-ivory);
+  border: calc(1.4px * var(--grow)) solid var(--star-ivory);
+  box-shadow: 0 0 calc(6px * var(--grow)) color-mix(in srgb, var(--star-ivory) 45%, transparent);
+}
+.star[data-status="upcoming"] .halo {
+  opacity: 0.55;
+}
+/* 올리거나 고르면 빛이 자연스럽게 강해진다 */
+.star:hover .halo,
+.star:focus-visible .halo,
+.star[data-selected] .halo {
+  transform: scale(1.45);
 }
 .star:hover .dot,
 .star:focus-visible .dot,
 .star[data-selected] .dot {
-  transform: scale(1.4);
   box-shadow:
-    0 0 calc(14px / var(--s)) color-mix(in srgb, var(--star-ivory) 85%, transparent),
-    0 0 calc(40px / var(--s)) color-mix(in srgb, var(--lime) 30%, transparent);
+    0 0 calc(4px * var(--grow)) var(--star-ivory),
+    0 0 calc(14px * var(--grow)) color-mix(in srgb, var(--star-ivory) 80%, transparent);
 }
 .star:focus-visible {
   outline: none;
 }
-.star:focus-visible .dot {
-  outline: calc(2px / var(--s)) solid var(--lime);
-  outline-offset: calc(5px / var(--s));
+.star:focus-visible .halo {
+  outline: calc(1.5px / var(--s)) solid color-mix(in srgb, var(--lime) 80%, transparent);
+  outline-offset: calc(-6px / var(--s));
 }
-@keyframes twinkle {
+@keyframes breathe {
   from {
-    opacity: 0.62;
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes core {
+  from {
+    opacity: 0.78;
   }
   to {
     opacity: 1;
   }
 }
-/* 이름: 주요 행사는 늘 은은하게, 나머지는 올리거나 고르면 */
+/* 이름: 멀리서는 감추고(기수 · 월만), 가까워지면 주요 활동명, 올리거나 고르면 개별 활동명 */
 .name {
   position: absolute;
-  top: calc(50% + 14px / var(--s));
+  top: calc(50% + 12px / var(--s));
   left: 50%;
   width: max-content;
   max-width: calc(150px / var(--s));
@@ -195,22 +273,41 @@
   text-align: center;
   word-break: keep-all;
   overflow-wrap: break-word;
-  color: color-mix(in srgb, var(--star-ivory) 88%, transparent);
-  text-shadow: 0 0 calc(8px / var(--s)) var(--cosmos-deep);
+  color: color-mix(in srgb, var(--star-ivory) 90%, transparent);
+  text-shadow:
+    0 0 calc(6px / var(--s)) var(--cosmos-deep),
+    0 0 calc(12px / var(--s)) var(--cosmos-deep);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.25s ease;
   pointer-events: none;
 }
 .star[data-major] .name {
-  top: calc(50% + 18px / var(--s));
+  top: calc(50% + 16px / var(--s));
   font-size: calc(13px / var(--s));
   font-weight: 600;
-  opacity: 0.8;
+}
+.cosmos[data-lod="mid"] .star[data-major] .name,
+.cosmos[data-lod="near"] .star[data-major] .name {
+  opacity: 0.85;
+}
+.cosmos [data-label][data-clash] {
+  opacity: 0 !important;
 }
 .star:hover .name,
 .star:focus-visible .name,
 .star[data-selected] .name {
-  opacity: 1;
+  opacity: 1 !important;
+  z-index: 2;
+}
+.star[data-selected] .name {
+  padding: calc(2px / var(--s)) calc(8px / var(--s));
+  border-radius: calc(8px / var(--s));
+  background: color-mix(in srgb, var(--cosmos-deep) 70%, transparent);
+}
+.star:hover,
+.star:focus-visible,
+.star[data-selected] {
+  z-index: 3;
 }
 
 /* ── 위 · 아래 조작 줄 ── */
@@ -563,8 +660,8 @@
   animation: skyIn 0.4s ease-out both;
 }
 .cosmos[data-intro="full"] .far,
-.cosmos[data-intro="full"] .mid,
-.cosmos[data-intro="full"] .nebula {
+.cosmos[data-intro="full"] .near,
+.cosmos[data-intro="full"] .band {
   animation: spaceIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
 .cosmos[data-intro="full"] .star {
@@ -631,8 +728,13 @@
     margin: 4px 0 0;
     text-align: center;
   }
+  .cosmos[data-card] .bottom {
+    opacity: 0;
+    pointer-events: none;
+  }
   .card {
     z-index: 8;
+    background: var(--cosmos-navy);
     top: auto;
     left: 12px;
     right: 12px;
