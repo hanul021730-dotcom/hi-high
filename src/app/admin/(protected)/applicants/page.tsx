@@ -4,10 +4,13 @@ import Link from "next/link";
 import { isSheetsConfigured } from "@/lib/env";
 import { todayKST } from "@/lib/format";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
-import { listApplicantsForAdmin } from "@/lib/repo/applicants";
+import { isDriveCopyEnabled, listApplicantsForAdmin } from "@/lib/repo/applicants";
 import { getRawConfig, getSiteConfig } from "@/lib/repo/config";
 import { addDays, APPLICANT_STATUS_LABEL, APPLICANT_STATUSES, APPLICANT_TAB, parseSchedule, scheduleEndDate, type ApplicantStatus } from "@/lib/schemas/applicant";
-import { purgeApplicantsFormAction, saveApplicantNoteFormAction, setApplicantStatusFormAction } from "./actions";
+import { copyApplicantToDriveFormAction, purgeApplicantsFormAction, saveApplicantNoteFormAction, setApplicantStatusFormAction } from "./actions";
+
+/** 시트에서 온 값이라 드라이브 주소일 때만 링크로 쓴다. */
+const isDriveLink = (url: string) => /^https:\/\/(drive|docs)\.google\.com\//.test(url);
 
 export const metadata: Metadata = { title: "지원자 관리", robots: { index: false, follow: false } };
 
@@ -23,6 +26,9 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
   const terms = data.terms.includes(term) || !term ? data.terms : [term, ...data.terms];
   const sheetLink = isSheetsConfigured() ? sheetUrl(await getSheetGid(APPLICANT_TAB).catch(() => null)) : null;
   const total = data.counts.received + data.counts.reviewed + data.counts.done;
+  // 드라이브 복사(FN-P15a): Apps Script 창구가 연결돼 있고 설정에 지원서 폴더가 있을 때만
+  const driveCopy = await isDriveCopyEnabled();
+  const driveFolderLink = config.recruit_folder_id ? `https://drive.google.com/drive/folders/${config.recruit_folder_id}` : null;
   const href = (next: { term?: string; status?: Filter }) => `/admin/applicants?term=${encodeURIComponent(next.term ?? term)}&status=${next.status ?? status}`;
 
   // 30일 삭제 체크리스트: 현재 모집 기수는 (모집 닫힘 + 일정 종료일 + 30일) 뒤에, 지난 기수는 항상
@@ -46,6 +52,11 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
               CSV 내보내기 ↓
             </a>
           )}
+          {driveFolderLink && (
+            <a className="status-pill" href={driveFolderLink} target="_blank" rel="noopener noreferrer">
+              드라이브 지원서 폴더 ↗
+            </a>
+          )}
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
               시트에서 열기 ↗
@@ -53,6 +64,11 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
           )}
         </div>
       </header>
+      {!driveCopy && total > 0 && (
+        <div className="admin-message" role="status">
+          드라이브 자동 복사가 꺼져 있어요. {config.recruit_folder_id ? "드라이브 저장 창구(Apps Script) 연결이 필요해요." : "사이트 설정에 드라이브 지원서 폴더를 넣어 주세요."} 지원서는 아래 [지원서 내려받기]로 받을 수 있어요.
+        </div>
+      )}
       {sp.msg && (
         <div className="admin-message" role="status">
           {sp.msg}
@@ -92,7 +108,7 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
               </p>
             ) : purgeDue ? (
               <>
-                <p className="muted">모집 종료 후 30일이 지났어요. 아래 버튼을 누르면 ① 드라이브 recruit/{term}기/ 파일 삭제 ② 시트의 이름 · 연락처 · 파일 링크 비우기 ③ 완료 표시(Config recruit_purged_{term})가 한 번에 돼요. 합격자 파일도 입부 처리가 끝났는지 먼저 확인해 주세요.</p>
+                <p className="muted">모집 종료 후 30일이 지났어요. 아래 버튼을 누르면 ① 저장소(S3)의 {term}기 지원서 파일 삭제 ② 시트의 이름 · 연락처 · 파일 링크 비우기 ③ 드라이브 지원서 폴더의 “{term}기” 폴더를 휴지통으로 ④ 완료 표시(Config recruit_purged_{term})가 한 번에 돼요. 끝나면 드라이브 휴지통도 비워 주세요. 합격자 파일도 입부 처리가 끝났는지 먼저 확인해 주세요.</p>
                 <form action={purgeApplicantsFormAction}>
                   <input type="hidden" name="term" value={term} />
                   <input type="hidden" name="status_filter" value={status} />
@@ -119,10 +135,25 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                 <strong>{a.purged ? "(삭제됨)" : a.name}</strong>
                 <span>{a.contact}</span>
                 <span className={`tag ${a.status === "done" ? "tag-green" : a.status === "reviewed" ? "" : "tag-gray"}`}>{APPLICANT_STATUS_LABEL[a.status]}</span>
-                {a.fileUrl && (
-                  <a className="text-link" href={a.fileUrl} target="_blank" rel="noopener noreferrer">
-                    파일 열기 ↗
+                {a.fileId && (
+                  <a className="text-link" href={`/admin/applicants/file/${a.id}`}>
+                    지원서 내려받기 ↓
                   </a>
+                )}
+                {a.fileId && isDriveLink(a.driveUrl) && (
+                  <a className="text-link" href={a.driveUrl} target="_blank" rel="noopener noreferrer">
+                    드라이브에서 열기 ↗
+                  </a>
+                )}
+                {a.fileId && !isDriveLink(a.driveUrl) && driveCopy && (
+                  <form action={copyApplicantToDriveFormAction}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <input type="hidden" name="term" value={term} />
+                    <input type="hidden" name="status_filter" value={status} />
+                    <button className="resource-pill" type="submit">
+                      드라이브로 복사
+                    </button>
+                  </form>
                 )}
                 <span className="muted applicant-id">{a.id}</span>
               </div>

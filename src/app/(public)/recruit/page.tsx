@@ -10,9 +10,11 @@ import { todayKST, toParagraphs } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getTemplates } from "@/lib/repo/templates";
 import { parseSchedule, scheduleStatus } from "@/lib/schemas/applicant";
-import { submitApplicationFormAction, subscribeRecruitAlertFormAction } from "./actions";
+import { completeApplicationAction, prepareApplicationAction, subscribeRecruitAlertFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "모집 · 지원" };
+// 지원서 접수 뒤 드라이브 복사(after)가 끝날 시간을 준다
+export const maxDuration = 60;
 
 /** 양식 링크: Config.recruit_file_url → 없으면 자료함(Templates) 리크루팅 폴더의 '지원서' 양식. */
 async function resolveFormFileUrl(configUrl: string): Promise<string> {
@@ -108,7 +110,7 @@ export default async function Recruit() {
             ) : (
               <>
                 <p className="muted">구글 로그인 없이 바로 제출돼요. 제출하면 운영진에게 알림이 가요.</p>
-                <ApplicationForm action={submitApplicationFormAction} contactEmail={config.contact_email} />
+                <ApplicationForm prepare={prepareApplicationAction} complete={completeApplicationAction} contactEmail={config.contact_email} />
               </>
             )}
           </section>

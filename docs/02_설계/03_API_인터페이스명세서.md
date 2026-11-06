@@ -118,20 +118,20 @@ type ActionResult<T = undefined> =
 | 처리 | `requireAdmin()` → zod → 추가: `id` = `T-{max+1, 3자리}` · `archived=FALSE` → `appendRow('Templates')`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 바뀐 셀만 `batchUpdate` → `invalidate('templates')` |
 | 보관 | `archiveTemplateAction`: `archived` 셀만 갱신 |
 
-### 2.9 `submitApplicationAction(formData)` — FN-P15a (인증 없음, multipart)
+### 2.9 `prepareApplicationAction(input)` → (브라우저 PUT) → `completeApplicationAction({ ticket })` — FN-P15a (인증 없음)
 
-| 입력 | `FormData`: `name`(2~20) · `contact`(휴대폰 → `010-0000-0000` 정규화) · `file`(File, ≤10MB, 확장자 `pdf` · `docx` · `hwp` · `hwpx` + MIME) · `agree`(`on` 필수) · `website`(honeypot) |
+| 입력(prepare) | 객체: `name`(2~20) · `contact`(휴대폰 → `010-0000-0000` 정규화) · `agree`(`on` 필수) · `website`(honeypot) · `fileName` · `fileType` · `fileSize`(≤20MB, 확장자 `pdf` · `docx` · `hwp` · `hwpx` + MIME). **파일 자체는 서버로 오지 않는다** |
 | --- | --- |
 | 전제 | `recruit_on === true`, `recruit_form_url` 비어 있음(폴백 모드가 아님). 아니면 `VALIDATION` |
-| 봇 방지 | honeypot → `{ ok:true }`만 · IP 10분 3건(메모리) → `CONFLICT` |
-| 중복 | 같은 `term` · `contact`가 `Applicants`에 있으면 `CONFLICT` “이미 접수된 연락처예요” |
-| 처리 | zod `ApplicationInput` → 드라이브 `files.create`(multipart upload, `parents=[recruit/{term} 폴더]`, 이름 `{term}_{name}_{contact 뒤4}.{ext}`, 같은 이름이면 `_2`) — 파일은 `request` 스트림을 그대로 전달, 디스크 · 로그에 쓰지 않음 → `appendApplicant({ id, submitted_at, term, name, contact, dept1, file_id, file_url, status:'received', note:'' })` |
-| 성공 | `{ ok:true, data:{ id, nextStep } }` (`nextStep` = `recruit_schedule`에서 오늘 이후 첫 단계) |
-| 실패 | 드라이브 실패 → `UPSTREAM`(행 없음). 시트 실패 → `UPSTREAM` + 서버 로그 `[recruit] orphan file { file_id }`(운영진이 수동 등록, 런북 장애표) |
-| 응답 | 파일 내용 · 드라이브 토큰을 응답 · 로그에 절대 포함하지 않는다 |
+| 봇 방지 | honeypot → `{ ok:true, data:{ skip:true } }`만 · IP 10분 10건(메모리) → `CONFLICT` |
+| 중복 | complete에서 시트를 한 번 읽어 확인: 같은 `term` · `contact`가 다른 파일로 이미 있으면 방금 올린 파일을 지우고 `CONFLICT` “이미 접수된 연락처예요”. 같은 접수표로 다시 부르면 기존 접수를 그대로 돌려준다 |
+| 처리 | prepare: zod `ApplicationInput` → 키 `{RECRUIT_S3_PREFIX}/{term}기/{term}_{name}_{contact 뒤4}_{hex8}.{ext}` → `presignUpload`(PUT, 10분, `Content-Length` 서명) + `signTicket`(JWT 15분: term · name · contact · key · size) → `{ ticket, uploadUrl, uploadHeaders }`. 브라우저: `lib/put-file.ts`로 S3에 PUT. complete: `verifyTicket` → `getObjectSize(key)`가 신고 크기와 같은지 → `registerApplicant` → `appendRow('Applicants')` → 응답 뒤 `after(() => copyApplicantToDrive(id))` |
+| 성공 | complete: `{ ok:true, data:{ id, receipt, nextStep } }` (`receipt` = id 뒤 4자리, `nextStep` = `recruit_schedule`에서 오늘 이후 첫 단계) |
+| 실패 | 저장소 · 시트 미연결 → `UPSTREAM`. 파일이 없거나 크기가 다르면 `VALIDATION`. 시트 쓰기 실패 → `UPSTREAM` + 서버 로그 `[recruit] orphan file { key }`(운영진이 수동 등록, 런북 장애표) |
+| 응답 | 파일 내용 · 서명 주소 · 접수표 · AWS 키를 로그에 절대 포함하지 않는다. 서명 주소는 해당 지원자에게만 응답으로 준다 |
 
 ### 2.10 `setApplicantStatusAction({ id, status })` · `saveApplicantNoteAction({ id, note })` · `purgeApplicantsAction({ term })` — FN-A11
-`requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id` 파일을 드라이브에서 삭제(`files.delete`, 서비스 계정 소유) → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`).
+`requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id`(저장소 키) 파일을 S3에서 삭제 → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`). 드라이브 재복사: `copyApplicantToDriveAction({ id })` — `requireAdmin()` → `copyApplicantToDrive(id)`(= `presignDownload` → Apps Script `saveApplication { folderId, term, name, url }` → `drive_url` 셀 기록). 삭제 때는 Apps Script `trashRecruitTerm { folderId, term }`. 내려받기: `GET /admin/applicants/file/{id}` — `isAdmin()` → `getApplicantFileUrl(id)` → 5분짜리 S3 주소로 302(`attachment`, `Cache-Control: no-store`).
 
 ### 2.11 활동 쓰기 · 수정 · 사진 — FN-A12
 
@@ -201,7 +201,7 @@ type ActionResult<T = undefined> =
 | 활동 폴더 이미지 목록 | `GET /drive/v3/files?q='{folderId}' in parents and mimeType contains 'image/' and trashed=false&fields=files(id,name,mimeType,size,thumbnailLink)&orderBy=name&pageSize=100` |
 | 파일 정보 | `GET /drive/v3/files/{fileId}?fields=id,mimeType,size,thumbnailLink` |
 | 원본 | `GET /drive/v3/files/{fileId}?alt=media` |
-| 지원서 업로드 | `POST /upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink` — part 1 `{ name, parents:[folderId] }`, part 2 파일 바이트. 10MB 이하이므로 resumable 불필요 |
+| 지원서 업로드 | 드라이브를 쓰지 않는다 → AWS S3(`lib/aws/s3.ts`): `presignUpload` · `getObjectSize` · `deleteObject` · `presignDownload`. 버킷 CORS는 사이트 주소의 `PUT`만 허용 |
 | 기수 폴더 생성 | `POST /drive/v3/files` `{ name:'12기', mimeType:'application/vnd.google-apps.folder', parents:[recruit 루트] }` (없을 때 1회) |
 | 지원서 삭제 | `DELETE /drive/v3/files/{fileId}` (30일 삭제, 서비스 계정 소유 파일) |
 
@@ -262,8 +262,13 @@ type ScheduleItem = {
 | `ADMIN_PASSWORD_HASH_B64` | | ● | bcrypt 해시를 **base64로 인코딩한 값** | `.env` 파일의 `$` 치환 문제를 피하려고 base64로 저장 |
 | `SESSION_SECRET` | | ● | 32바이트 이상 무작위(base64) | 쿠키 서명 |
 | `REVALIDATE_SECRET` | | | 무작위 | 3.2를 쓸 때만 |
-| `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구. Preview = dev 스크립트, Production = 운영 스크립트 |
+| `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구 + FN-P15a 지원서 드라이브 복사. Preview = dev 스크립트, Production = 운영 스크립트 |
 | `APPS_SCRIPT_UPLOAD_SECRET` | | | 24자 이상 무작위 | 스크립트 속성 `SITE_UPLOAD_SECRET`과 같은 값. 둘 중 하나라도 없으면 활동 쓰기 · 사진 올리기만 비활성 |
+| `RECRUIT_S3_BUCKET` | | | `hihigh-recruit-…` | FN-P15a 지원서 저장소(비공개 버킷). **없으면 사이트 지원서 제출만 비활성**(“지금은 제출을 받을 수 없어요”) |
+| `RECRUIT_S3_REGION` | | | `ap-northeast-2` | 기본값 서울 |
+| `RECRUIT_S3_ACCESS_KEY_ID` | | | `AKIA…` | 이 버킷만 쓰는 전용 IAM 사용자의 키. Vercel이 `AWS_*` 이름을 예약해 두어 `RECRUIT_S3_*`로 받는다 |
+| `RECRUIT_S3_SECRET_ACCESS_KEY` | | | (비밀) | 같은 사용자의 비밀 키 |
+| `RECRUIT_S3_PREFIX` | | | `dev` · `prod` | 버킷 안 구분 폴더. Preview · 로컬 = `dev`(기본), Production = `prod` |
 
 - `src/lib/env.ts`에서 zod로 **시작 시 검증**한다. 형식이 틀리면(예: `https://`가 아닌 주소, 32자 미만 `SESSION_SECRET`) 실행이 실패해야 한다.
 - `SHEET_ID` · `GOOGLE_SA_*` **셋 중 하나라도 없으면** 모든 repo 함수가 `src/lib/seed.ts`의 예시 데이터를 돌려주고, 공개 화면 상단에 “예시 데이터로 보여주고 있어요” 띠를 표시한다(기존 레포의 `databaseConfigured()` 패턴 → `sheetsConfigured()`). CI와 첫 배포는 이 상태로 빌드한다. `ADMIN_PASSWORD_HASH_B64` · `SESSION_SECRET`이 없으면 운영진 로그인만 비활성(“비밀번호 설정이 필요해요”).
@@ -282,3 +287,5 @@ type ScheduleItem = {
 | v2.7 | 2026-11-04 | 2.8 `saveTemplateAction` · `archiveTemplateAction`(양식 추가 · 수정 · 보관), `getTemplateBoard()` | 유승연 |
 | v2.8 | 2026-11-04 | 2.9 `submitApplicationAction`(multipart 업로드, 1지망 없음) · 2.10 지원자 액션 3개, `drive.file` 범위 · 업로드 API, `listApplicantsForAdmin` · `getRawConfig` · `setConfigValue` | 유승연 |
 | v2.5 | 2026-11-04 | 2.8 활동 쓰기 · 수정 · 사진 액션, 3.5 `/api/admin-img`, 4.5 Apps Script 사진 저장 창구, 환경변수 `APPS_SCRIPT_UPLOAD_*` | 김성현 · Claude |
+| v2.9 | 2026-11-06 | 2.9를 `prepareApplicationAction` · `completeApplicationAction`(S3 직접 업로드)로 교체, `/admin/applicants/file/{id}`, 환경변수 `RECRUIT_S3_*` 5개, 드라이브 업로드 API · `drive.file` 범위 삭제 | 유승연 · Claude |
+| v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |

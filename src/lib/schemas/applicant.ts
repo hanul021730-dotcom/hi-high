@@ -9,7 +9,9 @@ export const APPLICANT_STATUSES = ["received", "reviewed", "done"] as const;
 export type ApplicantStatus = (typeof APPLICANT_STATUSES)[number];
 export const APPLICANT_STATUS_LABEL: Record<ApplicantStatus, string> = { received: "접수", reviewed: "검토", done: "완료" };
 
-export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** 파일은 브라우저가 저장소(S3)로 직접 올리므로 서버 요청 한도와 무관하다. 사진이 든 지원서를 넉넉히 받는 크기. */
+export const MAX_FILE_MB = 20;
+export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
 /** 허용 확장자 → 허용 MIME(브라우저마다 달라서 비어 있거나 octet-stream도 허용). 실행 파일은 여기 없으므로 자연히 거부된다. */
 export const ALLOWED_FILES: Record<string, readonly string[]> = {
   pdf: ["application/pdf"],
@@ -27,7 +29,13 @@ export function normalizeContact(value: unknown): string {
 }
 
 export const ApplicationInputSchema = z.object({
-  name: z.string().trim().min(2, "이름은 2자 이상 적어 주세요").max(20, "이름은 20자까지예요"),
+  // 글자로 시작하고 글자 · 공백 · 가운뎃점 · 하이픈 · 마침표만: 시트 셀에서 수식(=, +, @ …)으로 읽히거나 파일 이름을 깨뜨리는 글자를 막는다
+  name: z
+    .string()
+    .trim()
+    .min(2, "이름은 2자 이상 적어 주세요")
+    .max(20, "이름은 20자까지예요")
+    .regex(/^\p{L}[\p{L} .·-]*$/u, "이름에는 글자만 적어 주세요"),
   contact: z.preprocess((v) => normalizeContact(v), z.string().min(1, "휴대폰 번호를 010-0000-0000 형식으로 적어 주세요")),
   agree: z.preprocess((v) => v === "on" || v === "true" || v === true, z.literal(true, { message: "개인정보 수집 · 보관 안내에 동의해 주세요" })),
 });
@@ -39,16 +47,33 @@ export function validateApplicationFile(file: { name: string; type: string; size
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   const mimes = ALLOWED_FILES[ext];
   if (!mimes) return { ok: false, message: "pdf · docx · hwp · hwpx 파일만 올릴 수 있어요" };
-  if (file.size > MAX_FILE_BYTES) return { ok: false, message: "10MB 이하 파일만 올릴 수 있어요" };
+  if (file.size > MAX_FILE_BYTES) return { ok: false, message: `${MAX_FILE_MB}MB 이하 파일만 올릴 수 있어요` };
   const type = (file.type || "").toLowerCase();
   if (!GENERIC_MIMES.includes(type) && !mimes.includes(type)) return { ok: false, message: "파일 형식이 확장자와 달라요. 다른 파일로 시도해 주세요" };
   return { ok: true, ext };
 }
 
-/** 드라이브 파일명 `{기수}_{이름}_{연락처 뒤 4자리}.{ext}`. 파일명에 못 쓰는 글자는 뺀다. */
+/** 파일명 `{기수}_{이름}_{연락처 뒤 4자리}.{ext}`. 파일명에 못 쓰는 글자는 뺀다. */
 export function applicationFileName(term: string, name: string, contact: string, ext: string): string {
   const safe = name.replace(/[\\/:*?"<>|\s]+/g, "").slice(0, 20) || "지원자";
   return `${term}_${safe}_${contact.replace(/\D/g, "").slice(-4)}.${ext}`;
+}
+
+/**
+ * 저장소 키 `{구분}/{기수}기/{기수}_{이름}_{연락처 뒤 4}_{무작위}.{ext}`. 무작위 꼬리가 있어 같은 이름끼리 덮어쓰지 않는다.
+ * 구분(prefix)은 dev · prod처럼 환경을 나누는 폴더.
+ */
+export function applicationObjectKey(input: { prefix: string; term: string; name: string; contact: string; ext: string; nonce: string }): string {
+  const term = input.term.replace(/[^0-9A-Za-z가-힣-]+/g, "").slice(0, 10) || "0";
+  const nonce = input.nonce.replace(/[^0-9a-z]+/g, "").slice(0, 12) || "0";
+  const base = applicationFileName(term, input.name, input.contact, input.ext);
+  const withNonce = base.replace(/(.[^.]+)$/, `_${nonce}$1`);
+  return `${input.prefix}/${term}기/${withNonce}`;
+}
+
+/** 저장소 키의 마지막 조각(내려받을 때 파일 이름). */
+export function objectFileName(key: string): string {
+  return key.split("/").pop() || "application";
 }
 
 // ── 접수 일정 (`단계|기간` 줄) ──
@@ -126,6 +151,7 @@ export const ApplicantRowSchema = z.object({
   dept1: sheetText, // 1지망 부서 칸은 폼에서 뺐다(11/04). 열이 남아 있으면 빈 값
   file_id: sheetText,
   file_url: sheetText,
+  drive_url: sheetText, // 선택 열: 드라이브로 복사된 파일 주소(없으면 복사 여부를 알 수 없음)
   status: z.enum(APPLICANT_STATUSES).catch("received"),
   note: sheetText,
 });
@@ -139,6 +165,8 @@ export type Applicant = {
   contact: string;
   fileId: string;
   fileUrl: string;
+  /** 드라이브 지원서 폴더로 복사된 파일 주소. 아직이면 "" */
+  driveUrl: string;
   status: ApplicantStatus;
   note: string;
   /** 삭제 절차가 끝나 이름 · 연락처 · 링크가 비워진 행 */

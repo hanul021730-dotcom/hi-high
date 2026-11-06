@@ -3,8 +3,8 @@ import "server-only";
 import { JWT } from "google-auth-library";
 import { env } from "@/lib/env";
 
-// drive.readonly = 사진 읽기, drive.file = 지원서 업로드 · 삭제(서비스 계정이 만든 파일만 접근, DSGN-03 §4.1 · ADR-13)
-const SCOPES = ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/drive.file"];
+// drive.readonly = 사진 읽기. 서비스 계정은 드라이브에 쓰지 않는다(지원서는 S3, 활동 사진은 Apps Script 창구).
+const SCOPES = ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive.readonly"];
 
 let client: JWT | undefined;
 

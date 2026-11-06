@@ -18,6 +18,16 @@ const ServerEnvSchema = z.object({
   // 운영진 활동 작성: 사진 · 폴더를 공용 계정 드라이브에 저장하는 Apps Script 웹 앱 (FN-A12, apps-script/SiteUpload.gs)
   APPS_SCRIPT_UPLOAD_URL: z.url().optional(),
   APPS_SCRIPT_UPLOAD_SECRET: z.string().min(24).optional(),
+  // 지원서 파일 저장소: AWS S3 (FN-P15a, src/lib/aws/s3.ts). Vercel이 AWS_* 이름을 예약해 두어 RECRUIT_S3_* 로 받는다.
+  RECRUIT_S3_BUCKET: z.string().min(3).max(63).optional(),
+  RECRUIT_S3_REGION: z.string().min(5).max(30).default("ap-northeast-2"),
+  RECRUIT_S3_ACCESS_KEY_ID: z.string().min(16).max(128).optional(),
+  RECRUIT_S3_SECRET_ACCESS_KEY: z.string().min(30).max(128).optional(),
+  // 버킷 안 구분 폴더: Preview = dev, Production = prod
+  RECRUIT_S3_PREFIX: z
+    .string()
+    .regex(/^[a-z0-9-]{1,20}$/)
+    .default("dev"),
 });
 
 type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -52,6 +62,12 @@ export function isSheetsConfigured(): boolean {
 export function isUploadConfigured(): boolean {
   const e = env();
   return Boolean(e.APPS_SCRIPT_UPLOAD_URL && e.APPS_SCRIPT_UPLOAD_SECRET);
+}
+
+/** 지원서 파일 저장소(S3)와 접수표 서명 키가 모두 준비됐는가. 하나라도 없으면 사이트 제출을 받지 않는다. */
+export function isRecruitStorageConfigured(): boolean {
+  const e = env();
+  return Boolean(e.RECRUIT_S3_BUCKET && e.RECRUIT_S3_ACCESS_KEY_ID && e.RECRUIT_S3_SECRET_ACCESS_KEY && e.SESSION_SECRET);
 }
 
 /** 운영진 로그인에 필요한 값이 모두 있는가. */

@@ -50,7 +50,7 @@ export const SiteConfigSchema = z.object({
   recruit_next_notice: text(80),
   recruit_schedule: text(600), // 한 줄에 하나 `단계|기간` (FN-P15)
   recruit_notify_email: text(120, "hihigh0909@naver.com"), // 접수 알림 메일(Apps Script가 읽는다, FN-P15a)
-  recruit_folder_id: text(80), // 드라이브 recruit/ 루트 폴더 ID(서비스 계정 편집자)
+  recruit_folder_id: text(80), // 드라이브 지원서 폴더 ID(공용 계정 소유). 접수된 지원서를 {기수}기/ 로 복사한다. 비면 복사하지 않는다
   voice_on: bool,
 });
 
@@ -98,7 +98,7 @@ export const SettingsInputSchema = z.object({
 export type SettingsInput = z.infer<typeof SettingsInputSchema>;
 export const SETTINGS_KEYS = Object.keys(SettingsInputSchema.shape) as (keyof SettingsInput)[];
 
-/** 드라이브 링크(…/d/{id}/…, ?id={id}) 또는 ID 자체에서 파일 ID를 뽑는다. */
+/** 드라이브 링크(…/d/{id}/…, ?id={id}, folders/{id}) 또는 ID 자체에서 ID를 뽑는다. */
 export function extractDriveId(value: string): string {
   const v = value.trim();
   if (v === "") return "";
