@@ -1,9 +1,9 @@
-// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a): 모든 활동이 별로 쌓이는 우주 지도(2026-11-06 리디자인).
-// 기수 = 우주 구역 · 월 = 별자리 · 활동 = 별. 데이터는 시트 Roadmap 탭(지난 · 미리 적어 둔 활동)과
+// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a, 2026-11-07 리디자인): '하이하이의 1년' 요약 → 전체 활동 기록(리본 구 → 기수 타임라인 → 한 달).
+// 기수 = 리본 하나 · 월 = 리본 위 구간 · 활동 = 정면 텍스트 지점. 데이터는 시트 Roadmap 탭(지난 · 미리 적어 둔 활동)과
 // HI-HIGH 신청 사이트 일정(앞으로의 활동, 현재 기수 구역)을 그대로 쓴다. 새로 입력하는 곳은 만들지 않는다.
 // Roadmap 행의 activity_id가 공개 활동 아카이브와 이어지면 대표 사진 · 아카이브 링크를 카드에 보여 준다.
 import type { Metadata } from "next";
-import { RoadmapCosmos, type CosmosStar } from "@/components/roadmap/cosmos";
+import { RibbonRoadmap, type RibbonItem } from "@/components/roadmap/ribbon-roadmap";
 import { todayKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
 import { getAllPublishedActivities } from "@/lib/repo/activities";
@@ -12,7 +12,7 @@ import { withCovers } from "@/lib/repo/images";
 import { getRoadmap } from "@/lib/repo/roadmap";
 import { isMajorActivity, type RoadmapKind } from "@/lib/schemas/roadmap";
 import { shortTitles } from "@/lib/short-title";
-import { buildStarMap } from "@/lib/star-map";
+import { semesterFlow } from "@/lib/semester";
 
 export const metadata: Metadata = { title: "로드맵" };
 
@@ -41,7 +41,7 @@ export default async function ScheduleRoadmap() {
   }
 
   const currentTerm = config.current_term || Math.max(0, ...past.map((p) => p.term));
-  const stars: CosmosStar[] = past.map((p) => {
+  const stars: RibbonItem[] = past.map((p) => {
     const linked = p.activityId ? archive.get(p.activityId) : undefined;
     return {
       id: p.id,
@@ -52,7 +52,6 @@ export default async function ScheduleRoadmap() {
       kind: p.kind,
       major: p.major ?? isMajorActivity(p.kind, p.title),
       status: (p.end ?? p.start) < today ? "past" : "upcoming",
-      offset: p.offset,
       summary: p.summary ?? "",
       short: p.shortTitle ?? "",
       photoId: linked?.coverFileId ?? null,
@@ -84,17 +83,17 @@ export default async function ScheduleRoadmap() {
   }
 
   // 별자리용 짧은 이름: 같은 기수 · 같은 달끼리 겹치지 않게(시트 short_title이 있으면 그대로)
-  const groups = new Map<string, CosmosStar[]>();
+  const groups = new Map<string, RibbonItem[]>();
   for (const s of stars) groups.set(`${s.term}:${s.start.slice(0, 7)}`, [...(groups.get(`${s.term}:${s.start.slice(0, 7)}`) ?? []), s]);
   for (const group of groups.values()) {
     const names = shortTitles(group.map((s) => ({ id: s.id, title: s.title, fixed: s.short || undefined })));
     for (const s of group) s.short = names.get(s.id) ?? s.title;
   }
-  const map = buildStarMap(stars);
+  // 요약은 학기마다 종강총회까지 끝난 기수(지난 기록)만으로
+  const semesters = semesterFlow(past);
   return (
     <main>
-      <h1 className="hero-sr">하이하이 로드맵</h1>
-      <RoadmapCosmos map={map} scheduleFailed={upcoming === null} />
+      <RibbonRoadmap items={stars} semesters={semesters} scheduleFailed={upcoming === null} />
     </main>
   );
 }
