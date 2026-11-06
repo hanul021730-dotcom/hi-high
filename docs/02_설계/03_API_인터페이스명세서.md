@@ -120,6 +120,14 @@ type ActionResult<T = undefined> =
 | 처리 | `requireAdmin()` → zod → 추가: `id` = `T-{max+1, 3자리}` · `archived=FALSE` → `appendRow('Templates')`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 바뀐 셀만 `batchUpdate` → `invalidate('templates')` |
 | 보관 | `archiveTemplateAction`: `archived` 셀만 갱신 |
 
+### 2.8a `saveNoteAction(input)` · `archiveNoteAction({ id, archived })` — FN-A08b
+
+| 입력 | `id?`(없으면 추가) · `category`(폴더명 1~30) · `title`(≤80) · `body`(≤3000) |
+| --- | --- |
+| 처리 | `requireAdmin()` → zod → `Notes` 탭이 없으면 `addTab` → 추가: `id` = `N-{max+1, 3자리}` · `archived=FALSE` → `appendRow`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 바뀐 셀(+`updated_at`)만 갱신 → `invalidate('templates')` |
+| 보관 | `archiveNoteAction`: `archived` 셀만 갱신 |
+| 읽기 | `getNotes()`(`lib/repo/notes.ts`): 탭이 없으면 빈 목록, 잘못된 행은 건너뛰고 `console.warn` |
+
 ### 2.9 `prepareApplicationAction(input)` → (브라우저 PUT) → `completeApplicationAction({ ticket })` — FN-P15a (인증 없음)
 
 | 입력(prepare) | 객체: `name`(2~20) · `contact`(휴대폰 → `010-0000-0000` 정규화) · `agree`(`on` 필수) · `website`(honeypot) · `fileName` · `fileType` · `fileSize`(≤20MB, 확장자 `pdf` · `docx` · `hwp` · `hwpx` + MIME). **파일 자체는 서버로 오지 않는다** |
@@ -292,3 +300,4 @@ type ScheduleItem = {
 | v2.9 | 2026-11-06 | 2.9를 `prepareApplicationAction` · `completeApplicationAction`(S3 직접 업로드)로 교체, `/admin/applicants/file/{id}`, 환경변수 `RECRUIT_S3_*` 5개, 드라이브 업로드 API · `drive.file` 범위 삭제 | 유승연 · Claude |
 | v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |
 | v2.11 | 2026-11-06 | 0장에 지원서 제출 행, 1장에 `registerApplicant`, 2.4 허용 키에 모집 키 4개 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
+| v2.12 | 2026-11-06 | 2.8a 폴더 메모 액션(BL-43) | 유승연 · Claude |
