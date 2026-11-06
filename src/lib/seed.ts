@@ -29,6 +29,7 @@ export const seedConfig: SiteConfig = {
   apply_url: "https://dqdah6kfngwp0.cloudfront.net/",
   instagram_url: "https://www.instagram.com/hihigh__official/",
   contact_email: "hihigh0909@naver.com",
+  cafe_url: "https://cafe.naver.com/skybluej7n94",
   finance_on: true,
   current_term: 12,
   about_text:

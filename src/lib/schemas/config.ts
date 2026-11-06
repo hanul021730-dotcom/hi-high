@@ -35,6 +35,12 @@ export const SiteConfigSchema = z.object({
   apply_url: url("https://dqdah6kfngwp0.cloudfront.net/"),
   instagram_url: url(""),
   contact_email: text(120),
+  // 푸터 CONTACT 칸 (BL-44). 키가 없으면 기본 카페 주소, 일부러 비우면 빈 값(→ 이메일 표시)
+  cafe_url: z.preprocess((v) => {
+    if (v == null) return "https://cafe.naver.com/skybluej7n94";
+    const s = String(v).trim();
+    return /^https?:\/\//.test(s) ? s : "";
+  }, z.string()),
   finance_on: bool,
   current_term: int(0),
   about_text: text(4000),
@@ -77,6 +83,7 @@ export const SettingsInputSchema = z.object({
   mvp_reason: z.string().trim().max(60),
   apply_url: z.string().trim().url().startsWith("https://"),
   instagram_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  cafe_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   finance_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   recruit_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   recruit_term: z.string().trim().max(10),

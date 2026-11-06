@@ -68,13 +68,22 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 </div>
                 <div className="footer-right">
                   <div className="footer-contact">
-                    {config.contact_email && (
+                    {config.cafe_url ? (
                       <div>
                         <span>CONTACT</span>
-                        <a className="footer-email" href={`mailto:${config.contact_email}`}>
-                          {config.contact_email}
+                        <a href={config.cafe_url} target="_blank" rel="noopener noreferrer">
+                          하이하이 카페 <span aria-hidden>↗</span>
                         </a>
                       </div>
+                    ) : (
+                      config.contact_email && (
+                        <div>
+                          <span>CONTACT</span>
+                          <a className="footer-email" href={`mailto:${config.contact_email}`}>
+                            {config.contact_email}
+                          </a>
+                        </div>
+                      )
                     )}
                     {config.instagram_url && (
                       <div>

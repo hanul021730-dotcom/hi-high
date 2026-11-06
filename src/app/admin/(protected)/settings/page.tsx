@@ -129,6 +129,10 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               인스타그램 주소
               <input name="instagram_url" defaultValue={c.instagram_url} placeholder="https://instagram.com/…" />
             </label>
+            <label>
+              네이버 카페 주소 (모든 화면 아래 CONTACT 칸, 비우면 문의 이메일이 나와요)
+              <input name="cafe_url" defaultValue={c.cafe_url} placeholder="https://cafe.naver.com/…" />
+            </label>
           </div>
           <label className="checkbox-label">
             <input type="checkbox" name="finance_on" defaultChecked={c.finance_on} /> 월별 회비 내역 공개 (총회 승인 후)
