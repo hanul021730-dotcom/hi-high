@@ -37,6 +37,7 @@
 | `getTemplates()` | `TemplateItem[]` | 없음 | 보관하지 않은 양식 전체(모집 화면이 지원서 양식을 찾을 때) |
 | `getTemplateBoard()` | `{ folders: { name: string; items: TemplateItem[] }[]; resources: TemplateItem[]; archived: TemplateItem[] }` | 없음 | 운영진 전용. `category`(폴더명)별 묶음, 폴더 순서 = 폴더 안 최소 `order` |
 | `getFaq()` | `FaqItem[]` | 600초 · `faq` | `published=TRUE`, `order` 오름차순, 항목마다 `category`(지원 · 활동 · 부서 · 기타, 없으면 기타). `Faq` 탭이 없으면 기존 6문항 |
+| `getPublicNotices()` · `getPublicNotice(id)` | `Notice[]` · `Notice \| null` | 600초 · `notices` | `hidden=FALSE`, 고정 먼저 · 최신순. 탭이 없거나 읽기 실패면 빈 목록. 호출하는 화면이 `notices_on`을 확인한다 |
 | `listApplicantsForAdmin({ term, status })` | `{ items: Applicant[]; counts; terms; purged }` | 없음 | 운영진 전용(FN-A11). `getRawConfig()`로 `recruit_purged_{기수}` 확인 |
 | `listActivitiesForAdmin({ tab, dept? })` | `{ items: AdminActivity[]; counts: { pending; published; deleted } }` | 없음 | 운영진 전용 |
 | `getPublicVoices({ page?, kind? })` | `{ items: Voice[]; total: number }` | 600초 · `voices` | `scope=public` · `hidden=FALSE`, 최신순 50건 |
@@ -83,7 +84,7 @@ type ActionResult<T = undefined> =
 
 ### 2.4 `saveSettingsAction(prevState, formData)` — FN-A06
 
-| 허용 키 | `about_text`(≤4000, 홈 About 문단 · 소개 페이지) · `member_count`(0~999) · `total_member_count`(0~99999, 빈칸=0) · `founded_year`(1900~2100, 빈칸=0) · `current_term`(0~999, 빈칸=0) · `term_member_counts`(쉼표로 이은 숫자, ≤400) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` · `recruit_schedule`(≤600, 줄마다 `단계|기간`) · `recruit_notify_email`(email) · `recruit_next_notice`(≤80) · `recruit_folder_id`(드라이브 링크 또는 ID → ID 추출) |
+| 허용 키 | `about_text`(≤4000, 홈 About 문단 · 소개 페이지) · `member_count`(0~999) · `total_member_count`(0~99999, 빈칸=0) · `founded_year`(1900~2100, 빈칸=0) · `current_term`(0~999, 빈칸=0) · `term_member_counts`(쉼표로 이은 숫자, ≤400) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` · `recruit_schedule`(≤600, 줄마다 `단계|기간`) · `recruit_notify_email`(email) · `recruit_next_notice`(≤80) · `recruit_folder_id`(드라이브 링크 또는 ID → ID 추출) · `notices_on`(체크박스, 공지사항 게시판) |
 | --- | --- |
 | 처리 | `requireAdmin()` → zod 검증(실패 시 `fieldErrors`) → Config에서 키별 행 찾기(없으면 행 추가) → 바뀐 값만 `values.batchUpdate` → `revalidateTag('config')` |
 | 허용 외 키 | 무시 (클라이언트가 보낸 임의 키로 Config를 덮어쓰지 못하게) |
@@ -175,6 +176,15 @@ type ActionResult<T = undefined> =
 | `setActivityCoverAction` | `id` · `fileName` | 폴더 안 파일일 때만 `cover_file_name` 갱신 |
 | `importInstagramPhotosAction` | `id` | 저장된 `instagram_url`로 `{ id, offset }` → Apps Script `importInstagramCover { offset, limit: 5 }` → 화면이 `next`가 null일 때까지 반복, 첫 묶음에서 첫 장을 대표로 |
 | `trashActivityPhotoAction` | `id` · `fileId` | 폴더 안 파일일 때만 휴지통으로, 대표였으면 대표 지정 비움 |
+
+### 2.12 공지사항 관리 — FN-A14
+
+| 액션 | 입력 | 처리 |
+| --- | --- | --- |
+| `saveNoticeAction(input)` | `id?`(없으면 새 글) · `title`(1~80) · `body`(1~4000) · `pinned` | `requireAdmin()` → zod → `notices_on`이 꺼져 있으면 `CONFLICT` → 새 글: `Notices` 탭이 없으면 `addTab`, `id` = `NT-{YYYYMMDD}-{hex4}`, `created_at` = 지금(KST), `hidden=FALSE` → `appendRow`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 제목 · 내용 · 고정 셀만 갱신 → `invalidate('notices')` |
+| `setNoticeHiddenAction({ id, hidden })` | — | 같은 순서 → `hidden` 셀만 갱신 |
+
+읽기: `listNoticesForAdmin()`(캐시 없음, 내린 글 포함, `missing` = 탭 없음).
 
 ## 3. Route Handler
 
@@ -321,5 +331,6 @@ type ScheduleItem = {
 | v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |
 | v2.11 | 2026-11-06 | 0장에 지원서 제출 행, 1장에 `registerApplicant`, 2.4 허용 키에 모집 키 4개 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
 | v2.12 | 2026-11-06 | 2.8a 폴더 메모 액션(BL-43) | 유승연 · Claude |
-| v2.12 | 2026-11-06 | 2.9a getRoadmap(BL-50) | 유승연 · Claude |
-| v2.13 | 2026-11-06 | getFaq 항목에 category, 2.8b FAQ 관리 액션 · sheets 래퍼 함수 3개(BL-45) | 유승연 · Claude |
+| v2.13 | 2026-11-06 | 2.9a getRoadmap(BL-50) | 유승연 · Claude |
+| v2.14 | 2026-11-06 | getFaq 항목에 category, 2.8b FAQ 관리 액션 · sheets 래퍼 함수 3개(BL-45) | 유승연 · Claude |
+| v2.15 | 2026-11-06 | 공지사항: `getPublicNotices` · `notices` 태그 · 2.12 관리 액션 · 설정 허용 키 `notices_on`(BL-47) | 유승연 · Claude |

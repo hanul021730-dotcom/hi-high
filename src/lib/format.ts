@@ -34,6 +34,13 @@ export function formatShortDate(value: string): string {
   return `${String(p.m).padStart(2, "0")}.${String(p.d).padStart(2, "0")} (${weekdayOf(value)})`;
 }
 
+/** 2026-10-02 → "2026.10.02" (목록의 작성일처럼 해가 필요한 짧은 표기) */
+export function formatDotDate(value: string): string {
+  const p = parseDate(value);
+  if (!p) return value;
+  return `${p.y}.${String(p.m).padStart(2, "0")}.${String(p.d).padStart(2, "0")}`;
+}
+
 /** 2026-10 → "2026년 10월" */
 export function formatMonth(value: string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(value);

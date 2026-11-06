@@ -297,3 +297,7 @@
 @media(max-width:640px){.slider-item{height:min(68dvh,520px)}}
 /* 자료함 폴더 메모 (FN-A08b) */
 .note-list{margin-bottom:6px}.note-body{overflow-wrap:anywhere;word-break:keep-all}.note-add{margin:10px 0 4px}
+/* SCR-A10 공지사항 관리: 수정 폼을 펼치면 줄 전체 폭을 쓴다 (FN-A14) */
+.notice-admin-list .resource-item>.tag{margin-left:6px}
+.notice-admin-list .resource-actions{flex-wrap:wrap;align-items:center}
+.notice-admin-list li:has(.resource-edit[open]) .resource-actions{display:contents}
