@@ -9,7 +9,8 @@
 
 /* 디자인 토큰 별칭 (화면설계서 1장). 실제 색은 brand.css · site-refresh.css · pastel.css가 --purple/--deep를 덮어쓴다.
    컴포넌트는 헥스 값 대신 아래 변수만 쓴다. */
-:root{--brand:var(--purple);--brand-deep:var(--deep);--brand-soft:#e8f2d6;--dept-promo:#3B6FD9;--dept-culture:#E8705A;--dept-volunteer:#2E7D5B;--dept-common:#6B7A72}
+/* 밝은 화면만: 강제 어둡게(삼성 인터넷 등) 끄기 — layout.tsx viewport와 짝 */
+:root{color-scheme:only light;--brand:var(--purple);--brand-deep:var(--deep);--brand-soft:#e8f2d6;--dept-promo:#3B6FD9;--dept-culture:#E8705A;--dept-volunteer:#2E7D5B;--dept-common:#6B7A72}
 
 /* ---- 추가 클래스 (시트 연동 이후 화면). 토큰만 쓴다. ---- */
 .seed-banner{background:#FFF5E9;color:#865925;font-size:12px;font-weight:700;text-align:center;padding:8px 16px;border-bottom:1px solid #F3D6AD}
