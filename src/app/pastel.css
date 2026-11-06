@@ -22,14 +22,15 @@
   --cosmos-teal: #0b2421;
   --cosmos-nebula: #2a5a48;
   --star-ivory: #f4f1df;
-  /* 로드맵 리본(2026-11-07): 홈과 같은 숲 초록 위 매트한 연두 · 세이지 · 아이보리 */
-  --ribbon-bg: #15281f;
-  --ribbon-bg-2: #1d3528;
-  --ribbon-lime: #c9e39a;
-  --ribbon-sage: #9fb59a;
-  --ribbon-ivory: #ece8d6;
-  --ribbon-moss: #6f8f5e;
-  --ribbon-shade: #0b1610;
+  /* 로드맵(2026-11-07): 홈과 같은 아이보리 · 옅은 연두 바탕에 짙은 초록 점과 가는 선 */
+  --net-bg: #f5f6ed;
+  --net-bg-2: #e8f0d8;
+  --net-dot: #2f5a32;
+  --net-line: #6f8f68;
+  --net-faint: #aebda5;
+  --net-ink: #1f3826;
+  --net-sub: #5f725a;
+  --net-card: #fdfdf9;
   /* 상단 캡슐 메뉴(밝은 세이지): 바탕 · 주요 글자 · 보조 글자 · 버튼 바탕(호버 · 포커스) · 활동 신청 · 테두리 · 그림자 */
   --cap-bg: #e8eedf;
   --cap-ink: #263e30;

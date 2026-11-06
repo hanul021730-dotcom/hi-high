@@ -3,9 +3,10 @@
 // 봉사 · 버킷은 기준 기수의 실제 기록이 있는 달만 표시한다(매주 · 매달 진행한다고 단정하지 않는다).
 import type { RoadmapKind } from "./schemas/roadmap";
 
-export type SemesterItem = { term: number; start: string; title: string; kind: RoadmapKind };
+export type SemesterItem = { id: string; term: number; start: string; title: string; kind: RoadmapKind };
 export type FlowKey = "ot" | "dept" | "mt" | "hof" | "group" | "closing";
-export type FlowEvent = { key: FlowKey; label: string; /** 학기 축 위 위치(달 단위, 예: 3.5 = 3월 중순) */ at: number; month: number };
+export type FlowEvent = { key: FlowKey; id: string; label: string; start: string; /** 학기 축 위 위치(달 단위, 예: 3.5 = 3월 중순) */ at: number; month: number };
+export type FlowActivity = { id: string; start: string; title: string; kind: RoadmapKind; at: number; month: number };
 export type Semester = {
   half: 1 | 2;
   term: number;
@@ -15,6 +16,10 @@ export type Semester = {
   /** 기록이 있는 달 */
   service: number[];
   bucket: number[];
+  /** 학기 축 안의 봉사 · 버킷(날짜순) */
+  activities: FlowActivity[];
+  /** 기준 기수의 연도(첫 활동) */
+  year: string;
 };
 
 const FLOW: { key: FlowKey; label: string; test: RegExp }[] = [
@@ -46,7 +51,7 @@ export function semesterFlow(all: readonly SemesterItem[]): Semester[] {
     const events: FlowEvent[] = [];
     for (const f of FLOW) {
       const hit = items.filter((i) => f.test.test(i.title)).sort((a, b) => a.start.localeCompare(b.start))[0];
-      if (hit) events.push({ key: f.key, label: f.label, month: monthOf(hit.start), at: monthOf(hit.start) + (dayOf(hit.start) - 1) / 31 });
+      if (hit) events.push({ key: f.key, id: hit.id, label: f.label, start: hit.start, month: monthOf(hit.start), at: monthOf(hit.start) + (dayOf(hit.start) - 1) / 31 });
     }
     events.sort((a, b) => a.at - b.at);
     // 학기 축: OT가 있는 달부터 종강총회 달까지(없으면 기록이 있는 범위). 모집 · 면접은 학기 전 일이라 뺀다
@@ -56,7 +61,12 @@ export function semesterFlow(all: readonly SemesterItem[]): Semester[] {
     const monthsWith = (kind: RoadmapKind) => [...new Set(items.filter((i) => i.kind === kind).map((i) => monthOf(i.start)))].filter(span).sort((a, b) => a - b);
     const months: number[] = [];
     for (let m = first; m <= last; m++) months.push(m);
-    out.push({ half, term, months, events, service: monthsWith("봉사"), bucket: monthsWith("버킷") });
+    const activities = items
+      .filter((i) => (i.kind === "봉사" || i.kind === "버킷") && span(monthOf(i.start)))
+      .sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id))
+      .map((i) => ({ id: i.id, start: i.start, title: i.title, kind: i.kind, month: monthOf(i.start), at: monthOf(i.start) + (dayOf(i.start) - 1) / 31 }));
+    const year = [...items].sort((a, b) => a.start.localeCompare(b.start))[0]?.start.slice(0, 4) ?? "";
+    out.push({ half, term, months, events, service: monthsWith("봉사"), bucket: monthsWith("버킷"), activities, year });
   }
   return out;
 }

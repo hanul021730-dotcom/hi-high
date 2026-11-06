@@ -1,22 +1,22 @@
 "use client";
 // SCR-P05 로드맵 (FN-P12, FN-P12a, 2026-11-07 리디자인): '하이하이의 1년' 요약 → (버튼을 눌렀을 때만) 전체 활동 기록.
-// 전체 기록 단계: 리본 구(기수마다 리본 하나) → 기수 타임라인(그 리본이 풀린 길 위에 활동이 있는 달) → 한 달(활동 이름 · 날짜).
-//   - 요약의 두 리본이 가운데로 모여 구로 감긴다(0.9초). 나오면 보던 요약 자리 그대로.
-//   - 구는 천천히 회전, 끌면 각도, 기수명 · 리본에 올리면(키보드 초점 포함) 회전이 잦아들고 그 리본이 또렷해진다.
-//   - 기수 선택: 그 리본이 앞으로 나와 풀리고 나머지는 뒤로 물러난다. 월을 고르면 그 구간이 넓어지며 활동 이름 · 날짜가 펼쳐진다.
+// 전체 기록 단계: 입체 연결망(기수마다 연결망 하나, 대표 점) → 기수 타임라인(월 선택) → 한 달(활동 이름 · 날짜).
+//   - 요약 타임라인의 점들이 앞뒤 깊이를 가지며 퍼져 하나의 큰 구형 연결망이 된다(약 0.9초). 나오면 보던 요약 자리 그대로.
+//   - 연결망은 천천히 회전, 끌면 각도, 대표 점에 올리면(키보드 초점 · 휴대폰 첫 탭) 회전이 잦아들고 그 연결망이 또렷 + 바깥 여백에 기수명.
+//   - 기수 선택: 그 무리가 앞으로 돌아오며 다가가고, 점과 선이 타임라인으로 재배치된다. 월을 고르면 그 구간이 넓어지며 활동 이름 · 날짜.
 //   - 한 달 화면: 스크롤 · 스와이프 · 방향키로 한 달씩. 활동 이름에 올리면(휴대폰은 탭) 미리보기, 카메라는 그대로.
-//   - 돌아가기는 한 단계씩 짧게: 한 달 → 기수 → 구 → 요약. 구 각도 · 기수 · 달은 유지.
-// 글자는 모두 화면 정면 DOM(리본을 따라 기울이거나 휘지 않음). 3D는 리본만(ribbon-scene.ts, 버튼을 누를 때 불러옴).
+//   - 돌아가기는 한 단계씩 짧게: 한 달 → 기수 → 연결망 → 요약. 연결망 각도 · 기수 · 달은 유지.
+// 글자는 모두 화면 정면 DOM. 연결망은 캔버스 2D(network-scene.ts, 버튼이 보일 때 미리 불러옴).
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toParagraphs } from "@/lib/format";
 import { compareByMonth, formatRoadmapRange, type RoadmapItem, type RoadmapKind } from "@/lib/schemas/roadmap";
 import type { Semester } from "@/lib/semester";
-import type { FlatStart, RibbonScene } from "./ribbon-scene";
-import styles from "./ribbon-roadmap.module.css";
+import type { DotStart, NetworkScene } from "./network-scene";
+import styles from "./roadmap-record.module.css";
 import { YearSummary } from "./year-summary";
 
-export type RibbonItem = {
+export type RecordItem = {
   id: string;
   term: number;
   start: string;
@@ -33,12 +33,12 @@ export type RibbonItem = {
   applyHref?: string | null;
 };
 type Stage = "closed" | "forming" | "sphere" | "unfolding" | "term" | "month";
-type MonthSlot = { key: string; ym: string; index: number; items: RibbonItem[] };
+type MonthSlot = { key: string; ym: string; index: number; items: RecordItem[] };
 type TermModel = { term: number; months: MonthSlot[]; count: number };
 
 const NARROW = 760;
 const FORM_MS = 900;
-const UNFOLD_MS = 1050;
+const UNFOLD_MS = 900;
 const MONTH_MS = 650;
 const STEP_MS = 460;
 const BACK_MS = 380;
@@ -55,7 +55,7 @@ const addMonth = (ym: string, n: number) => {
 const daysIn = (ym: string) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0)).getUTCDate();
 
 /** 기수 하나: 첫 달 ~ 끝 달을 같은 간격으로(빈 달도 길에는 있음), 활동이 있는 달만 고를 수 있다 */
-function termModels(items: RibbonItem[]): TermModel[] {
+function termModels(items: RecordItem[]): TermModel[] {
   const terms = [...new Set(items.map((i) => i.term))].sort((a, b) => a - b);
   return terms.map((term) => {
     const own = items.filter((i) => i.term === term).sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
@@ -70,9 +70,9 @@ function termModels(items: RibbonItem[]): TermModel[] {
   });
 }
 const spanOf = (t: TermModel, m: MonthSlot): [number, number] => [m.index / t.count, (m.index + 1) / t.count];
-const uOf = (t: TermModel, m: MonthSlot, it: RibbonItem) => (m.index + (Number(it.start.slice(8, 10)) - 0.5) / daysIn(m.ym)) / t.count;
+const uOf = (t: TermModel, m: MonthSlot, it: RecordItem) => (m.index + (Number(it.start.slice(8, 10)) - 0.5) / daysIn(m.ym)) / t.count;
 
-export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: RibbonItem[]; semesters: Semester[]; scheduleFailed: boolean }) {
+export function RoadmapRecord({ items, semesters, scheduleFailed }: { items: RecordItem[]; semesters: Semester[]; scheduleFailed: boolean }) {
   const terms = useMemo(() => termModels(items), [items]);
   const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const [stage, setStage] = useState<Stage>("closed");
@@ -88,8 +88,17 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
   const enterBtn = useRef<HTMLButtonElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const sceneRef = useRef<RibbonScene | null>(null);
+  const sceneRef = useRef<NetworkScene | null>(null);
   const stageRef = useRef<Stage>("closed");
+  const hoverRef = useRef<number | null>(null);
+  const callout = useRef<HTMLButtonElement>(null);
+  /** 올린(초점 · 탭한) 기수: 회전이 잦아들고 그 연결망이 또렷, 바깥 여백에 이름 */
+  const hoverTo = useCallback((i: number | null) => {
+    if (hoverRef.current === i) return;
+    hoverRef.current = i;
+    setHover(i);
+    sceneRef.current?.setHover(i);
+  }, []);
   const termRef = useRef<number | null>(null);
   const monthRef = useRef(0);
   const termEls = useRef(new Map<number, HTMLButtonElement>());
@@ -115,30 +124,31 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
     setStage(s);
   };
 
+  const topBarH = () => root.current?.querySelector<HTMLElement>("[data-top]")?.offsetHeight ?? 56;
   /* ── 매 프레임: 정면 글자 자리 ── */
   const placeLabels = useCallback(() => {
     const sc = sceneRef.current;
     if (!sc) return;
     const st = stageRef.current;
     if (st === "sphere" || st === "forming") {
-      // 기수명: 그 리본에서 가장 앞쪽 지점. 앞쪽 이름부터 자리 잡고 겹치면 아래로 비킨다
-      const spots = terms.map((t, i) => ({ i, el: termEls.current.get(t.term), p: sc.labelAnchor(sc.indexOf(t.term)) })).sort((a, b) => b.p.front - a.p.front);
-      const kept: { l: number; t: number; r: number; b: number }[] = [];
-      for (const s of spots) {
-        if (!s.el) continue;
-        const w = s.el.offsetWidth;
-        const h = s.el.offsetHeight;
-        let y = s.p.y - h - 14;
-        for (let k = 0; k < 4; k++) {
-          const box = { l: s.p.x - w / 2, t: y, r: s.p.x + w / 2, b: y + h };
-          if (!kept.some((o) => box.l < o.r + 6 && box.r > o.l - 6 && box.t < o.b + 4 && box.b > o.t - 4)) break;
-          y += h + 6;
-        }
-        const x = Math.min(window.innerWidth - w / 2 - 12, Math.max(w / 2 + 12, s.p.x));
-        kept.push({ l: x - w / 2, t: y, r: x + w / 2, b: y + h });
-        s.el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-        s.el.style.setProperty("--front", (0.55 + 0.45 * s.p.front).toFixed(2));
-        s.el.style.zIndex = String(10 + Math.round(s.p.front * 10));
+      // 대표 점마다 누를 자리(키보드 초점 · 탭), 올린 기수는 바깥 여백에 이름
+      terms.forEach((t, i) => {
+        const el = termEls.current.get(t.term);
+        if (!el) return;
+        const p = sc.labelAnchor(i);
+        el.style.transform = `translate3d(${(p.x - 22).toFixed(1)}px, ${(p.y - 22).toFixed(1)}px, 0)`;
+        el.style.zIndex = String(10 + Math.round(p.front * 10));
+        el.style.visibility = p.front < 0.25 ? "hidden" : ""; // 구 뒤쪽 깊숙한 대표 점은 앞으로 돌아올 때까지 누르지 않음(hitTest와 같은 기준)
+      });
+      const co = callout.current;
+      const hi = hoverRef.current;
+      if (co && hi !== null && st === "sphere") {
+        const c = sc.calloutAt(hi);
+        // 이름이 화면 밖으로 나가지 않게(휴대폰 좁은 폭): 선 끝은 그대로 두고 글자만 안쪽으로
+        const w = co.offsetWidth;
+        const x = c.side === "right" ? Math.min(c.x, window.innerWidth - 12 - w - 8) : c.side === "left" ? Math.max(c.x, 12 + w + 8) : c.x;
+        co.dataset.side = c.side;
+        co.style.transform = `translate3d(${x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`;
       }
       return;
     }
@@ -156,6 +166,9 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
         const x = vert ? p.x + 30 : p.x - el.offsetWidth / 2;
         const y = vert ? p.y - el.offsetHeight / 2 : p.y - el.offsetHeight - 40;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        // 위 막대 · 아래 버튼과 겹치는 자리의 다른 달 이름은 잠시 숨김(스크롤하면 다시 보임)
+        const out = y < topBarH() + 4 || y + el.offsetHeight > window.innerHeight - 76;
+        el.style.visibility = out ? "hidden" : "";
       }
     }
     if (st === "month") {
@@ -202,7 +215,9 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
       }
       // 데스크톱: 리본 위 · 아래로 날짜 자리 그대로. 다른 이름과 겹치면 한 줄 더 바깥으로(위아래 번갈아). 리본 띠와도 겹치지 않게
       const boxes: { l: number; t: number; r: number; b: number }[] = [];
-      const free = (q: { l: number; t: number; r: number; b: number }) => !boxes.some((o) => q.l < o.r + 10 && q.r > o.l - 10 && q.t < o.b + 6 && q.b > o.t - 6);
+      const topLimit = (root.current?.querySelector<HTMLElement>("[data-top]")?.offsetHeight ?? 56) + 6;
+      const bottomLimit = window.innerHeight - 70;
+      const free = (q: { l: number; t: number; r: number; b: number }) => q.t >= topLimit && q.b <= bottomLimit && !boxes.some((o) => q.l < o.r + 10 && q.r > o.l - 10 && q.t < o.b + 6 && q.b > o.t - 6);
       pts.forEach(({ it, p, w, h }, k) => {
         const sides: ("up" | "down")[] = k % 2 === 0 ? ["up", "down"] : ["down", "up"];
         let pick: { side: "up" | "down"; dy: number } | null = null;
@@ -228,16 +243,16 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
   /* ── 장면 준비 ── */
   const ensureScene = useCallback(async () => {
     if (sceneRef.current) return sceneRef.current;
-    const { RibbonScene } = await import("./ribbon-scene");
+    const { NetworkScene } = await import("./network-scene");
     const el = canvas.current;
     const r = root.current;
     if (!el || !r) return null;
     const css = getComputedStyle(r);
     const v = (n: string) => css.getPropertyValue(n).trim();
-    const sc = new RibbonScene(
+    const sc = new NetworkScene(
       el,
-      { lime: v("--ribbon-lime"), sage: v("--ribbon-sage"), ivory: v("--ribbon-ivory"), moss: v("--ribbon-moss"), shade: v("--ribbon-shade") },
-      terms.map((t) => t.term),
+      { dot: v("--net-dot"), line: v("--net-line"), faint: v("--net-faint"), bg: v("--net-bg") },
+      terms.map((t) => ({ term: t.term, items: t.months.flatMap((mo) => mo.items.map((it) => ({ id: it.id, u: uOf(t, mo, it) }))) })),
       { reduced: reduced.current, mobile: window.innerWidth < NARROW || matchMedia("(pointer: coarse)").matches },
     );
     sc.frameHook = placeLabels;
@@ -259,18 +274,16 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
   const openRecord = useCallback(async () => {
     if (stageRef.current !== "closed" || busy.current) return;
     busy.current = true;
-    // 요약 리본의 화면 자리(지금 보이는 그대로)에서 감기 시작
-    const starts: FlatStart[] = [];
-    summary.current?.querySelectorAll<SVGSVGElement>("svg[data-ribbon]").forEach((svg) => {
-      const r = Number(svg.dataset.ribbon);
-      const rect = svg.getBoundingClientRect();
-      const s = semesters[r];
-      if (!s || rect.width === 0 || rect.bottom < 0 || rect.top > window.innerHeight) return;
-      starts.push({ term: s.term, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, seed: r * 2.3 + 0.6, turns: r === 0 ? 1.6 : 1.4 });
+    // 요약 타임라인 점의 화면 자리(지금 보이는 그대로)에서 퍼지기 시작
+    const starts: DotStart[] = [];
+    summary.current?.querySelectorAll<HTMLElement>("[data-dot-id]").forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.bottom < 0 || rect.top > window.innerHeight) return;
+      for (const id of (el.dataset.dotId ?? "").split(" ")) if (id) starts.push({ id, x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
     });
     go("forming");
-    setAnnounce("전체 활동 기록. 기수마다 리본 하나예요.");
-    document.documentElement.dataset.ribbonOpen = "";
+    setAnnounce("전체 활동 기록. 기수마다 연결망 하나예요.");
+    document.documentElement.dataset.recordOpen = "";
     const sc = await ensureScene();
     if (!sc) {
       busy.current = false;
@@ -284,14 +297,14 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
       // 초점은 대화상자 자체에(기수명에 두면 '올림'으로 여겨져 회전이 멈춤). Tab으로 기수명에 간다
       root.current?.focus({ preventScroll: true });
     });
-  }, [ensureScene, fit, semesters]);
+  }, [ensureScene, fit]);
 
   const closeRecord = useCallback(() => {
     if (busy.current) return;
     setCard(null);
     setListOpen(false);
     go("closed");
-    delete document.documentElement.dataset.ribbonOpen;
+    delete document.documentElement.dataset.recordOpen;
     window.setTimeout(() => {
       sceneRef.current?.stop();
       enterBtn.current?.focus({ preventScroll: true });
@@ -328,8 +341,7 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
       busy.current = true;
       termRef.current = ti;
       setTermIdx(ti);
-      setHover(null);
-      sc.setHover(null);
+      hoverTo(null);
       pending.current = then ?? null;
       go("unfolding");
       setAnnounce(`${t.term}기. 활동이 있는 달 ${t.months.length}개`);
@@ -344,7 +356,7 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
         } else monthEls.current.get(t.months[0]?.key ?? "")?.focus({ preventScroll: true });
       });
     },
-    [openMonth, terms],
+    [hoverTo, openMonth, terms],
   );
 
   const back = useCallback(() => {
@@ -434,7 +446,7 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
   useEffect(
     () => () => {
       sceneRef.current?.dispose();
-      delete document.documentElement.dataset.ribbonOpen;
+      delete document.documentElement.dataset.recordOpen;
     },
     [],
   );
@@ -444,7 +456,7 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
     if (!el) return;
     const io = new IntersectionObserver((es) => {
       if (es.some((e) => e.isIntersecting)) {
-        void import("./ribbon-scene");
+        void import("./network-scene");
         io.disconnect();
       }
     });
@@ -493,9 +505,8 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
     }
     if (isMouse(e) && stageRef.current === "sphere") {
       const hit = sc.hitTest(e.clientX, e.clientY);
-      if (hit !== hover) {
-        setHover(hit);
-        sc.setHover(hit);
+      if (hit !== hoverRef.current) {
+        hoverTo(hit);
         sc.invalidate();
       }
     }
@@ -511,10 +522,9 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
     }
     if (stageRef.current === "sphere") {
       const hit = sc.hitTest(e.clientX, e.clientY);
-      if (hit !== null) {
-        const ti = terms.findIndex((t) => t.term === sc.termAt(hit));
-        if (ti >= 0) void enterTerm(ti);
-      }
+      // 마우스: 연결망을 누르면 들어가기. 휴대폰: 첫 탭은 기수 확인, 빈 곳을 누르면 해제
+      if (hit !== null && (isMouse(e) || hoverRef.current === hit)) void enterTerm(hit);
+      else hoverTo(hit);
     } else if (stageRef.current === "month") setCard(null);
   };
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -591,22 +601,51 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
   };
   const current = card ? byId.get(card) : undefined;
   const cardEl = useRef<HTMLElement>(null);
-  // 미리보기 자리: 이름 바로 위나 아래(데스크톱). 휴대폰은 아래 패널(CSS)
+  // 미리보기 자리(데스크톱): 고른 이름 둘레(아래 · 위 · 오른쪽 · 왼쪽) 중 다른 활동 이름을 가장 덜 가리는 곳. 휴대폰은 아래 패널(CSS)
   useLayoutEffect(() => {
     const c = cardEl.current;
     const el = card ? itemEls.current.get(card) : null;
     if (!c || !el || narrow) return;
     const r = el.getBoundingClientRect();
     const W = c.offsetWidth || 300;
-    const left = Math.min(window.innerWidth - W - 16, Math.max(16, r.left + r.width / 2 - W / 2));
-    c.style.left = `${left}px`;
-    if (r.top < window.innerHeight / 2) {
-      c.style.top = `${r.bottom + 12}px`;
-      c.style.bottom = "";
-    } else {
-      c.style.bottom = `${window.innerHeight - r.top + 12}px`;
-      c.style.top = "";
-    }
+    const H = c.offsetHeight || 160;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const others = [...itemEls.current.entries()].filter(([id]) => id !== card).map(([, e]) => e.getBoundingClientRect());
+    const top0 = 64;
+    const cx = r.left + r.width / 2 - W / 2;
+    // 이름들이 모인 띠의 위 · 아래 빈 곳도 후보(붐비는 달)
+    const all = [...others, r];
+    const bandTop = Math.min(...all.map((b) => b.top));
+    const bandBottom = Math.max(...all.map((b) => b.bottom));
+    const cands = [
+      { x: cx, y: r.bottom + 10 },
+      { x: cx, y: r.top - H - 10 },
+      { x: r.right + 12, y: r.top + r.height / 2 - H / 2 },
+      { x: r.left - W - 12, y: r.top + r.height / 2 - H / 2 },
+      { x: r.right + 12, y: r.bottom + 10 },
+      { x: r.left - W - 12, y: r.bottom + 10 },
+      { x: r.right + 12, y: r.top - H - 10 },
+      { x: r.left - W - 12, y: r.top - H - 10 },
+      { x: cx, y: bandTop - H - 14 },
+      { x: cx, y: bandBottom + 14 },
+      { x: 16, y: top0 },
+      { x: vw - W - 16, y: top0 },
+      { x: 16, y: vh - H - 76 },
+      { x: vw - W - 16, y: vh - H - 76 },
+    ].map((q, k) => {
+      const x = Math.min(vw - W - 16, Math.max(16, q.x));
+      const y = Math.min(vh - H - 76, Math.max(top0, q.y));
+      const hit = (b: DOMRect) => Math.max(0, Math.min(x + W, b.right + 6) - Math.max(x, b.left - 6)) * Math.max(0, Math.min(y + H, b.bottom + 6) - Math.max(y, b.top - 6));
+      const cover = others.reduce((a, b) => a + hit(b), 0) + hit(r) * 10;
+      // 가리는 이름이 없는 곳 중 고른 이름에 가장 가까운 곳
+      const near = Math.hypot(x + W / 2 - (r.left + r.width / 2), y + H / 2 - (r.top + r.height / 2));
+      return { x, y, score: cover * 1000 + near + k };
+    });
+    const best = cands.sort((a, b) => a.score - b.score)[0]!;
+    c.style.left = `${best.x}px`;
+    c.style.top = `${best.y}px`;
+    c.style.bottom = "";
   }, [card, narrow]);
 
   const m = term && stage === "month" ? term.months[monthIdx] : undefined;
@@ -639,11 +678,8 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerLeave={() => {
-          if (hover !== null) {
-            setHover(null);
-            sceneRef.current?.setHover(null);
-          }
+        onPointerLeave={(e) => {
+          if (isMouse(e) && hoverRef.current !== null) hoverTo(null);
         }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
@@ -655,14 +691,14 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
             요약으로
           </button>
           <p className={styles.brand}>{term && stage === "month" && m ? `${term.term}기 · ${yearMonth(m.ym)}` : term && stage === "term" ? `${term.term}기 활동 기록` : "HI-HIGH 활동 기록"}</p>
-          <button type="button" className={styles.iconButton} aria-label="활동 목록" aria-expanded={listOpen} aria-controls="ribbon-list" onClick={() => setListOpen((v) => !v)}>
+          <button type="button" className={styles.iconButton} aria-label="활동 목록" aria-expanded={listOpen} aria-controls="record-list" onClick={() => setListOpen((v) => !v)}>
             <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden>
               <path d="M3 5h14M3 10h14M3 15h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" fill="none" />
             </svg>
           </button>
         </div>
 
-        {/* 구: 기수명(항상 정면, 눌러서 들어가기) */}
+        {/* 구: 대표 점마다 누를 자리(키보드 초점 · 탭). 올리거나 초점이 가면 바깥 여백에 기수명 */}
         <div className={styles.terms} hidden={stage !== "sphere" && stage !== "forming"}>
           {terms.map((t, i) => (
             <button
@@ -672,30 +708,27 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
                 if (el) termEls.current.set(t.term, el);
                 else termEls.current.delete(t.term);
               }}
-              className={styles.termName}
-              data-hover={hover === i ? "" : undefined} // 리본 순서 = 기수 순서(둘 다 기수 번호 오름차순)
+              className={styles.repDot}
+              data-hover={hover === i ? "" : undefined}
               aria-label={`${t.term}기 활동 기록 열기, 활동이 있는 달 ${t.months.length}개`}
-              onClick={() => void enterTerm(i)}
-              onPointerEnter={(e) => {
-                if (!isMouse(e)) return;
-                const ri = sceneRef.current?.indexOf(t.term) ?? null;
-                setHover(ri);
-                sceneRef.current?.setHover(ri);
+              onClick={() => {
+                // 휴대폰: 첫 탭은 기수 확인(이름 표시), 한 번 더 누르거나 이름을 누르면 들어가기
+                if (narrow && hoverRef.current !== i) hoverTo(i);
+                else void enterTerm(i);
               }}
-              onFocus={(e) => {
-                if (!e.currentTarget.matches(":focus-visible")) return; // 키보드 초점일 때만 회전을 늦춘다
-                const ri = sceneRef.current?.indexOf(t.term) ?? null;
-                setHover(ri);
-                sceneRef.current?.setHover(ri);
-              }}
-              onBlur={() => {
-                setHover(null);
-                sceneRef.current?.setHover(null);
-              }}
-            >
-              {t.term}기
-            </button>
+              onPointerEnter={(e) => isMouse(e) && hoverTo(i)}
+              onFocus={(e) => e.currentTarget.matches(":focus-visible") && hoverTo(i)}
+              onBlur={() => !narrow && hoverTo(null)}
+            />
           ))}
+          {hover !== null && terms[hover] && stage === "sphere" && (
+            <button ref={callout} type="button" className={styles.callout} data-ui onClick={() => void enterTerm(hover)} onPointerEnter={(e) => isMouse(e) && hoverTo(hover)} aria-label={`${terms[hover]!.term}기 활동 기록 열기`}>
+              <b>{terms[hover]!.term}기</b>
+              <span>
+                활동 {terms[hover]!.months.reduce((n, mo) => n + mo.items.length, 0)}개 · {narrow ? "눌러서 보기" : "클릭해서 보기"}
+              </span>
+            </button>
+          )}
         </div>
 
         {/* 기수 타임라인: 활동이 있는 달 */}
@@ -739,7 +772,7 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
                     data-active={card === it.id || undefined}
                     data-upcoming={it.status === "upcoming" || undefined}
                     aria-label={`${it.title}, ${fullDate(it)}, ${it.kind}${it.status === "upcoming" ? ", 예정" : ""}`}
-                    aria-describedby={card === it.id ? "ribbon-card" : undefined}
+                    aria-describedby={card === it.id ? "record-card" : undefined}
                     onPointerEnter={(e) => isMouse(e) && showCard(it.id, card ? 90 : 150)}
                     onPointerLeave={(e) => isMouse(e) && hideCard()}
                     onFocus={() => showCard(it.id, 0)}
@@ -760,7 +793,7 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
         {current && (
           <article
             key={current.id}
-            id="ribbon-card"
+            id="record-card"
             className={styles.card}
             data-ui
             ref={cardEl}
@@ -814,17 +847,17 @@ export function RibbonRoadmap({ items, semesters, scheduleFailed }: { items: Rib
           {announce}
         </p>
 
-        <RibbonList open={listOpen} items={items} terms={terms} onClose={() => setListOpen(false)} onPick={pickFromList} />
+        <RecordList open={listOpen} items={items} terms={terms} onClose={() => setListOpen(false)} onPick={pickFromList} />
       </div>
     </>
   );
 }
 
-function RibbonList({ open, items, terms, onClose, onPick }: { open: boolean; items: RibbonItem[]; terms: TermModel[]; onClose: () => void; onPick: (id: string) => void }) {
+function RecordList({ open, items, terms, onClose, onPick }: { open: boolean; items: RecordItem[]; terms: TermModel[]; onClose: () => void; onPick: (id: string) => void }) {
   const [mode, setMode] = useState<"term" | "month">("term");
   const byMonth = useMemo(() => compareByMonth(items.map<RoadmapItem>((s) => ({ id: s.id, term: s.term, start: s.start, end: s.end, title: s.title, kind: s.kind }))), [items]);
   return (
-    <aside id="ribbon-list" className={styles.list} data-ui data-open={open || undefined} aria-label="활동 목록" inert={!open}>
+    <aside id="record-list" className={styles.list} data-ui data-open={open || undefined} aria-label="활동 목록" inert={!open}>
       <div className={styles.listHead}>
         <div className={styles.listTabs} role="tablist">
           <button type="button" role="tab" aria-selected={mode === "term"} onClick={() => setMode("term")}>

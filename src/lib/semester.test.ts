@@ -21,6 +21,9 @@ describe("semesterFlow", () => {
     expect(first?.service).toEqual([2, 3, 4, 5]);
     expect(first?.bucket).toEqual([2, 3, 4, 5, 6]);
     expect(second?.service).toEqual([9, 11, 12]);
+    expect(first?.activities.every((a) => a.kind === "봉사" || a.kind === "버킷")).toBe(true);
+    expect(first?.activities.length).toBeGreaterThan(20);
+    expect(first?.year).toBe("2026");
   });
   it("같은 데이터면 같은 결과(순서가 바뀌어도)", () => {
     expect(semesterFlow([...seedRoadmap].reverse())).toEqual(semesterFlow(seedRoadmap));

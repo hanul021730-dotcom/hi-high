@@ -3,7 +3,7 @@
 // HI-HIGH 신청 사이트 일정(앞으로의 활동, 현재 기수 구역)을 그대로 쓴다. 새로 입력하는 곳은 만들지 않는다.
 // Roadmap 행의 activity_id가 공개 활동 아카이브와 이어지면 대표 사진 · 아카이브 링크를 카드에 보여 준다.
 import type { Metadata } from "next";
-import { RibbonRoadmap, type RibbonItem } from "@/components/roadmap/ribbon-roadmap";
+import { RoadmapRecord, type RecordItem } from "@/components/roadmap/roadmap-record";
 import { todayKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
 import { getAllPublishedActivities } from "@/lib/repo/activities";
@@ -41,7 +41,7 @@ export default async function ScheduleRoadmap() {
   }
 
   const currentTerm = config.current_term || Math.max(0, ...past.map((p) => p.term));
-  const stars: RibbonItem[] = past.map((p) => {
+  const stars: RecordItem[] = past.map((p) => {
     const linked = p.activityId ? archive.get(p.activityId) : undefined;
     return {
       id: p.id,
@@ -83,7 +83,7 @@ export default async function ScheduleRoadmap() {
   }
 
   // 별자리용 짧은 이름: 같은 기수 · 같은 달끼리 겹치지 않게(시트 short_title이 있으면 그대로)
-  const groups = new Map<string, RibbonItem[]>();
+  const groups = new Map<string, RecordItem[]>();
   for (const s of stars) groups.set(`${s.term}:${s.start.slice(0, 7)}`, [...(groups.get(`${s.term}:${s.start.slice(0, 7)}`) ?? []), s]);
   for (const group of groups.values()) {
     const names = shortTitles(group.map((s) => ({ id: s.id, title: s.title, fixed: s.short || undefined })));
@@ -93,7 +93,7 @@ export default async function ScheduleRoadmap() {
   const semesters = semesterFlow(past);
   return (
     <main>
-      <RibbonRoadmap items={stars} semesters={semesters} scheduleFailed={upcoming === null} />
+      <RoadmapRecord items={stars} semesters={semesters} scheduleFailed={upcoming === null} />
     </main>
   );
 }
