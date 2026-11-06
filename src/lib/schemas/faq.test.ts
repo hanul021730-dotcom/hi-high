@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seedFaq } from "../seed";
-import { FaqRowSchema, groupFaq, linkifyParagraph, parseAnswer, type FaqItem } from "./faq";
+import { FaqRowSchema, FaqSaveInputSchema, groupFaq, isPlaceholderAnswer, linkifyParagraph, nextFaqId, parseAnswer, type FaqItem } from "./faq";
 
 const row = { id: "F-001", question: "누가 지원할 수 있나요?", answer: "[지원서 확인 후 채움]", order: "1", published: "TRUE" };
 
@@ -58,11 +58,31 @@ describe("category (BL-45)", () => {
   });
 });
 
-describe("seedFaq (BL-45 20문항)", () => {
-  it("지원 1 · 활동 9 · 부서 4 · 기타 6, 날짜 없음, 길이 제한 안", () => {
-    expect(groupFaq(seedFaq).map((g) => [g.category, g.items.length])).toEqual([["지원", 1], ["활동", 9], ["부서", 4], ["기타", 6]]);
+describe("seedFaq (BL-45 31문항)", () => {
+  it("지원 10 · 활동 11 · 부서 4 · 기타 6, 답변 필요 11개, 날짜 없음, 길이 제한 안", () => {
+    expect(groupFaq(seedFaq).map((g) => [g.category, g.items.length])).toEqual([["지원", 10], ["활동", 11], ["부서", 4], ["기타", 6]]);
+    expect(seedFaq.filter((i) => isPlaceholderAnswer(i.answer))).toHaveLength(11);
     expect(seedFaq.every((i) => !/\d\/\d|월 \d+일/.test(i.question + i.answer))).toBe(true);
-    expect(seedFaq.every((i) => i.question.length <= 120 && i.answer.length <= 2000)).toBe(true);
+    expect(seedFaq.every((i) => FaqRowSchema.safeParse({ ...i, order: String(i.order), published: "TRUE" }).success)).toBe(true);
     expect(new Set(seedFaq.map((i) => i.id)).size).toBe(seedFaq.length);
+  });
+});
+
+describe("운영진 FAQ 입력 (FN-A15)", () => {
+  const input = { category: "지원", question: "봉사 경험이 없어도 지원 가능한가요?", answer: "", order: "", published: "on" };
+  it("답변을 비우면 자리 표시(.)로, 순서를 비우면 undefined", () => {
+    const r = FaqSaveInputSchema.parse(input);
+    expect(r.answer).toBe(".");
+    expect(r.order).toBeUndefined();
+    expect(r.published).toBe(true);
+  });
+  it("체크를 끄면 숨김, 모르는 분류 · 빈 질문은 거절", () => {
+    expect(FaqSaveInputSchema.parse({ ...input, published: null }).published).toBe(false);
+    expect(FaqSaveInputSchema.safeParse({ ...input, category: "잡담" }).success).toBe(false);
+    expect(FaqSaveInputSchema.safeParse({ ...input, question: " " }).success).toBe(false);
+  });
+  it("새 id는 F-숫자 최대 + 1", () => {
+    expect(nextFaqId([])).toBe("F-001");
+    expect(nextFaqId(["F-031", "L-001", "F-7"])).toBe("F-032");
   });
 });

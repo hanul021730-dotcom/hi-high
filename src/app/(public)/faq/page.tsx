@@ -4,8 +4,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/common";
+import { COPY } from "@/lib/copy";
 import { getFaq } from "@/lib/repo/faq";
-import { faqCategoryId, groupFaq, parseAnswer, type AnswerSegment } from "@/lib/schemas/faq";
+import { faqCategoryId, groupFaq, isPlaceholderAnswer, parseAnswer, type AnswerSegment } from "@/lib/schemas/faq";
 
 export const metadata: Metadata = { title: "자주 묻는 질문" };
 
@@ -49,7 +50,8 @@ export default async function FaqPage() {
                     <details className="faq-item" key={id}>
                       <summary>{question}</summary>
                       <div className="faq-answer">
-                        {parseAnswer(answer).map((segments, p) => (
+                        {/* 답변을 아직 못 받은 문항(시트 값 ".")은 안내 문구로 보여 준다 */}
+                        {parseAnswer(isPlaceholderAnswer(answer) ? COPY.faqAnswerPending : answer).map((segments, p) => (
                           <p key={p}>
                             {segments.map((seg, s) => (
                               <Segment key={s} seg={seg} />

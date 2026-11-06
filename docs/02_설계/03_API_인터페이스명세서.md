@@ -120,6 +120,19 @@ type ActionResult<T = undefined> =
 | 처리 | `requireAdmin()` → zod → 추가: `id` = `T-{max+1, 3자리}` · `archived=FALSE` → `appendRow('Templates')`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 바뀐 셀만 `batchUpdate` → `invalidate('templates')` |
 | 보관 | `archiveTemplateAction`: `archived` 셀만 갱신 |
 
+### 2.8b FAQ 관리 액션 — FN-A15
+
+| 액션 | 입력 | 처리 |
+| --- | --- | --- |
+| `saveFaqAction(input)` | `id?`(없으면 추가) · `category`(지원 · 활동 · 부서 · 기타) · `question`(1~120) · `answer`(≤2000, 비면 `.`) · `order?`(0~9999) · `published` | 추가: `id` = `F-{max+1, 3자리}`, 순서를 비우면 가장 큰 순서 + 1 → `appendRow`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 셀 갱신 |
+| `setFaqPublishedAction({ id, published })` | — | `published` 셀만 갱신 |
+| `deleteFaqAction({ id })` | — | `id`로 행 재조회 → `deleteRow`(시트 `batchUpdate` `deleteDimension`). 되돌릴 수 없음 |
+| `importDefaultFaqAction()` | — | 문항이 0개일 때만 내장 31문항을 `appendRows` 한 번으로 추가. 이미 있으면 `CONFLICT` |
+
+공통: 첫 줄 `requireAdmin()` → zod → repo → `invalidate('faq')`. 쓰기 전에 `Faq` 탭이 없으면 `addTab`, 열이 모자라면 `addHeaderColumns`. 읽기는 `listFaqForAdmin()`(캐시 없음, 숨긴 문항 포함, 읽지 못한 줄 수 `invalid`).
+
+`lib/google/sheets.ts`에 추가된 함수: `appendRows`(여러 줄을 요청 한 번으로) · `addHeaderColumns`(헤더 끝에 열 이름 추가) · `deleteRow`(행 삭제).
+
 ### 2.9 `prepareApplicationAction(input)` → (브라우저 PUT) → `completeApplicationAction({ ticket })` — FN-P15a (인증 없음)
 
 | 입력(prepare) | 객체: `name`(2~20) · `contact`(휴대폰 → `010-0000-0000` 정규화) · `agree`(`on` 필수) · `website`(honeypot) · `fileName` · `fileType` · `fileSize`(≤20MB, 확장자 `pdf` · `docx` · `hwp` · `hwpx` + MIME). **파일 자체는 서버로 오지 않는다** |
@@ -292,4 +305,4 @@ type ScheduleItem = {
 | v2.9 | 2026-11-06 | 2.9를 `prepareApplicationAction` · `completeApplicationAction`(S3 직접 업로드)로 교체, `/admin/applicants/file/{id}`, 환경변수 `RECRUIT_S3_*` 5개, 드라이브 업로드 API · `drive.file` 범위 삭제 | 유승연 · Claude |
 | v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |
 | v2.11 | 2026-11-06 | 0장에 지원서 제출 행, 1장에 `registerApplicant`, 2.4 허용 키에 모집 키 4개 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
-| v2.13 | 2026-11-06 | getFaq 항목에 category(BL-45) | 유승연 · Claude |
+| v2.13 | 2026-11-06 | getFaq 항목에 category, 2.8b FAQ 관리 액션 · sheets 래퍼 함수 3개(BL-45) | 유승연 · Claude |

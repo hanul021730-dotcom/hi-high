@@ -82,11 +82,46 @@ export async function updateCells(headers: Record<string, string[]>, updates: Ce
 
 /** 헤더 순서대로 행을 추가. 헤더에 없는 키는 무시된다. */
 export async function appendRow(tab: string, header: string[], record: Record<string, string>): Promise<void> {
-  const line = header.map((name) => record[name] ?? "");
+  await appendRows(tab, header, [record]);
+}
+
+/** 여러 행을 한 번의 요청으로 추가(기본 문항 넣기처럼 줄이 많을 때 쓰기 한도를 아낀다). */
+export async function appendRows(tab: string, header: string[], records: Record<string, string>[]): Promise<void> {
+  if (records.length === 0) return;
+  const values = records.map((record) => header.map((name) => record[name] ?? ""));
   await googleFetch("sheets", `${BASE}/${sheetId()}/values/${encodeURIComponent(`${tab}!A:A`)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ values: [line] }),
+    body: JSON.stringify({ values }),
+  });
+}
+
+/**
+ * 헤더(1행)에 없는 열 이름을 오른쪽 끝에 덧붙이고, 새 헤더를 돌려준다. 이미 다 있으면 그대로.
+ * 탭이 처음 만들어진 뒤에 열이 늘어난 경우(예: Faq의 category)에 운영진이 시트를 손대지 않아도 되게 한다.
+ */
+export async function addHeaderColumns(tab: string, header: string[], names: string[]): Promise<string[]> {
+  const missing = names.filter((n) => !header.includes(n));
+  if (missing.length === 0) return header;
+  await googleFetch("sheets", `${BASE}/${sheetId()}/values/${encodeURIComponent(`${tab}!${colLetter(header.length)}1`)}?valueInputOption=RAW`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ values: [missing] }),
+  });
+  return [...header, ...missing];
+}
+
+/** 행 하나를 시트에서 지운다(아래 행이 위로 당겨진다). rowNumber는 방금 읽은 탭에서 id로 찾은 번호여야 한다. */
+export async function deleteRow(tab: string, rowNumber: number): Promise<void> {
+  if (!Number.isInteger(rowNumber) || rowNumber < 2) throw new Error("헤더 행은 지울 수 없어요");
+  const res = await googleFetch("sheets", `${BASE}/${sheetId()}?fields=sheets.properties(sheetId,title)`, { cache: "no-store" });
+  const data = (await res.json()) as { sheets?: { properties: { sheetId: number; title: string } }[] };
+  const gid = data.sheets?.find((s) => s.properties.title === tab)?.properties.sheetId;
+  if (gid == null) throw new Error(`${tab} 탭이 없어요`);
+  await googleFetch("sheets", `${BASE}/${sheetId()}:batchUpdate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requests: [{ deleteDimension: { range: { sheetId: gid, dimension: "ROWS", startIndex: rowNumber - 1, endIndex: rowNumber } } }] }),
   });
 }
 

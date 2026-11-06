@@ -129,3 +129,4 @@
 .faq-group-title { margin: 0 0 14px; font-size: 20px; letter-spacing: -0.02em; color: #213e2b; }
 .faq-answer p + p { margin-top: 12px; }
 .faq-item summary, .faq-answer { word-break: keep-all; overflow-wrap: anywhere; }
+.faq-chips .chip { gap: 6px; }
