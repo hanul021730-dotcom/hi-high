@@ -23,6 +23,14 @@ describe("buildStarMap", () => {
     }
   });
 
+  it("별은 자기 달 칸 안에 있다(월별로 읽히게)", () => {
+    const map = buildStarMap(toInput());
+    for (const s of map.stars) {
+      const c = map.clusters.find((k) => k.key === s.cluster)!;
+      expect(Math.abs(s.x - c.x)).toBeLessThanOrEqual(MAP.monthWidth / 2);
+    }
+  });
+
   it("새 활동을 더해도 기존 별 위치는 그대로", () => {
     const before = buildStarMap(toInput());
     const last = seedRoadmap[seedRoadmap.length - 1]!;

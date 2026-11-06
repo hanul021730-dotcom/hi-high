@@ -1,5 +1,5 @@
 // SCR-P05 로드맵 우주 배경(FN-P12a): 한 번만 그려 두는 타일 그림(캔버스 → 데이터 주소).
-// 먼 별(크기 · 밝기 · 밀도가 제각각), 은하 띠 성운(흐름 · 짙고 옅은 부분 · 어두운 먼지 줄기), 가까운 별(가끔 은은한 번짐).
+// 먼 별(크기 · 밝기 · 밀도가 제각각, 활동 별보다 늘 작고 흐리게), 은하 띠 성운(흐름 · 짙고 옅은 부분 · 어두운 먼지 줄기), 가까운 별(가끔 은은한 번짐).
 // 화면을 움직일 때는 그려 둔 그림의 위치만 옮기므로(시차) 탐색이 버벅이지 않는다. 색은 CSS 토큰에서 읽는다.
 import { hash01 } from "@/lib/star-map";
 
@@ -45,9 +45,9 @@ export function farStars(p: Palette, size = 1024) {
     const x = hash01(`fx${i}`) * size;
     const y = hash01(`fy${i}`) * size;
     const k = hash01(`fk${i}`);
-    const r = k < 0.86 ? 0.35 + k * 0.5 : 0.8 + (k - 0.86) * 6;
+    const r = k < 0.88 ? 0.3 + k * 0.4 : 0.65 + (k - 0.88) * 4; // 활동 별(중심광 5px)보다 늘 작게
     const color = hash01(`fc${i}`) < 0.18 ? p.lime : hash01(`fc${i}`) < 0.3 ? p.sage : p.ivory;
-    ctx.globalAlpha = 0.18 + hash01(`fa${i}`) * (k < 0.86 ? 0.45 : 0.7);
+    ctx.globalAlpha = 0.14 + hash01(`fa${i}`) * (k < 0.88 ? 0.36 : 0.5);
     ctx.fillStyle = color;
     wrapped(size, size, x, y, 2, (px, py) => {
       ctx.beginPath();
@@ -67,11 +67,11 @@ export function nearStars(p: Palette, size = 1400) {
     const k = hash01(`nk${i}`);
     const color = hash01(`nc${i}`) < 0.25 ? p.lime : p.ivory;
     wrapped(size, size, x, y, 12, (px, py) => {
-      if (k > 0.75) soft(ctx, px, py, 5 + k * 6, color, 0.16);
-      ctx.globalAlpha = 0.35 + k * 0.4;
+      if (k > 0.75) soft(ctx, px, py, 4 + k * 5, color, 0.12);
+      ctx.globalAlpha = 0.28 + k * 0.32;
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(px, py, 0.7 + k * 0.9, 0, Math.PI * 2);
+      ctx.arc(px, py, 0.6 + k * 0.6, 0, Math.PI * 2);
       ctx.fill();
     });
   }

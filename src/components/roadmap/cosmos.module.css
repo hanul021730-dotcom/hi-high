@@ -1,12 +1,15 @@
 /* SCR-P05 로드맵 우주 지도 (FN-P12a). 검정에 가까운 남색 · 초록빛 바탕, 은은한 성운, 아이보리 · 연한 연두 별빛.
-   --s: 지금 확대 배율(스크립트). 글자 · 누르는 영역은 배율로 나눠 화면에서 늘 같은 크기로 보이게 한다. */
+   위계: 먼 별 · 성운(흐리고 작게) < 연결선(아주 은은하게) < 활동 별(선명한 중심광) < 글자(굵고 밝게).
+   별 · 글자 · 카드는 화면 고정 크기(지도를 확대 · 축소해도 크기를 다시 계산하지 않고 위치만 옮김). */
 .cosmos {
-  --s: 1;
   --sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --ink: color-mix(in srgb, var(--star-ivory) 92%, transparent); /* 본문 글자 */
+  --ink-soft: color-mix(in srgb, var(--star-ivory) 74%, transparent); /* 보조 글자(작은 회색 대신 밝은 아이보리) */
   position: fixed;
   inset: 0;
   z-index: 900;
   overflow: hidden;
+  overflow: clip; /* 키보드 초점이 화면 밖 별로 가도 브라우저가 이 판을 스크롤하지 않게(이동은 카메라가 맡음) */
   background:
     radial-gradient(ellipse 80% 60% at 70% 30%, color-mix(in srgb, var(--cosmos-teal) 70%, transparent), transparent 70%),
     radial-gradient(ellipse 70% 70% at 20% 80%, color-mix(in srgb, var(--cosmos-navy) 90%, transparent), transparent 75%),
@@ -31,33 +34,44 @@
 .far,
 .near {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   background-repeat: repeat;
+  will-change: transform;
 }
+/* 타일 한 장만큼 더 크게 두고 그 안에서 옮긴다 */
 .far {
+  width: calc(100% + 1024px);
+  height: calc(100% + 1024px);
   background-size: 1024px 1024px;
-  opacity: 0.9;
+  opacity: 0.75;
 }
 .near {
+  width: calc(100% + 1400px);
+  height: calc(100% + 1400px);
   background-size: 1400px 1400px;
+  opacity: 0.85;
 }
-/* 은하 띠: 활동 흐름과 같은 높이를 따라가고, 거의 눈치채지 못할 만큼 천천히 흐른다 */
+/* 은하 띠: 활동 흐름과 같은 높이를 따라가고, 거의 눈치채지 못할 만큼 천천히 흐른다(카드를 보는 동안은 멈춤) */
 .bandWrap {
   position: absolute;
   inset: 0 -60px;
   animation: drift 160s ease-in-out infinite alternate;
 }
+.cosmos[data-card] .bandWrap {
+  animation-play-state: paused;
+}
 .band {
   position: absolute;
   left: 0;
-  right: 0;
+  width: calc(100% + 2400px);
   top: 50%;
   height: 1000px;
   margin-top: -500px;
   background-repeat: repeat-x;
   background-size: 2400px 1000px;
   opacity: 0.95;
-  will-change: transform, background-position;
+  will-change: transform;
 }
 @keyframes drift {
   to {
@@ -65,7 +79,7 @@
   }
 }
 
-/* ── 우주(지도 좌표) ── */
+/* ── 지도 층(배율로 늘어남): 별자리 뒤 어둠 · 연결선 ── */
 .world {
   position: absolute;
   top: 0;
@@ -73,71 +87,73 @@
   transform-origin: 0 0;
   visibility: hidden;
   will-change: transform;
+  pointer-events: none;
 }
-.cosmos[data-ready] .world {
+.cosmos[data-ready] .world,
+.cosmos[data-ready] .marks {
   visibility: visible;
 }
-.zone {
+/* 활동 별 · 글자 뒤는 성운 · 장식 별을 눌러 읽을 자리를 만든다 */
+.clear {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--cosmos-nebula) 14%, transparent), transparent 66%);
-  pointer-events: none;
-}
-.zoneLabel,
-.monthLabel {
-  position: absolute;
-  white-space: nowrap;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
-.zoneLabel {
-  transform: translate(0, -100%);
-  font-size: calc(17px / var(--s));
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: color-mix(in srgb, var(--star-ivory) 62%, transparent);
-}
-.monthLabel {
-  transform: translate(-50%, -100%);
-  font-size: calc(11.5px / var(--s));
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--archive-sage) 75%, transparent);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--cosmos-deep) 62%, transparent),
+    color-mix(in srgb, var(--cosmos-deep) 38%, transparent) 55%,
+    transparent
+  );
 }
 .lines {
   position: absolute;
   top: 0;
   left: 0;
   overflow: visible;
-  pointer-events: none;
 }
 .lines line {
-  stroke: color-mix(in srgb, var(--star-ivory) 16%, transparent);
-  stroke-width: 0.8;
+  stroke: color-mix(in srgb, var(--star-ivory) 10%, transparent);
+  stroke-width: 0.75;
 }
 
-/* ── 활동 별: 중심광 + 번지는 빛(+ 주요 행사는 절제된 십자 빛). 누르는 영역은 화면에서 늘 44px ── */
-.star {
-  --d: 3.6px; /* 중심광 */
-  --h: 30px; /* 번지는 빛 */
-  --grow: calc(0.5 + 0.5 / var(--s)); /* 확대해도 너무 커지지 않게 */
+/* ── 표시 층(화면 고정 크기): 활동 별 · 이름 ── */
+.marks {
   position: absolute;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* 활동 별: 중심광 + 번지는 빛(+ 주요 행사는 절제된 십자 빛). 누르는 영역은 44px */
+.star {
+  --d: 6px; /* 중심광 */
+  --h: 38px; /* 번지는 빛 */
+  position: absolute;
+  left: 0;
+  top: 0;
   display: grid;
   place-items: center;
-  width: calc(44px / var(--s));
-  height: calc(44px / var(--s));
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: none;
-  transform: translate(-50%, -50%);
   cursor: pointer;
+  pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 .star[data-major] {
-  --d: 6px;
-  --h: 64px;
+  --d: 8.5px;
+  --h: 70px;
+}
+.cosmos[data-lod="far"] .star {
+  --d: 3.4px;
+  --h: 18px;
+}
+.cosmos[data-lod="far"] .star[data-major] {
+  --d: 5px;
+  --h: 34px;
 }
 .star > i {
   position: absolute;
@@ -147,22 +163,25 @@
   pointer-events: none;
 }
 .dot {
-  width: calc(var(--d) * var(--grow));
-  height: calc(var(--d) * var(--grow));
-  margin: calc(var(--d) * var(--grow) / -2) 0 0 calc(var(--d) * var(--grow) / -2);
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   background: var(--star-ivory);
   box-shadow:
-    0 0 calc(3px * var(--grow)) var(--star-ivory),
-    0 0 calc(7px * var(--grow)) color-mix(in srgb, var(--star-ivory) 55%, transparent);
-  animation: core calc(var(--tw, 5s) * 0.7) ease-in-out var(--td, 0s) infinite alternate;
+    0 0 3px var(--star-ivory),
+    0 0 8px color-mix(in srgb, var(--star-ivory) 60%, transparent);
 }
+/* 번지는 빛: 별마다 다른 주기(--tw) · 시작점(--td)으로 은은하게 커졌다 작아진다(완전히 꺼지지 않음).
+   반짝임은 이 한 요소의 투명도 · 변형만 움직인다(합성 단계에서 처리되는 속성). 움직이는 동안은 잠시 멈춘다 */
 .halo {
-  width: calc(var(--h) * var(--grow));
-  height: calc(var(--h) * var(--grow));
-  margin: calc(var(--h) * var(--grow) / -2) 0 0 calc(var(--h) * var(--grow) / -2);
-  transition:
-    transform 0.35s ease,
-    opacity 0.35s ease;
+  width: var(--h);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--h) / -2);
+  animation: breathe var(--tw, 5s) ease-in-out var(--td, 0s) infinite alternate;
+  transition: scale 0.15s ease;
+}
+.cosmos[data-moving] .halo {
+  animation-play-state: paused;
 }
 .halo::before {
   content: "";
@@ -171,29 +190,29 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--star-ivory) 42%, transparent) 0,
-    color-mix(in srgb, var(--lime) 14%, transparent) 26%,
+    color-mix(in srgb, var(--star-ivory) 46%, transparent) 0,
+    color-mix(in srgb, var(--lime) 15%, transparent) 26%,
     color-mix(in srgb, var(--cosmos-nebula) 6%, transparent) 46%,
     transparent 68%
   );
-  animation: breathe var(--tw, 5s) ease-in-out var(--td, 0s) infinite alternate;
 }
 .star[data-major] .halo::before {
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--star-ivory) 55%, transparent) 0,
-    color-mix(in srgb, var(--lime) 20%, transparent) 22%,
+    color-mix(in srgb, var(--star-ivory) 58%, transparent) 0,
+    color-mix(in srgb, var(--lime) 22%, transparent) 22%,
     color-mix(in srgb, var(--lime) 7%, transparent) 42%,
     transparent 68%
   );
 }
-/* 주요 행사: 가늘고 짧은 십자 빛 */
+/* 주요 행사: 가늘고 짧은 십자 빛(번지는 빛 안에서 함께 숨 쉰다) */
 .flare {
-  width: calc(var(--h) * 1.15 * var(--grow));
-  height: calc(var(--h) * 1.15 * var(--grow));
-  margin: calc(var(--h) * 1.15 * var(--grow) / -2) 0 0 calc(var(--h) * 1.15 * var(--grow) / -2);
+  position: absolute;
+  left: -7.5%;
+  top: -7.5%;
+  width: 115%;
+  height: 115%;
   opacity: 0.5;
-  animation: breathe var(--tw, 5s) ease-in-out var(--td, 0s) infinite alternate;
 }
 .flare::before,
 .flare::after {
@@ -211,35 +230,47 @@
 }
 /* 예정 활동: 속이 빈 고리(색만으로 구분하지 않음) */
 .star[data-status="upcoming"] .dot {
-  width: calc(7px * var(--grow));
-  height: calc(7px * var(--grow));
-  margin: calc(7px * var(--grow) / -2) 0 0 calc(7px * var(--grow) / -2);
+  --d: 10px;
   background: transparent;
-  border: calc(1.4px * var(--grow)) solid var(--star-ivory);
-  box-shadow: 0 0 calc(6px * var(--grow)) color-mix(in srgb, var(--star-ivory) 45%, transparent);
+  border: 1.5px solid var(--star-ivory);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--star-ivory) 45%, transparent);
 }
-.star[data-status="upcoming"] .halo {
+.star[data-status="upcoming"] .halo::before {
   opacity: 0.55;
 }
-/* 올리거나 고르면 빛이 자연스럽게 강해진다 */
+/* 올리거나 고르면 빛이 바로 강해진다. 고른 별은 연두 고리 */
 .star:hover .halo,
 .star:focus-visible .halo,
 .star[data-selected] .halo {
-  transform: scale(1.45);
+  scale: 1.5;
 }
 .star:hover .dot,
 .star:focus-visible .dot,
 .star[data-selected] .dot {
   box-shadow:
-    0 0 calc(4px * var(--grow)) var(--star-ivory),
-    0 0 calc(14px * var(--grow)) color-mix(in srgb, var(--star-ivory) 80%, transparent);
+    0 0 4px var(--star-ivory),
+    0 0 16px color-mix(in srgb, var(--star-ivory) 85%, transparent);
+}
+.star[data-selected]::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1.5px solid color-mix(in srgb, var(--lime) 85%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.star[data-major][data-selected]::after {
+  inset: 6px;
 }
 .star:focus-visible {
   outline: none;
 }
-.star:focus-visible .halo {
-  outline: calc(1.5px / var(--s)) solid color-mix(in srgb, var(--lime) 80%, transparent);
-  outline-offset: calc(-6px / var(--s));
+.star:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  outline: 2px solid var(--lime);
 }
 @keyframes breathe {
   from {
@@ -251,86 +282,130 @@
     transform: scale(1.06);
   }
 }
-@keyframes core {
-  from {
-    opacity: 0.78;
-  }
-  to {
-    opacity: 1;
-  }
-}
-/* 이름: 멀리서는 감추고(기수 · 월만), 가까워지면 주요 활동명, 올리거나 고르면 개별 활동명 */
+/* 이름: 주요 행사는 늘(멀리 보기 제외), 일반 활동은 올리기 · 초점 · 선택 때. 자리(data-place)는 겹치지 않게 스크립트가 고른다 */
 .name {
   position: absolute;
-  top: calc(50% + 12px / var(--s));
   left: 50%;
+  top: 50%;
   width: max-content;
-  max-width: calc(150px / var(--s));
-  transform: translateX(-50%);
-  font-size: calc(12px / var(--s));
-  font-weight: 500;
-  line-height: 1.4;
+  max-width: 168px;
+  translate: -50% 15px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   text-align: center;
   word-break: keep-all;
   overflow-wrap: break-word;
-  color: color-mix(in srgb, var(--star-ivory) 90%, transparent);
+  color: var(--ink);
   text-shadow:
-    0 0 calc(6px / var(--s)) var(--cosmos-deep),
-    0 0 calc(12px / var(--s)) var(--cosmos-deep);
+    0 0 6px var(--cosmos-deep),
+    0 0 12px var(--cosmos-deep),
+    0 1px 2px var(--cosmos-deep);
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.18s ease;
   pointer-events: none;
 }
-.star[data-major] .name {
-  top: calc(50% + 16px / var(--s));
-  font-size: calc(13px / var(--s));
-  font-weight: 600;
+.name[data-name="major"] {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--star-ivory);
+  translate: -50% 18px;
 }
-.cosmos[data-lod="mid"] .star[data-major] .name,
-.cosmos[data-lod="near"] .star[data-major] .name {
-  opacity: 0.85;
+.name[data-place="above"] {
+  translate: -50% calc(-100% - 18px);
 }
-.cosmos [data-label][data-clash] {
-  opacity: 0 !important;
+.name[data-place="right"] {
+  translate: 18px -50%;
+  text-align: left;
 }
-.star:hover .name,
-.star:focus-visible .name,
-.star[data-selected] .name {
-  opacity: 1 !important;
+.name[data-place="left"] {
+  translate: calc(-100% - 18px) -50%;
+  text-align: right;
+}
+.cosmos[data-lod="mid"] .name[data-name="major"],
+.cosmos[data-lod="near"] .name[data-name="major"] {
+  opacity: 1;
+}
+.cosmos[data-lod] .star .name[data-place="hide"] {
+  opacity: 0;
+}
+/* 올리거나 고르면 어떤 이름이든(겹쳐서 감춘 이름도) 어두운 바탕 위에 또렷하게 */
+.cosmos[data-lod] .star:hover .name,
+.cosmos[data-lod] .star:focus-visible .name,
+.cosmos[data-lod] .star[data-selected] .name {
+  opacity: 1;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cosmos-deep) 82%, transparent);
   z-index: 2;
-}
-.star[data-selected] .name {
-  padding: calc(2px / var(--s)) calc(8px / var(--s));
-  border-radius: calc(8px / var(--s));
-  background: color-mix(in srgb, var(--cosmos-deep) 70%, transparent);
 }
 .star:hover,
 .star:focus-visible,
 .star[data-selected] {
   z-index: 3;
 }
+/* 데스크톱에서 카드가 열리면 제목은 카드가 보여 준다 */
+@media (min-width: 761px) {
+  .cosmos[data-card][data-lod] .star[data-selected] .name {
+    opacity: 0;
+  }
+}
+/* 별 · 눈금을 함께 옮기는 층(옮기기만 할 때는 이 층 하나만 움직인다) */
+.track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+/* 고른 별 → 카드: 짧고 은은한 연결선(길이는 scale로) */
+.link {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 1px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--lime) 70%, transparent), color-mix(in srgb, var(--star-ivory) 22%, transparent));
+  opacity: 0;
+  pointer-events: none;
+}
 
-/* ── 위 · 아래 조작 줄 ── */
+/* ── 위: 조작 줄 + 기수 · 월 눈금 ── */
+.veilTop,
+.veilBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.veilTop {
+  top: 0;
+  height: 150px;
+  background: linear-gradient(var(--cosmos-deep) 0, color-mix(in srgb, var(--cosmos-deep) 82%, transparent) 62%, transparent);
+}
+.veilBottom {
+  bottom: 0;
+  height: 130px;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--cosmos-deep) 86%, transparent) 50%, var(--cosmos-deep));
+}
 .top,
 .bottom {
   position: absolute;
   left: 0;
   right: 0;
   z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   padding: 0 30px;
   pointer-events: none;
 }
 .top {
   top: 0;
-  padding-top: max(20px, env(safe-area-inset-top, 0px));
-}
-.bottom {
-  bottom: 0;
-  padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: max(16px, env(safe-area-inset-top, 0px));
 }
 .top > *,
 .bottom > * {
@@ -351,78 +426,202 @@
 }
 .exit:hover,
 .textButton:hover {
-  color: var(--archive-sage);
+  color: var(--lime);
 }
 .brand {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: var(--archive-sage);
+  color: var(--ink-soft);
 }
 .topActions {
   display: flex;
   gap: 22px;
 }
+/* 눈금: 위 줄 = 기수(구역 안에서 화면 왼쪽에 붙어 따라옴), 아래 줄 = 2026 / 03(그 달 칸 가운데) */
+.ruler {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(max(16px, env(safe-area-inset-top, 0px)) + 46px);
+  z-index: 5;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+  /* 화면 양 끝에서 눈금이 잘려 보이지 않게 흐리게 */
+  mask-image: linear-gradient(90deg, transparent, var(--cosmos-deep) 36px, var(--cosmos-deep) calc(100% - 36px), transparent);
+}
+.termRow,
+.monthRow {
+  position: relative;
+  white-space: nowrap;
+}
+.termRow {
+  height: 24px;
+}
+.monthRow {
+  height: 30px;
+  margin-top: 2px;
+}
+.monthRow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--star-ivory) 12%, transparent);
+}
+.termLabel,
+.monthTick {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.termLabel {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+.termLabel[data-current] {
+  color: var(--star-ivory);
+}
+.monthTick {
+  transform: translateX(-50%);
+  padding: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  transition: opacity 0.2s ease;
+}
+.monthTick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  width: 1px;
+  height: 7px;
+  background: color-mix(in srgb, var(--star-ivory) 40%, transparent);
+}
+.monthTick[data-empty] {
+  color: color-mix(in srgb, var(--star-ivory) 45%, transparent);
+}
+.monthTick[data-current] {
+  color: var(--star-ivory);
+}
+.monthTick[data-current]::after {
+  width: 2px;
+  margin-left: -0.5px;
+  background: var(--lime);
+}
+/* 두 기수에 걸친 같은 달은 멀리 볼 때 하나만 */
+.cosmos:not([data-mstep="1"]) .monthTick[data-dup],
+.cosmos[data-mstep="2"] .monthTick:not([data-m2]),
+.cosmos[data-mstep="3"] .monthTick:not([data-m3]),
+.cosmos[data-mstep="6"] .monthTick:not([data-m6]) {
+  opacity: 0;
+}
+
+/* ── 아래: 지금 위치 · 월 이동 | 기수 · 전체 보기 | 확대 ── */
+.bottom {
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+}
+.monthNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+}
+.here {
+  min-width: 118px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--star-ivory);
+  white-space: nowrap;
+}
+.here b {
+  margin-right: 4px;
+  font-weight: 700;
+  color: var(--lime);
+}
 .terms {
   display: flex;
-  gap: 6px;
-  margin: 0 auto;
+  gap: 4px;
 }
+.monthNav button,
 .terms button,
 .zoom button {
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 0;
   background: none;
-  color: var(--archive-sage);
+  color: var(--ink-soft);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   position: relative;
-  transition: color 0.2s ease;
+  transition: color 0.15s ease;
 }
+.monthNav button:hover:not(:disabled),
 .terms button:hover,
 .zoom button:hover,
 .terms button[aria-current] {
   color: var(--star-ivory);
 }
+.monthNav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 .terms button[aria-current]::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 4px;
+  bottom: 6px;
   width: 14px;
   height: 2px;
   border-radius: 2px;
   background: var(--lime);
   transform: translateX(-50%);
 }
+.terms .all {
+  margin-left: 8px;
+}
 .zoom {
-  position: absolute;
-  right: 22px;
-  bottom: max(22px, env(safe-area-inset-bottom, 0px));
   display: flex;
+  justify-self: end;
 }
 .note {
-  position: absolute;
-  left: 30px;
-  bottom: max(30px, env(safe-area-inset-bottom, 0px));
+  grid-column: 1 / -1;
   margin: 0;
-  font-size: 12px;
-  color: var(--archive-sage);
+  font-size: 13px;
+  text-align: center;
+  color: var(--ink-soft);
 }
 .exit:focus-visible,
 .textButton:focus-visible,
+.monthNav button:focus-visible,
 .terms button:focus-visible,
 .zoom button:focus-visible,
 .close:focus-visible,
 .cardActions a:focus-visible,
 .list button:focus-visible {
   outline: 2px solid var(--lime);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: 6px;
 }
 
@@ -444,77 +643,100 @@
   font-weight: 600;
 }
 
-/* ── 별 카드 ── */
+/* ── 별 카드: 데스크톱은 고른 별 옆(자리는 스크립트), 모바일은 아래 패널 ── */
 .card {
   position: absolute;
-  top: 50%;
-  right: 32px;
+  left: 0;
+  top: 0;
   z-index: 6;
   width: 340px;
-  max-height: calc(100% - 140px);
+  max-height: calc(100% - 230px);
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid color-mix(in srgb, var(--star-ivory) 12%, transparent);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--cosmos-navy) 95%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 24px 60px color-mix(in srgb, var(--cosmos-deep) 70%, transparent);
-  transform: translateY(-50%);
-  animation: cardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  border: 1px solid color-mix(in srgb, var(--star-ivory) 14%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--cosmos-navy) 97%, transparent);
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--cosmos-deep) 75%, transparent);
+  animation: cardIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
   cursor: auto;
   user-select: text;
   -webkit-user-select: text;
 }
+.card[data-size="compact"] {
+  width: 272px;
+}
+.card[data-swap] {
+  transition: translate 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
 @keyframes cardIn {
   from {
     opacity: 0;
-    transform: translateY(calc(-50% + 12px));
+    scale: 0.97;
+  }
+}
+.cardInner {
+  animation: swapIn 0.16s ease-out both;
+}
+@keyframes swapIn {
+  from {
+    opacity: 0;
   }
 }
 .photo {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  background: var(--cosmos-navy);
+  background: var(--cosmos-deep);
 }
 .cardBody {
-  padding: 18px 20px 20px;
+  padding: 16px 18px 14px;
+}
+.card[data-size="compact"] .cardBody {
+  padding: 14px 16px 10px;
+}
+.card[data-size="compact"] .cardActions {
+  margin-top: 2px;
+}
+.card[data-size="compact"] .close {
+  min-height: 36px;
 }
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 4px 10px;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--archive-sage);
+  color: var(--ink-soft);
 }
 .state[data-status="upcoming"] {
   color: var(--lime);
 }
 .cardTitle {
-  margin: 10px 0 0;
-  font-size: 20px;
+  margin: 8px 0 0;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: -0.02em;
   word-break: keep-all;
   overflow-wrap: break-word;
 }
+.card[data-size="compact"] .cardTitle {
+  font-size: 17px;
+}
 .date {
-  margin: 6px 0 0;
-  font-size: 13px;
+  margin: 4px 0 0;
+  font-size: 14px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--archive-sage);
+  color: var(--ink);
 }
 .summary {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   font-size: 14px;
-  line-height: 1.7;
-  color: color-mix(in srgb, var(--star-ivory) 90%, transparent);
+  line-height: 1.65;
+  color: var(--ink);
   word-break: keep-all;
   overflow-wrap: break-word;
 }
@@ -522,8 +744,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
-  margin-top: 16px;
+  gap: 4px 16px;
+  margin-top: 10px;
   font-size: 14px;
   font-weight: 600;
 }
@@ -552,12 +774,10 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: max(20px, env(safe-area-inset-top, 0px)) 24px 40px;
-  background: color-mix(in srgb, var(--cosmos-navy) 94%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--cosmos-navy);
   border-left: 1px solid color-mix(in srgb, var(--star-ivory) 10%, transparent);
   transform: translateX(100%);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: auto;
   user-select: text;
   -webkit-user-select: text;
@@ -583,7 +803,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--archive-sage);
+  color: var(--ink-soft);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -599,10 +819,11 @@
 }
 .listMonth h4 {
   margin: 14px 0 4px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--archive-sage);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
 }
 .listMonth ul {
   margin: 0;
@@ -631,8 +852,8 @@
 }
 .listDate,
 .listKind {
-  font-size: 12px;
-  color: var(--archive-sage);
+  font-size: 13px;
+  color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
 .listTitle {
@@ -652,7 +873,7 @@
   word-break: keep-all;
 }
 .compareRow b {
-  color: var(--archive-sage);
+  color: var(--ink-soft);
 }
 
 /* ── 입장: 밤하늘이 열린다(약 1.5초) ── */
@@ -668,8 +889,7 @@
   animation: starIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(0.45s + var(--k, 0ms)) both;
 }
 .cosmos[data-intro="full"] .lines,
-.cosmos[data-intro="full"] .zoneLabel,
-.cosmos[data-intro="full"] .monthLabel,
+.cosmos[data-intro="full"] .ruler,
 .cosmos[data-intro="full"] .top,
 .cosmos[data-intro="full"] .bottom {
   animation: fadeIn 0.45s ease-out 1.05s both;
@@ -703,50 +923,61 @@
 @media (max-width: 760px) {
   .top,
   .bottom {
-    padding: 0 20px;
-  }
-  .top {
-    padding-top: max(16px, env(safe-area-inset-top, 0px));
+    padding: 0 16px;
   }
   .brand {
     display: none;
   }
+  .ruler {
+    top: calc(max(12px, env(safe-area-inset-top, 0px)) + 44px);
+  }
+  .top {
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+  }
   .bottom {
-    flex-direction: column;
-    align-items: stretch;
-    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+  .monthNav {
+    justify-self: stretch;
+    justify-content: space-between;
   }
   .terms {
-    margin: 0;
+    justify-content: center;
+  }
+  .monthNav button,
+  .terms button {
+    padding: 0 10px;
+  }
+  .terms .all {
+    margin-left: 4px;
   }
   .zoom {
-    right: 12px;
-    bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 44px);
-  }
-  .note {
-    position: static;
-    margin: 4px 0 0;
-    text-align: center;
+    display: none; /* 휴대폰은 두 손가락으로 확대 */
   }
   .cosmos[data-card] .bottom {
     opacity: 0;
     pointer-events: none;
   }
-  .card {
+  .cosmos[data-card] .bottom * {
+    pointer-events: none;
+  }
+  .card,
+  .card[data-size="compact"] {
     z-index: 8;
-    background: var(--cosmos-navy);
     top: auto;
     left: 12px;
     right: 12px;
     bottom: max(12px, env(safe-area-inset-bottom, 0px));
     width: auto;
-    max-height: 58svh;
-    transform: none;
+    max-height: 52svh;
+    background: var(--cosmos-navy);
   }
   @keyframes cardIn {
     from {
       opacity: 0;
-      transform: translateY(16px);
+      translate: 0 14px;
     }
   }
   .photo {
@@ -754,7 +985,7 @@
   }
 }
 
-/* 모션 줄이기: 연출 · 반짝임 · 성운 흐름 없이 바로 */
+/* 모션 줄이기: 연출 · 반짝임 · 성운 흐름 · 전환 없이 바로 */
 @media (prefers-reduced-motion: reduce) {
   .cosmos,
   .cosmos * {
