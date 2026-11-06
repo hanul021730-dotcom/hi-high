@@ -55,10 +55,10 @@ export function PhotoSlider({ photos }: { photos: Photo[] }) {
       {many && (
         <>
           <button type="button" className="slider-arrow prev" onClick={() => go(index - 1)} disabled={index === 0} aria-label="이전 사진">
-            ‹
+            이전
           </button>
           <button type="button" className="slider-arrow next" onClick={() => go(index + 1)} disabled={index === photos.length - 1} aria-label="다음 사진">
-            ›
+            다음
           </button>
           <div className="slider-dots" role="tablist" aria-label="사진 선택">
             {photos.map((p, i) => (

@@ -26,9 +26,9 @@
 | `getSiteConfig()` | `SiteConfig` | 600초 · `config` | 없는 키는 기본값 |
 | `getStaff()` | `{ current: Staff[]; past: Record<number, Staff[]> }` | 600초 · `staff`, `config` | `current_term` 기준 분리 |
 | `getHistory()` | `HistoryItem[]` | 600초 · `history` | 연도 내림차순 |
-| `getPublishedActivities({ dept?, year? })` | `{ items: ActivitySummary[]; total: number; years: number[] }` | 600초 · `activities` | 페이지 없음 — 필터된 전체(캐러셀용). `ActivitySummary`에 `participants` · `excerpt`(후기 앞 120자) 포함 |
+| `getPublishedActivities({ dept?, year? })` | `{ items: ActivitySummary[]; total: number; years: number[] }` | 600초 · `activities` | 페이지 없음 — 필터된 전체(홈 부서 소개 · sitemap). `ActivitySummary`에 `participants` · `excerpt`(후기 앞 120자) 포함 |
 | `getPublishedActivity(id)` | `ActivityDetail \| null` | 600초 · `activities` | 비공개 · 삭제는 `null` |
-| `getActivityPhotos(folderId)` | `DrivePhoto[]` | 600초 · `drive` | 이미지만, 이름순, 최대 10 |
+| `getActivityPhotos(folderId)` | `DrivePhoto[]` | 600초 · `drive` | 이미지만, 이름순, 전부(페이지 넘김) |
 | `getGalleryActivities(limit=12)` | `GalleryActivity[]` | 600초 · `activities`, `drive` | FN-P18. 사진 ≤4(대표 먼저) · `instagramUrl`. 사진 0장 활동 제외, 미연결이면 `[]` |
 | `getActivityStats()` | `{ publishedCount: number }` | 600초 · `activities` | |
 | `getUpcomingSchedule()` | `ScheduleItem[]` | 600초 · `schedule` | 실패 시 `throw` → 영역에서 처리 |
@@ -81,7 +81,7 @@ type ActionResult<T = undefined> =
 
 ### 2.4 `saveSettingsAction(prevState, formData)` — FN-A06
 
-| 허용 키 | `banner_title`(≤40) · `banner_subtitle`(≤80) · `banner_file_id`(드라이브 링크 또는 ID → ID 추출) · `member_count`(0~999) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` |
+| 허용 키 | `about_text`(≤4000, 홈 About 문단 · 소개 페이지) · `member_count`(0~999) · `total_member_count`(0~99999, 빈칸=0) · `founded_year`(1900~2100, 빈칸=0) · `current_term`(0~999, 빈칸=0) · `term_member_counts`(쉼표로 이은 숫자, ≤400) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` |
 | --- | --- |
 | 처리 | `requireAdmin()` → zod 검증(실패 시 `fieldErrors`) → Config에서 키별 행 찾기(없으면 행 추가) → 바뀐 값만 `values.batchUpdate` → `revalidateTag('config')` |
 | 허용 외 키 | 무시 (클라이언트가 보낸 임의 키로 Config를 덮어쓰지 못하게) |
@@ -133,6 +133,19 @@ type ActionResult<T = undefined> =
 ### 2.10 `setApplicantStatusAction({ id, status })` · `saveApplicantNoteAction({ id, note })` · `purgeApplicantsAction({ term })` — FN-A11
 `requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id` 파일을 드라이브에서 삭제(`files.delete`, 서비스 계정 소유) → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`).
 
+### 2.11 활동 쓰기 · 수정 · 사진 — FN-A12
+
+`src/app/admin/(protected)/activities/editor-actions.ts`. 모두 `requireAdmin()` → zod → repo → `invalidate`.
+
+| 액션 | 입력 | 하는 일 |
+| --- | --- | --- |
+| `createActivityAction` | 글 필드 + `publish` · `faceCheckConfirmed` | Apps Script `createFolder` → `Activities` 행 추가(`source=manual`) → `{ id }` |
+| `updateActivityAction` | `id` + 글 필드 | 행 갱신(헤더 이름으로), 부서가 바뀌면 Apps Script `moveFolder` |
+| `uploadActivityPhotoAction` | FormData `id` · `order` · `file`(≤950KB, JPEG · PNG · WEBP) | 폴더를 시트에서 다시 찾아 → Apps Script `uploadPhoto`(장수 제한 없음) |
+| `setActivityCoverAction` | `id` · `fileName` | 폴더 안 파일일 때만 `cover_file_name` 갱신 |
+| `importInstagramPhotosAction` | `id` | 저장된 `instagram_url`로 `{ id, offset }` → Apps Script `importInstagramCover { offset, limit: 5 }` → 화면이 `next`가 null일 때까지 반복, 첫 묶음에서 첫 장을 대표로 |
+| `trashActivityPhotoAction` | `id` · `fileId` | 폴더 안 파일일 때만 휴지통으로, 대표였으면 대표 지정 비움 |
+
 ## 3. Route Handler
 
 ### 3.1 `GET /api/img/[fileId]` — FN-P14
@@ -156,6 +169,10 @@ type ActionResult<T = undefined> =
 | --- | --- |
 | 본문 | `{ "tags": ["activities"] }` (허용 태그만) |
 | 용도 | 나중에 Apps Script 등 외부에서 즉시 반영이 필요할 때. v1.0에서는 운영진 [사이트에 바로 반영] 버튼으로 충분 |
+
+### 3.5 `GET /api/admin-img/[fileId]` — FN-A12
+
+운영진 편집 화면의 사진 미리보기. `isAdmin()` 아니면 401, 어떤 활동 폴더(공개 여부 무관)의 이미지가 아니면 404. 폭 400 썸네일, `Cache-Control: private, no-store`(검수 전 사진이 CDN에 남지 않게).
 
 ### 3.4 메타데이터 라우트
 `/sitemap.xml`(공개 페이지 + 공개 활동 상세), `/robots.txt`(`/admin`, `/api` 제외), 활동 상세의 `generateMetadata`(OG).
@@ -212,6 +229,15 @@ type ScheduleItem = {
 };
 ```
 
+### 4.5 Apps Script 웹 앱 (사진 저장 창구) — FN-A12
+
+서비스 계정은 드라이브 **뷰어**이고 개인 드라이브에 파일을 만들 수 없어서, 쓰기는 공용 계정으로 실행되는 `apps-script/SiteUpload.gs` 웹 앱이 맡는다. `src/lib/google/apps-script.ts`의 `callAppsScript(action, payload)`만 호출한다.
+
+- 요청: `POST {APPS_SCRIPT_UPLOAD_URL}` JSON `{ secret, action, ... }` (리다이렉트 따라감, 45초 제한). 응답: `{ ok: true, ... }` 또는 `{ ok: false, code, message }`.
+- action: `createFolder { dept, date, title }` · `uploadPhoto { folderId, name, mimeType, data(base64) }` · `importInstagramCover { folderId, instagramUrl, offset, limit }`(게시물 사진을 묶음으로 → `{ files[], total }`, offset 0일 때 예전 인스타 사진 정리, 예전 버전은 첫 장만) · `trashPhoto { folderId, fileId }` · `moveFolder { folderId, dept }`.
+- 인스타 사진 찾기 순서: ① 공식 Instagram API(통합 로그인 시스템 사용자 토큰: `graph.facebook.com/v25.0/{IG_USER_ID}/media`, 만료 없음 / Instagram 로그인 토큰: `graph.instagram.com/me/media`, 매주 자동 갱신 → 같은 shortcode → `children`. 속성 `IG_ACCESS_TOKEN` · `IG_USER_ID`) ② 공개 임베드 페이지 ③ og:image. 사진 주소 목록은 10분 캐시(묶음마다 다시 찾지 않음). 구글 서버의 공개 페이지 요청은 로그인 필요로 막히는 경우가 많아 ①을 권장.
+- 스크립트는 비밀값(`SITE_UPLOAD_SECRET`)이 다르면 아무것도 하지 않고, 부서 폴더(`FOLDER_*`) 바로 아래 활동 폴더 안에서만 쓴다.
+
 ## 5. 에러 코드 규약
 
 | 코드 | 의미 | Route Handler | 사용자 문구 |
@@ -236,6 +262,8 @@ type ScheduleItem = {
 | `ADMIN_PASSWORD_HASH_B64` | | ● | bcrypt 해시를 **base64로 인코딩한 값** | `.env` 파일의 `$` 치환 문제를 피하려고 base64로 저장 |
 | `SESSION_SECRET` | | ● | 32바이트 이상 무작위(base64) | 쿠키 서명 |
 | `REVALIDATE_SECRET` | | | 무작위 | 3.2를 쓸 때만 |
+| `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구. Preview = dev 스크립트, Production = 운영 스크립트 |
+| `APPS_SCRIPT_UPLOAD_SECRET` | | | 24자 이상 무작위 | 스크립트 속성 `SITE_UPLOAD_SECRET`과 같은 값. 둘 중 하나라도 없으면 활동 쓰기 · 사진 올리기만 비활성 |
 
 - `src/lib/env.ts`에서 zod로 **시작 시 검증**한다. 형식이 틀리면(예: `https://`가 아닌 주소, 32자 미만 `SESSION_SECRET`) 실행이 실패해야 한다.
 - `SHEET_ID` · `GOOGLE_SA_*` **셋 중 하나라도 없으면** 모든 repo 함수가 `src/lib/seed.ts`의 예시 데이터를 돌려주고, 공개 화면 상단에 “예시 데이터로 보여주고 있어요” 띠를 표시한다(기존 레포의 `databaseConfigured()` 패턴 → `sheetsConfigured()`). CI와 첫 배포는 이 상태로 빌드한다. `ADMIN_PASSWORD_HASH_B64` · `SESSION_SECRET`이 없으면 운영진 로그인만 비활성(“비밀번호 설정이 필요해요”).
@@ -253,3 +281,4 @@ type ScheduleItem = {
 | v2.6 | 2026-11-04 | `getFaq()` · `faq` 태그(FN-P19) | 유승연 |
 | v2.7 | 2026-11-04 | 2.8 `saveTemplateAction` · `archiveTemplateAction`(양식 추가 · 수정 · 보관), `getTemplateBoard()` | 유승연 |
 | v2.8 | 2026-11-04 | 2.9 `submitApplicationAction`(multipart 업로드, 1지망 없음) · 2.10 지원자 액션 3개, `drive.file` 범위 · 업로드 API, `listApplicantsForAdmin` · `getRawConfig` · `setConfigValue` | 유승연 |
+| v2.5 | 2026-11-04 | 2.8 활동 쓰기 · 수정 · 사진 액션, 3.5 `/api/admin-img`, 4.5 Apps Script 사진 저장 창구, 환경변수 `APPS_SCRIPT_UPLOAD_*` | 김성현 · Claude |

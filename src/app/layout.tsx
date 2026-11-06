@@ -1,4 +1,5 @@
 // 루트 레이아웃 (FN-C01): 상단 메뉴 · 공지 띠 · 푸터. 디자인은 codex/planning-redesign 작업본, 데이터는 Config 탭.
+import { SmoothWheel } from "@/components/smooth-wheel";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import "./site-refresh.css";
 import "./landing.css";
 import "./pastel.css";
 import "./planning-redesign.css";
+import "./header.css";
 
 export const metadata: Metadata = {
   title: { default: "하이하이 | 함께하는 봉사 동아리", template: "%s | 하이하이" },
@@ -22,21 +24,36 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const config = await getSiteConfig();
+  // 상단 메뉴(2026-11-06): 활동 · 일정 ▾ · 임원진 · 모집 · 커뮤니티 ▾. 회비 내역은 메뉴에서 빼고 주소만 남긴다. 공지사항 페이지는 아직 없다.
   const links: NavLink[] = [
     { label: "활동", href: "/activities" },
-    { label: "일정", href: "/schedule" },
+    {
+      label: "일정",
+      children: [
+        { label: "로드맵", href: "/schedule/roadmap" },
+        { label: "캘린더", href: "/schedule" },
+      ],
+    },
     { label: "임원진", href: "/executives" },
-    { label: "FAQ", href: "/faq" },
+    { label: "모집", href: "/recruit" }, // 마감 중에도 다음 일정 · 알림 신청을 볼 수 있게 항상 표시
+    { label: "커뮤니티", children: [{ label: "FAQ", href: "/faq" }, ...(config.voice_on ? [{ label: "한마디", href: "/voice" }] : [])] },
   ];
-  if (config.finance_on) links.push({ label: "회비 내역", href: "/finance" });
-  links.push({ label: "모집", href: "/recruit" }); // 마감 중에도 다음 일정 · 알림 신청을 볼 수 있게 항상 표시
-  if (config.voice_on) links.push({ label: "한마디", href: "/voice" });
   const notice = config.notice_on && config.notice_text ? { text: config.notice_text, url: config.notice_url } : undefined;
 
   return (
     <html lang="ko">
+      <head>
+        {/* 웹 글꼴: 첫 화면 HI-HIGH(Fredoka) · 부서 소개 선택 부서명(Playfair Display 이탤릭) · 부서 카드(Pretendard).
+            globals.css의 @import는 빌드에서 묶이며 빠지므로 여기서 직접 불러온다. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font -- 앱 라우터 루트 레이아웃이라 모든 페이지에 한 번 적용된다 */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" />
+      </head>
       <body>
         <div className="site-shell">
+          <SmoothWheel />
           <SeedBanner show={!isSheetsConfigured()} />
           <TopNavigation links={links} applyUrl={config.apply_url} notice={notice} />
           <div className="site-main">

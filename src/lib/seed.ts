@@ -7,6 +7,7 @@ import type { FaqItem } from "./schemas/faq";
 import type { SiteConfig } from "./schemas/config";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
 import type { ScheduleItem } from "./schemas/schedule";
+import type { Review } from "./schemas/review";
 import type { Voice } from "./schemas/voice";
 
 export const seedConfig: SiteConfig = {
@@ -15,7 +16,9 @@ export const seedConfig: SiteConfig = {
   banner_subtitle: "서로 하이파이브하는 봉사 동아리",
   banner_file_id: "",
   member_count: 170,
-  founded_year: 2009,
+  total_member_count: 0, // 비우면 기수별 인원 합계
+  term_member_counts: "38, 57, 97, 85, 95, 107, 131, 133, 138, 144, 156, 170",
+  founded_year: 2021,
   notice_on: false,
   notice_text: "11/15(토) 하반기 총회 안내",
   notice_url: "",
@@ -27,14 +30,14 @@ export const seedConfig: SiteConfig = {
   instagram_url: "https://www.instagram.com/hihigh__official/",
   contact_email: "hihigh0909@naver.com",
   finance_on: true,
-  current_term: 18,
+  current_term: 12,
   about_text:
     "하이하이는 작은 실천을 함께 이어 가는 봉사 동아리입니다. 기획하고, 만들고, 참여하며 우리가 사는 곳에 다정한 변화를 남깁니다.\n\n홍보부 · 문화부 · 봉사부 세 부서가 각자의 재능으로 활동을 만들고, 그 기록을 이 사이트에 남깁니다.",
   dept_promo_desc: "카드뉴스 · SNS 운영으로 하이하이의 이야기를 전해요.",
   dept_culture_desc: "버킷 활동 · 행사 기획으로 함께하는 순간을 만들어요.",
   dept_volunteer_desc: "정기 · 외부 봉사로 우리 동네에 다정한 변화를 남겨요.",
   recruit_on: false,
-  recruit_term: "19",
+  recruit_term: "13",
   recruit_period: "",
   recruit_text: "",
   recruit_form_url: "",
@@ -226,15 +229,15 @@ export const seedActivities: AdminActivity[] = [
 ];
 
 export const seedStaff: Staff[] = [
-  { id: "S-018-01", term: 18, name: "김OO", role: "회장", dept: "공통", photoFileId: null, intro: "즐겁게 봉사해요", order: 1 },
-  { id: "S-018-02", term: 18, name: "이OO", role: "부회장", dept: "공통", photoFileId: null, intro: "", order: 2 },
-  { id: "S-018-03", term: 18, name: "박OO", role: "총무", dept: "공통", photoFileId: null, intro: "", order: 3 },
-  { id: "S-018-04", term: 18, name: "최OO", role: "봉사부장", dept: "봉사부", photoFileId: null, intro: "", order: 4 },
-  { id: "S-017-01", term: 17, name: "정OO", role: "회장", dept: "공통", photoFileId: null, intro: "", order: 1 },
+  { id: "S-012-01", term: 12, name: "김OO", role: "회장", dept: "공통", photoFileId: null, intro: "즐겁게 봉사해요", order: 1 },
+  { id: "S-012-02", term: 12, name: "이OO", role: "부회장", dept: "공통", photoFileId: null, intro: "", order: 2 },
+  { id: "S-012-03", term: 12, name: "박OO", role: "총무", dept: "공통", photoFileId: null, intro: "", order: 3 },
+  { id: "S-012-04", term: 12, name: "최OO", role: "봉사부장", dept: "봉사부", photoFileId: null, intro: "", order: 4 },
+  { id: "S-011-01", term: 11, name: "정OO", role: "회장", dept: "공통", photoFileId: null, intro: "", order: 1 },
 ];
 
 export const seedHistory: HistoryItem[] = [
-  { id: "H-001", year: 2009, month: 3, title: "HI-HIGH 창립", description: "", order: 1 },
+  { id: "H-001", year: 2021, month: 3, title: "HI-HIGH 창립", description: "", order: 1 },
   { id: "H-002", year: 2026, month: 7, title: "활동 아카이브 시작", description: "구글 드라이브에 활동 사진을 모으기 시작", order: 2 },
 ];
 
@@ -246,7 +249,7 @@ export const seedLedger: LedgerEntry[] = [
     balance: 3107447,
     reportText: "10월 회비 정산 안내입니다.\n\n수입 3,180,106원 · 지출 1,801,470원 · 월말 잔액 3,107,447원.\n주요 지출: 플로깅 물품 구입, 가을 소풍 간식.",
     updatedAt: "2026-11-01 09:00",
-    author: "18기 총무",
+    author: "12기 총무",
   },
 ];
 
@@ -304,6 +307,19 @@ export const seedSchedule: ScheduleItem[] = [
   { id: "ACT-20261108-A1", title: "보육원 운동회", date: "2026-11-08", startTime: "10:00", place: "강북 보육원", kind: "봉사", recruiting: true },
   { id: "ACT-20261115-B2", title: "하반기 총회", date: "2026-11-15", startTime: "18:00", place: "학생회관", kind: "버킷", recruiting: true },
   { id: "ACT-20261122-C3", title: "플로깅", date: "2026-11-22", startTime: "14:00", place: "등촌마을", kind: "봉사", recruiting: false },
+];
+
+/** 홈 후기 띠 예시(임시 글). 실제 후기는 운영진 화면 · Reviews 탭에서 관리한다. */
+export const seedReviews: Review[] = [
+  { id: "R-20261101-a001", createdAt: "2026-11-01 10:00", dept: "봉사부", name: "민**", term: 12, body: "어린이집 산타 봉사에서 아이들이 선물 받고 웃던 얼굴이 아직도 생각나요. 조원들과 몇 주 동안 준비한 게 한순간에 보상받은 느낌이었어요.", hidden: false },
+  { id: "R-20261101-a002", createdAt: "2026-11-01 10:01", dept: "봉사부", name: "서**", term: 11, body: "처음엔 봉사 시간 채우려고 들어왔는데, 제과 · 제빵 봉사를 하면서 오히려 제가 위로받는 시간이 됐어요.", hidden: false },
+  { id: "R-20261101-a003", createdAt: "2026-11-01 10:02", dept: "봉사부", name: "준**", term: 12, body: "농활은 선착순 걱정 없이 미리 신청할 수 있어서 좋았어요. 땀 흘리고 다 같이 먹은 저녁이 제일 맛있었어요.", hidden: false },
+  { id: "R-20261101-b001", createdAt: "2026-11-01 10:03", dept: "문화부", name: "지**", term: 12, body: "볼링 모임에서 처음 본 사람들이랑 금방 친해졌어요. 봉사 말고도 같이 노는 시간이 있어서 동아리가 더 좋아졌어요.", hidden: false },
+  { id: "R-20261101-b002", createdAt: "2026-11-01 10:04", dept: "문화부", name: "하**", term: 10, body: "월미도 당일치기는 조원들이 직접 코스를 짜서 더 특별했어요. 버킷리스트를 하나씩 지워 가는 재미가 있어요.", hidden: false },
+  { id: "R-20261101-b003", createdAt: "2026-11-01 10:05", dept: "문화부", name: "유**", term: 11, body: "일일호프 준비하면서 밤새 회의했던 게 제일 기억에 남아요. 힘들었지만 끝나고 나니 다 추억이에요.", hidden: false },
+  { id: "R-20261101-c001", createdAt: "2026-11-01 10:06", dept: "홍보부", name: "도**", term: 12, body: "카드뉴스를 처음 만들어 봤는데, 우리가 한 활동을 기록으로 남기는 일이 생각보다 뿌듯했어요.", hidden: false },
+  { id: "R-20261101-c002", createdAt: "2026-11-01 10:07", dept: "홍보부", name: "채**", term: 11, body: "촬영 담당으로 봉사와 버킷에 우선 참여할 수 있어서 좋았어요. 사진 속에 우리 동아리의 분위기를 담는 게 재밌어요.", hidden: false },
+  { id: "R-20261101-c003", createdAt: "2026-11-01 10:08", dept: "홍보부", name: "윤**", term: 10, body: "인스타그램을 관리하면서 동아리 사람들을 한 명 한 명 더 알게 됐어요. 기자단 활동도 추천해요.", hidden: false },
 ];
 
 export const seedVoices: Voice[] = [

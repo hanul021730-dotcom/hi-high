@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/common";
 import { VoiceForm } from "@/components/voice/voice-form";
 import { COPY } from "@/lib/copy";
 import { getSiteConfig } from "@/lib/repo/config";
-import { VOICE_KINDS } from "@/lib/schemas/voice";
+import { VOICE_GROUP_KIND, VOICE_GROUPS } from "@/lib/schemas/voice";
 import { submitVoiceFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "한마디", description: "이름 없이 남기는 하이하이의 한마디" };
@@ -33,7 +33,7 @@ export default async function VoicePage() {
           </div>
           <h1>한마디</h1>
           <p className="lead">이름은 받지 않아요. 편하게 남겨 주세요.</p>
-          <VoiceForm kinds={VOICE_KINDS} action={submitVoiceFormAction} />
+          <VoiceForm kinds={VOICE_GROUPS.map((g) => ({ label: g, value: VOICE_GROUP_KIND[g] }))} action={submitVoiceFormAction} />
         </div>
       </section>
     </main>

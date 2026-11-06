@@ -36,26 +36,39 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
       )}
       <form action={saveSettingsFormAction} className="admin-content">
         <section className="admin-panel">
-          <h2>홈 배너</h2>
-          <p className="muted">홈 첫 화면의 문구예요. 저장하면 10분 안에, [사이트에 바로 반영]을 누르면 즉시 바뀌어요.</p>
+          <h2>About HI-HIGH 소개 문구</h2>
+          <p className="muted">홈 About HI-HIGH(스크롤하면 글자가 차례로 채워지는 문단)와 소개 페이지에 나와요. 빈 줄로 문단을 나누면 홈에는 첫 문단만 나와요. 저장하면 10분 안에, [사이트에 바로 반영]을 누르면 즉시 바뀌어요.</p>
+          <label>
+            소개 문구 (4000자)
+            <textarea name="about_text" rows={5} maxLength={4000} defaultValue={c.about_text} />
+          </label>
+        </section>
+
+        <section className="admin-panel">
+          <h2>홈 지표</h2>
+          <p className="muted">홈의 운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원에 나와요. 운영 기간은 시작 연도로 자동 계산해요. 누적 활동 회원을 비워 두면 기수별 인원을 더한 값이 나오고, 둘 다 없으면 &lsquo;집계 중&rsquo;으로 나와요.</p>
           <div className="field-grid">
             <label>
-              배너 제목 (40자)
-              <input name="banner_title" defaultValue={c.banner_title} maxLength={40} />
+              운영 시작 연도
+              <input name="founded_year" type="number" min={1900} max={2100} defaultValue={c.founded_year || ""} placeholder="2021" />
             </label>
             <label>
-              배너 부제 (80자)
-              <input name="banner_subtitle" defaultValue={c.banner_subtitle} maxLength={80} />
+              운영 기수 (지금 기수, 임원진 페이지의 현재 기수와 같아요)
+              <input name="current_term" type="number" min={0} max={999} defaultValue={c.current_term || ""} placeholder="12" />
             </label>
             <label>
-              배너 이미지 (드라이브 링크 또는 파일 ID)
-              <input name="banner_file_id" defaultValue={c.banner_file_id} />
-            </label>
-            <label>
-              활동 인원
+              현재 활동 회원 (명)
               <input name="member_count" type="number" min={0} max={999} defaultValue={c.member_count} />
             </label>
+            <label>
+              누적 활동 회원 (명, 비워 두면 기수별 인원 합계)
+              <input name="total_member_count" type="number" min={0} max={99999} defaultValue={c.total_member_count || ""} placeholder="비워 두면 자동 합계" />
+            </label>
           </div>
+          <label>
+            기수별 인원 (1기부터 쉼표로, 홈 그래프에 쓰여요)
+            <textarea name="term_member_counts" rows={2} maxLength={400} defaultValue={c.term_member_counts} placeholder="38, 57, 97, 85, 95, 107, 131, 133, 138, 144, 156, 170" />
+          </label>
         </section>
 
         <section className="admin-panel">
@@ -133,7 +146,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           <div className="field-grid">
             <label>
               모집 기수
-              <input name="recruit_term" defaultValue={c.recruit_term} placeholder="19" maxLength={10} />
+              <input name="recruit_term" defaultValue={c.recruit_term} placeholder="13" maxLength={10} />
             </label>
             <label>
               모집 기간 (60자)

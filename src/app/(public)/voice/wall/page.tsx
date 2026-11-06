@@ -8,7 +8,6 @@ import { COPY } from "@/lib/copy";
 import { formatShortDate } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getPublicVoices } from "@/lib/repo/voices";
-import { VOICE_KINDS } from "@/lib/schemas/voice";
 
 export const metadata: Metadata = { title: "모두의 한마디", description: "하이하이 사람들이 익명으로 남긴 한마디" };
 
@@ -33,7 +32,7 @@ export default async function VoiceWallPage() {
             한마디 남기기 <span aria-hidden>→</span>
           </Link>
         </p>
-        <VoiceWall items={items} kinds={VOICE_KINDS} />
+        <VoiceWall items={items} />
       </section>
     </main>
   );

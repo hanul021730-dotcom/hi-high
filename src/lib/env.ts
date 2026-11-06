@@ -15,6 +15,9 @@ const ServerEnvSchema = z.object({
   ADMIN_PASSWORD_HASH_B64: z.string().min(20).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
   REVALIDATE_SECRET: z.string().min(16).optional(),
+  // 운영진 활동 작성: 사진 · 폴더를 공용 계정 드라이브에 저장하는 Apps Script 웹 앱 (FN-A12, apps-script/SiteUpload.gs)
+  APPS_SCRIPT_UPLOAD_URL: z.url().optional(),
+  APPS_SCRIPT_UPLOAD_SECRET: z.string().min(24).optional(),
 });
 
 type ServerEnv = z.infer<typeof ServerEnvSchema>;
@@ -43,6 +46,12 @@ export function env(): ServerEnv {
 export function isSheetsConfigured(): boolean {
   const e = env();
   return Boolean(e.SHEET_ID && e.GOOGLE_SA_CLIENT_EMAIL && e.GOOGLE_SA_PRIVATE_KEY);
+}
+
+/** 운영진 화면에서 사진을 올리는 Apps Script 창구가 연결됐는가. */
+export function isUploadConfigured(): boolean {
+  const e = env();
+  return Boolean(e.APPS_SCRIPT_UPLOAD_URL && e.APPS_SCRIPT_UPLOAD_SECRET);
 }
 
 /** 운영진 로그인에 필요한 값이 모두 있는가. */

@@ -1,0 +1,362 @@
+/* SCR-P03 활동 시네마. 불 꺼진 극장 + 볼록하게 휘어 늘어선 스크린. 색은 globals.css 토큰(+ 검정)만 쓴다. */
+.cinema {
+  --night: color-mix(in srgb, var(--ink) 16%, black);
+  --light: color-mix(in srgb, var(--paper) 92%, transparent);
+  --dim-text: color-mix(in srgb, var(--paper) 55%, transparent);
+  --mono: "Space Mono", ui-monospace, monospace;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--light);
+}
+/* 필름 입자 + 가장자리 어둡게 */
+.cinema::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  mix-blend-mode: overlay;
+  opacity: 0.12;
+  box-shadow: inset 0 0 220px 40px black;
+}
+
+/* ── 무대 ───────────────────── */
+.stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 46%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.6s ease;
+}
+.stage:active {
+  cursor: grabbing;
+}
+/* 스크린 아래 바닥에 번지는 빛 */
+.stage::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 4%;
+  height: 22%;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--paper) 7%, transparent), transparent 70%);
+  filter: blur(10px);
+}
+.cinema[data-leaving] .stage {
+  opacity: 0;
+}
+.rail {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.cinema[data-ready] .rail {
+  opacity: 1;
+}
+.screen {
+  --dim: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: min(66vh, 660px);
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 55%, black);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  cursor: inherit;
+  box-shadow: 0 30px 80px -20px black;
+}
+.screen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* 가운데에서 멀수록 어둡게 */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: black;
+  opacity: var(--dim);
+  pointer-events: none;
+}
+/* 스크린 유리의 옅은 반사 */
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--paper) 10%, transparent), transparent 40%);
+}
+.screen[data-current] {
+  cursor: pointer;
+}
+.screen:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 6px;
+}
+.noPhoto {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-family: var(--mono);
+  font-size: 48px;
+  color: var(--dim-text);
+}
+
+/* ── 구석 글씨 · 카운터: 영화 아카이브처럼 단정하고 밀도 있게. 주요 글자 아이보리, 보조 세이지 그레이(투명도로 흐리게 하지 않는다) ── */
+.cinema {
+  --edge: 30px;
+  --sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+}
+.exit,
+.brand,
+.back {
+  position: absolute;
+  z-index: 4;
+  top: 24px;
+  margin: 0;
+  padding: 6px 0;
+  font-family: var(--sans);
+  line-height: 1.4;
+}
+.exit,
+.back {
+  left: var(--edge);
+  border: 0;
+  background: transparent;
+  color: var(--archive-ivory);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.exit:hover,
+.back:hover {
+  color: var(--archive-sage);
+}
+.exit:focus-visible,
+.back:focus-visible {
+  outline: 1px solid var(--archive-ivory);
+  outline-offset: 4px;
+}
+/* 작은 워드마크: Pretendard 영문(Inter 기반) 600 */
+.brand {
+  right: var(--edge);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--archive-ivory);
+}
+.hud {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 var(--edge);
+  font-family: var(--sans);
+  pointer-events: none;
+}
+.counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--archive-ivory);
+}
+.counter small {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--archive-sage);
+}
+.hint {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--archive-sage);
+}
+.preview {
+  position: absolute;
+  z-index: 4;
+  right: 26px;
+  bottom: 26px;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim-text);
+}
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--dim-text);
+}
+
+/* ── 상세: 화면이 포스터 자리로 날아오고 글이 열린다 ── */
+.detail {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--paper) 30%, transparent) transparent;
+  background: var(--night);
+  outline: none;
+}
+.detailInner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+  min-height: 100%;
+  padding: 92px clamp(24px, 6vw, 96px) 80px;
+}
+.poster {
+  position: sticky;
+  top: 92px;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100vh - 150px);
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 55%, black);
+  transform-origin: 0 0;
+  box-shadow: 0 30px 80px -20px black;
+}
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.text {
+  min-width: 0;
+  padding-top: 8px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--dim-text);
+}
+.title {
+  margin: 0 0 28px;
+  font-size: clamp(36px, 4.6vw, 72px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  word-break: keep-all;
+}
+.body p {
+  margin: 0 0 16px;
+  max-width: 38em;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.9;
+  word-break: keep-all;
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.photos {
+  display: flex;
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 0 0 8px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--paper) 30%, transparent) transparent;
+}
+.photos li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.photos img {
+  display: block;
+  height: 220px;
+  width: auto;
+  border-radius: 6px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 36px;
+  font-size: 13px;
+}
+.links a {
+  padding-bottom: 3px;
+  border-bottom: 1px solid color-mix(in srgb, var(--paper) 35%, transparent);
+}
+.links a:hover {
+  border-color: var(--light);
+}
+
+@media (max-width: 760px) {
+  .screen {
+    height: min(56vh, 105vw);
+  }
+  .preview {
+    display: none;
+  }
+  .cinema {
+    --edge: 20px;
+  }
+  .detailInner {
+    grid-template-columns: 1fr;
+    padding: 70px 20px 60px;
+  }
+  .poster {
+    position: relative;
+    top: 0;
+    width: min(100%, 420px);
+    margin: 0 auto;
+  }
+  .photos img {
+    height: 160px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .stage {
+    transition: none;
+  }
+}

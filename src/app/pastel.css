@@ -8,6 +8,31 @@
   --peach: #f0f1dc;
   --mint: #e4f1e4;
   --lavender: #e7efdb;
+  /* 홈 부서 소개(포레스트 무대) */
+  --forest: #182c25;
+  --lime: #d5eda6;
+  --sage-ink: #83988b;
+  --pistachio: #dce8c5;
+  /* 활동 시네마 · 아카이브 인트로 글자(어두운 바탕): 주요 아이보리, 보조 세이지 그레이 */
+  --archive-ivory: #f0f2e9;
+  --archive-sage: #a7b1a4;
+  /* 상단 캡슐 메뉴(밝은 세이지): 바탕 · 주요 글자 · 보조 글자 · 버튼 바탕(호버 · 포커스) · 활동 신청 · 테두리 · 그림자 */
+  --cap-bg: #e8eedf;
+  --cap-ink: #263e30;
+  --cap-sub: #586b54;
+  --cap-btn: #dce5d4;
+  --cap-apply: #31563d;
+  --cap-apply-ink: #f3f6ed;
+  --cap-line: rgba(49, 86, 61, 0.12);
+  --cap-shadow: 0 6px 18px rgba(30, 55, 35, 0.1);
+  --card-title: #20382b;
+  --card-body: #43563f;
+  --card-btn: #294734;
+  --card-btn-ink: #f0f5e7;
+  /* 첫 화면 HI-HIGH 글자 그라데이션(planning-redesign 브랜드 타이틀) */
+  --title-a: #205244;
+  --title-b: #3e8061;
+  --title-c: #729544;
 }
 
 body { background: var(--paper); color: var(--ink); }
@@ -139,4 +164,106 @@ body { background: var(--paper); color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .landing-page [data-reveal], .landing-page.is-scroll-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
+
+/* SCR-P01 버티컬 스크롤 스토리(실험): 첫 화면 아래 여백을 줄여 소개가 바로 이어지게 */
+.landing-about.landing-story { padding-top: 112px; padding-bottom: 24px; }
+@media (max-width: 700px) { .landing-about.landing-story { padding-top: 84px; } }
+
+/* SCR-P01 쇼케이스(실험): 구간마다 배경색이 부드럽게 바뀐다(레퍼런스 mandl.design). ShowcaseMotion이 화면 가운데 구간의 data-tone을 붙인다. */
+.landing-about.landing-showcase { padding-top: 0; padding-bottom: 0; background-image: none; background-color: var(--paper); transition: background-color .9s ease; }
+.landing-about.landing-showcase[data-tone="leaf"] { background-color: color-mix(in srgb, var(--brand-soft) 80%, var(--paper)); }
+.landing-about.landing-showcase[data-tone="sage"] { background-color: color-mix(in srgb, var(--brand) 22%, var(--brand-soft)); }
+.landing-about.landing-showcase[data-tone="mist"] { background-color: color-mix(in srgb, var(--brand-soft) 35%, var(--paper)); }
+.landing-about.landing-showcase[data-tone="forest"] { background-color: var(--forest); }
+@media (prefers-reduced-motion: reduce) { .landing-about.landing-showcase { transition: none; } }
+
+/* SCR-P01 실험(codex/design-apple): 홈에서는 상단 메뉴가 첫 화면 위에 떠 있고(색이 꽉 차게), 하단 정보는 마지막 화면에 들어가 있어 기존 하단을 숨긴다. */
+.topbar.is-landing { position: fixed; top: 0; left: 0; right: 0; }
+body:has(.landing-page .landing-showcase) .site-footer { display: none; }
+.landing-page { position: relative; }
+.landing-hero.landing-hero--solo { scroll-snap-align: start; position: relative; min-height: 100svh; display: block; padding: 0; overflow: clip; }
+.landing-hero--solo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28vh; background: linear-gradient(to bottom, transparent, var(--paper)); pointer-events: none; }
+/* 로고가 위에 붙어 메뉴 로고 자리로 작아지는 동안 상단 메뉴보다 위에 그려지도록(클릭은 통과) */
+.landing-hero--solo .landing-hero-inner { position: relative; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100svh; padding: 0; pointer-events: none; }
+
+/* 첫 화면 로고(레퍼런스 mandl.design): 손 아이콘 + HI-HIGH. 떠오르기 0.6초, 한 글자씩 타이핑 + 커서.
+   스크롤하면 위에 붙고(sticky), 붙는 순간 0.6초 전환으로 메뉴 로고 자리로 작아진 뒤 사라진다(HeroLogo). */
+.hero-logo { position: sticky; top: var(--stick, 16px); display: flex; align-items: center; gap: .08em; width: fit-content; max-width: 92vw; font-size: min(12vw, 226px); line-height: 1; transform-origin: 0 0; transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .2s ease; }
+:root[data-logomark="corner"] .hero-logo { transform: var(--corner, none); opacity: 0; transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .25s ease .5s; }
+.hero-logo-mark { flex: none; display: block; width: .92em; height: .92em; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
+.hero-logo-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hero-logo-name { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; font-size: 1em; font-weight: 600; letter-spacing: -.025em; line-height: 1; color: var(--deep); white-space: nowrap; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both, hihighTitleBreath 3.8s ease-in-out 2s infinite; }
+/* 부제: 타이틀 아래, 타이핑이 끝날 즈음 떠오르고 타이틀이 작아지기 시작하면 사라진다 */
+.hero-sub { margin: clamp(18px, 2.4vw, 32px) 0 0; font-family: "Noto Sans KR", Manrope, sans-serif; font-size: clamp(16px, 1.65vw, 24px); font-weight: 600; letter-spacing: -.02em; line-height: 1.5; text-align: center; color: color-mix(in srgb, var(--deep) 78%, transparent); animation: heroAppear .7s 1.75s cubic-bezier(.22,1,.36,1) both; transition: opacity .3s ease, transform .4s cubic-bezier(.22,1,.36,1); }
+:root[data-logomark="corner"] .hero-sub { opacity: 0; transform: translateY(-10px); }
+@media (max-width: 700px) { .hero-sub-line { display: block; } }
+.hero-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-type { display: inline-flex; align-items: flex-end; background: linear-gradient(100deg, var(--title-a) 0%, var(--title-b) 49%, var(--title-c) 100%); -webkit-background-clip: text; background-clip: text; }
+.hero-type > span { color: transparent; -webkit-text-fill-color: transparent; }
+/* 글자가 천천히 어두워졌다 밝아진다 */
+@keyframes hihighTitleBreath { 0%, 100% { filter: brightness(1.1) saturate(1.08); } 50% { filter: brightness(.68) saturate(.88); } }
+/* 글자 자리는 처음부터 잡아 두고(가운데 정렬이 흔들리지 않게) 한 글자씩 보이게 한다. 커서는 지금 쓰는 글자 뒤에 붙는다 */
+.hero-type > span { position: relative; display: inline-block; animation: heroType 1ms linear both; animation-delay: calc(.9s + var(--i) * .1s); }
+.hero-type > span::after { content: ""; position: absolute; right: -.07em; bottom: .12em; width: .06em; height: .74em; border-radius: .02em; background: var(--title-b); opacity: 0; animation: heroCaret .1s step-end both; animation-delay: calc(.9s + var(--i) * .1s); }
+.hero-type > span[data-last]::after { animation: heroCaretEnd 2s linear both; animation-delay: calc(.9s + var(--i) * .1s); }
+@keyframes heroAppear { from { opacity: 0; transform: translateY(9px); } }
+@keyframes heroType { from { visibility: hidden; } }
+@keyframes heroCaret { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes heroCaretEnd { 0%, 25% { opacity: 1; } 26%, 50% { opacity: 0; } 51%, 75% { opacity: 1; } 76%, 100% { opacity: 0; } }
+/* 메뉴 로고는 큰 로고가 다 작아진 뒤에 나타난다 */
+.topbar[data-morph][data-docked] .topbar-brand { transition-delay: .45s; }
+
+/* 스크롤 안내: 아래 가운데 작은 흰색 */
+.hero-scroll { position: absolute; z-index: 41; left: 0; right: 0; bottom: 28px; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 7px; padding: 10px 12px 9px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 62%, transparent); box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 25%, transparent); backdrop-filter: blur(6px); color: var(--paper); font-family: Manrope, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-indent: .22em; transition: opacity .3s ease; animation: heroAppear .6s 2.2s cubic-bezier(.22,1,.36,1) both; }
+.hero-scroll i { position: relative; display: block; width: 22px; height: 34px; border: 1.5px solid var(--paper); border-radius: 12px; }
+.hero-scroll i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--paper); animation: heroScroll 1.6s cubic-bezier(.22,1,.36,1) infinite; }
+@keyframes heroScroll { 0% { opacity: 0; transform: translateY(-3px); } 30% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(11px); } }
+:root[data-logomark="corner"] .hero-scroll { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo-mark, .hero-logo-name, .hero-sub, .hero-scroll, .hero-scroll i::after { animation: none; }
+  .hero-type > span { animation: none; }
+  .hero-type > span::after { display: none; }
+}
+
+/* 후기 띠 · 마지막 화면은 화면 전체 폭으로 펼쳐지므로 바깥 구역에서 가로로 자른다 */
+.landing-about.landing-showcase { overflow-x: clip; }
+
+/* 홈 스크롤 자석(FN-C01 보조): 정보 화면마다 한 번씩 멈춘다.
+   휴대폰(터치)은 CSS 스냅으로 빠르게 쓸어도 한 장씩, 마우스 · 터치패드는 smooth-wheel.tsx가 같은 [data-snap] 자리로 부드럽게 붙인다. */
+.snap-point { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:has(.landing-hero--solo) { scroll-snap-type: y mandatory; }
+}
+@media (prefers-reduced-motion: reduce) { .snap-point { display: none; } }
+
+/* SCR-P03 활동 아카이브 진입 막 · 인트로(cinema-curtain.ts가 body에 붙인다). 장식 없이 워드마크와 작은 ARCHIVE만. */
+html[data-intro-lock] { overflow: hidden; }
+.archive-curtain { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 16%, black); pointer-events: none; }
+.archive-mark { display: grid; justify-items: center; gap: 14px; opacity: 0; will-change: transform, opacity, filter; }
+.archive-word {
+  font-family: "Fredoka", "Pretendard Variable", Pretendard, sans-serif; font-weight: 600; font-size: clamp(56px, 13vw, 136px); line-height: 1; letter-spacing: -0.01em;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, var(--archive-ivory) 0 40%, var(--lime) 50%, var(--archive-ivory) 60% 100%);
+  background-size: 300% 100%; background-position: 100% 0;
+}
+.archive-sub { font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.32em; padding-left: 0.32em; color: var(--archive-sage); }
+.archive-wait { margin-top: 18px; font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 13px; font-weight: 500; color: var(--archive-sage); opacity: 0; transition: opacity 0.5s ease; }
+.archive-curtain.is-waiting .archive-wait { opacity: 1; }
+
+/* SCR-P05 일정: 로드맵 · 캘린더 탭(서로 다른 주소). 로드맵은 앞으로 6개월, 달별 흐름. */
+.schedule-tabs { display: flex; gap: 28px; margin-top: 28px; border-bottom: 1px solid var(--line); }
+.schedule-tabs a { position: relative; padding: 12px 2px 14px; color: var(--muted); font-size: 16px; font-weight: 500; transition: color .18s ease; }
+.schedule-tabs a:hover { color: var(--ink); }
+.schedule-tabs a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.schedule-tabs a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--deep); }
+.schedule-tabs a:focus-visible { outline: 2px solid var(--deep); outline-offset: 4px; border-radius: 6px; }
+.roadmap { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.roadmap-month { display: grid; grid-template-columns: 160px 1fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.roadmap-month h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.roadmap-month ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.roadmap-month li { display: flex; gap: 16px; align-items: baseline; font-size: 15px; color: var(--ink); }
+.roadmap-month time { flex: none; min-width: 84px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .roadmap-month { grid-template-columns: 1fr; gap: 12px; }
 }

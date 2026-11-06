@@ -10,7 +10,7 @@ export function PasswordInput({ name, placeholder, maxLength = 200, autoComplete
     <span className="password-field">
       <input type={visible ? "text" : "password"} name={name} required autoComplete={autoComplete} placeholder={placeholder} maxLength={maxLength} />
       <button type="button" className="password-toggle" onClick={() => setVisible((v) => !v)} aria-pressed={visible} aria-label={visible ? "비밀번호 숨기기" : "비밀번호 보기"}>
-        <span aria-hidden="true">{visible ? "🙈" : "👁"}</span> {visible ? "숨기기" : "보기"}
+        {visible ? "숨기기" : "보기"}
       </button>
     </span>
   );

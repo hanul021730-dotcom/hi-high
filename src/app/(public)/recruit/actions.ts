@@ -123,3 +123,11 @@ export async function submitApplicationAction(formData: FormData): Promise<Appli
 export async function submitApplicationFormAction(_prev: ApplicationResult | null, formData: FormData): Promise<ApplicationResult> {
   return submitApplicationAction(formData);
 }
+
+export type RecruitAlertState = ActionResult<{ added: boolean }> | null;
+
+/** 홈 마지막 화면 소식 받기(useActionState) 어댑터. 같은 RecruitAlerts 탭에 쌓이고, 모집이 열리면 Apps Script가 안내 메일을 보낸다. */
+export async function subscribeRecruitAlertStateAction(_prev: RecruitAlertState, formData: FormData): Promise<RecruitAlertState> {
+  if (formData.get("agree") !== "on") return { ok: false, code: "VALIDATION", message: "개인정보 수집 · 이용에 동의해 주세요." };
+  return subscribeRecruitAlertAction({ email: formData.get("email"), website: formData.get("website") });
+}

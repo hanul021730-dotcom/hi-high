@@ -9,7 +9,7 @@ import { getPublishedFolderIds } from "./activities";
 import { getSiteConfig } from "./config";
 import { getStaff } from "./staff";
 
-/** 활동 폴더의 사진(이름순, 최대 10). 시트 미연결이면 빈 배열. */
+/** 활동 폴더의 사진(이름순, 전부). 시트 미연결이면 빈 배열. */
 export const getActivityPhotos = cache(async (folderId: string): Promise<DrivePhoto[]> => {
   if (!isSheetsConfigured() || folderId.startsWith("seed-")) return [];
   try {
@@ -45,7 +45,7 @@ export async function isAllowedImage(fileId: string): Promise<boolean> {
   return parents.some((p) => allowed.has(p));
 }
 
-async function getParents(fileId: string): Promise<string[]> {
+export async function getParents(fileId: string): Promise<string[]> {
   try {
     const res = await googleFetch("drive", `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=parents,trashed&supportsAllDrives=true`, cacheOptions(TAGS.drive));
     const data = (await res.json()) as { parents?: string[]; trashed?: boolean };

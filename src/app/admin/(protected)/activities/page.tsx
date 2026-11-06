@@ -1,4 +1,4 @@
-// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크)
+// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크, FN-A12 쓰기 · 수정으로 이동)
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeptBadge } from "@/components/common";
@@ -6,18 +6,22 @@ import { isSheetsConfigured } from "@/lib/env";
 import { formatShortDate } from "@/lib/format";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { listActivitiesForAdmin } from "@/lib/repo/activities";
-import { DEPTS, type Dept } from "@/lib/schemas/common";
+import { ACTIVITY_DEPTS, type Dept } from "@/lib/schemas/common";
+
+const ADMIN_DEPT_FILTERS = ["문화부", "봉사부"] as const satisfies readonly (typeof ACTIVITY_DEPTS)[number][];
 import { setInstagramUrlFormAction, setPublishedFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "활동 검수", robots: { index: false, follow: false } };
 
 type Tab = "pending" | "published" | "deleted";
+/** 예전에 사이트가 자동으로 적던 메모("운영진 화면에서 작성 (날짜)")는 보여 주지 않는다. */
+const AUTO_NOTE_RE = /^운영진 화면에서 작성/;
 const TAB_LABEL: Record<Tab, string> = { pending: "검수 대기", published: "공개됨", deleted: "삭제됨" };
 
 export default async function AdminActivities({ searchParams }: { searchParams: Promise<{ tab?: string; dept?: string; msg?: string; error?: string }> }) {
   const sp = await searchParams;
   const tab: Tab = sp.tab === "published" || sp.tab === "deleted" ? sp.tab : "pending";
-  const dept = (DEPTS as readonly string[]).includes(sp.dept ?? "") ? (sp.dept as Dept) : undefined;
+  const dept = (ADMIN_DEPT_FILTERS as readonly string[]).includes(sp.dept ?? "") ? (sp.dept as Dept) : undefined;
   const { items, counts } = await listActivitiesForAdmin({ tab, dept });
   const sheetLink = isSheetsConfigured() ? sheetUrl(await getSheetGid("Activities").catch(() => null)) : null;
 
@@ -29,9 +33,12 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
           <h1>활동 검수</h1>
         </div>
         <div className="admin-top-actions">
+          <Link className="review-btn" href="/admin/activities/new">
+            활동 쓰기
+          </Link>
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
-              시트에서 열기 ↗
+              시트에서 열기
             </a>
           )}
         </div>
@@ -55,9 +62,9 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
           ))}
           <span className="filter-years">
             <Link href={`/admin/activities?tab=${tab}`} className={`chip ${!dept ? "active" : ""}`}>
-              전체 부서
+              전체
             </Link>
-            {DEPTS.map((d) => (
+            {ADMIN_DEPT_FILTERS.map((d) => (
               <Link key={d} href={`/admin/activities?tab=${tab}&dept=${d}`} className={`chip ${dept === d ? "active" : ""}`}>
                 {d}
               </Link>
@@ -67,7 +74,7 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
 
         {items.length === 0 ? (
           <div className="admin-panel">
-            <p className="muted">{tab === "pending" ? "검수 대기 중인 활동이 없어요. 부서장이 구글폼으로 제출하면 여기에 나와요." : "해당하는 활동이 없어요."}</p>
+            <p className="muted">{tab === "pending" ? "검수 대기 중인 활동이 없어요. 위의 '활동 쓰기'로 올리거나, 부서장이 구글폼으로 제출하면 여기에 나와요." : "해당하는 활동이 없어요."}</p>
           </div>
         ) : (
           items.map((a) => (
@@ -76,7 +83,6 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                 <div className="tag-row">
                   <DeptBadge dept={a.dept} />
                   <span className="tag tag-gray">{a.type}</span>
-                  <span className="tag tag-gray">{a.source}</span>
                 </div>
                 <h2>{a.title}</h2>
                 <p className="muted">
@@ -84,16 +90,16 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                   {a.participants != null ? ` · ${a.participants}명` : ""} · 제출 {a.createdAt || "—"}
                 </p>
                 {a.body && <p className="review-body">{a.body.length > 160 ? `${a.body.slice(0, 160)}…` : a.body}</p>}
-                {a.note && <p className="muted">메모: {a.note}</p>}
+                {a.note && !AUTO_NOTE_RE.test(a.note) && <p className="muted">메모: {a.note}</p>}
                 <div className="review-links">
                   {a.folderUrl && (
-                    <a href={a.folderUrl} target="_blank" rel="noopener noreferrer" className="text-link">
-                      드라이브 폴더 ↗
+                    <a href={a.folderUrl} target="_blank" rel="noopener noreferrer" className="review-btn">
+                      드라이브 폴더
                     </a>
                   )}
                   {a.published && (
-                    <Link href={`/activities/${a.id}`} target="_blank" className="text-link">
-                      공개 화면 ↗
+                    <Link href={`/activities/${a.id}`} target="_blank" className="review-btn">
+                      공개 화면
                     </Link>
                   )}
                 </div>
@@ -118,21 +124,29 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="tab" value={tab} />
                   {a.published ? (
-                    <>
+                    <span className="review-btn-row">
+                      <Link href={`/admin/activities/${a.id}`} className="review-btn">
+                        글 · 사진 수정
+                      </Link>
                       <input type="hidden" name="published" value="false" />
-                      <button className="button button-white" type="submit">
+                      <button className="review-btn" type="submit">
                         비공개로
                       </button>
-                    </>
+                    </span>
                   ) : (
                     <>
                       <input type="hidden" name="published" value="true" />
                       <label className="checkbox-label">
                         <input type="checkbox" name="faceCheckConfirmed" required /> 사진 속 비동의자 · 외부인 얼굴을 확인했어요
                       </label>
-                      <button className="button button-dark" type="submit">
-                        공개하기
-                      </button>
+                      <span className="review-btn-row">
+                        <Link href={`/admin/activities/${a.id}`} className="review-btn">
+                          글 · 사진 수정
+                        </Link>
+                        <button className="review-btn" type="submit">
+                          공개하기
+                        </button>
+                      </span>
                     </>
                   )}
                 </form>
