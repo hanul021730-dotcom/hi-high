@@ -29,7 +29,13 @@ export function normalizeContact(value: unknown): string {
 }
 
 export const ApplicationInputSchema = z.object({
-  name: z.string().trim().min(2, "이름은 2자 이상 적어 주세요").max(20, "이름은 20자까지예요"),
+  // 글자로 시작하고 글자 · 공백 · 가운뎃점 · 하이픈 · 마침표만: 시트 셀에서 수식(=, +, @ …)으로 읽히거나 파일 이름을 깨뜨리는 글자를 막는다
+  name: z
+    .string()
+    .trim()
+    .min(2, "이름은 2자 이상 적어 주세요")
+    .max(20, "이름은 20자까지예요")
+    .regex(/^\p{L}[\p{L} .·-]*$/u, "이름에는 글자만 적어 주세요"),
   contact: z.preprocess((v) => normalizeContact(v), z.string().min(1, "휴대폰 번호를 010-0000-0000 형식으로 적어 주세요")),
   agree: z.preprocess((v) => v === "on" || v === "true" || v === true, z.literal(true, { message: "개인정보 수집 · 보관 안내에 동의해 주세요" })),
 });
@@ -145,6 +151,7 @@ export const ApplicantRowSchema = z.object({
   dept1: sheetText, // 1지망 부서 칸은 폼에서 뺐다(11/04). 열이 남아 있으면 빈 값
   file_id: sheetText,
   file_url: sheetText,
+  drive_url: sheetText, // 선택 열: 드라이브로 복사된 파일 주소(없으면 복사 여부를 알 수 없음)
   status: z.enum(APPLICANT_STATUSES).catch("received"),
   note: sheetText,
 });
@@ -158,6 +165,8 @@ export type Applicant = {
   contact: string;
   fileId: string;
   fileUrl: string;
+  /** 드라이브 지원서 폴더로 복사된 파일 주소. 아직이면 "" */
+  driveUrl: string;
   status: ApplicantStatus;
   note: string;
   /** 삭제 절차가 끝나 이름 · 연락처 · 링크가 비워진 행 */

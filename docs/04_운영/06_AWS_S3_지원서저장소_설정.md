@@ -121,6 +121,17 @@ Vercel → 프로젝트 `hihigh-99qa` → Settings → Environment Variables.
 
 나머지 항목은 `05_지원서_사이트제출_리스크.md` 5장과 테스트 계획 TC-18 · TC-24.
 
+## 7-1. 드라이브로 자동 복사 켜기
+
+접수된 지원서를 공용 계정 드라이브의 지원서 폴더(`recruit` 또는 `recruit (dev)`)에 `{기수}기/`로 자동 복사한다. 세 가지가 모두 돼 있어야 한다.
+
+1. **Apps Script 새 버전 배포**: `apps-script/SiteUpload.gs`를 공용 계정 스크립트 프로젝트에 올린다(`clasp push` 또는 편집기에 붙여넣기) → **배포 → 배포 관리 → ✏️ 수정 → 버전: 새 버전 → 배포**(웹 앱 주소는 그대로). 코드만 올리고 새 버전으로 배포하지 않으면 "알 수 없는 요청이에요: saveApplication"이 난다.
+2. **Vercel**: `APPS_SCRIPT_UPLOAD_URL`(웹 앱 주소) · `APPS_SCRIPT_UPLOAD_SECRET`(스크립트 속성 `SITE_UPLOAD_SECRET`과 같은 값, 24자 이상). 활동 사진 올리기와 같은 값이다. Preview = dev 스크립트, Production = 운영 스크립트. 넣은 뒤 Redeploy.
+3. **사이트 설정**: `/admin/settings` → 모집 → **드라이브 지원서 폴더**에 폴더 링크. Preview는 `recruit (dev)`, 운영은 `recruit`. 폴더는 스크립트를 실행하는 공용 계정이 편집할 수 있어야 한다(공용 계정 내 드라이브에 만들었으면 그대로 된다). 서비스 계정 공유는 필요 없다.
+4. (권장) 시트 `Applicants` 탭 맨 오른쪽에 `drive_url` 열을 추가한다. 있으면 복사된 주소가 적히고 운영진 화면에 [드라이브에서 열기]가 보인다.
+
+확인: 제출 1건 → 1~2분 안에 드라이브 폴더에 파일. 안 들어오면 운영진 → 지원자 화면의 안내 띠와 [드라이브로 복사] 버튼의 오류 문구를 본다.
+
 ## 8. 막혔을 때
 
 | 증상 | 원인 | 조치 |
@@ -128,6 +139,9 @@ Vercel → 프로젝트 `hihigh-99qa` → Settings → Environment Variables.
 | "지금은 제출을 받을 수 없어요" | 환경변수가 없거나 Redeploy 전 | 6장 값 5개 + `SESSION_SECRET` 확인 → Redeploy |
 | "파일을 올리지 못했어요"(진행률 0%에서) | CORS에 지금 주소가 없음 | 2장 `AllowedOrigins`에 주소 추가 |
 | "파일을 올리지 못했어요"(바로) | 키가 틀리거나 정책이 사용자에 안 붙음 | 5장 2번 확인, 키 다시 발급 |
+| 드라이브에 안 들어옴 · “알 수 없는 요청이에요: saveApplication” | 스크립트를 새 버전으로 배포하지 않음 | 7-1의 1번 |
+| “사진 저장 창구(Apps Script)가 아직 연결되지 않았어요” | Vercel에 `APPS_SCRIPT_UPLOAD_*`가 없음 | 7-1의 2번 → Redeploy |
+| “지원서 폴더가 설정과 달라요” | 스크립트 속성 `RECRUIT_FOLDER_ID`와 사이트 설정의 폴더가 다름 | 둘을 맞추거나 속성을 지움 |
 | 내려받기가 502 | 키 · 버킷 이름 오타 | Vercel 값 확인 |
 | 사이트 전체가 "환경변수 형식 오류" | 값에 공백 · 줄바꿈이 섞임, `RECRUIT_S3_PREFIX`에 대문자 · 슬래시 | 값 다시 입력(소문자 · 숫자 · 하이픈만) |
 
@@ -144,3 +158,4 @@ Vercel → 프로젝트 `hihigh-99qa` → Settings → Environment Variables.
 | 날짜 | 내용 | 작성 |
 | --- | --- | --- |
 | 2026-11-06 | 처음 작성 | 유승연 · Claude |
+| 2026-11-06 | 7-1 드라이브로 자동 복사 켜기, 8장 증상 3줄 | 유승연 · Claude |

@@ -7,6 +7,8 @@
  * 스크립트 속성: SITE_UPLOAD_SECRET (24자 이상 무작위, Vercel APPS_SCRIPT_UPLOAD_SECRET과 같은 값)
  *               FOLDER_PROMO · FOLDER_CULTURE · FOLDER_VOLUNTEER · FOLDER_COMMON (Code.gs와 같은 값)
  * 비밀값이 맞지 않는 요청은 아무것도 하지 않는다. 쓰기는 부서 폴더 아래의 활동 폴더 안으로만 한다.
+ * 지원서(FN-P15a): 사이트가 S3에 받은 지원서를 드라이브 지원서 폴더의 `{기수}기/`로 복사한다(saveApplication). 30일 삭제 때 그 폴더를 휴지통으로(trashRecruitTerm).
+ *   선택 속성 RECRUIT_FOLDER_ID: 넣으면 그 폴더로만 복사한다(사이트 설정의 폴더와 다르면 거절).
  * 이 파일은 Code.gs에 기대지 않는다(Code.gs가 예전 버전이어도 동작). 이름은 모두 site 접두로 겹치지 않게.
  */
 
@@ -41,6 +43,10 @@ function doPost(e) {
         return siteReply_(siteTrashPhoto_(req));
       case 'moveFolder':
         return siteReply_(siteMoveFolder_(req));
+      case 'saveApplication':
+        return siteReply_(siteSaveApplication_(req));
+      case 'trashRecruitTerm':
+        return siteReply_(siteTrashRecruitTerm_(req));
       default:
         return siteReply_({ ok: false, code: 'BAD_REQUEST', message: '알 수 없는 요청이에요: ' + req.action });
     }
@@ -407,6 +413,78 @@ function siteMoveFolder_(req) {
   const target = DriveApp.getFolderById(siteProp_(prop));
   if (!siteIsChildOf_(folder, target.getId())) folder.moveTo(target);
   return { ok: true, folderId: folder.getId() };
+}
+
+// ───────────────────────── 지원서 (FN-P15a · A11) ─────────────────────────
+
+const SITE_RECRUIT_MAX_BYTES = 25 * 1024 * 1024;
+
+/**
+ * 지원서 한 건을 드라이브 지원서 폴더의 "{기수}기/"로 복사한다. 사이트가 준 5분짜리 S3 주소에서 받아 공용 계정 소유로 저장.
+ * 같은 이름의 파일이 이미 있으면 다시 받지 않고 그 파일을 돌려준다(다시 눌러도 한 개). 주소 · 파일 내용은 로그에 남기지 않는다.
+ */
+function siteSaveApplication_(req) {
+  const url = String(req.url || '');
+  if (!/^https:\/\/[A-Za-z0-9.-]+\.amazonaws\.com\//.test(url)) return { ok: false, code: 'BAD_REQUEST', message: '지원서 파일 주소를 확인해 주세요.' };
+  const name = siteSafeName_(req.name);
+  if (!name) return { ok: false, code: 'BAD_REQUEST', message: '파일 이름이 필요해요.' };
+  const folder = siteRecruitTermFolder_(req.folderId, req.term, true);
+  const existing = folder.getFilesByName(name);
+  if (existing.hasNext()) {
+    const found = existing.next();
+    return { ok: true, fileId: found.getId(), fileUrl: found.getUrl(), reused: true };
+  }
+  let res;
+  try {
+    res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  } catch (err) {
+    return { ok: false, code: 'UPSTREAM', message: '지원서 파일을 받지 못했어요(연결 실패).' };
+  }
+  if (res.getResponseCode() !== 200) return { ok: false, code: 'UPSTREAM', message: '지원서 파일을 받지 못했어요(HTTP ' + res.getResponseCode() + ').' };
+  const blob = res.getBlob().setName(name);
+  const size = blob.getBytes().length;
+  if (!size || size > SITE_RECRUIT_MAX_BYTES) return { ok: false, code: 'BAD_REQUEST', message: '지원서 파일 크기를 확인해 주세요.' };
+  try {
+    blob.setContentTypeFromExtension();
+  } catch (err) {
+    // hwp처럼 모르는 확장자는 그대로 둔다
+  }
+  const file = folder.createFile(blob);
+  return { ok: true, fileId: file.getId(), fileUrl: file.getUrl(), reused: false };
+}
+
+/** 30일 삭제: 지원서 폴더의 "{기수}기/"를 통째로 휴지통으로. 없으면 아무것도 하지 않는다. */
+function siteTrashRecruitTerm_(req) {
+  const folder = siteRecruitTermFolder_(req.folderId, req.term, false);
+  if (!folder) return { ok: true, trashed: 0 };
+  let count = 0;
+  const files = folder.getFiles();
+  while (files.hasNext()) {
+    files.next();
+    count += 1;
+  }
+  folder.setTrashed(true);
+  return { ok: true, trashed: count };
+}
+
+/** 지원서 폴더 아래 "{기수}기" 폴더. create가 false면 없을 때 null. 동시에 들어와도 폴더가 두 개 생기지 않게 잠근다. */
+function siteRecruitTermFolder_(folderId, term, create) {
+  const id = String(folderId || '');
+  const pinned = siteProps_().getProperty('RECRUIT_FOLDER_ID');
+  if (!id || (pinned && pinned !== id)) throw new Error('지원서 폴더가 설정과 달라요.');
+  const safeTerm = String(term || '').replace(/[^0-9A-Za-z가-힣-]/g, '').slice(0, 10);
+  if (!safeTerm) throw new Error('기수가 필요해요.');
+  const root = DriveApp.getFolderById(id);
+  const name = safeTerm + '기';
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const found = root.getFoldersByName(name);
+    if (found.hasNext()) return found.next();
+    return create ? root.createFolder(name) : null;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ───────────────────────── 도우미 ─────────────────────────

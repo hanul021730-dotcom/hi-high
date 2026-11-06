@@ -2,13 +2,16 @@ import "server-only";
 // Applicants 탭 → 지원서 접수 · 지원자 관리 (FN-P15a · A11). 운영진 목록은 캐시 없음.
 // 인증 없이 행이 추가되는 두 번째 탭 — append는 registerApplicant 하나뿐이고, 호출자가 봇 방지 · 검증 · 접수표 확인을 마친 뒤여야 한다.
 // 지원서 파일은 저장소(S3, lib/aws/s3.ts)에 있고 시트에는 키(file_id)만 적는다.
+// 운영진이 한꺼번에 볼 수 있게 접수 뒤 드라이브 지원서 폴더로도 복사한다(공용 계정 Apps Script 창구, 서비스 계정은 드라이브에 못 쓴다).
 import { randomBytes } from "node:crypto";
 import { deleteObject, getObjectSize, presignDownload, presignUpload } from "@/lib/aws/s3";
-import { env, isSheetsConfigured, publicEnv } from "@/lib/env";
+import { env, isSheetsConfigured, isUploadConfigured, publicEnv } from "@/lib/env";
 import { nowKST, todayKST } from "@/lib/format";
+import { AppsScriptError, callAppsScript } from "@/lib/google/apps-script";
 import { appendRow, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
 import { APPLICANT_ID_RE, APPLICANT_TAB, applicationObjectKey, ApplicantRowSchema, MAX_FILE_BYTES, objectFileName, type Applicant, type ApplicantStatus } from "@/lib/schemas/applicant";
 import { seedApplicants } from "@/lib/seed";
+import { getSiteConfig } from "./config";
 
 const REQUIRED = ["id", "submitted_at", "term", "name", "contact", "file_id", "file_url", "status"];
 type WriteResult<T = { id: string }> = { ok: true; data: T } | { ok: false; code: "NOT_FOUND" | "UPSTREAM"; message: string };
@@ -20,7 +23,7 @@ function toApplicant(row: SheetRow): Applicant | null {
     return null;
   }
   const r = parsed.data;
-  return { id: r.id, submittedAt: r.submitted_at, term: r.term, name: r.name, contact: r.contact, fileId: r.file_id, fileUrl: r.file_url, status: r.status, note: r.note, purged: !r.name && !r.contact && !r.file_url };
+  return { id: r.id, submittedAt: r.submitted_at, term: r.term, name: r.name, contact: r.contact, fileId: r.file_id, fileUrl: r.file_url, driveUrl: r.drive_url, status: r.status, note: r.note, purged: !r.name && !r.contact && !r.file_url };
 }
 
 async function readAll(): Promise<{ items: Applicant[]; header: string[]; rowById: Map<string, number> } | { ok: false; code: "UPSTREAM"; message: string }> {
@@ -78,6 +81,43 @@ export async function registerApplicant(input: { term: string; name: string; con
   return { status: "created", id };
 }
 
+export type DriveCopyResult = { status: "copied"; url: string } | { status: "skipped"; reason: "not-configured" | "no-folder" | "no-file" } | { status: "failed"; message: string };
+
+/** 드라이브 복사를 쓸 수 있는가: Apps Script 창구가 연결돼 있고 설정에 지원서 폴더가 있다. */
+export async function isDriveCopyEnabled(): Promise<boolean> {
+  if (!isUploadConfigured()) return false;
+  return Boolean((await getSiteConfig()).recruit_folder_id);
+}
+
+/**
+ * 지원서 한 건을 드라이브 지원서 폴더의 "{기수}기/"로 복사한다(FN-P15a). 접수 직후 자동으로 한 번, 실패하면 운영진 화면에서 다시.
+ * 사이트는 5분짜리 내려받기 주소만 넘기고, 받기 · 저장은 공용 계정 Apps Script가 한다. 같은 이름이 있으면 다시 만들지 않는다.
+ * 시트에 drive_url 열이 있으면 복사된 주소를 적는다. 주소 · 이름은 로그에 남기지 않는다.
+ */
+export async function copyApplicantToDrive(id: string): Promise<DriveCopyResult> {
+  if (!isUploadConfigured() || !isSheetsConfigured()) return { status: "skipped", reason: "not-configured" };
+  const folderId = (await getSiteConfig()).recruit_folder_id;
+  if (!folderId) return { status: "skipped", reason: "no-folder" };
+  try {
+    const sheet = await readAll();
+    if ("ok" in sheet) throw new Error(sheet.message);
+    const applicant = sheet.items.find((a) => a.id === id);
+    if (!applicant?.fileId) return { status: "skipped", reason: "no-file" };
+    const name = objectFileName(applicant.fileId);
+    const url = await presignDownload(applicant.fileId, name);
+    const saved = await callAppsScript<{ fileId: string; fileUrl: string }>("saveApplication", { folderId, term: applicant.term, name, url }, 55_000);
+    const rowNumber = sheet.rowById.get(id);
+    if (rowNumber && sheet.header.includes("drive_url")) {
+      await updateCells({ [APPLICANT_TAB]: sheet.header }, [{ tab: APPLICANT_TAB, rowNumber, column: "drive_url", value: saved.fileUrl }]);
+    }
+    return { status: "copied", url: saved.fileUrl };
+  } catch (error) {
+    const message = error instanceof AppsScriptError ? error.message : "드라이브로 복사하지 못했어요. 잠시 후 다시 시도해 주세요.";
+    console.warn("[repo:applicants] drive copy failed", { id, error: error instanceof Error ? error.message : error });
+    return { status: "failed", message };
+  }
+}
+
 /** 운영진 내려받기: 접수 id → 5분짜리 서명 주소. 없는 id · 삭제된 파일은 null. */
 export async function getApplicantFileUrl(id: string): Promise<string | null> {
   if (!APPLICANT_ID_RE.test(id) || !isSheetsConfigured()) return null;
@@ -127,8 +167,9 @@ export function saveApplicantNote(id: string, note: string): Promise<WriteResult
 /**
  * 30일 삭제(FN-A11): 해당 기수 행의 저장소(S3) 파일 삭제 → name · contact · file_url · file_id 비움. 행은 통계용으로 남긴다.
  * 파일 삭제에 실패한 행은 건너뛰고 세어 돌려준다(다시 실행하면 이어서 처리).
+ * 드라이브로 복사해 둔 것이 있으면 지원서 폴더의 "{기수}기/"를 휴지통으로 보낸다(drive: 보낸 파일 수 · "failed" · 복사를 안 쓰면 null).
  */
-export async function purgeApplicants(term: string): Promise<WriteResult<{ purged: number; failed: number }>> {
+export async function purgeApplicants(term: string): Promise<WriteResult<{ purged: number; failed: number; drive: number | "failed" | null }>> {
   if (!isSheetsConfigured()) return { ok: false, code: "UPSTREAM", message: "시트가 연결되지 않아 삭제할 수 없어요." };
   const sheet = await readAll();
   if ("ok" in sheet) return sheet;
@@ -147,10 +188,20 @@ export async function purgeApplicants(term: string): Promise<WriteResult<{ purge
         continue;
       }
     }
-    for (const column of ["name", "contact", "file_url", "file_id"]) {
+    for (const column of ["name", "contact", "file_url", "file_id", "drive_url"]) {
       if (sheet.header.includes(column)) updates.push({ tab: APPLICANT_TAB, rowNumber, column, value: "" });
     }
   }
   await updateCells({ [APPLICANT_TAB]: sheet.header }, updates);
-  return { ok: true, data: { purged: targets.length - failed, failed } };
+  let drive: number | "failed" | null = null;
+  const folderId = isUploadConfigured() ? (await getSiteConfig()).recruit_folder_id : "";
+  if (folderId) {
+    try {
+      drive = (await callAppsScript<{ trashed: number }>("trashRecruitTerm", { folderId, term }, 55_000)).trashed;
+    } catch (error) {
+      drive = "failed";
+      console.warn("[repo:applicants] drive folder trash failed", { term, error: error instanceof Error ? error.message : error });
+    }
+  }
+  return { ok: true, data: { purged: targets.length - failed, failed, drive } };
 }

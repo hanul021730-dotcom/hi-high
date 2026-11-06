@@ -4,10 +4,11 @@
 // 봇 방지: ① honeypot ② 같은 브라우저 1분 1건(쿠키, 알림) ③ IP당 10분 5건(알림) · 10건(지원서). 파일 내용 · 서명 주소 · 접수표는 로그에 남기지 않는다.
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { isProduction, isRecruitStorageConfigured, isSheetsConfigured } from "@/lib/env";
 import { todayKST } from "@/lib/format";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
-import { createApplicationUpload, registerApplicant } from "@/lib/repo/applicants";
+import { copyApplicantToDrive, createApplicationUpload, registerApplicant } from "@/lib/repo/applicants";
 import { getSiteConfig } from "@/lib/repo/config";
 import { addRecruitAlert } from "@/lib/repo/recruit-alerts";
 import { ApplicationInputSchema, parseSchedule, scheduleStatus, validateApplicationFile } from "@/lib/schemas/applicant";
@@ -120,6 +121,13 @@ export async function completeApplicationAction(input: unknown): Promise<Complet
     if (result.status === "missing") return { ok: false, code: "VALIDATION", message: "파일이 올라오지 않았어요. 다시 제출해 주세요." };
     if (result.status === "size-mismatch") return { ok: false, code: "VALIDATION", message: "파일이 온전히 올라오지 않았어요. 다시 제출해 주세요." };
     if (result.status === "duplicate") return { ok: false, code: "CONFLICT", message: "이미 접수된 연락처예요. 수정이 필요하면 문의 이메일로 알려 주세요." };
+    // 드라이브 지원서 폴더로 복사: 지원자를 기다리게 하지 않도록 응답을 보낸 뒤에 한다. 실패해도 접수는 유효하고, 운영진 화면에서 다시 복사할 수 있다.
+    if (result.status === "created") {
+      const applicantId = result.id;
+      after(async () => {
+        await copyApplicantToDrive(applicantId);
+      });
+    }
     const today = todayKST();
     const config = await getSiteConfig();
     const { next } = scheduleStatus(parseSchedule(config.recruit_schedule, today), today);

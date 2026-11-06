@@ -125,13 +125,13 @@ type ActionResult<T = undefined> =
 | 전제 | `recruit_on === true`, `recruit_form_url` 비어 있음(폴백 모드가 아님). 아니면 `VALIDATION` |
 | 봇 방지 | honeypot → `{ ok:true, data:{ skip:true } }`만 · IP 10분 10건(메모리) → `CONFLICT` |
 | 중복 | complete에서 시트를 한 번 읽어 확인: 같은 `term` · `contact`가 다른 파일로 이미 있으면 방금 올린 파일을 지우고 `CONFLICT` “이미 접수된 연락처예요”. 같은 접수표로 다시 부르면 기존 접수를 그대로 돌려준다 |
-| 처리 | prepare: zod `ApplicationInput` → 키 `{RECRUIT_S3_PREFIX}/{term}기/{term}_{name}_{contact 뒤4}_{hex8}.{ext}` → `presignUpload`(PUT, 10분, `Content-Length` 서명) + `signTicket`(JWT 15분: term · name · contact · key · size) → `{ ticket, uploadUrl, uploadHeaders }`. 브라우저: `lib/put-file.ts`로 S3에 PUT. complete: `verifyTicket` → `getObjectSize(key)`가 신고 크기와 같은지 → `registerApplicant` → `appendRow('Applicants')` |
+| 처리 | prepare: zod `ApplicationInput` → 키 `{RECRUIT_S3_PREFIX}/{term}기/{term}_{name}_{contact 뒤4}_{hex8}.{ext}` → `presignUpload`(PUT, 10분, `Content-Length` 서명) + `signTicket`(JWT 15분: term · name · contact · key · size) → `{ ticket, uploadUrl, uploadHeaders }`. 브라우저: `lib/put-file.ts`로 S3에 PUT. complete: `verifyTicket` → `getObjectSize(key)`가 신고 크기와 같은지 → `registerApplicant` → `appendRow('Applicants')` → 응답 뒤 `after(() => copyApplicantToDrive(id))` |
 | 성공 | complete: `{ ok:true, data:{ id, receipt, nextStep } }` (`receipt` = id 뒤 4자리, `nextStep` = `recruit_schedule`에서 오늘 이후 첫 단계) |
 | 실패 | 저장소 · 시트 미연결 → `UPSTREAM`. 파일이 없거나 크기가 다르면 `VALIDATION`. 시트 쓰기 실패 → `UPSTREAM` + 서버 로그 `[recruit] orphan file { key }`(운영진이 수동 등록, 런북 장애표) |
 | 응답 | 파일 내용 · 서명 주소 · 접수표 · AWS 키를 로그에 절대 포함하지 않는다. 서명 주소는 해당 지원자에게만 응답으로 준다 |
 
 ### 2.10 `setApplicantStatusAction({ id, status })` · `saveApplicantNoteAction({ id, note })` · `purgeApplicantsAction({ term })` — FN-A11
-`requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id`(저장소 키) 파일을 S3에서 삭제 → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`). 내려받기: `GET /admin/applicants/file/{id}` — `isAdmin()` → `getApplicantFileUrl(id)` → 5분짜리 S3 주소로 302(`attachment`, `Cache-Control: no-store`).
+`requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id`(저장소 키) 파일을 S3에서 삭제 → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`). 드라이브 재복사: `copyApplicantToDriveAction({ id })` — `requireAdmin()` → `copyApplicantToDrive(id)`(= `presignDownload` → Apps Script `saveApplication { folderId, term, name, url }` → `drive_url` 셀 기록). 삭제 때는 Apps Script `trashRecruitTerm { folderId, term }`. 내려받기: `GET /admin/applicants/file/{id}` — `isAdmin()` → `getApplicantFileUrl(id)` → 5분짜리 S3 주소로 302(`attachment`, `Cache-Control: no-store`).
 
 ### 2.11 활동 쓰기 · 수정 · 사진 — FN-A12
 
@@ -262,7 +262,7 @@ type ScheduleItem = {
 | `ADMIN_PASSWORD_HASH_B64` | | ● | bcrypt 해시를 **base64로 인코딩한 값** | `.env` 파일의 `$` 치환 문제를 피하려고 base64로 저장 |
 | `SESSION_SECRET` | | ● | 32바이트 이상 무작위(base64) | 쿠키 서명 |
 | `REVALIDATE_SECRET` | | | 무작위 | 3.2를 쓸 때만 |
-| `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구. Preview = dev 스크립트, Production = 운영 스크립트 |
+| `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구 + FN-P15a 지원서 드라이브 복사. Preview = dev 스크립트, Production = 운영 스크립트 |
 | `APPS_SCRIPT_UPLOAD_SECRET` | | | 24자 이상 무작위 | 스크립트 속성 `SITE_UPLOAD_SECRET`과 같은 값. 둘 중 하나라도 없으면 활동 쓰기 · 사진 올리기만 비활성 |
 | `RECRUIT_S3_BUCKET` | | | `hihigh-recruit-…` | FN-P15a 지원서 저장소(비공개 버킷). **없으면 사이트 지원서 제출만 비활성**(“지금은 제출을 받을 수 없어요”) |
 | `RECRUIT_S3_REGION` | | | `ap-northeast-2` | 기본값 서울 |
@@ -288,3 +288,4 @@ type ScheduleItem = {
 | v2.8 | 2026-11-04 | 2.9 `submitApplicationAction`(multipart 업로드, 1지망 없음) · 2.10 지원자 액션 3개, `drive.file` 범위 · 업로드 API, `listApplicantsForAdmin` · `getRawConfig` · `setConfigValue` | 유승연 |
 | v2.5 | 2026-11-04 | 2.8 활동 쓰기 · 수정 · 사진 액션, 3.5 `/api/admin-img`, 4.5 Apps Script 사진 저장 창구, 환경변수 `APPS_SCRIPT_UPLOAD_*` | 김성현 · Claude |
 | v2.9 | 2026-11-06 | 2.9를 `prepareApplicationAction` · `completeApplicationAction`(S3 직접 업로드)로 교체, `/admin/applicants/file/{id}`, 환경변수 `RECRUIT_S3_*` 5개, 드라이브 업로드 API · `drive.file` 범위 삭제 | 유승연 · Claude |
+| v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |

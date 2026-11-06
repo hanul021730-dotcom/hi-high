@@ -44,6 +44,7 @@ export const seedConfig: SiteConfig = {
   recruit_file_url: "",
   recruit_next_notice: "다음 지원서 접수: 2027년 3월 첫째 주 예정",
   recruit_schedule: "서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)",
+  recruit_folder_id: "",
   recruit_notify_email: "hihigh0909@naver.com",
   voice_on: true,
 };
@@ -297,9 +298,9 @@ export const legacyFaq: FaqItem[] = [
 
 /** 예시 데이터 모드의 지원자(운영진 화면 미리보기용). 실제 제출은 시트 연결 후에만 된다. */
 export const seedApplicants: Applicant[] = [
-  { id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "19", name: "홍길동", contact: "010-1234-5678", fileId: "", fileUrl: "", status: "received", note: "", purged: false },
-  { id: "P-20270303-1b2c", submittedAt: "2027-03-03 09:40", term: "19", name: "김하이", contact: "010-2345-6789", fileId: "", fileUrl: "", status: "reviewed", note: "면접 3/18 14:00", purged: false },
-  { id: "P-20260305-9e0d", submittedAt: "2026-03-05 18:02", term: "18", name: "", contact: "", fileId: "", fileUrl: "", status: "done", note: "", purged: true },
+  { id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "19", name: "홍길동", contact: "010-1234-5678", fileId: "", fileUrl: "", driveUrl: "", status: "received", note: "", purged: false },
+  { id: "P-20270303-1b2c", submittedAt: "2027-03-03 09:40", term: "19", name: "김하이", contact: "010-2345-6789", fileId: "", fileUrl: "", driveUrl: "", status: "reviewed", note: "면접 3/18 14:00", purged: false },
+  { id: "P-20260305-9e0d", submittedAt: "2026-03-05 18:02", term: "18", name: "", contact: "", fileId: "", fileUrl: "", driveUrl: "", status: "done", note: "", purged: true },
 ];
 
 export const seedSchedule: ScheduleItem[] = [

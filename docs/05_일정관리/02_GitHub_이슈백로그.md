@@ -54,8 +54,8 @@
 | BL-36 | SCR-P10 FAQ 시트화(`Faq` 탭 · `getFaq` · 초기 문항 9개, FN-P19) — OneDrive 백로그의 BL-28 | B | public P0 | M2 | 3h |
 | BL-38 | SCR-A04 양식함 — 폴더 아코디언(category 자유 폴더명) · 자료 탭 · 화면 추가 · 수정 · 보관/되살리기(FN-A08a) — OneDrive의 BL-17 · BL-29 | A | admin P0 | M2 | 6h |
 | BL-39 | SCR-P07 모집 재설계(접수 일정 · 사이트 제출 폼 · 완료 화면) + FN-P15a 드라이브 업로드 · Applicants · 알림 메일 + SCR-A07 지원자 관리(FN-A11) — OneDrive의 BL-24 · 29. 1지망 칸 없음 | A | public admin P0 | M2.5 | 10h |
-| BL-40 | FN-P15a 지원서 파일을 **AWS S3 직접 업로드**로(ADR-17) — prepare → 브라우저 PUT → complete, 20MB, IP 10분 10건, 운영진 내려받기 `/admin/applicants/file/{id}`, 드라이브 업로드 코드 · `recruit_folder_id` 삭제. 리스크: `docs/04_운영/05_지원서_사이트제출_리스크.md` | A | public admin P0 | M2.5 | 8h |
-| BL-41 | 지원서 저장소 운영 준비(사람이 할 일) — S3 버킷 · CORS · 수명 주기 · IAM 사용자 · Vercel `RECRUIT_S3_*`(`06_AWS_S3_지원서저장소_설정.md`), Apps Script `installApplicantTrigger`, TC-18 · TC-24 실제 테스트(휴대폰 · 인앱 포함), 운영 시트 `Applicants` 탭 | A | ops P0 | M2.5 | 2h |
+| BL-40 | FN-P15a 지원서 파일을 **AWS S3 직접 업로드**로(ADR-17) — prepare → 브라우저 PUT → complete, 20MB, IP 10분 10건, 운영진 내려받기 `/admin/applicants/file/{id}`, 서비스 계정의 드라이브 쓰기 삭제. **접수 뒤 드라이브 `{기수}기/`로 자동 복사**(Apps Script 창구) · 재복사 버튼. 리스크: `docs/04_운영/05_지원서_사이트제출_리스크.md` | A | public admin P0 | M2.5 | 8h |
+| BL-41 | 지원서 저장소 운영 준비(사람이 할 일) — S3 버킷 · CORS · 수명 주기 · IAM 사용자 · Vercel `RECRUIT_S3_*`(`06_AWS_S3_지원서저장소_설정.md`), Apps Script `SiteUpload.gs` 새 버전 배포 · `APPS_SCRIPT_UPLOAD_*` · 설정의 드라이브 지원서 폴더(7-1), `installApplicantTrigger`, TC-18 · TC-24 · TC-25 실제 테스트(휴대폰 · 인앱 포함), 운영 시트 `Applicants` 탭 | A | ops P0 | M2.5 | 2h |
 
 ## 상세
 
@@ -177,3 +177,4 @@
 | v2.7 | 2026-11-04 | BL-39 모집 사이트 제출 · 지원자 관리 | 유승연 |
 | v2.8 | 2026-11-06 | BL-40 · BL-41 지원서 사이트 제출 리스크 대응 추가 | 유승연 · Claude |
 | v2.9 | 2026-11-06 | BL-40을 S3 직접 업로드로, BL-41을 저장소 운영 준비로 다시 씀 | 유승연 · Claude |
+| v2.10 | 2026-11-06 | BL-40 · BL-41에 드라이브 자동 복사 반영 | 유승연 · Claude |

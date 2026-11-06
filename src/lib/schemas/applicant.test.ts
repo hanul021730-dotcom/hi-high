@@ -13,6 +13,9 @@ describe("normalizeContact · ApplicationInputSchema", () => {
     expect(ApplicationInputSchema.safeParse({ name: "홍길동", contact: "01012345678", agree: "" }).success).toBe(false);
     const r = ApplicationInputSchema.parse({ name: " 홍길동 ", contact: "010-1234-5678", agree: "on" });
     expect(r).toEqual({ name: "홍길동", contact: "010-1234-5678", agree: true });
+    // 시트에서 수식으로 읽히는 이름 · 기호가 든 이름은 받지 않는다
+    for (const bad of ["=1+1", "+82", "@홍길동", "홍길동=", "홍/길동", "<b>홍</b>"]) expect(ApplicationInputSchema.safeParse({ name: bad, contact: "01012345678", agree: "on" }).success).toBe(false);
+    for (const good of ["Jane Doe", "김 하이", "장-뤽", "홍길동"]) expect(ApplicationInputSchema.safeParse({ name: good, contact: "01012345678", agree: "on" }).success).toBe(true);
   });
 });
 
@@ -71,7 +74,7 @@ describe("parseSchedule · scheduleStatus", () => {
 
 describe("applicantsToCsv", () => {
   it("따옴표를 이스케이프하고 BOM으로 시작", () => {
-    const csv = applicantsToCsv([{ id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "12", name: '홍"길동', contact: "010-1234-5678", fileId: "x", fileUrl: "", status: "received", note: "", purged: false }]);
+    const csv = applicantsToCsv([{ id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "12", name: '홍"길동', contact: "010-1234-5678", fileId: "x", fileUrl: "", driveUrl: "", status: "received", note: "", purged: false }]);
     expect(csv.startsWith("﻿")).toBe(true);
     expect(csv).toContain('"홍""길동","010-1234-5678","접수"');
   });

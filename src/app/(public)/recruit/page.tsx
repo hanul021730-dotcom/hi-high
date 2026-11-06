@@ -13,6 +13,8 @@ import { parseSchedule, scheduleStatus } from "@/lib/schemas/applicant";
 import { completeApplicationAction, prepareApplicationAction, subscribeRecruitAlertFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "모집 · 지원" };
+// 지원서 접수 뒤 드라이브 복사(after)가 끝날 시간을 준다
+export const maxDuration = 60;
 
 /** 양식 링크: Config.recruit_file_url → 없으면 자료함(Templates) 리크루팅 폴더의 '지원서' 양식. */
 async function resolveFormFileUrl(configUrl: string): Promise<string> {
