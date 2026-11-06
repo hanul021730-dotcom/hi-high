@@ -5,7 +5,7 @@ import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
 import { readTabs } from "@/lib/google/sheets";
-import { ROADMAP_TAB, RoadmapRowSchema, type RoadmapItem } from "@/lib/schemas/roadmap";
+import { isMajorKind, ROADMAP_TAB, RoadmapRowSchema, type RoadmapItem } from "@/lib/schemas/roadmap";
 import { seedRoadmap } from "@/lib/seed-roadmap";
 
 export const getRoadmap = cache(async (): Promise<RoadmapItem[]> => {
@@ -32,7 +32,19 @@ export const getRoadmap = cache(async (): Promise<RoadmapItem[]> => {
     const r = parsed.data;
     if (seen.has(r.id)) continue;
     seen.add(r.id);
-    items.push({ id: r.id, term: r.term, start: r.start, end: r.end && r.end !== r.start ? r.end : null, title: r.title, kind: r.kind });
+    if (r.published === false) continue; // 공개 여부: FALSE면 우주 지도 · 목록에서 숨김
+    items.push({
+      id: r.id,
+      term: r.term,
+      start: r.start,
+      end: r.end && r.end !== r.start ? r.end : null,
+      title: r.title,
+      kind: r.kind,
+      major: r.major ?? isMajorKind(r.kind),
+      summary: r.summary || undefined,
+      activityId: r.activity_id || undefined,
+      offset: r.star_x !== null || r.star_y !== null ? { x: r.star_x ?? 0, y: r.star_y ?? 0 } : undefined,
+    });
   }
   return items;
 });

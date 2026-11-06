@@ -1,66 +1,90 @@
-// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a): HI-HIGH 신청 사이트 일정을 오늘부터 앞으로 6개월, 일정이 있는 달만 차례로. 실패하면 영역에서 안내.
-// 그 아래에 지난 기수(10기~) 로드맵을 기수별 · 시기별로 보여 준다(시트 Roadmap 탭).
+// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a): 모든 활동이 별로 쌓이는 우주 지도(2026-11-06 리디자인).
+// 기수 = 우주 구역 · 월 = 별자리 · 활동 = 별. 데이터는 시트 Roadmap 탭(지난 · 미리 적어 둔 활동)과
+// HI-HIGH 신청 사이트 일정(앞으로의 활동, 현재 기수 구역)을 그대로 쓴다. 새로 입력하는 곳은 만들지 않는다.
+// Roadmap 행의 activity_id가 공개 활동 아카이브와 이어지면 대표 사진 · 아카이브 링크를 카드에 보여 준다.
 import type { Metadata } from "next";
-import { EmptyState, ErrorNotice, PageHeader } from "@/components/common";
-import { PastRoadmap } from "@/components/schedule/past-roadmap";
-import { ScheduleTabs } from "@/components/schedule/schedule-tabs";
-import { COPY } from "@/lib/copy";
-import { formatMonth, formatShortDate, shiftMonth, thisMonthKST, todayKST } from "@/lib/format";
+import { RoadmapCosmos, type CosmosStar } from "@/components/roadmap/cosmos";
+import { todayKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
+import { getAllPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
+import { withCovers } from "@/lib/repo/images";
 import { getRoadmap } from "@/lib/repo/roadmap";
-import type { ScheduleItem } from "@/lib/schemas/schedule";
+import { isMajorKind, type RoadmapKind } from "@/lib/schemas/roadmap";
+import { buildStarMap } from "@/lib/star-map";
 
 export const metadata: Metadata = { title: "로드맵" };
 
-export default async function ScheduleRoadmap() {
-  const [config, past] = await Promise.all([getSiteConfig(), getRoadmap()]);
-  let all: ScheduleItem[] | null = null;
-  try {
-    all = await getSchedule();
-  } catch {
-    all = null;
-  }
-  const today = todayKST();
-  const months = Array.from({ length: 6 }, (_, i) => shiftMonth(thisMonthKST(), i));
-  const roadmap = all
-    ? months.map((m) => ({ month: m, items: all.filter((s) => s.date.startsWith(m) && s.date >= today).sort((a, b) => a.date.localeCompare(b.date)) })).filter((g) => g.items.length > 0)
-    : null;
+const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
+export default async function ScheduleRoadmap() {
+  const today = todayKST();
+  const [config, past] = await Promise.all([getSiteConfig(), getRoadmap()]);
+  let upcoming: Awaited<ReturnType<typeof getSchedule>> | null = null;
+  try {
+    upcoming = (await getSchedule()).filter((s) => s.date >= today);
+  } catch {
+    upcoming = null; // 신청 사이트를 못 읽어도 지난 기록 우주는 보인다
+  }
+
+  // 아카이브와 이어진 활동만 대표 사진을 찾는다
+  const linkedIds = new Set(past.map((p) => p.activityId).filter((v): v is string => Boolean(v)));
+  let archive = new Map<string, { coverFileId: string | null; excerpt: string }>();
+  if (linkedIds.size > 0) {
+    try {
+      const linked = (await getAllPublishedActivities()).filter((a) => linkedIds.has(a.id));
+      archive = new Map((await withCovers(linked)).map((a) => [a.id, { coverFileId: a.coverFileId, excerpt: a.excerpt }]));
+    } catch (error) {
+      console.warn("[roadmap] archive covers failed", { error: error instanceof Error ? error.message : error });
+    }
+  }
+
+  const currentTerm = config.current_term || Math.max(0, ...past.map((p) => p.term));
+  const stars: CosmosStar[] = past.map((p) => {
+    const linked = p.activityId ? archive.get(p.activityId) : undefined;
+    return {
+      id: p.id,
+      term: p.term,
+      start: p.start,
+      end: p.end,
+      title: p.title,
+      kind: p.kind,
+      major: p.major ?? isMajorKind(p.kind),
+      status: (p.end ?? p.start) < today ? "past" : "upcoming",
+      offset: p.offset,
+      summary: p.summary ?? "",
+      photoId: linked?.coverFileId ?? null,
+      archiveHref: linked ? `/activities/${p.activityId}` : null,
+    };
+  });
+  // 신청 사이트 일정: Roadmap에 같은 날 같은 이름이 이미 있으면 하나로
+  if (upcoming && currentTerm > 0) {
+    const known = new Set(stars.map((s) => `${s.start}|${norm(s.title)}`));
+    for (const s of upcoming) {
+      if (known.has(`${s.date}|${norm(s.title)}`)) continue;
+      const kind: RoadmapKind = s.kind === "봉사" ? "봉사" : s.kind === "버킷" ? "버킷" : "기타";
+      stars.push({
+        id: `S-${s.id}`,
+        term: currentTerm,
+        start: s.date,
+        end: null,
+        title: s.title,
+        kind,
+        major: false,
+        status: "upcoming",
+        summary: s.place ? `장소 · ${s.place}` : "",
+        photoId: null,
+        archiveHref: null,
+        applyHref: config.apply_url || null,
+      });
+    }
+  }
+
+  const map = buildStarMap(stars);
   return (
     <main>
-      <PageHeader eyebrow="ROADMAP" title="하이하이의 일정" description="앞으로 6개월의 흐름과, 지난 기수가 어떻게 보냈는지 달별로 볼 수 있어요." />
-      <ScheduleTabs current="roadmap" />
-      <section className="container section compact" aria-labelledby="roadmap-title">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">ROADMAP</p>
-            <h2 id="roadmap-title">앞으로의 흐름</h2>
-          </div>
-        </div>
-        {roadmap === null ? (
-          <ErrorNotice title={COPY.scheduleFailed} description={COPY.scheduleFailedHint} href={config.apply_url} linkLabel="신청 사이트에서 보기" />
-        ) : roadmap.length === 0 ? (
-          <EmptyState title="앞으로 등록된 일정이 없어요" description="새 활동이 올라오면 여기에 달별로 보여요." />
-        ) : (
-          <ol className="roadmap">
-            {roadmap.map((g) => (
-              <li key={g.month} className="roadmap-month">
-                <h3>{formatMonth(g.month)}</h3>
-                <ul>
-                  {g.items.map((s) => (
-                    <li key={s.id}>
-                      <time dateTime={s.date}>{formatShortDate(s.date)}</time>
-                      <span>{s.title}</span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-      {past.length > 0 && <PastRoadmap items={past} />}
+      <h1 className="hero-sr">하이하이 로드맵</h1>
+      <RoadmapCosmos map={map} scheduleFailed={upcoming === null} />
     </main>
   );
 }
