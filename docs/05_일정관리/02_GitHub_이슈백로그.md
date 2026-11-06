@@ -54,6 +54,8 @@
 | BL-36 | SCR-P10 FAQ 시트화(`Faq` 탭 · `getFaq` · 초기 문항 9개, FN-P19) — OneDrive 백로그의 BL-28 | B | public P0 | M2 | 3h |
 | BL-38 | SCR-A04 양식함 — 폴더 아코디언(category 자유 폴더명) · 자료 탭 · 화면 추가 · 수정 · 보관/되살리기(FN-A08a) — OneDrive의 BL-17 · BL-29 | A | admin P0 | M2 | 6h |
 | BL-39 | SCR-P07 모집 재설계(접수 일정 · 사이트 제출 폼 · 완료 화면) + FN-P15a 드라이브 업로드 · Applicants · 알림 메일 + SCR-A07 지원자 관리(FN-A11) — OneDrive의 BL-24 · 29. 1지망 칸 없음 | A | public admin P0 | M2.5 | 10h |
+| BL-40 | FN-P15a 지원서 크기 한도 — Server Action 기본 1MB라 1MB 넘는 파일이 실패(R1), Vercel 요청 한도 4.5MB(R2). `bodySizeLimit` 상향 + 폼 안내 "4MB 이하"로, 또는 서버를 거치지 않는 업로드로 변경. `docs/04_운영/05_지원서_사이트제출_리스크.md` | A | public P0 | M2.5 | 3h |
+| BL-41 | FN-P15a 드라이브 저장 경로 — 서비스 계정이 개인 드라이브에 파일을 못 만들면(R3, 테스트로 확인) 지원서 업로드 · 30일 삭제를 Apps Script 웹 앱(공용 계정 소유)으로 옮김. IP 제한 완화(R4)도 같이 | A | public admin P0 | M2.5 | 6h |
 
 ## 상세
 
@@ -173,3 +175,4 @@
 | v2.5 | 2026-11-04 | BL-36 FAQ 시트화 추가 | 유승연 |
 | v2.6 | 2026-11-04 | BL-38 양식함 폴더 | 유승연 |
 | v2.7 | 2026-11-04 | BL-39 모집 사이트 제출 · 지원자 관리 | 유승연 |
+| v2.8 | 2026-11-06 | BL-40 · BL-41 지원서 사이트 제출 리스크 대응 추가 | 유승연 · Claude |
