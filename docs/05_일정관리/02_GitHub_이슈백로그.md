@@ -57,7 +57,7 @@
 | BL-40 | FN-P15a 지원서 파일을 **AWS S3 직접 업로드**로(ADR-17) — prepare → 브라우저 PUT → complete, 20MB, IP 10분 10건, 운영진 내려받기 `/admin/applicants/file/{id}`, 서비스 계정의 드라이브 쓰기 삭제. **접수 뒤 드라이브 `{기수}기/`로 자동 복사**(Apps Script 창구) · 재복사 버튼. 리스크: `docs/04_운영/05_지원서_사이트제출_리스크.md` | A | public admin P0 | M2.5 | 8h |
 | BL-41 | 지원서 저장소 운영 준비(사람이 할 일) — S3 버킷 · CORS · 수명 주기 · IAM 사용자 · Vercel `RECRUIT_S3_*`(`06_AWS_S3_지원서저장소_설정.md`), Apps Script `SiteUpload.gs` 새 버전 배포 · `APPS_SCRIPT_UPLOAD_*` · 설정의 드라이브 지원서 폴더(7-1), `installApplicantTrigger`, TC-18 · TC-24 · TC-25 실제 테스트(휴대폰 · 인앱 포함), 운영 시트 `Applicants` 탭 | A | ops P0 | M2.5 | 2h |
 | BL-42 | 폴더 3곳(`C:\dev\hihigh` · `%USERPROFILE%\hihigh` · OneDrive `하이하이 웹`)을 `C:\dev\hihigh` 하나로 정리 — 옛 클론의 미푸시 커밋 구조, OneDrive 문서 대조 · 기록 보관, 변화 내역 요약. 단계: `04_다음_작업_순서.md` A장 | A | ops P0 | M3 | 5h |
-| BL-43 | 인수인계 자료(섭외처 연락처 · 활동/컨택 유의점 · 이전 예산안) — 내용은 공용 드라이브 제한 폴더, 자료함 인수인계 묶음에 링크 (B-1) | A | admin P1 | M3 | 2h |
+| BL-43 | 인수인계 자료(섭외처 연락처 · 활동/컨택 유의점 · 이전 예산안) — **활동별 폴더 + 폴더 메모(Notes 탭, /admin/resources에서 작성) + 파일은 드라이브 링크**(예산안도 활동별 파일로) (B-1, FN-A08b) | A | admin P1 | M3 | 2h |
 | BL-44 | 푸터 CONTACT를 네이버 카페 링크로, 설정에서 수정(Config `cafe_url`) (B-2) | B | public P1 | M3 | 2h |
 | BL-45 | FAQ 4개 카테고리(지원 · 활동 · 부서 · 기타) 표시 + 문항 31개 · 답변 입력(`Faq.category` 열) (B-3) | B | public P0 | M3 | 5h |
 | BL-46 | 휴대폰 화면 점검 상시 규칙 — 잘림 · 이상한 줄바꿈 확인을 `CLAUDE.md` · PR 템플릿에 명시 (B-4) | A | rules P0 | M3 | 0.5h |
@@ -190,3 +190,7 @@
 | v2.10 | 2026-11-06 | BL-40 · BL-41에 드라이브 자동 복사 반영 | 유승연 · Claude |
 | v2.11 | 2026-11-06 | BL-42 ~ BL-50 추가(폴더 정리 · 인수인계 자료 · 카페 링크 · FAQ · 휴대폰 점검 · 공지사항 · 첫 화면 글자 버그 · 모션 건너뛰기 · 로드맵). 원문과 순서는 `04_다음_작업_순서.md` | 유승연 · Claude |
 | v2.12 | 2026-11-06 | BL-51 문서의 옛 내용 정리 추가 | 유승연 · Claude |
+| v2.13 | 2026-11-06 | BL-43 방식 변경: 별도 인수인계 묶음 대신 활동별 폴더 메모 | 유승연 · Claude |
+| v2.14 | 2026-11-06 | BL-50 구현(Roadmap 탭 · FN-P12a). 종류 분류는 기수별 보기에 칩으로 | 유승연 · Claude |
+| v2.15 | 2026-11-06 | BL-45 구현(FAQ category · 31문항 · 운영진 FAQ 관리 FN-A15) | 유승연 · Claude |
+| v2.16 | 2026-11-06 | BL-47 구현(공지사항 게시판 · 커뮤니티 메뉴 · 설정 스위치) | 유승연 · Claude |

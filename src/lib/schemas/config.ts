@@ -35,6 +35,12 @@ export const SiteConfigSchema = z.object({
   apply_url: url("https://dqdah6kfngwp0.cloudfront.net/"),
   instagram_url: url(""),
   contact_email: text(120),
+  // 푸터 CONTACT 칸 (BL-44). 키가 없으면 기본 카페 주소, 일부러 비우면 빈 값(→ 이메일 표시)
+  cafe_url: z.preprocess((v) => {
+    if (v == null) return "https://cafe.naver.com/skybluej7n94";
+    const s = String(v).trim();
+    return /^https?:\/\//.test(s) ? s : "";
+  }, z.string()),
   finance_on: bool,
   current_term: int(0),
   about_text: text(4000),
@@ -52,6 +58,7 @@ export const SiteConfigSchema = z.object({
   recruit_notify_email: text(120, "hihigh0909@naver.com"), // 접수 알림 메일(Apps Script가 읽는다, FN-P15a)
   recruit_folder_id: text(80), // 드라이브 지원서 폴더 ID(공용 계정 소유). 접수된 지원서를 {기수}기/ 로 복사한다. 비면 복사하지 않는다
   voice_on: bool,
+  notices_on: bool, // 공지사항 게시판(BL-47). 한 줄 공지 띠 notice_on과는 다른 설정이다
 });
 
 export type SiteConfig = z.infer<typeof SiteConfigSchema>;
@@ -77,6 +84,7 @@ export const SettingsInputSchema = z.object({
   mvp_reason: z.string().trim().max(60),
   apply_url: z.string().trim().url().startsWith("https://"),
   instagram_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  cafe_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   finance_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   recruit_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   recruit_term: z.string().trim().max(10),
@@ -93,6 +101,7 @@ export const SettingsInputSchema = z.object({
     .max(200)
     .transform((v) => extractDriveId(v)),
   voice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  notices_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
 });
 
 export type SettingsInput = z.infer<typeof SettingsInputSchema>;

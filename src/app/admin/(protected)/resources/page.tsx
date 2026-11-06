@@ -1,19 +1,115 @@
-// SCR-A04 자료함 (FN-A08 · A08a): "양식함"(폴더 아코디언) · "자료" 탭. 양식을 화면에서 추가 · 수정 · 보관한다 — 저장은 Templates 시트 탭.
-// 운영진 전용. 파일 원본은 드라이브 templates/<폴더명>/ 에 있고 여기는 링크만 모은다(사이트 업로드 없음). 클라이언트 JS 없이 <form action>.
+// SCR-A04 자료함 (FN-A08 · A08a · A08b): "양식함"(폴더 아코디언) · "자료" 탭. 양식을 화면에서 추가 · 수정 · 보관한다 — 저장은 Templates 시트 탭.
+// 폴더마다 메모도 쓴다(Notes 시트 탭). 운영진 전용. 파일 원본은 드라이브 templates/<폴더명>/ 에 있고 여기는 링크만 모은다(사이트 업로드 없음). 클라이언트 JS 없이 <form action>.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isSheetsConfigured } from "@/lib/env";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
+import { toParagraphs } from "@/lib/format";
+import { getNotes } from "@/lib/repo/notes";
 import { getTemplateBoard } from "@/lib/repo/templates";
 import { RESOURCE_TAB_CATEGORIES, TEMPLATE_KINDS } from "@/lib/schemas/common";
 import { FAQ_TAB } from "@/lib/schemas/faq";
+import { groupNotes, type NoteItem } from "@/lib/schemas/note";
 import type { TemplateItem } from "@/lib/schemas/others";
-import { archiveTemplateFormAction, saveTemplateFormAction } from "./actions";
+import { archiveNoteFormAction, archiveTemplateFormAction, saveNoteFormAction, saveTemplateFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "자료함", robots: { index: false, follow: false } };
 
 const KIND_LABEL: Record<string, string> = { doc: "문서", sheet: "시트", form: "폼", slide: "슬라이드", folder: "폴더", link: "링크" };
-type Tab = "forms" | "resources" | "add";
+type Tab = "forms" | "resources" | "add" | "note";
+
+/** 메모 입력칸. folder가 있으면 그 폴더에 쓰고, 없으면 폴더를 고르거나 새로 만든다. */
+function NoteFields({ note, folder, folders }: { note?: NoteItem; folder?: string; folders?: readonly string[] }) {
+  return (
+    <>
+      {folder ? (
+        <input type="hidden" name="categoryPick" value={folder} />
+      ) : (
+        <div className="row">
+          <label>
+            폴더
+            <select name="categoryPick" defaultValue={note?.category ?? ""}>
+              <option value="">— 폴더 고르기 (또는 오른쪽에 새 이름) —</option>
+              {(folders ?? []).map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            새 폴더 이름 (선택)
+            <input name="categoryNew" maxLength={30} placeholder="목록에 없을 때만 적어요" autoComplete="off" />
+          </label>
+        </div>
+      )}
+      <label>
+        제목
+        <input name="title" required maxLength={80} defaultValue={note?.title ?? ""} placeholder="예: 활동 진행 시 유의점" />
+      </label>
+      <label>
+        메모 (3000자, 연락처도 적을 수 있어요)
+        <textarea name="body" rows={6} maxLength={3000} defaultValue={note?.body ?? ""} />
+      </label>
+    </>
+  );
+}
+
+function NoteList({ notes, folder }: { notes: NoteItem[]; folder: string }) {
+  return (
+    <>
+      {notes.length > 0 && (
+        <ul className="resource-list note-list">
+          {notes.map((n) => (
+            <li key={n.id}>
+              <div className="resource-item">
+                <strong>{n.title}</strong> <span className="tag tag-gray">메모</span>
+                {toParagraphs(n.body).map((p, i) => (
+                  <p key={i} className="note-body">
+                    {p}
+                  </p>
+                ))}
+                {n.updatedAt && <small className="muted">고친 때: {n.updatedAt}</small>}
+              </div>
+              <div className="resource-actions">
+                <details className="resource-edit">
+                  <summary className="resource-pill">수정</summary>
+                  <form action={saveNoteFormAction} className="resource-form">
+                    <input type="hidden" name="id" value={n.id} />
+                    <NoteFields note={n} folder={folder} />
+                    <div className="resource-form-actions">
+                      <button className="button button-dark" type="submit">
+                        저장
+                      </button>
+                    </div>
+                  </form>
+                </details>
+                <form action={archiveNoteFormAction}>
+                  <input type="hidden" name="id" value={n.id} />
+                  <input type="hidden" name="archived" value="true" />
+                  <button className="resource-pill resource-pill-quiet" type="submit" aria-label={`${n.title} 메모 보관`}>
+                    보관
+                  </button>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <details className="resource-edit note-add">
+        <summary>＋ 이 폴더에 메모 쓰기</summary>
+        <form action={saveNoteFormAction} className="resource-form">
+          <NoteFields folder={folder} />
+          <div className="resource-form-actions">
+            <button className="button button-dark" type="submit">
+              메모 저장
+            </button>
+          </div>
+        </form>
+      </details>
+    </>
+  );
+}
 
 /** 추가 · 수정 공통 입력칸. folders = 폴더 입력 자동완성 목록. */
 function SaveFields({ item, folders, allowNew = true }: { item?: TemplateItem; folders: readonly string[]; allowNew?: boolean }) {
@@ -133,13 +229,21 @@ function Row({ t, tab, folders }: { t: TemplateItem; tab: "forms" | "resources";
 }
 
 export default async function AdminResources({ searchParams }: { searchParams: Promise<{ tab?: string; msg?: string; error?: string }> }) {
-  const [board, sp] = await Promise.all([getTemplateBoard(), searchParams]);
-  const tab: Tab = sp.tab === "resources" ? "resources" : sp.tab === "add" ? "add" : "forms";
+  const [board, allNotes, sp] = await Promise.all([getTemplateBoard(), getNotes(), searchParams]);
+  const tab: Tab = sp.tab === "resources" ? "resources" : sp.tab === "add" ? "add" : sp.tab === "note" ? "note" : "forms";
+  const notes = groupNotes(allNotes);
+  const isResourceFolder = (name: string) => (RESOURCE_TAB_CATEGORIES as readonly string[]).includes(name);
   const configured = isSheetsConfigured();
   const sheetLink = configured ? sheetUrl(await getSheetGid("Templates").catch(() => null)) : null;
   const faqSheetLink = configured ? sheetUrl(await getSheetGid(FAQ_TAB).catch(() => null)) : null; // FN-P19: FAQ는 시트에서 편집
-  const folderNames = board.folders.map((f) => f.name);
+  // 파일이 없어도 메모가 있는 폴더는 보인다(자료 분류가 아닌 폴더만)
+  const folderViews = [
+    ...board.folders.map((f) => ({ name: f.name, items: f.items })),
+    ...[...notes.byFolder.keys()].filter((name) => !isResourceFolder(name) && !board.folders.some((f) => f.name === name)).map((name) => ({ name, items: [] as TemplateItem[] })),
+  ];
+  const folderNames = folderViews.map((f) => f.name);
   const total = board.folders.reduce((n, f) => n + f.items.length, 0);
+  const resourceNoteCount = RESOURCE_TAB_CATEGORIES.reduce((n, c) => n + (notes.byFolder.get(c)?.length ?? 0), 0);
   // 추가 탭의 폴더 드롭다운: 양식함 폴더 + 자료 탭 분류(자료 · 인수인계 · 에이전트)
   const addFolders = [...folderNames, ...RESOURCE_TAB_CATEGORIES.filter((c) => !folderNames.includes(c))];
 
@@ -153,6 +257,9 @@ export default async function AdminResources({ searchParams }: { searchParams: P
         <div className="admin-top-actions">
           <Link href="/admin/resources?tab=add" className={`resource-add-btn ${tab === "add" ? "is-on" : ""}`}>
             ＋ 양식 추가
+          </Link>
+          <Link href="/admin/resources?tab=note" className={`resource-add-btn ${tab === "note" ? "is-on" : ""}`}>
+            ＋ 메모 쓰기
           </Link>
           {faqSheetLink && (
             <a className="status-pill" href={faqSheetLink} target="_blank" rel="noopener noreferrer">
@@ -186,6 +293,21 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           </Link>
         </nav>
 
+        {tab === "note" && (
+          <section className="admin-panel" id="note">
+            <h2>메모 쓰기</h2>
+            <p className="muted">활동별(폴더별) 유의점 · 컨택한 곳 연락처 · 인수인계 내용을 적어 두는 곳이에요. 폴더는 아래에서 고르거나 새로 만들 수 있어요.</p>
+            <form action={saveNoteFormAction} className="resource-form resource-add">
+              <NoteFields folders={[...folderNames, ...RESOURCE_TAB_CATEGORIES.filter((c) => !folderNames.includes(c))]} />
+              <div className="resource-form-actions">
+                <button className="button button-dark" type="submit">
+                  저장
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+
         {tab === "add" && (
           <section className="admin-panel" id="add">
             <h2>양식 추가</h2>
@@ -203,17 +325,18 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           </section>
         )}
 
-        {tab === "add" ? null : tab === "forms" ? (
-          board.folders.length === 0 ? (
+        {tab === "add" || tab === "note" ? null : tab === "forms" ? (
+          folderViews.length === 0 ? (
             <section className="admin-panel">
-              <p className="muted">아직 양식이 없어요. ‘＋ 양식 추가’ 탭에서 첫 양식을 넣어 보세요.</p>
+              <p className="muted">아직 양식이 없어요. ‘＋ 양식 추가’나 ‘＋ 메모 쓰기’에서 첫 항목을 넣어 보세요.</p>
             </section>
           ) : (
-            board.folders.map((f, i) => (
+            folderViews.map((f, i) => (
               <details key={f.name} className="admin-panel resource-folder" open={i < 2}>
                 <summary>
-                  <span aria-hidden>📁</span> {f.name} <span className="muted">{f.items.length}</span>
+                  <span aria-hidden>📁</span> {f.name} <span className="muted">{f.items.length + (notes.byFolder.get(f.name)?.length ?? 0)}</span>
                 </summary>
+                <NoteList notes={notes.byFolder.get(f.name) ?? []} folder={f.name} />
                 <ul className="resource-list">
                   {f.items.map((t) => (
                     <Row key={t.id} t={t} tab="forms" folders={folderNames} />
@@ -225,8 +348,11 @@ export default async function AdminResources({ searchParams }: { searchParams: P
         ) : (
           <details className="admin-panel resource-folder" open>
             <summary>
-              <span aria-hidden>📄</span> 자료 <span className="muted">{board.resources.length}</span>
+              <span aria-hidden>📄</span> 자료 <span className="muted">{board.resources.length + resourceNoteCount}</span>
             </summary>
+            {RESOURCE_TAB_CATEGORIES.map((name) => (
+              <NoteList key={name} notes={notes.byFolder.get(name) ?? []} folder={name} />
+            ))}
             {board.resources.length === 0 ? (
               <p className="muted resource-empty">아직 등록된 자료가 없어요.</p>
             ) : (
@@ -239,12 +365,28 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           </details>
         )}
 
-        {tab !== "add" && board.archived.length > 0 && (
+        {tab !== "add" && tab !== "note" && (board.archived.length > 0 || notes.archived.length > 0) && (
           <details className="admin-panel resource-folder">
             <summary>
-              <span aria-hidden>🗄</span> 보관함 <span className="muted">{board.archived.length}</span>
+              <span aria-hidden>🗄</span> 보관함 <span className="muted">{board.archived.length + notes.archived.length}</span>
             </summary>
             <ul className="resource-list">
+              {notes.archived.map((n) => (
+                <li key={n.id}>
+                  <div className="resource-item">
+                    <strong>{n.title}</strong> <span className="tag tag-gray">메모</span> <span className="tag tag-gray">{n.category}</span>
+                  </div>
+                  <div className="resource-actions">
+                    <form action={archiveNoteFormAction}>
+                      <input type="hidden" name="id" value={n.id} />
+                      <input type="hidden" name="archived" value="false" />
+                      <button className="resource-pill" type="submit">
+                        되살리기
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              ))}
               {board.archived.map((t) => (
                 <li key={t.id}>
                   <div className="resource-item">

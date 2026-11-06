@@ -123,3 +123,10 @@
   .landing-hero-lead, .landing-hero-actions, .landing-scroll-cue { animation: none; opacity: 1; filter: none; transform: none; }
   .landing-scroll-cue span:last-child { animation: none; }
 }
+/* FAQ 카테고리 (BL-45) */
+.faq-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; }
+.faq-group { scroll-margin-top: 96px; margin-bottom: 36px; }
+.faq-group-title { margin: 0 0 14px; font-size: 20px; letter-spacing: -0.02em; color: #213e2b; }
+.faq-answer p + p { margin-top: 12px; }
+.faq-item summary, .faq-answer { word-break: keep-all; overflow-wrap: anywhere; }
+.faq-chips .chip { gap: 6px; }
