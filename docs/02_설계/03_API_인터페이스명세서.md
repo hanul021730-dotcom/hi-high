@@ -14,8 +14,9 @@
 | --- | --- | --- | --- |
 | 데이터 함수(repo) | 서버 컴포넌트가 데이터를 읽는 유일한 통로 | — (서버 전용) | `src/lib/repo/*` |
 | Server Action | 운영진 쓰기(로그인 · 공개 전환 · 설정 저장 · 즉시 반영 · 한마디 관리) | 액션마다 `requireAdmin()` | `src/app/admin/**/actions.ts` |
-| Server Action(공개) | 한마디 제출 — 인증 없는 쓰기 | 없음 (봇 방지 3중) | `src/app/voice/actions.ts` |
+| Server Action(공개) | 한마디 제출 — 인증 없는 쓰기 | 없음 (봇 방지 3중) | `src/app/(public)/voice/actions.ts` |
 | Server Action(공개) | 모집 소식 알림 신청 — 이메일 1개를 `RecruitAlerts`에 추가 | 없음 (봇 방지 3중) | `src/app/(public)/recruit/actions.ts` |
+| Server Action(공개) | 지원서 제출(확인 → 접수) — 인증 없는 쓰기. 파일은 브라우저가 S3로 직접 | 없음 (봇 방지 · 서명된 접수표) | `src/app/(public)/recruit/actions.ts` |
 | Route Handler | 이미지 중계 · 외부 재검증 훅 | 없음 / 비밀 헤더 | `src/app/api/**/route.ts` |
 | 외부 API | Google Sheets · Drive · HI-HIGH | 서비스 계정 / 없음 | `src/lib/google/*` · `src/lib/hihigh.ts` |
 
@@ -41,6 +42,7 @@
 | `getPublicVoices({ page?, kind? })` | `{ items: Voice[]; total: number }` | 600초 · `voices` | `scope=public` · `hidden=FALSE`, 최신순 50건 |
 | `listVoicesForAdmin({ scope, month })` | `{ items: AdminVoice[]; counts: { staff; public }; months: string[] }` | 없음 | 운영진 전용, 숨김 포함 |
 | `appendVoice(row)` | `{ id }` | — | **Voices 탭에만** 쓰는 append. 다른 탭 append는 이 파일에서 금지 |
+| `registerApplicant({ term, name, contact, key, size })` | `{ status, id? }` | — | **Applicants 탭에만** append(인증 없는 쓰기). 저장소의 파일 크기 확인 · 중복 확인 뒤에만 |
 | `isAllowedImage(fileId)` | `boolean` | (위 캐시 재사용) | 이미지 중계 허용 목록 |
 
 ## 2. Server Actions (운영진)
@@ -81,7 +83,7 @@ type ActionResult<T = undefined> =
 
 ### 2.4 `saveSettingsAction(prevState, formData)` — FN-A06
 
-| 허용 키 | `about_text`(≤4000, 홈 About 문단 · 소개 페이지) · `member_count`(0~999) · `total_member_count`(0~99999, 빈칸=0) · `founded_year`(1900~2100, 빈칸=0) · `current_term`(0~999, 빈칸=0) · `term_member_counts`(쉼표로 이은 숫자, ≤400) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` |
+| 허용 키 | `about_text`(≤4000, 홈 About 문단 · 소개 페이지) · `member_count`(0~999) · `total_member_count`(0~99999, 빈칸=0) · `founded_year`(1900~2100, 빈칸=0) · `current_term`(0~999, 빈칸=0) · `term_member_counts`(쉼표로 이은 숫자, ≤400) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` · `recruit_schedule`(≤600, 줄마다 `단계|기간`) · `recruit_notify_email`(email) · `recruit_next_notice`(≤80) · `recruit_folder_id`(드라이브 링크 또는 ID → ID 추출) |
 | --- | --- |
 | 처리 | `requireAdmin()` → zod 검증(실패 시 `fieldErrors`) → Config에서 키별 행 찾기(없으면 행 추가) → 바뀐 값만 `values.batchUpdate` → `revalidateTag('config')` |
 | 허용 외 키 | 무시 (클라이언트가 보낸 임의 키로 Config를 덮어쓰지 못하게) |
@@ -289,3 +291,4 @@ type ScheduleItem = {
 | v2.5 | 2026-11-04 | 2.8 활동 쓰기 · 수정 · 사진 액션, 3.5 `/api/admin-img`, 4.5 Apps Script 사진 저장 창구, 환경변수 `APPS_SCRIPT_UPLOAD_*` | 김성현 · Claude |
 | v2.9 | 2026-11-06 | 2.9를 `prepareApplicationAction` · `completeApplicationAction`(S3 직접 업로드)로 교체, `/admin/applicants/file/{id}`, 환경변수 `RECRUIT_S3_*` 5개, 드라이브 업로드 API · `drive.file` 범위 삭제 | 유승연 · Claude |
 | v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |
+| v2.11 | 2026-11-06 | 0장에 지원서 제출 행, 1장에 `registerApplicant`, 2.4 허용 키에 모집 키 4개 — OneDrive v2.4 대조 반영 | 유승연 · Claude |

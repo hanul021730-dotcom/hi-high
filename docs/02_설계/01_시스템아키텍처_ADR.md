@@ -25,6 +25,7 @@ flowchart TB
     PUB[공개 페이지<br/>서버 컴포넌트 · 캐시 10분]
     ADM[운영진 페이지<br/>Server Actions · 캐시 없음]
     VOI[/voice 한마디<br/>인증 없는 제출 액션 · 봇 방지/]
+    RAPP[/recruit 지원서 제출<br/>확인 · 접수 액션 · 봇 방지/]
     IMG[/api/img/:fileId<br/>이미지 중계 · CDN 캐시/]
     APL[/apply<br/>307 → HI-HIGH/]
     REPO[lib/repo · lib/google · lib/hihigh<br/>server-only 데이터 계층]
@@ -35,15 +36,21 @@ flowchart TB
     SHEET[(스프레드시트 club-data<br/>Config · Staff · History<br/>Activities · Ledger · Templates · Voices)]
     DRIVE[(드라이브 하이하이 활동 아카이브<br/>홍보부 · 문화부 · 봉사부 · 공통 · site)]
     FORM[활동 제출 구글폼]
-    RFORM[지원서 제출 구글폼<br/>파일 업로드 → recruit/]
+    RFORM[폴백: 지원서 제출 구글폼<br/>파일 업로드]
     GAS[Apps Script<br/>onFormSubmit]
+    GAS2[Apps Script<br/>onApplicantChange → 메일]
+    GAS3[Apps Script 웹 앱<br/>사진 저장 · 지원서 사본]
   end
 
   HH[HI-HIGH 신청 사이트<br/>CloudFront · API Gateway · Lambda · DynamoDB]
+  S3[(AWS S3 비공개 버킷<br/>지원서 원본)]
 
   U1 --> PUB
   U1 --> IMG
   U1 --> VOI --> REPO
+  U1 --> RAPP --> REPO
+  U1 -- 지원서 파일 직접 업로드 --> S3
+  REPO -- 서명 주소 발급 · 삭제 --> S3
   U2 --> MW --> ADM
   PUB --> REPO
   ADM --> REPO
@@ -56,8 +63,11 @@ flowchart TB
   FORM --> GAS
   GAS -- 행 추가 --> SHEET
   GAS -- 폴더 생성 · 사진 이동 --> DRIVE
+  SHEET -- Applicants 새 행 --> GAS2
+  REPO -- 사진 저장 · 지원서 사본 요청 --> GAS3
+  GAS3 -- 저장 --> DRIVE
   U1 -. 신청은 새 탭 .-> APL -.-> HH
-  U1 -. 지원서 제출 새 탭 .-> RFORM
+  U1 -. 폴백일 때만 새 탭 .-> RFORM
   RFORM -- 파일 저장 --> DRIVE
 ```
 
@@ -113,6 +123,7 @@ flowchart TB
 | `templates` | Templates 탭 | (운영진만 사용, 캐시 없음) | — |
 | `schedule` | HI-HIGH 활동 목록 | 10분 | 바로 반영 |
 | `voices` | Voices 탭(공개 벽) | 10분 | 한마디 제출(public), 숨기기/되살리기, 바로 반영 |
+| `faq` | Faq 탭 | 10분 | 바로 반영 |
 
 ## 6. 외부 제약 (설계 D3 · D4에서 수치 재확인)
 
@@ -219,6 +230,7 @@ flowchart TB
 - **대안**: 자체 업로드 API(`POST /api/recruit`) + Vercel Blob(월 비용 · 삭제 관리), 서비스 계정으로 드라이브 업로드(서비스 계정 용량에 쌓임 · 쓰기 범위 확대), 네이버폼(기존 — 파일을 드라이브로 옮기는 수작업).
 - **결과**: 개발 0시간, 개인정보 파일이 사이트 서버를 거치지 않음, 응답 시트 자동 생성. 대신 응답자에게 구글 로그인이 필요하고 폼 사본을 모집마다 만들어야 한다.
 - **되돌릴 조건**: 구글 로그인이 없는 지원자 민원이 모집 1회에 3건 이상 → 자체 업로드 API(P1)로 전환.
+- **개정(2026-11-02, v2.4)**: 지원자가 사이트에서 접수 일정을 보고, 양식을 받고, 작성한 파일을 **같은 화면에서** 내길 원한다(REQ-18 · REQ-21). 구글폼안은 개발 0시간이지만 지원자가 구글 로그인을 해야 하고 화면이 바뀌어 이탈한다 — 리크루팅은 외부인 대상이라 지원자 경험이 우선. 그래서 사이트 안 제출을 기본으로, 구글폼은 폴백(`recruit_form_url`)으로 바꿨다. **저장 방식은 2026-11-06 ADR-17로 대체**(드라이브 서비스 계정 업로드 → S3 직접 업로드 + 드라이브 사본).
 
 ### ADR-14 기존 레포 채택 · UI = 일반 CSS 변수 토큰 (ADR-11 대체)
 - **맥락**: 팀원이 먼저 만든 `SHK500/hihigh`(실제 작업본 `codex/green-brand`: Next.js 16.4.3 · React 19 · npm · 일반 CSS 4종(파스텔 연두) · `/executives` · `/faq` · Vercel `hihigh.vercel.app`)가 있고, 첫 화면 · 메뉴 · 푸터 · 임원진 · FAQ UI는 그대로 쓰기로 했다. 상세는 `03_개발/06_기존레포_분석_병합계획.md`.
@@ -252,6 +264,7 @@ flowchart TB
 - **삭제**: 30일 삭제 버튼이 S3 파일을 지우고 드라이브의 `{기수}기/` 폴더를 휴지통으로 보낸다(`trashRecruitTerm`). 버튼을 잊어도 버킷 수명 주기 규칙(120일)이 지운다.
 - **대안**: 드라이브 직접 업로드(공용 계정 OAuth, 인증 만료 관리 필요) · 구글폼(지원자 구글 로그인 필요) · 메일(명단 수작업) · 자체 서버(관리 부담). 구글폼은 계속 폴백(`recruit_form_url`).
 - **비용**: 지원서 1GB 기준 월 수십 원. 패키지 `@aws-sdk/client-s3` · `@aws-sdk/s3-request-presigner` 추가(서버 전용).
+- **되돌릴 조건**: 업로드 장애(S3 · 서명 주소 · 시간 초과로 제출 실패)가 **월 2회 이상** → 그 모집은 구글폼 폴백(`recruit_form_url`)으로 운영하고 원인 해결 후 복귀. FN-P15의 "폴백"이 가리키는 조건이 이것이다.
 
 ## 변경 이력
 
@@ -264,3 +277,4 @@ flowchart TB
 | v2.4 | 2026-11-01 | ADR-16 활동 갤러리 상호작용(라이브러리 없음) | 유승연 |
 | v2.5 | 2026-11-06 | ADR-17 지원서 파일 = S3 직접 업로드(ADR-13 저장 방식 대체) | 유승연 · Claude |
 | v2.6 | 2026-11-06 | ADR-17에 드라이브 자동 복사(Apps Script 창구) 추가 | 유승연 · Claude |
+| v2.7 | 2026-11-06 | 구성도에 지원서 제출 · S3 · 접수 알림 · Apps Script 웹 앱 추가(구글폼은 폴백), 캐시표 `faq`, ADR-13 개정 맥락, ADR-17 되돌릴 조건 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
