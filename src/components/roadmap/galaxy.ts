@@ -15,7 +15,7 @@ export type GalaxyTerm = { term: number; stars: { id: string; tier: 1 | 2 | 3; u
 export type RepSpot = { x: number; y: number; front: number; scale: number };
 
 type V3 = { x: number; y: number; z: number };
-type Pt = V3 & { id: string; tier: number; upcoming: boolean; tw: number; tw2: number; ph: number };
+type Pt = V3 & { id: string; tier: number; upcoming: boolean; tw: number; tw2: number; ph: number; len: number; si: number };
 type Zone = { term: number; c: V3; pts: Pt[]; lines: [number, number][]; boost: number; flash: number };
 type Phase =
   | { kind: "enter"; i: number; t0: number; from: { x: number; y: number }; targets: Map<string, { x: number; y: number }>; done: () => void; hold?: () => void; trail: { x: number; y: number; t: number }[]; fired: boolean; held: boolean }
@@ -42,6 +42,39 @@ export function withAlpha(color: string, alpha: number): string {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color.trim());
   if (!m) return alpha >= 0.5 ? color : "transparent";
   return `rgba(${parseInt(m[1]!, 16)}, ${parseInt(m[2]!, 16)}, ${parseInt(m[3]!, 16)}, ${alpha})`;
+}
+function rays(ctx: CanvasRenderingContext2D, s: number, color: string, diagonal: boolean) {
+  const ray = (len: number, width: number, alpha: number) => {
+    const g = ctx.createLinearGradient(-len / 2, 0, len / 2, 0);
+    g.addColorStop(0, withAlpha(color, 0));
+    g.addColorStop(0.3, withAlpha(color, 0.55 * alpha));
+    g.addColorStop(0.5, withAlpha(color, alpha));
+    g.addColorStop(0.7, withAlpha(color, 0.55 * alpha));
+    g.addColorStop(1, withAlpha(color, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-len / 2, 0);
+    ctx.lineTo(0, -width / 2);
+    ctx.lineTo(len / 2, 0);
+    ctx.lineTo(0, width / 2);
+    ctx.closePath();
+    ctx.fill();
+  };
+  ctx.translate(s / 2, s / 2);
+  for (const r of [0, Math.PI / 2]) {
+    ctx.save();
+    ctx.rotate(r);
+    ray(s, 2.6, 1);
+    ctx.restore();
+  }
+  if (diagonal)
+    for (const r of [Math.PI / 4, -Math.PI / 4]) {
+      ctx.save();
+      ctx.rotate(r);
+      ray(s * 0.42, 1.8, 0.4);
+      ctx.restore();
+    }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 function radial(ctx: CanvasRenderingContext2D, s: number, stops: [number, string, number][]) {
   const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
@@ -72,7 +105,7 @@ export class Galaxy {
   private idleMs = 1000 / 24;
   private phase: Phase | null = null;
   private running = false;
-  private sprites: Record<"halo" | "halo1" | "core" | "core1" | "rep" | "glow" | "nebula", HTMLCanvasElement>;
+  private sprites: Record<"halo" | "halo1" | "core" | "core1" | "spike" | "spike8" | "rep" | "glow" | "nebula", HTMLCanvasElement>;
   /** 그릴 때마다 대표 별 자리를 알려 준다(DOM 버튼 · 기수 이름 자리) */
   onFrame: ((reps: RepSpot[]) => void) | null = null;
 
@@ -99,7 +132,7 @@ export class Galaxy {
         // 구역마다 다른 방향으로 기울인 납작한 별무리
         const x = q.x * Math.cos(tilt) - q.z * Math.sin(tilt);
         const z = q.x * Math.sin(tilt) + q.z * Math.cos(tilt);
-        return { x: c.x + x * spread, y: c.y + q.y * spread, z: c.z + z * spread, id: s.id, tier: s.tier, upcoming: s.upcoming, tw: 5 + hash01(s.id, 5) * 6, tw2: 3.4 + hash01(s.id, 7) * 4, ph: hash01(s.id, 6) * Math.PI * 2 };
+        return { x: c.x + x * spread, y: c.y + q.y * spread, z: c.z + z * spread, id: s.id, tier: s.tier, upcoming: s.upcoming, tw: 5 + hash01(s.id, 5) * 6, tw2: 3.4 + hash01(s.id, 7) * 4, ph: hash01(s.id, 6) * Math.PI * 2, len: 0.78 + hash01(s.id, 8) * 0.5, si: 0.6 + hash01(s.id, 9) * 0.4 };
       });
       // 연결선: 가까운 별끼리 일부만(id로 정해져 늘 같음)
       const lines: [number, number][] = [];
@@ -132,9 +165,13 @@ export class Galaxy {
     if (reduced) this.spin = 0;
     const { ivory, lime, nebula, teal, navy } = p;
     this.sprites = {
-      halo: sprite(64, (c, s) => radial(c, s, [[0, ivory, 0.45], [0.26, lime, 0.14], [0.5, nebula, 0.05], [1, nebula, 0]])),
-      halo1: sprite(128, (c, s) => radial(c, s, [[0, ivory, 0.6], [0.16, lime, 0.3], [0.38, lime, 0.12], [0.7, lime, 0.03], [1, lime, 0]])),
-      core: sprite(24, (c, s) => radial(c, s, [[0, ivory, 1], [0.22, ivory, 1], [0.42, ivory, 0.45], [1, ivory, 0]])),
+      // 천체사진 같은 별빛: 가운데에서 빠르게 옅어지는 광채(큰 원에 흐림을 씌운 모양이 아니게)
+      halo: sprite(64, (c, s) => radial(c, s, [[0, ivory, 0.7], [0.07, ivory, 0.22], [0.18, lime, 0.08], [0.32, nebula, 0.03], [0.5, nebula, 0], [1, nebula, 0]])),
+      halo1: sprite(128, (c, s) => radial(c, s, [[0, ivory, 0.8], [0.06, ivory, 0.3], [0.16, lime, 0.12], [0.3, lime, 0.05], [0.5, nebula, 0], [1, nebula, 0]])),
+      core: sprite(24, (c, s) => radial(c, s, [[0, ivory, 1], [0.35, ivory, 1], [0.55, ivory, 0.35], [1, ivory, 0]])),
+      // 가늘고 끝이 뾰족한 십자 빛줄기(마름모 단면), 주요 활동은 짧고 흐린 대각 빛줄기 더
+      spike: sprite(128, (c, s) => rays(c, s, ivory, false)),
+      spike8: sprite(128, (c, s) => rays(c, s, ivory, true)),
       // 주요 활동: 중심이 또렷하게 큰 별(번짐만 키우지 않음)
       core1: sprite(40, (c, s) => radial(c, s, [[0, ivory, 1], [0.34, ivory, 1], [0.48, ivory, 0.55], [0.7, lime, 0.15], [1, lime, 0]])),
       rep: sprite(192, (c, s) => {
@@ -437,26 +474,30 @@ export class Galaxy {
           }
         }
         if (a <= 0.01) continue;
-        const pulse = this.reduced ? 0.85 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / p.tw + p.ph));
-        const glow = this.reduced ? 1 : 0.85 + 0.27 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / p.tw2 + p.ph * 1.3));
+        // 반짝임: 중심은 늘 켜 두고, 광채와 빛줄기가 서로 다른 주기로 은은하게 변한다
+        const glowK = this.reduced ? 0.85 : 0.6 + 0.4 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / p.tw + p.ph));
+        const rayK = this.reduced ? 0.85 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / p.tw2 + p.ph * 1.3));
         items.push({
           z: own && open > 0 ? -10 : q.z,
           draw: () => {
-            // 주요 활동은 중심부터 크게, 광채도 넓게. 일반 활동은 작게
-            const hs = (p.tier === 1 ? 46 : p.tier === 2 ? 22 : 17) * size * glow;
-            ctx.globalAlpha = Math.min(1, a * pulse);
+            // 주요 활동은 중심이 조금 더 크고 밝으며 빛줄기 · 광채가 넓게. 일반 활동도 작은 별빛
+            const hs = (p.tier === 1 ? 64 : p.tier === 2 ? 26 : 20) * size * (0.9 + 0.15 * glowK);
+            ctx.globalAlpha = Math.min(1, a * glowK);
             ctx.drawImage(p.tier === 1 ? S.halo1 : S.halo, pos.x - hs / 2, pos.y - hs / 2, hs, hs);
-            const d = (p.tier === 1 ? 15 : p.tier === 2 ? 8.5 : 7) * size;
+            const sl = (p.tier === 1 ? 70 : p.tier === 2 ? 22 : 17) * p.len * size * (0.9 + 0.12 * rayK);
+            ctx.globalAlpha = Math.min(1, a * p.si * rayK);
+            ctx.drawImage(p.tier === 1 ? S.spike8 : S.spike, pos.x - sl / 2, pos.y - sl / 2, sl, sl);
+            const d = (p.tier === 1 ? 6.5 : p.tier === 2 ? 4 : 3.4) * size;
             if (p.upcoming) {
-              ctx.globalAlpha = Math.min(1, a * (0.6 + 0.4 * pulse));
+              ctx.globalAlpha = Math.min(1, a * 0.9);
               ctx.strokeStyle = this.p.ivory;
               ctx.lineWidth = 1.2;
               ctx.beginPath();
-              ctx.arc(pos.x, pos.y, d * 0.3, 0, Math.PI * 2);
+              ctx.arc(pos.x, pos.y, 3.6 * size, 0, Math.PI * 2);
               ctx.stroke();
             } else {
-              ctx.globalAlpha = Math.min(1, a * (0.7 + 0.3 * pulse));
-              ctx.drawImage(p.tier === 1 ? S.core1 : S.core, pos.x - d / 2, pos.y - d / 2, d, d);
+              ctx.globalAlpha = Math.min(1, a);
+              ctx.drawImage(S.core, pos.x - d, pos.y - d, d * 2, d * 2);
             }
           },
         });

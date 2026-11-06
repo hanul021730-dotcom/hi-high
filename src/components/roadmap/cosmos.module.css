@@ -72,6 +72,73 @@
     transform: translate3d(-40px, 6px, 0);
   }
 }
+/* 깊이 성운(두 층): 전체 구에서는 거의 보이지 않고, 월 선택 → 한 달로 들어갈수록 넓고 짙어진다.
+   앞층은 더 크게 물러나 있다가 더 빨리 다가와(같은 시간, 다른 거리) 깊이가 생긴다. */
+.nebBack,
+.nebFront {
+  position: absolute;
+  inset: -7%;
+  opacity: 0;
+  transform: scale(1.12);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform, opacity;
+  visibility: hidden;
+}
+.cosmos[data-neb] .nebBack,
+.cosmos[data-neb][data-level] .nebFront {
+  visibility: visible;
+}
+.nebFront {
+  transform: scale(1.3);
+}
+.nebImg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 50%;
+  animation: nebDrift 90s ease-in-out infinite alternate;
+}
+.nebFront .nebImg {
+  animation-duration: 70s;
+}
+@keyframes nebDrift {
+  to {
+    translate: -18px 8px;
+  }
+}
+.cosmos[data-neb][data-view="overview"] .nebBack {
+  opacity: 0.14;
+}
+.cosmos[data-neb][data-level="months"] .nebBack {
+  opacity: 0.42;
+  transform: scale(1.05);
+}
+.cosmos[data-neb][data-level="months"] .nebFront {
+  opacity: 0.28;
+  transform: scale(1.14);
+}
+.cosmos[data-neb][data-level="month"] .nebBack {
+  opacity: 0.8;
+  transform: scale(1);
+}
+.cosmos[data-neb][data-level="month"] .nebFront {
+  opacity: 0.62;
+  transform: scale(1);
+}
+/* 물러날 때는 짧게 */
+.cosmos[data-going="out"] .nebBack,
+.cosmos[data-going="out"] .nebFront {
+  transition-duration: 0.45s;
+}
+/* 전체 구: 은하 띠도 아주 은은하게 */
+.cosmos[data-view="overview"] .bandWrap {
+  opacity: 0.55;
+}
+.bandWrap {
+  transition: opacity 0.7s ease;
+}
 
 /* ── 전체 보기: 기수별 입체 별무리(캔버스 한 장) ── */
 .galaxy,
@@ -246,6 +313,14 @@
     transparent
   );
 }
+.cosmos[data-level="month"] .clear {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--cosmos-deep) 82%, transparent),
+    color-mix(in srgb, var(--cosmos-deep) 58%, transparent) 55%,
+    transparent
+  );
+}
 .lines {
   position: absolute;
   top: 0;
@@ -271,29 +346,93 @@
   top: 0;
   will-change: transform;
 }
-/* 별자리 이름표: 기수 안에서 그 달 별자리 위에 아주 은은하게(지금 달만) */
+/* 별자리 이름표. 월 선택: 그 달 별자리 위에 큰 월 이름(누르면 그 달로). 월별 활동: 지금 달만 작게 */
 .caption {
   position: absolute;
   left: 0;
   top: 0;
-  transform: translate(-50%, -100%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  transform: translate(-50%, calc(-100% - 22px));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.capMonth {
+  display: none;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+.capYear {
+  display: none;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--ink-soft);
+}
+.capFull {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
   color: color-mix(in srgb, var(--star-ivory) 50%, transparent);
-  opacity: 0;
-  transition: opacity 0.3s ease;
 }
-.caption[data-cur] {
+.cosmos[data-level="month"] .caption[data-cur] {
+  opacity: 1;
+}
+.cosmos[data-level="months"] .caption {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cosmos[data-level="months"] .capMonth,
+.cosmos[data-level="months"] .capYear {
+  display: block;
+}
+.cosmos[data-level="months"] .capFull {
+  display: none;
+}
+.cosmos[data-level="months"] .caption:hover .capMonth {
+  color: var(--lime);
+}
+.caption:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.starLayer {
+  display: contents;
+}
+/* 월 선택: 별은 작은 별자리로만(이름 · 누르기 없음). 달을 고르면 제 크기로 커지며 이름이 펼쳐진다 */
+.cosmos[data-level="months"] .star {
+  scale: 0.5;
+  pointer-events: none;
+}
+.cosmos[data-level="months"] .star .name {
+  opacity: 0 !important;
+}
+.cosmos[data-level="months"] .star:not([data-cur]) {
   opacity: 1;
 }
 
 /* 활동 별: 중심광 + 번지는 빛(+ 큰 별은 절제된 십자 빛). 누르는 영역 44px */
 .star {
-  --d: 6px; /* 중심광: 작은 별 */
-  --h: 32px; /* 번지는 빛 */
+  --d: 3.2px; /* 중심: 작고 선명하게 */
+  --h: 30px; /* 광채 */
+  --sl: calc(26px * var(--len, 1)); /* 빛줄기 길이 */
+  --sw: 1.4px;
   position: absolute;
   left: 0;
   top: 0;
@@ -311,16 +450,21 @@
   -webkit-tap-highlight-color: transparent;
 }
 .star[data-tier="2"] {
-  --d: 7px;
-  --h: 40px;
+  --d: 3.8px;
+  --h: 36px;
+  --sl: calc(34px * var(--len, 1));
 }
-/* 주요 활동: 중심부터 확실히 크고(번짐만 키우지 않음) 광채도 넓게 */
+/* 주요 활동: 중심이 조금 더 크고 밝으며, 빛줄기 · 광채가 확실히 넓게 */
 .star[data-tier="1"] {
-  --d: 15px;
-  --h: 104px;
+  --d: 6px;
+  --h: 92px;
+  --sl: calc(120px * var(--len, 1));
+  --sw: 2.6px;
 }
 .star {
-  transition: opacity 0.35s ease;
+  transition:
+    opacity 0.35s ease,
+    scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 /* 옆 달 별은 가장자리에 흐리게(지금 달에 눈이 가도록) */
 .star:not([data-cur]) {
@@ -330,24 +474,24 @@
   position: absolute;
   pointer-events: none;
 }
-/* 별 전체가 별마다 다른 주기로 천천히 어두워졌다 밝아진다(완전히 꺼지지 않음) */
+/* 천체사진 같은 별빛: 작고 선명한 아이보리 중심(늘 켜져 있음) + 경계 없이 빠르게 사라지는 광채 + 가늘고 끝이 뾰족한 십자 빛줄기.
+   광채와 빛줄기는 별마다 다른 주기(--tw · --tw2)로 은은하게 변하고, 빛줄기 길이(--sl) · 세기(--si)도 별마다 조금씩 다르다 */
 .body {
   inset: 0;
-  animation: pulse var(--tw, 7s) ease-in-out var(--td, 0s) infinite alternate;
 }
 .dot {
   left: 50%;
   top: 50%;
+  z-index: 2;
   width: var(--d);
   height: var(--d);
   margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   border-radius: 50%;
   background: var(--star-ivory);
   box-shadow:
-    0 0 3px var(--star-ivory),
-    0 0 8px color-mix(in srgb, var(--star-ivory) 60%, transparent);
+    0 0 1.5px var(--star-ivory),
+    0 0 4px color-mix(in srgb, var(--star-ivory) 55%, transparent);
 }
-/* 광채: 밝기와 어긋난 주기로 살짝 커졌다 작아진다 */
 .halo {
   left: 50%;
   top: 50%;
@@ -355,71 +499,79 @@
   height: var(--h);
   margin: calc(var(--h) / -2) 0 0 calc(var(--h) / -2);
   border-radius: 50%;
+  /* 가운데에서 빠르게 옅어지는 빛(큰 원에 흐림을 씌운 모양이 아니게) */
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--star-ivory) 46%, transparent) 0,
-    color-mix(in srgb, var(--lime) 15%, transparent) 26%,
-    color-mix(in srgb, var(--cosmos-nebula) 6%, transparent) 46%,
-    transparent 68%
+    color-mix(in srgb, var(--star-ivory) 70%, transparent) 0,
+    color-mix(in srgb, var(--star-ivory) 22%, transparent) 7%,
+    color-mix(in srgb, var(--lime) 8%, transparent) 18%,
+    color-mix(in srgb, var(--cosmos-nebula) 3%, transparent) 32%,
+    transparent 50%
   );
-  animation: breathe var(--tw2, 5s) ease-in-out var(--td, 0s) infinite alternate;
+  animation: glow var(--tw, 7s) ease-in-out var(--td, 0s) infinite alternate;
   transition: scale 0.15s ease;
 }
-.star[data-tier="1"] .halo {
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--star-ivory) 58%, transparent) 0,
-    color-mix(in srgb, var(--lime) 22%, transparent) 22%,
-    color-mix(in srgb, var(--lime) 7%, transparent) 42%,
-    transparent 68%
-  );
+/* 빛줄기: 마름모 단면(가운데가 굵고 끝으로 갈수록 가늘게 뾰족) */
+.spikes,
+.spikes2 {
+  left: 50%;
+  top: 50%;
+  width: var(--sl);
+  height: var(--sl);
+  margin: calc(var(--sl) / -2) 0 0 calc(var(--sl) / -2);
+  opacity: var(--si, 0.8);
+  animation: rays var(--tw2, 5s) ease-in-out var(--td, 0s) infinite alternate;
 }
-/* 큰 별: 가늘고 짧은 십자 빛 */
-.flare {
-  left: -7.5%;
-  top: -7.5%;
-  width: 115%;
-  height: 115%;
-  opacity: 0.5;
-}
-.flare::before,
-.flare::after {
+.spikes::before,
+.spikes::after,
+.spikes2::before,
+.spikes2::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   top: 50%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--star-ivory) 85%, transparent) 50%, transparent);
+  height: var(--sw, 1.6px);
+  margin-top: calc(var(--sw, 1.6px) / -2);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--star-ivory) 55%, transparent) 30%, var(--star-ivory) 50%, color-mix(in srgb, var(--star-ivory) 55%, transparent) 70%, transparent);
+  clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%);
 }
-.flare::after {
+.spikes::after,
+.spikes2::after {
   transform: rotate(90deg);
-  opacity: 0.7;
+}
+/* 주요 활동만: 짧고 흐린 대각 빛줄기(8갈래 느낌) */
+.spikes2 {
+  width: calc(var(--sl) * 0.42);
+  height: calc(var(--sl) * 0.42);
+  margin: calc(var(--sl) * -0.21) 0 0 calc(var(--sl) * -0.21);
+  rotate: 45deg;
+  --sk: 0.4;
 }
 /* 예정 활동: 속이 빈 고리(색만으로 구분하지 않음) */
 .star[data-status="upcoming"] .dot {
-  --d: 9px;
+  --d: 8px;
   background: transparent;
   border: 1.5px solid var(--star-ivory);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--star-ivory) 45%, transparent);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--star-ivory) 45%, transparent);
 }
 /* 올리거나 초점이 가거나 정보가 열린 별은 바로 밝게 */
 .star:hover .halo,
 .star:focus-visible .halo,
 .star[data-active] .halo {
-  scale: 1.5;
+  scale: 1.45;
 }
-.star:hover .body,
-.star:focus-visible .body,
-.star[data-active] .body {
-  animation: none;
+.star:hover .spikes,
+.star:focus-visible .spikes,
+.star[data-active] .spikes {
+  scale: 1.25;
 }
 .star:hover .dot,
 .star:focus-visible .dot,
 .star[data-active] .dot {
   box-shadow:
-    0 0 4px var(--star-ivory),
-    0 0 16px color-mix(in srgb, var(--star-ivory) 85%, transparent);
+    0 0 2px var(--star-ivory),
+    0 0 9px color-mix(in srgb, var(--star-ivory) 80%, transparent);
 }
 .star:focus-visible {
   outline: none;
@@ -431,22 +583,24 @@
   border-radius: 50%;
   outline: 2px solid var(--lime);
 }
-@keyframes pulse {
+@keyframes glow {
   from {
-    opacity: 0.5;
+    opacity: 0.55;
+    transform: scale(0.88);
   }
   to {
     opacity: 1;
+    transform: scale(1.08);
   }
 }
-@keyframes breathe {
+@keyframes rays {
   from {
-    opacity: 0.6;
-    transform: scale(0.82);
+    transform: scale(0.86);
+    opacity: calc(var(--si, 0.8) * var(--sk, 1) * 0.55);
   }
   to {
-    opacity: 1;
-    transform: scale(1.12);
+    transform: scale(1.06);
+    opacity: calc(var(--si, 0.8) * var(--sk, 1));
   }
 }
 
@@ -574,14 +728,24 @@
 .overviewButton:hover {
   color: var(--lime);
 }
-/* 전체 구도로 돌아가기: 오른쪽 아래 작은 별자리 아이콘 */
+/* 한 단계 위로: 오른쪽 아래 작은 별자리 아이콘 + 갈 곳 이름(월 선택 · 전체 우주) */
 .overviewButton {
   position: absolute;
   right: 20px;
   bottom: max(20px, env(safe-area-inset-bottom, 0px));
   z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
   margin: 0;
-  background: color-mix(in srgb, var(--cosmos-deep) 55%, transparent);
+  padding: 0 16px 0 13px;
+  border-radius: 22px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--cosmos-deep) 70%, transparent);
   border: 1px solid color-mix(in srgb, var(--star-ivory) 14%, transparent);
 }
 .overviewButton[hidden] {
@@ -920,8 +1084,9 @@
     font-size: 17px;
   }
   .star[data-tier="1"] {
-    --d: 13px;
-    --h: 84px;
+    --d: 5.5px;
+    --h: 80px;
+    --sl: calc(100px * var(--len, 1));
   }
   .repLabel b {
     font-size: 18px;
@@ -985,11 +1150,38 @@
   }
 }
 
+/* 휴대폰: 성운은 옅게(글자 먼저), 월 이름은 조금 작게 */
+@media (max-width: 760px) {
+  .capMonth {
+    font-size: 24px;
+  }
+  .capYear {
+    font-size: 12px;
+  }
+  .cosmos[data-neb][data-level="months"] .nebBack {
+    opacity: 0.3;
+  }
+  .cosmos[data-neb][data-level="month"] .nebBack {
+    opacity: 0.55;
+  }
+  .nebFront {
+    display: none;
+  }
+  .overviewButton {
+    font-size: 13px;
+  }
+}
 /* 모션 줄이기: 연출 · 반짝임 · 성운 흐름 · 펼침 없이 바로 */
 @media (prefers-reduced-motion: reduce) {
   .cosmos,
   .cosmos * {
     animation: none !important;
     transition: none !important;
+  }
+  .nebFront {
+    display: none;
+  }
+  .cosmos[data-neb][data-level="month"] .nebBack {
+    opacity: 0.55;
   }
 }

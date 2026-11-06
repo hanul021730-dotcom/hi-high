@@ -12,10 +12,10 @@ import Link from "next/link";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { toParagraphs } from "@/lib/format";
 import { compareByMonth, formatRoadmapRange, type RoadmapItem, type RoadmapKind } from "@/lib/schemas/roadmap";
-import { hash01, layoutGrid, type PlacedStar, type StarInput, type StarMap } from "@/lib/star-map";
+import { hash01, type PlacedStar, type StarInput, type StarMap } from "@/lib/star-map";
 import styles from "./cosmos.module.css";
 import { Galaxy, type RepSpot } from "./galaxy";
-import { farStars, galaxyBand, nearStars, readPalette } from "./sky";
+import { farStars, galaxyBand, nearStars, nebulaTexture, readPalette } from "./sky";
 
 export type CosmosStar = StarInput & {
   summary: string;
@@ -52,7 +52,12 @@ const wrap = (v: number, t: number) => ((((v % t) + t) % t) - t).toFixed(1);
 
 /* ── 기수 하나의 배치(순수 계산): 화면에 그리기 전에 들어가기 연출의 도착 자리를 미리 구할 때도 쓴다 ── */
 type MonthInfo = StarMap["clusters"][number] & { cx: number; cy: number; bw: number; bh: number; rx: number; ry: number; capY: number };
-function termModel(map: StarMap<CosmosStar>, i: number | null, narrow = false) {
+type ViewBox = { w: number; h: number; top: number; bottom: number };
+/** 월 선택 화면의 칸 크기(휴대폰은 세로로 돌린 별자리에 맞춰 좁고 길게) */
+const cellOf = (narrow: boolean) => (narrow ? { w: 420, h: 600 } : { w: 580, h: 560 });
+const GRID_PAD = 120;
+function termModel(map: StarMap<CosmosStar>, i: number | null, view: ViewBox) {
+  const narrow = view.w < NARROW;
   const term = i === null ? null : (map.terms[i] ?? null);
   const raw = term ? map.stars.filter((s) => s.term === term.term) : [];
   // 휴대폰: 가로로 넓은 별자리는 90도 돌려 세로 공간을 쓴다(별 사이 관계 · id로 정한 자리는 그대로, 방향만)
@@ -66,37 +71,79 @@ function termModel(map: StarMap<CosmosStar>, i: number | null, narrow = false) {
     }
   }
   const tStars = raw.map((s) => (turned.has(s.cluster) ? { ...s, lx: -s.ly, ly: s.lx } : s));
-  const grid = layoutGrid({ terms: term ? [term] : [] }, Math.max(1, term?.months.length ?? 1));
+  // 활동이 있는 달만, 화면 비율에 가장 크게 들어오는 칸 수로 줄 세운다(빈 달은 만들지 않음)
+  const own = map.clusters.filter((c) => c.term === term?.term);
+  const availW = view.w - 48;
+  const availH = view.h - view.top - view.bottom - 40;
+  // 칸은 가장 큰 별자리 + 월 이름 자리(화면에서 약 90px)가 들어가게. 배율에 따라 이름 자리가 달라지니 몇 번 맞춘다
+  const box = (key: string) => {
+    const own2 = tStars.filter((s) => s.cluster === key);
+    return own2.length ? { w: Math.max(...own2.map((s) => s.lx)) - Math.min(...own2.map((s) => s.lx)), h: Math.max(...own2.map((s) => s.ly)) - Math.min(...own2.map((s) => s.ly)) } : { w: 0, h: 0 };
+  };
+  const maxW = Math.max(0, ...own.map((c) => box(c.key).w));
+  const maxH = Math.max(0, ...own.map((c) => box(c.key).h));
+  const base = cellOf(narrow);
+  const cell = { w: Math.max(base.w, maxW + 240), h: Math.max(base.h, maxH + 200) };
+  let cols = 1;
+  for (let pass = 0; pass < 4; pass++) {
+    let bestS = 0;
+    for (let c = 1; c <= Math.max(1, own.length); c++) {
+      const rows = Math.ceil(own.length / c);
+      const sc = Math.min(availW / (c * cell.w + 2 * GRID_PAD), availH / (rows * cell.h + 2 * GRID_PAD));
+      if (sc > bestS + 1e-6) {
+        bestS = sc;
+        cols = c;
+      }
+    }
+    const need = maxH + 110 / bestS; // 윗줄 별자리 아래 ~ 다음 줄 월 이름 위까지 화면에서 110px
+    if (cell.h >= need - 1) break;
+    cell.h = need;
+  }
+  const rows = Math.max(1, Math.ceil(own.length / cols));
+  const cells = new Map(
+    own.map((c, k) => {
+      const lastRow = Math.floor(k / cols) === rows - 1;
+      const inRow = lastRow ? own.length - (rows - 1) * cols : cols;
+      const offset = ((cols - inRow) * cell.w) / 2; // 마지막 줄이 덜 차면 가운데로
+      return [c.key, { x: GRID_PAD + offset + (k % cols) * cell.w + cell.w / 2 + (hash01(c.key, 11) - 0.5) * 40, y: GRID_PAD + Math.floor(k / cols) * cell.h + cell.h / 2 + 30 + (hash01(c.key, 12) - 0.5) * 40 }];
+    }),
+  );
+  const grid = { width: GRID_PAD * 2 + cols * cell.w, height: GRID_PAD * 2 + rows * cell.h, cells };
   const pos = new Map(
     tStars.map((s) => {
-      const c = grid.cells.get(s.cluster) ?? { x: 0, y: 0 };
+      const c = cells.get(s.cluster) ?? { x: 0, y: 0 };
       return [s.id, { x: c.x + s.lx, y: c.y + s.ly }];
     }),
   );
   // 별자리(활동이 있는 달)마다: 가운데 · 크기 · 이름표 자리
-  const months: MonthInfo[] = map.clusters
-    .filter((c) => c.term === term?.term)
-    .map((c) => {
-      const cell = grid.cells.get(c.key) ?? { x: 0, y: 0 };
-      const own = tStars.filter((s) => s.cluster === c.key);
-      const xs = own.map((s) => s.lx);
-      const ys = own.map((s) => s.ly);
-      const top = Math.min(...ys);
-      return {
-        ...c,
-        cx: cell.x + (Math.min(...xs) + Math.max(...xs)) / 2,
-        cy: cell.y + (top + Math.max(...ys)) / 2,
-        bw: Math.max(...xs) - Math.min(...xs),
-        bh: Math.max(...ys) - top,
-        rx: (Math.max(...xs) - Math.min(...xs)) / 2 + 120,
-        ry: (Math.max(...ys) - top) / 2 + 110,
-        capY: cell.y + top - 58,
-      };
-    });
-  return { term, tStars, grid, pos, months };
+  const months: MonthInfo[] = own.map((c) => {
+    const at = cells.get(c.key) ?? { x: 0, y: 0 };
+    const mine = tStars.filter((s) => s.cluster === c.key);
+    const xs = mine.map((s) => s.lx);
+    const ys = mine.map((s) => s.ly);
+    const top = Math.min(...ys);
+    return {
+      ...c,
+      cx: at.x + (Math.min(...xs) + Math.max(...xs)) / 2,
+      cy: at.y + (top + Math.max(...ys)) / 2,
+      bw: Math.max(...xs) - Math.min(...xs),
+      bh: Math.max(...ys) - top,
+      rx: (Math.max(...xs) - Math.min(...xs)) / 2 + 120,
+      ry: (Math.max(...ys) - top) / 2 + 110,
+      capY: at.y + top, // 이름표는 별자리 맨 위 별에서 화면 기준으로 띄운다(CSS)
+    };
+  });
+  return { term, tStars, grid, pos, months, cell };
+}
+/** 월 선택 화면: 그 기수의 별자리가 모두 한 화면에 */
+function monthsCamFor(grid: { width: number; height: number }, view: ViewBox): Cam {
+  const { w, h, top, bottom } = view;
+  const availH = h - top - bottom - 40;
+  const s = Math.min((w - 48) / grid.width, availH / grid.height);
+  return { x: (w - grid.width * s) / 2, y: top + 20 + (availH - grid.height * s) / 2, s, k: 1 };
 }
 /** 한 달 화면: 그 달 별 · 이름이 모두 화면 안에 들어오는 배율(이름 자리만큼 여백) */
-function camFor(months: MonthInfo[], i: number, view: { w: number; h: number; top: number; bottom: number }): Cam {
+function camFor(months: MonthInfo[], i: number, view: ViewBox): Cam {
   const c = months[i];
   const { w, h, top, bottom } = view;
   if (!c) return { x: 0, y: 0, s: 1 };
@@ -138,6 +185,8 @@ const StarButton = memo(function StarButton({ star: s, active, on }: { star: Sta
           "--tw": `${(5 + hash01(s.id, 5) * 6).toFixed(2)}s`, // 밝기 주기 5 ~ 11초
           "--tw2": `${(3.4 + hash01(s.id, 7) * 4).toFixed(2)}s`, // 광채 주기(밝기와 어긋나게)
           "--td": `${(-hash01(s.id, 6) * 11).toFixed(2)}s`,
+          "--len": (0.78 + hash01(s.id, 8) * 0.5).toFixed(2), // 빛줄기 길이 · 세기는 별마다 조금씩 다르게
+          "--si": (0.6 + hash01(s.id, 9) * 0.4).toFixed(2),
         } as React.CSSProperties
       }
       onPointerEnter={(e) => on.enter(s.id, e)}
@@ -150,9 +199,11 @@ const StarButton = memo(function StarButton({ star: s, active, on }: { star: Sta
         on.press(s.id);
       }}
     >
-      {/* 별빛: 전체가 천천히 어두워졌다 밝아지고(.body), 광채는 다른 주기로 살짝 커졌다 작아진다(.halo) */}
+      {/* 별빛: 늘 켜진 작은 중심(.dot) + 빠르게 사라지는 광채(.halo) + 뾰족한 십자 빛줄기(.spikes, 주요 활동은 대각 빛줄기 .spikes2 더). 광채 · 빛줄기는 서로 다른 주기로 변함 */}
       <i className={styles.body} aria-hidden>
-        <i className={styles.halo}>{s.tier === 1 && <i className={styles.flare} />}</i>
+        <i className={styles.halo} />
+        <i className={styles.spikes} />
+        {s.tier === 1 && <i className={styles.spikes2} />}
         <i className={styles.dot} />
       </i>
       <span className={styles.name} data-name aria-hidden>
@@ -250,6 +301,8 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const nebula = useRef<HTMLCanvasElement>(null);
+  const nebB = useRef<HTMLDivElement>(null); // 깊이 성운: 뒤층(넓고 흐림)
+  const nebF = useRef<HTMLDivElement>(null); // 깊이 성운: 앞층(결 · 먼지 줄기)
   const focusBack = useRef<number | null>(null);
   const world = useRef<HTMLDivElement>(null);
   const far = useRef<HTMLDivElement>(null);
@@ -269,11 +322,14 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   const captionEls = useRef(new Map<string, HTMLElement>());
   const sizes = useRef(new Map<HTMLElement, { w: number; h: number }>()); // 글자 크기(화면 고정이라 한 번만 잼)
   const places = useRef(new Map<HTMLElement, string>());
-  const para = useRef({ x: 0, y: 0, fx: 0, fy: 0, nx: 0, ny: 0, bx: 0 }); // 배경 시차 누적
+  const para = useRef({ x: 0, y: 0, fx: 0, fy: 0, nx: 0, ny: 0, bx: 0, ex: 0, ez: 0 }); // 배경 시차 누적
   const laid = useRef(""); // 별 · 글자 자리를 마지막으로 잡은 배율 · 기수
   const viewRef = useRef<View>("overview");
+  const levelRef = useRef<"months" | "month">("months");
+  /** 월별 활동 화면인지(카드 · 스크롤로 달 넘기기는 여기서만) */
+  const inMonth = () => viewRef.current === "term" && levelRef.current === "month";
   const idx = useRef(0); // 기수 안: 지금 별자리(그 기수 달 순서)
-  const pending = useRef<{ month: number; openId?: string } | null>(null);
+  const pending = useRef<{ month: number; openId?: string; direct?: boolean } | null>(null);
   const finishEnter = useRef<() => void>(() => {});
   const repSpots = useRef(new Map<number, HTMLDivElement>());
   const labelSizes = useRef(new Map<number, { w: number; h: number }>());
@@ -293,19 +349,21 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
 
   const [view, setView] = useState<View>("overview");
   const [termIdx, setTermIdx] = useState<number | null>(null);
-  const [narrow, setNarrow] = useState(false); // 휴대폰 폭: 월 화면 배치가 달라진다
+  const [vsize, setVsize] = useState({ w: 1440, h: 900, top: 64, bottom: 28 }); // 화면 크기(월 선택 칸 배치가 달라진다)
+  const [level, setLevel] = useState<"months" | "month">("months"); // 기수 안: 월 선택 · 월별 활동
   const [active, setActive] = useState<{ id: string; closing: boolean } | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [announce, setAnnounce] = useState("");
 
   const starById = useMemo(() => new Map(map.stars.map((s) => [s.id, s])), [map.stars]);
   // 지금 들어가 있는 기수의 별 · 달(그 기수만 DOM으로 그린다)
-  const model = useMemo(() => termModel(map, termIdx, narrow), [map, termIdx, narrow]);
+  const model = useMemo(() => termModel(map, termIdx, vsize), [map, termIdx, vsize]);
   const { term, tStars, grid, pos, months } = model;
   const current = active ? starById.get(active.id) : undefined;
 
   /* ── 기수 안 카메라 ── */
   const monthCam = useCallback((i: number): Cam => camFor(months, i, vp.current), [months]);
+  const monthsCam = useCallback((): Cam => monthsCamFor(grid, vp.current), [grid]);
 
   const placeCard = useCallback(() => {
     const el = card.current;
@@ -338,6 +396,11 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     p.nx += dx * 0.18;
     p.ny += dy * 0.18;
     p.bx += dx * 0.1;
+    p.ex += dx * 0.05 + dy * 0.02;
+    p.ez += dx * 0.13 + dy * 0.05;
+    // 성운은 이어 붙이지 않은 그림이라 범위 안에서만 오간다(앞층이 더 크게 = 깊이)
+    if (nebB.current) nebB.current.style.transform = `translate3d(${(Math.sin(p.ex / 700) * 36).toFixed(1)}px, ${(Math.cos(p.ex / 900) * 18).toFixed(1)}px, 0)`;
+    if (nebF.current) nebF.current.style.transform = `translate3d(${(Math.sin(p.ez / 600) * 80).toFixed(1)}px, ${(Math.cos(p.ez / 800) * 36).toFixed(1)}px, 0)`;
     if (far.current) far.current.style.transform = `translate3d(${wrap(p.fx, 1024)}px, ${wrap(p.fy, 1024)}px, 0)`;
     if (near.current) near.current.style.transform = `translate3d(${wrap(p.nx, 1400)}px, ${wrap(p.ny, 1400)}px, 0)`;
     if (band.current) band.current.style.transform = `translate3d(${wrap(p.bx, 2400)}px, ${(Math.sin(p.ny / 900) * 120).toFixed(1)}px, 0)`;
@@ -379,7 +442,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   /* ── 그 달 이름 정리(멈췄을 때): 모든 이름이 화면 안에 겹치지 않게. 큰 별부터 8방향 중 빈 자리 ── */
   const arrange = useCallback(() => {
     const el = root.current;
-    if (!el || viewRef.current !== "term") return;
+    if (!el || !inMonth()) return;
     const { w, h, top } = vp.current;
     const { x, y, s, k = 1 } = cam.current;
     const key = months[idx.current]?.key;
@@ -505,7 +568,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   }, [tick]);
   /** 다른 자리로: 거리에 맞춘 짧은 시간. 이동 중에 또 부르면 지금 자리에서 새로 출발(쌓이지 않고 기다리지 않음) */
   const flyTo = useCallback(
-    (to: Cam, immediate = false) => {
+    (to: Cam, immediate = false, ms?: number) => {
       const from = { ...cam.current };
       const dist = Math.hypot(to.x - from.x, to.y - from.y) + Math.abs(Math.log(to.s / from.s)) * 500;
       if (immediate || reducedMotion() || dist < 0.5) {
@@ -515,7 +578,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
         onRest();
         return;
       }
-      flight.current = { from, to, t0: performance.now(), ms: clamp(240 + dist * 0.1, 300, 520) };
+      flight.current = { from, to, t0: performance.now(), ms: ms ?? clamp(240 + dist * 0.1, 300, 520) };
       if (!frame.current) frame.current = requestAnimationFrame(step);
     },
     [onRest, paint, step],
@@ -563,7 +626,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   /* ── 월 이동(기수 안) ── */
   const goMonth = useCallback(
     (i: number, immediate = false) => {
-      if (viewRef.current !== "term") return;
+      if (!inMonth()) return;
       const n = clamp(i, 0, months.length - 1);
       const c = months[n];
       if (!c) return;
@@ -576,12 +639,45 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     [closeCard, flyTo, markMonth, monthCam, months],
   );
 
+  /** 월 선택 → 그 달로: 카메라가 그쪽으로 다가가며(0.65초) 활동 별 이름이 펼쳐진다 */
+  const openMonth = useCallback(
+    (i: number) => {
+      if (viewRef.current !== "term") return;
+      const n = clamp(i, 0, months.length - 1);
+      const c = months[n];
+      if (!c) return;
+      levelRef.current = "month";
+      setLevel("month");
+      if (root.current) root.current.dataset.going = "in";
+      idx.current = n;
+      places.current.clear();
+      markMonth();
+      setAnnounce(`${c.term}기 ${spokenMonth(c.month)}`);
+      flyTo(monthCam(n), false, 650);
+    },
+    [flyTo, markMonth, monthCam, months],
+  );
+  /** 월별 활동 → 그 기수의 월 선택(짧게 물러남) */
+  const backToMonths = useCallback(() => {
+    if (!inMonth()) return;
+    closeCard(true);
+    levelRef.current = "months";
+    setLevel("months");
+    if (root.current) root.current.dataset.going = "out";
+    setAnnounce(`${term?.term}기 월 선택`);
+    flyTo(monthsCam(), false, 480);
+    // 방금 보던 달 이름표에 초점(키보드로 이어서 고르기 쉽게)
+    const key = months[idx.current]?.key;
+    window.setTimeout(() => (key ? captionEls.current.get(key)?.focus({ preventScroll: true }) : undefined), 60);
+  }, [closeCard, flyTo, months, monthsCam, term]);
+
   /* ── 들어가기 · 나오기 ── */
   const enterTerm = useCallback(
-    (i: number, month = 0, openId?: string) => {
+    (i: number, month = 0, openId?: string, direct = false) => {
       if (viewRef.current !== "overview" || !map.terms[i]) return;
       window.clearTimeout(exitTimer.current);
-      pending.current = { month, openId };
+      pending.current = { month, openId, direct };
+      if (root.current) root.current.dataset.going = "in";
       viewRef.current = "entering";
       galaxy.current?.setHover(null);
       setView("entering");
@@ -591,8 +687,9 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
         return;
       }
       // 도착 자리는 계산만 미리 해 두고, 기수 화면(별 DOM)은 별이 빛을 머금는 동안 그린다(누르는 순간 끊기지 않게)
-      const m = termModel(map, i, vp.current.w < NARROW);
-      const c = camFor(m.months, clamp(month, 0, Math.max(0, m.months.length - 1)), vp.current);
+      // 기본은 그 기수의 월 선택 화면(활동이 있는 달들이 별자리 구역으로 펼쳐짐), 목록에서 고르면 그 달로 바로
+      const m = termModel(map, i, vp.current);
+      const c = direct ? camFor(m.months, clamp(month, 0, Math.max(0, m.months.length - 1)), vp.current) : monthsCamFor(m.grid, vp.current);
       const targets = new Map([...m.pos].map(([id, q]) => [id, { x: q.x * c.s + c.x, y: q.y * c.s * (c.k ?? 1) + c.y }]));
       g.enter(
         i,
@@ -630,14 +727,18 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     laid.current = "";
     places.current.clear();
     idx.current = clamp(pend.month, 0, Math.max(0, months.length - 1));
-    cam.current = monthCam(idx.current);
+    const direct = !!pend.direct;
+    levelRef.current = direct ? "month" : "months";
+    setLevel(levelRef.current);
+    cam.current = direct ? monthCam(idx.current) : monthsCam();
     paint();
     markMonth();
     const c = months[idx.current];
     finishEnter.current = () => {
       viewRef.current = "term";
       setView("term");
-      if (c) setAnnounce(`${c.term}기 ${spokenMonth(c.month)}`);
+      if (direct && c) setAnnounce(`${c.term}기 ${spokenMonth(c.month)}`);
+      else setAnnounce(`${term?.term}기 월 선택. 달을 고르면 그 달 활동이 펼쳐져요.`);
       window.setTimeout(arrange, 30);
       if (pend.openId) openCard(pend.openId, true);
     };
@@ -646,6 +747,19 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     // 기수가 바뀔 때만
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [termIdx]);
+  // 화면 크기가 바뀌면(회전 · 주소창) 지금 단계의 카메라로 다시 맞춘다
+  const fitted = useRef(model);
+  useLayoutEffect(() => {
+    if (fitted.current === model) return;
+    const sameTerm = fitted.current.term?.term === model.term?.term;
+    fitted.current = model;
+    if (!sameTerm || viewRef.current !== "term") return;
+    laid.current = "";
+    places.current.clear();
+    cam.current = levelRef.current === "month" ? monthCam(idx.current) : monthsCam();
+    paint();
+    window.setTimeout(arrange, 30);
+  }, [arrange, model, monthCam, monthsCam, paint]);
   useEffect(() => {
     placeReps.current = (reps) => {
       const shown: Rect[] = [];
@@ -690,7 +804,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   useEffect(() => {
     actRef.current = {
       enter: (id, e) => {
-        if (!isMouse(e) || viewRef.current !== "term") return; // 터치는 탭으로
+        if (!isMouse(e) || !inMonth()) return; // 터치는 탭으로
         if (flight.current || dragging.current) return; // 움직이는 중에 스쳐 가는 별은 무시
         window.clearTimeout(closeTimer.current);
         window.clearTimeout(openTimer.current);
@@ -705,7 +819,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
         if (isMouse(e)) scheduleClose();
       },
       focus: (id) => {
-        if (pointerKind.current !== "key" || viewRef.current !== "term") return; // 마우스로 누를 때 생기는 초점은 press가 맡는다
+        if (pointerKind.current !== "key" || !inMonth()) return; // 마우스로 누를 때 생기는 초점은 press가 맡는다
         const st = starById.get(id);
         if (!st) return;
         // 다른 달 별로 초점이 가면 그 달로 옮긴 뒤 연다
@@ -719,7 +833,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
         if (!pinned.current) closeCard();
       },
       press: (id) => {
-        if (dragged.current || viewRef.current !== "term") return;
+        if (dragged.current || !inMonth()) return;
         const st = starById.get(id);
         if (!st) return;
         // 옆 달 별을 누르면 그 달로
@@ -790,7 +904,8 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     if (!el) return;
     const t = topBar.current;
     vp.current = { w: el.clientWidth, h: el.clientHeight, top: t ? t.offsetTop + t.offsetHeight + 8 : 64, bottom: 28 };
-    setNarrow(el.clientWidth < NARROW);
+    const v = vp.current;
+    setVsize((o) => (o.w === v.w && o.h === v.h && o.top === v.top ? o : { ...v }));
   }, []);
   useEffect(() => {
     const el = root.current;
@@ -815,6 +930,18 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       if (far.current) far.current.style.backgroundImage = `url(${farStars(p)})`;
       if (band.current) band.current.style.backgroundImage = `url(${galaxyBand(p)})`;
       if (near.current) near.current.style.backgroundImage = `url(${nearStars(p)})`;
+      // 깊이 성운: 첫 화면이 뜬 뒤 조각조각 만든다(휴대폰은 작게 · 앞층 없이 가볍게)
+      const small = coarse || vp.current.w < NARROW;
+      window.setTimeout(() => {
+        nebulaTexture(p, small ? 360 : 640, small ? 480 : 400, "back", (url) => {
+          if (nebB.current) nebB.current.style.backgroundImage = `url(${url})`;
+          root.current?.setAttribute("data-neb", "");
+          if (small) return;
+          nebulaTexture(p, 900, 560, "front", (u) => {
+            if (nebF.current) nebF.current.style.backgroundImage = `url(${u})`;
+          });
+        });
+      }, 400);
       if (canvas.current) {
         const terms = map.terms.map((t) => ({ term: t.term, stars: map.stars.filter((s) => s.term === t.term).map((s) => ({ id: s.id, tier: s.tier, upcoming: s.status === "upcoming" })) }));
         const { w, h, top, bottom } = vp.current;
@@ -840,7 +967,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       laid.current = "";
       sizes.current.clear();
       places.current.clear();
-      if (viewRef.current === "term") flyTo(monthCam(idx.current), true);
+      // 크기에 맞춘 배치는 다음 그림에서 바뀌므로, 자리 잡기는 배치 효과(아래)가 맡는다
     };
     window.addEventListener("resize", onResize);
     // 휴대폰 주소창 · 아래 도구 막대가 나타나거나 사라질 때도 다시 맞춘다
@@ -928,8 +1055,8 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
         start.ly = e.clientY;
         return;
       }
-      if (v !== "term") return;
-      // 기수 안: 손가락을 따라 움직이고, 놓으면 한 달 넘기거나 제자리
+      if (v !== "term" || levelRef.current !== "month") return; // 월 선택 화면은 끌어도 그대로(달을 눌러 고른다)
+      // 월별 활동: 손가락을 따라 움직이고, 놓으면 한 달 넘기거나 제자리
       setCam({ ...start.cam, x: start.cam.x + dx, y: start.cam.y + dy * 0.6 });
     };
     const onUp = (e: PointerEvent) => {
@@ -940,17 +1067,35 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       const v = viewRef.current;
       if (!dragged.current) {
         // 탭 · 클릭
-        if ((e.target as Element).closest("[data-star], [data-ui], [data-rep]")) return;
+        if ((e.target as Element).closest("[data-star], [data-ui], [data-rep], [data-cap]")) return;
         if (v === "overview") {
           const q = local(e);
           const i = galaxy.current?.hitTest(q.x, q.y) ?? null;
           if (i !== null) enterTerm(i);
           return;
         }
+        if (v === "term" && levelRef.current === "months") {
+          // 월 선택: 별자리 구역(이름표 밖)을 눌러도 그 달로
+          const q = local(e);
+          const { x, y, s: sc, k = 1 } = cam.current;
+          let best = -1;
+          let bestD = Infinity;
+          months.forEach((c, i) => {
+            const dx = (q.x - (c.cx * sc + x)) / Math.max(40, (c.rx + 40) * sc);
+            const dy = (q.y - (c.cy * sc * k + y)) / Math.max(40, (c.ry + 60) * sc * k);
+            const d = dx * dx + dy * dy;
+            if (d < 1 && d < bestD) {
+              bestD = d;
+              best = i;
+            }
+          });
+          if (best >= 0) openMonth(best);
+          return;
+        }
         if (v === "term" && activeRef.current) closeCard();
         return;
       }
-      if (v !== "term") return;
+      if (v !== "term" || levelRef.current !== "month") return;
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       const d = Math.abs(dx) > Math.abs(dy) ? -dx : -dy; // 왼쪽 · 위로 밀면 다음 달
@@ -961,7 +1106,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     const onWheel = (e: WheelEvent) => {
       if ((e.target as Element).closest("[data-ui]")) return; // 목록 · 카드 안 스크롤은 그대로
       e.preventDefault();
-      if (viewRef.current !== "term" || e.ctrlKey || e.metaKey) return;
+      if (!inMonth() || e.ctrlKey || e.metaKey) return;
       const now = performance.now();
       const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? vp.current.h : 1;
       const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
@@ -1001,7 +1146,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("wheel", onWheel);
     };
-  }, [closeCard, enterTerm, goMonth, setCam]);
+  }, [closeCard, enterTerm, goMonth, months, openMonth, setCam]);
 
   /* ── 키보드 ── */
   useEffect(() => {
@@ -1014,11 +1159,12 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
           closeCard();
           if (inside) starEls.current.get(id)?.focus({ preventScroll: true });
         } else if (listOpen) setListOpen(false);
+        else if (inMonth()) backToMonths();
         else exitTerm();
         return;
       }
       const tag = (e.target as Element | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || listOpen || viewRef.current !== "term") return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || listOpen || !inMonth()) return;
       const next = ["ArrowRight", "ArrowDown", "PageDown"].includes(e.key);
       const prev = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key);
       if (!next && !prev) return;
@@ -1027,7 +1173,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [closeCard, exitTerm, goMonth, listOpen]);
+  }, [backToMonths, closeCard, exitTerm, goMonth, listOpen]);
 
   const pickFromList = useCallback(
     (id: string) => {
@@ -1036,18 +1182,20 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       if (!st) return;
       const ti = map.terms.findIndex((t) => t.term === st.term);
       const mi = map.clusters.filter((c) => c.term === st.term).findIndex((c) => c.key === st.cluster);
-      if (viewRef.current === "overview") enterTerm(ti, mi, id);
+      // 목록에서 활동을 고르면 단계를 건너뛰고 그 달로 바로(카드까지)
+      if (viewRef.current === "overview") enterTerm(ti, mi, id, true);
       else if (viewRef.current === "term" && ti === termIdx) {
-        goMonth(mi);
+        if (levelRef.current === "months") openMonth(mi);
+        else goMonth(mi);
         openCard(id, true);
       } else if (viewRef.current === "term") {
         // 다른 기수: 바로 그 기수 그 달로
         closeCard(true);
-        pending.current = { month: mi, openId: id };
+        pending.current = { month: mi, openId: id, direct: true };
         setTermIdx(ti);
       }
     },
-    [closeCard, enterTerm, goMonth, map.clusters, map.terms, openCard, starById, termIdx],
+    [closeCard, enterTerm, goMonth, map.clusters, map.terms, openCard, openMonth, starById, termIdx],
   );
   const closeList = useCallback(() => setListOpen(false), []);
   /** 목록에서 기수 이름: 그 기수 첫 활동 월로 바로 */
@@ -1057,14 +1205,14 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       setListOpen(false);
       if (ti < 0) return;
       if (viewRef.current === "overview") enterTerm(ti, 0);
-      else if (viewRef.current === "term" && ti === termIdx) goMonth(0);
+      else if (viewRef.current === "term" && ti === termIdx) backToMonths();
       else if (viewRef.current === "term") {
         closeCard(true);
         pending.current = { month: 0 };
         setTermIdx(ti);
       }
     },
-    [closeCard, enterTerm, goMonth, map.terms, termIdx],
+    [backToMonths, closeCard, enterTerm, map.terms, termIdx],
   );
 
   const empty = map.stars.length === 0;
@@ -1073,7 +1221,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   const termLines = useMemo(() => map.lines.filter((l) => pos.has(l.from) && pos.has(l.to)), [map.lines, pos]);
 
   return (
-    <div ref={root} className={styles.cosmos} data-intro="full" data-view={view} data-card-open={(active && !active.closing) || undefined} role="region" aria-label="하이하이 로드맵 우주 지도. 기수 별무리의 대표 별을 누르면 그 기수의 월별 활동으로 들어가요.">
+    <div ref={root} className={styles.cosmos} data-intro="full" data-view={view} data-level={inTerm ? level : undefined} data-card-open={(active && !active.closing) || undefined} role="region" aria-label="하이하이 로드맵 우주 지도. 기수 별무리의 대표 별을 누르면 그 기수의 월별 활동으로 들어가요.">
       {/* 배경: 먼 별 → 은하 띠 성운 → 가까운 별(시차가 서로 다름) */}
       <div className={styles.sky} aria-hidden>
         <div ref={far} className={styles.far} />
@@ -1081,6 +1229,13 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
           <div ref={band} className={styles.band} />
         </div>
         <div ref={near} className={styles.near} />
+        {/* 깊이 성운: 전체 구는 거의 없음 → 월 선택은 넓게 → 한 달은 결이 짙게. 앞뒤 층이 다른 빠르기로 다가온다 */}
+        <div className={styles.nebBack}>
+          <div ref={nebB} className={styles.nebImg} />
+        </div>
+        <div className={styles.nebFront}>
+          <div ref={nebF} className={styles.nebImg} />
+        </div>
       </div>
 
       {/* 전체 보기: 기수별 입체 별무리(캔버스) */}
@@ -1164,22 +1319,39 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       {/* 기수 안: 표시 층(화면 고정 크기) — 별자리 이름표 · 별 */}
       <div className={styles.marks} inert={view !== "term"}>
         <div ref={track} className={styles.track}>
-          {months.map((c) => (
-            <span
-              key={c.key}
-              ref={(el) => {
-                if (el) captionEls.current.set(c.key, el);
-                else captionEls.current.delete(c.key);
-              }}
-              className={styles.caption}
-              aria-hidden
-            >
-              {c.term}기 · {yearMonth(c.month)}
-            </span>
-          ))}
-          {tStars.map((s) => (
-            <StarButton key={s.id} star={s} active={active?.id === s.id && !active.closing} on={handlers} />
-          ))}
+          {months.map((c, i) => {
+            const n = tStars.filter((st) => st.cluster === c.key).length;
+            return (
+              <button
+                type="button"
+                key={c.key}
+                ref={(el) => {
+                  if (el) captionEls.current.set(c.key, el);
+                  else captionEls.current.delete(c.key);
+                }}
+                className={styles.caption}
+                data-cap
+                tabIndex={level === "months" ? 0 : -1}
+                aria-hidden={level === "month" || undefined}
+                aria-label={`${spokenMonth(c.month)}, 활동 ${n}개 보기`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (levelRef.current === "months") openMonth(i);
+                }}
+              >
+                <b className={styles.capMonth}>{Number(c.month.slice(5, 7))}월</b>
+                <span className={styles.capYear}>{c.month.slice(0, 4)}</span>
+                <span className={styles.capFull}>
+                  {c.term}기 · {yearMonth(c.month)}
+                </span>
+              </button>
+            );
+          })}
+          <div className={styles.starLayer} inert={level !== "month"}>
+            {tStars.map((s) => (
+              <StarButton key={s.id} star={s} active={active?.id === s.id && !active.closing} on={handlers} />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -1241,7 +1413,15 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       )}
 
       {/* 전체 보기로 돌아가기(기수 안에서만) */}
-      <button type="button" className={styles.overviewButton} data-ui aria-label="전체 보기로 돌아가기" hidden={view !== "term"} onClick={exitTerm}>
+      {/* 돌아가기는 한 단계씩: 월별 활동 → 그 기수의 월 선택 → 전체 구 */}
+      <button
+        type="button"
+        className={styles.overviewButton}
+        data-ui
+        aria-label={level === "month" ? `${term?.term ?? ""}기 월 선택으로 돌아가기` : "전체 우주로 돌아가기"}
+        hidden={view !== "term"}
+        onClick={() => (inMonth() ? backToMonths() : exitTerm())}
+      >
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden>
           <circle cx="5" cy="6" r="1.6" />
           <circle cx="14.5" cy="4.5" r="1.6" />
@@ -1249,6 +1429,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
           <circle cx="16" cy="13.5" r="1.6" />
           <circle cx="4.5" cy="15.5" r="1.6" />
         </svg>
+        <span>{level === "month" ? "월 선택" : "전체 우주"}</span>
       </button>
 
       <p className={styles.srOnly} aria-live="polite">
