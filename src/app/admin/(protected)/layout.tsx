@@ -10,9 +10,11 @@ const TABS = [
   ["/admin/settings", "사이트 설정", "⚙"],
   ["/admin/resources", "자료함", "▤"],
   ["/admin/ledger", "정산 장부", "₩"],
+  ["/admin/notices", "공지사항", "📢"],
   ["/admin/voice", "한마디", "💬"],
   ["/admin/applicants", "지원자", "📄"],
   ["/admin/reviews", "후기 관리", "✎"],
+  ["/admin/faq", "FAQ 관리", "?"],
 ] as const;
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {

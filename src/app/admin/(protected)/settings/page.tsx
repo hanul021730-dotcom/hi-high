@@ -129,12 +129,19 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               인스타그램 주소
               <input name="instagram_url" defaultValue={c.instagram_url} placeholder="https://instagram.com/…" />
             </label>
+            <label>
+              네이버 카페 주소 (모든 화면 아래 CONTACT 칸, 비우면 문의 이메일이 나와요)
+              <input name="cafe_url" defaultValue={c.cafe_url} placeholder="https://cafe.naver.com/…" />
+            </label>
           </div>
           <label className="checkbox-label">
             <input type="checkbox" name="finance_on" defaultChecked={c.finance_on} /> 월별 회비 내역 공개 (총회 승인 후)
           </label>
           <label className="checkbox-label">
             <input type="checkbox" name="voice_on" defaultChecked={c.voice_on} /> 한마디(대나무숲) 받기 (메뉴에 “한마디” 표시, 끄면 제출도 막혀요)
+          </label>
+          <label className="checkbox-label">
+            <input type="checkbox" name="notices_on" defaultChecked={c.notices_on} /> 공지사항 게시판 열기 (커뮤니티 메뉴에 “공지사항” 표시 · 운영진 화면에서 글쓰기. 끄면 메뉴와 공개 화면에서 사라지고 글은 그대로 보관돼요)
           </label>
         </section>
 

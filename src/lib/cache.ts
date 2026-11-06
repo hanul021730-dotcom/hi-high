@@ -16,6 +16,8 @@ export const TAGS = {
   voices: "voices",
   faq: "faq",
   reviews: "reviews",
+  roadmap: "roadmap",
+  notices: "notices",
 } as const;
 
 export type Tag = (typeof TAGS)[keyof typeof TAGS];

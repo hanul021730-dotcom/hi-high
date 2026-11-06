@@ -36,7 +36,8 @@
 | `getPublishedLedgerMonths()` / `getLedger(month)` | `string[]` / `LedgerEntry \| null` | 600초 · `ledger` | |
 | `getTemplates()` | `TemplateItem[]` | 없음 | 보관하지 않은 양식 전체(모집 화면이 지원서 양식을 찾을 때) |
 | `getTemplateBoard()` | `{ folders: { name: string; items: TemplateItem[] }[]; resources: TemplateItem[]; archived: TemplateItem[] }` | 없음 | 운영진 전용. `category`(폴더명)별 묶음, 폴더 순서 = 폴더 안 최소 `order` |
-| `getFaq()` | `FaqItem[]` | 600초 · `faq` | `published=TRUE`, `order` 오름차순. `Faq` 탭이 없으면 기존 6문항 |
+| `getFaq()` | `FaqItem[]` | 600초 · `faq` | `published=TRUE`, `order` 오름차순, 항목마다 `category`(지원 · 활동 · 부서 · 기타, 없으면 기타). `Faq` 탭이 없으면 기존 6문항 |
+| `getPublicNotices()` · `getPublicNotice(id)` | `Notice[]` · `Notice \| null` | 600초 · `notices` | `hidden=FALSE`, 고정 먼저 · 최신순. 탭이 없거나 읽기 실패면 빈 목록. 호출하는 화면이 `notices_on`을 확인한다 |
 | `listApplicantsForAdmin({ term, status })` | `{ items: Applicant[]; counts; terms; purged }` | 없음 | 운영진 전용(FN-A11). `getRawConfig()`로 `recruit_purged_{기수}` 확인 |
 | `listActivitiesForAdmin({ tab, dept? })` | `{ items: AdminActivity[]; counts: { pending; published; deleted } }` | 없음 | 운영진 전용 |
 | `getPublicVoices({ page?, kind? })` | `{ items: Voice[]; total: number }` | 600초 · `voices` | `scope=public` · `hidden=FALSE`, 최신순 50건 |
@@ -83,7 +84,7 @@ type ActionResult<T = undefined> =
 
 ### 2.4 `saveSettingsAction(prevState, formData)` — FN-A06
 
-| 허용 키 | `about_text`(≤4000, 홈 About 문단 · 소개 페이지) · `member_count`(0~999) · `total_member_count`(0~99999, 빈칸=0) · `founded_year`(1900~2100, 빈칸=0) · `current_term`(0~999, 빈칸=0) · `term_member_counts`(쉼표로 이은 숫자, ≤400) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` · `recruit_schedule`(≤600, 줄마다 `단계|기간`) · `recruit_notify_email`(email) · `recruit_next_notice`(≤80) · `recruit_folder_id`(드라이브 링크 또는 ID → ID 추출) |
+| 허용 키 | `about_text`(≤4000, 홈 About 문단 · 소개 페이지) · `member_count`(0~999) · `total_member_count`(0~99999, 빈칸=0) · `founded_year`(1900~2100, 빈칸=0) · `current_term`(0~999, 빈칸=0) · `term_member_counts`(쉼표로 이은 숫자, ≤400) · `notice_on` · `notice_text`(≤60) · `notice_url`(https) · `mvp_month`(YYYY-MM) · `mvp_name`(≤20) · `mvp_dept`(Dept) · `mvp_reason`(≤60) · `apply_url`(https) · `instagram_url`(https) · `finance_on` · `recruit_on` · `recruit_term`(1~999) · `recruit_period`(≤40) · `recruit_text`(≤1000) · `recruit_form_url`(https) · `recruit_file_url`(https) · `voice_on` · `recruit_schedule`(≤600, 줄마다 `단계|기간`) · `recruit_notify_email`(email) · `recruit_next_notice`(≤80) · `recruit_folder_id`(드라이브 링크 또는 ID → ID 추출) · `notices_on`(체크박스, 공지사항 게시판) |
 | --- | --- |
 | 처리 | `requireAdmin()` → zod 검증(실패 시 `fieldErrors`) → Config에서 키별 행 찾기(없으면 행 추가) → 바뀐 값만 `values.batchUpdate` → `revalidateTag('config')` |
 | 허용 외 키 | 무시 (클라이언트가 보낸 임의 키로 Config를 덮어쓰지 못하게) |
@@ -120,6 +121,27 @@ type ActionResult<T = undefined> =
 | 처리 | `requireAdmin()` → zod → 추가: `id` = `T-{max+1, 3자리}` · `archived=FALSE` → `appendRow('Templates')`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 바뀐 셀만 `batchUpdate` → `invalidate('templates')` |
 | 보관 | `archiveTemplateAction`: `archived` 셀만 갱신 |
 
+### 2.8a `saveNoteAction(input)` · `archiveNoteAction({ id, archived })` — FN-A08b
+
+| 입력 | `id?`(없으면 추가) · `category`(폴더명 1~30) · `title`(≤80) · `body`(≤3000) |
+| --- | --- |
+| 처리 | `requireAdmin()` → zod → `Notes` 탭이 없으면 `addTab` → 추가: `id` = `N-{max+1, 3자리}` · `archived=FALSE` → `appendRow`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 바뀐 셀(+`updated_at`)만 갱신 → `invalidate('templates')` |
+| 보관 | `archiveNoteAction`: `archived` 셀만 갱신 |
+| 읽기 | `getNotes()`(`lib/repo/notes.ts`): 탭이 없으면 빈 목록, 잘못된 행은 건너뛰고 `console.warn` |
+
+### 2.8b FAQ 관리 액션 — FN-A15
+
+| 액션 | 입력 | 처리 |
+| --- | --- | --- |
+| `saveFaqAction(input)` | `id?`(없으면 추가) · `category`(지원 · 활동 · 부서 · 기타) · `question`(1~120) · `answer`(≤2000, 비면 `.`) · `order?`(0~9999) · `published` | 추가: `id` = `F-{max+1, 3자리}`, 순서를 비우면 가장 큰 순서 + 1 → `appendRow`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 셀 갱신 |
+| `setFaqPublishedAction({ id, published })` | — | `published` 셀만 갱신 |
+| `deleteFaqAction({ id })` | — | `id`로 행 재조회 → `deleteRow`(시트 `batchUpdate` `deleteDimension`). 되돌릴 수 없음 |
+| `importDefaultFaqAction()` | — | 문항이 0개일 때만 내장 31문항을 `appendRows` 한 번으로 추가. 이미 있으면 `CONFLICT` |
+
+공통: 첫 줄 `requireAdmin()` → zod → repo → `invalidate('faq')`. 쓰기 전에 `Faq` 탭이 없으면 `addTab`, 열이 모자라면 `addHeaderColumns`. 읽기는 `listFaqForAdmin()`(캐시 없음, 숨긴 문항 포함, 읽지 못한 줄 수 `invalid`).
+
+`lib/google/sheets.ts`에 추가된 함수: `appendRows`(여러 줄을 요청 한 번으로) · `addHeaderColumns`(헤더 끝에 열 이름 추가) · `deleteRow`(행 삭제).
+
 ### 2.9 `prepareApplicationAction(input)` → (브라우저 PUT) → `completeApplicationAction({ ticket })` — FN-P15a (인증 없음)
 
 | 입력(prepare) | 객체: `name`(2~20) · `contact`(휴대폰 → `010-0000-0000` 정규화) · `agree`(`on` 필수) · `website`(honeypot) · `fileName` · `fileType` · `fileSize`(≤20MB, 확장자 `pdf` · `docx` · `hwp` · `hwpx` + MIME). **파일 자체는 서버로 오지 않는다** |
@@ -131,6 +153,13 @@ type ActionResult<T = undefined> =
 | 성공 | complete: `{ ok:true, data:{ id, receipt, nextStep } }` (`receipt` = id 뒤 4자리, `nextStep` = `recruit_schedule`에서 오늘 이후 첫 단계) |
 | 실패 | 저장소 · 시트 미연결 → `UPSTREAM`. 파일이 없거나 크기가 다르면 `VALIDATION`. 시트 쓰기 실패 → `UPSTREAM` + 서버 로그 `[recruit] orphan file { key }`(운영진이 수동 등록, 런북 장애표) |
 | 응답 | 파일 내용 · 서명 주소 · 접수표 · AWS 키를 로그에 절대 포함하지 않는다. 서명 주소는 해당 지원자에게만 응답으로 준다 |
+
+### 2.9a `getRoadmap()` — FN-P12a (공개 읽기)
+
+| 처리 | `lib/repo/roadmap.ts`: `Roadmap` 탭을 헤더 이름으로 읽어 `RoadmapRowSchema`로 검증(잘못된 행은 건너뛰고 `console.warn`, 같은 `id`는 첫 줄만). 10분 캐시 · 태그 `roadmap` |
+| --- | --- |
+| 대체 | 시트 미연결 · 탭 없음 · 읽기 실패면 `seed-roadmap.ts`(내장 80줄) |
+| 쓰기 | 없음 — 운영진이 시트에서 직접 이어 쓴다. [사이트에 바로 반영](`invalidate(...ALL_TAGS)`)이 이 태그도 갱신 |
 
 ### 2.10 `setApplicantStatusAction({ id, status })` · `saveApplicantNoteAction({ id, note })` · `purgeApplicantsAction({ term })` — FN-A11
 `requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id`(저장소 키) 파일을 S3에서 삭제 → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`). 드라이브 재복사: `copyApplicantToDriveAction({ id })` — `requireAdmin()` → `copyApplicantToDrive(id)`(= `presignDownload` → Apps Script `saveApplication { folderId, term, name, url }` → `drive_url` 셀 기록). 삭제 때는 Apps Script `trashRecruitTerm { folderId, term }`. 내려받기: `GET /admin/applicants/file/{id}` — `isAdmin()` → `getApplicantFileUrl(id)` → 5분짜리 S3 주소로 302(`attachment`, `Cache-Control: no-store`).
@@ -147,6 +176,15 @@ type ActionResult<T = undefined> =
 | `setActivityCoverAction` | `id` · `fileName` | 폴더 안 파일일 때만 `cover_file_name` 갱신 |
 | `importInstagramPhotosAction` | `id` | 저장된 `instagram_url`로 `{ id, offset }` → Apps Script `importInstagramCover { offset, limit: 5 }` → 화면이 `next`가 null일 때까지 반복, 첫 묶음에서 첫 장을 대표로 |
 | `trashActivityPhotoAction` | `id` · `fileId` | 폴더 안 파일일 때만 휴지통으로, 대표였으면 대표 지정 비움 |
+
+### 2.12 공지사항 관리 — FN-A14
+
+| 액션 | 입력 | 처리 |
+| --- | --- | --- |
+| `saveNoticeAction(input)` | `id?`(없으면 새 글) · `title`(1~80) · `body`(1~4000) · `pinned` | `requireAdmin()` → zod → `notices_on`이 꺼져 있으면 `CONFLICT` → 새 글: `Notices` 탭이 없으면 `addTab`, `id` = `NT-{YYYYMMDD}-{hex4}`, `created_at` = 지금(KST), `hidden=FALSE` → `appendRow`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 제목 · 내용 · 고정 셀만 갱신 → `invalidate('notices')` |
+| `setNoticeHiddenAction({ id, hidden })` | — | 같은 순서 → `hidden` 셀만 갱신 |
+
+읽기: `listNoticesForAdmin()`(캐시 없음, 내린 글 포함, `missing` = 탭 없음).
 
 ## 3. Route Handler
 
@@ -292,3 +330,7 @@ type ScheduleItem = {
 | v2.9 | 2026-11-06 | 2.9를 `prepareApplicationAction` · `completeApplicationAction`(S3 직접 업로드)로 교체, `/admin/applicants/file/{id}`, 환경변수 `RECRUIT_S3_*` 5개, 드라이브 업로드 API · `drive.file` 범위 삭제 | 유승연 · Claude |
 | v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |
 | v2.11 | 2026-11-06 | 0장에 지원서 제출 행, 1장에 `registerApplicant`, 2.4 허용 키에 모집 키 4개 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
+| v2.12 | 2026-11-06 | 2.8a 폴더 메모 액션(BL-43) | 유승연 · Claude |
+| v2.13 | 2026-11-06 | 2.9a getRoadmap(BL-50) | 유승연 · Claude |
+| v2.14 | 2026-11-06 | getFaq 항목에 category, 2.8b FAQ 관리 액션 · sheets 래퍼 함수 3개(BL-45) | 유승연 · Claude |
+| v2.15 | 2026-11-06 | 공지사항: `getPublicNotices` · `notices` 태그 · 2.12 관리 액션 · 설정 허용 키 `notices_on`(BL-47) | 유승연 · Claude |
