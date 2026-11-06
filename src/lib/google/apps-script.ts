@@ -36,7 +36,9 @@ export async function callAppsScript<T extends object>(action: string, payload: 
   try {
     data = JSON.parse(text) as Reply<T>;
   } catch {
-    throw new AppsScriptError(`사진 저장 창구의 응답을 읽지 못했어요(HTTP ${res.status}). 웹 앱 배포 설정을 확인해 주세요.`, "UPSTREAM");
+    // 405 = 주소가 웹 앱 주소(…/exec)가 아니다. 웹 앱을 브라우저로 열면 주소창이 script.googleusercontent.com/…으로 바뀌는데, 그 주소를 넣으면 이렇게 된다.
+    const hint = res.status === 405 ? " APPS_SCRIPT_UPLOAD_URL이 ‘배포 관리 → 웹 앱 → URL’의 …/exec 주소인지 확인해 주세요(브라우저 주소창의 주소가 아니에요)." : " 웹 앱 배포 설정을 확인해 주세요.";
+    throw new AppsScriptError(`사진 저장 창구의 응답을 읽지 못했어요(HTTP ${res.status}).${hint}`, "UPSTREAM");
   }
   if (!data.ok) throw new AppsScriptError(data.message || `사진 저장 창구가 요청을 거절했어요(${data.code ?? "오류"}).`, "REJECTED");
   return data as T;

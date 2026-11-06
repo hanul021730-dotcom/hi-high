@@ -95,9 +95,16 @@ export async function isDriveCopyEnabled(): Promise<boolean> {
  * 시트에 drive_url 열이 있으면 복사된 주소를 적는다. 주소 · 이름은 로그에 남기지 않는다.
  */
 export async function copyApplicantToDrive(id: string): Promise<DriveCopyResult> {
-  if (!isUploadConfigured() || !isSheetsConfigured()) return { status: "skipped", reason: "not-configured" };
+  // 건너뛸 때도 이유를 로그에 남긴다 — 조용히 넘어가면 "왜 드라이브에 안 들어오지"를 찾을 수 없다(2026-11-06)
+  if (!isUploadConfigured() || !isSheetsConfigured()) {
+    console.warn("[repo:applicants] drive copy skipped: APPS_SCRIPT_UPLOAD_URL · SECRET이 이 배포에 없어요(값을 넣은 뒤 만든 배포인지 확인)", { id });
+    return { status: "skipped", reason: "not-configured" };
+  }
   const folderId = (await getSiteConfig()).recruit_folder_id;
-  if (!folderId) return { status: "skipped", reason: "no-folder" };
+  if (!folderId) {
+    console.warn("[repo:applicants] drive copy skipped: 사이트 설정에 드라이브 지원서 폴더가 없어요", { id });
+    return { status: "skipped", reason: "no-folder" };
+  }
   try {
     const sheet = await readAll();
     if ("ok" in sheet) throw new Error(sheet.message);
