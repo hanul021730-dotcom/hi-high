@@ -267,3 +267,24 @@ html[data-intro-lock] { overflow: hidden; }
 @media (max-width: 700px) {
   .roadmap-month { grid-template-columns: 1fr; gap: 12px; }
 }
+/* 지난 기수 로드맵 · 시기별 비교 (FN-P12a) */
+.roadmap-month li > span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.rm-terms { display: grid; gap: 12px; }
+.rm-term { border: 1px solid var(--line); border-radius: 16px; padding: 4px 20px; background: #fff; }
+.rm-term > summary { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 16px 0; cursor: pointer; font-size: 17px; list-style: none; }
+.rm-term > summary::-webkit-details-marker { display: none; }
+.rm-term > summary::after { content: "＋"; margin-left: auto; color: var(--muted); }
+.rm-term[open] > summary::after { content: "－"; }
+.rm-term > summary .muted { font-size: 13px; }
+.rm-term .roadmap { margin-bottom: 8px; }
+.season-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.season-month { display: grid; grid-template-columns: 90px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.season-month h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
+.season-month ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.season-month li { display: flex; gap: 14px; align-items: baseline; font-size: 15px; }
+.season-month li > strong { flex: none; min-width: 42px; font-size: 14px; color: var(--ink); }
+.season-text { display: grid; gap: 2px; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.season-text .muted { font-size: 13px; }
+@media (max-width: 700px) {
+  .season-month { grid-template-columns: 1fr; gap: 10px; }
+}
