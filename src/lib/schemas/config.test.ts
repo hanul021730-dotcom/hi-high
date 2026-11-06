@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTermCounts, SettingsInputSchema } from "./config";
+import { parseTermCounts, SettingsInputSchema, SiteConfigSchema } from "./config";
 
 describe("parseTermCounts", () => {
   it("1기부터 숫자 배열로 읽는다", () => {
@@ -22,5 +22,21 @@ describe("SettingsInputSchema 홈 지표", () => {
     expect(base.founded_year.parse("")).toBe(0);
     expect(base.current_term.parse("12")).toBe(12);
     expect(base.founded_year.safeParse("21").success).toBe(false);
+  });
+});
+
+describe("cafe_url (BL-44 푸터 CONTACT)", () => {
+  it("키가 없으면 기본 카페 주소", () => {
+    expect(SiteConfigSchema.parse({}).cafe_url).toBe("https://cafe.naver.com/skybluej7n94");
+  });
+  it("일부러 비우거나 https가 아니면 빈 값(→ 이메일 표시)", () => {
+    expect(SiteConfigSchema.parse({ cafe_url: "" }).cafe_url).toBe("");
+    expect(SiteConfigSchema.parse({ cafe_url: "javascript:alert(1)" }).cafe_url).toBe("");
+  });
+  it("설정 저장은 https 주소만 받는다", () => {
+    const f = SettingsInputSchema.shape.cafe_url;
+    expect(f.safeParse("https://cafe.naver.com/x").success).toBe(true);
+    expect(f.safeParse("").success).toBe(true);
+    expect(f.safeParse("http://cafe.naver.com/x").success).toBe(false);
   });
 });
