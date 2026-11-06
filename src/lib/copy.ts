@@ -8,6 +8,7 @@ export const COPY = {
   scheduleFailed: "일정을 불러오지 못했어요",
   scheduleFailedHint: "신청 사이트에서 바로 확인할 수 있어요.",
   emptySchedule: "다가오는 일정이 없어요",
+  faqAnswerPending: "답변을 준비하고 있어요. 조금만 기다려 주세요.",
   loginFailed: "비밀번호가 맞지 않아요. 회장에게 확인해 주세요.",
   authNotConfigured: "운영진 비밀번호가 아직 설정되지 않았어요. 환경변수를 먼저 넣어 주세요.",
   seedBanner: "예시 데이터로 표시 중이에요. 시트를 연결하면 실제 내용이 나와요.",

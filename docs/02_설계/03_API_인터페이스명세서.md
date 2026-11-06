@@ -36,7 +36,7 @@
 | `getPublishedLedgerMonths()` / `getLedger(month)` | `string[]` / `LedgerEntry \| null` | 600초 · `ledger` | |
 | `getTemplates()` | `TemplateItem[]` | 없음 | 보관하지 않은 양식 전체(모집 화면이 지원서 양식을 찾을 때) |
 | `getTemplateBoard()` | `{ folders: { name: string; items: TemplateItem[] }[]; resources: TemplateItem[]; archived: TemplateItem[] }` | 없음 | 운영진 전용. `category`(폴더명)별 묶음, 폴더 순서 = 폴더 안 최소 `order` |
-| `getFaq()` | `FaqItem[]` | 600초 · `faq` | `published=TRUE`, `order` 오름차순. `Faq` 탭이 없으면 기존 6문항 |
+| `getFaq()` | `FaqItem[]` | 600초 · `faq` | `published=TRUE`, `order` 오름차순, 항목마다 `category`(지원 · 활동 · 부서 · 기타, 없으면 기타). `Faq` 탭이 없으면 기존 6문항 |
 | `listApplicantsForAdmin({ term, status })` | `{ items: Applicant[]; counts; terms; purged }` | 없음 | 운영진 전용(FN-A11). `getRawConfig()`로 `recruit_purged_{기수}` 확인 |
 | `listActivitiesForAdmin({ tab, dept? })` | `{ items: AdminActivity[]; counts: { pending; published; deleted } }` | 없음 | 운영진 전용 |
 | `getPublicVoices({ page?, kind? })` | `{ items: Voice[]; total: number }` | 600초 · `voices` | `scope=public` · `hidden=FALSE`, 최신순 50건 |
@@ -127,6 +127,19 @@ type ActionResult<T = undefined> =
 | 처리 | `requireAdmin()` → zod → `Notes` 탭이 없으면 `addTab` → 추가: `id` = `N-{max+1, 3자리}` · `archived=FALSE` → `appendRow`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 바뀐 셀(+`updated_at`)만 갱신 → `invalidate('templates')` |
 | 보관 | `archiveNoteAction`: `archived` 셀만 갱신 |
 | 읽기 | `getNotes()`(`lib/repo/notes.ts`): 탭이 없으면 빈 목록, 잘못된 행은 건너뛰고 `console.warn` |
+
+### 2.8b FAQ 관리 액션 — FN-A15
+
+| 액션 | 입력 | 처리 |
+| --- | --- | --- |
+| `saveFaqAction(input)` | `id?`(없으면 추가) · `category`(지원 · 활동 · 부서 · 기타) · `question`(1~120) · `answer`(≤2000, 비면 `.`) · `order?`(0~9999) · `published` | 추가: `id` = `F-{max+1, 3자리}`, 순서를 비우면 가장 큰 순서 + 1 → `appendRow`. 수정: `id`로 행 재조회(`NOT_FOUND`) → 셀 갱신 |
+| `setFaqPublishedAction({ id, published })` | — | `published` 셀만 갱신 |
+| `deleteFaqAction({ id })` | — | `id`로 행 재조회 → `deleteRow`(시트 `batchUpdate` `deleteDimension`). 되돌릴 수 없음 |
+| `importDefaultFaqAction()` | — | 문항이 0개일 때만 내장 31문항을 `appendRows` 한 번으로 추가. 이미 있으면 `CONFLICT` |
+
+공통: 첫 줄 `requireAdmin()` → zod → repo → `invalidate('faq')`. 쓰기 전에 `Faq` 탭이 없으면 `addTab`, 열이 모자라면 `addHeaderColumns`. 읽기는 `listFaqForAdmin()`(캐시 없음, 숨긴 문항 포함, 읽지 못한 줄 수 `invalid`).
+
+`lib/google/sheets.ts`에 추가된 함수: `appendRows`(여러 줄을 요청 한 번으로) · `addHeaderColumns`(헤더 끝에 열 이름 추가) · `deleteRow`(행 삭제).
 
 ### 2.9 `prepareApplicationAction(input)` → (브라우저 PUT) → `completeApplicationAction({ ticket })` — FN-P15a (인증 없음)
 
@@ -309,3 +322,4 @@ type ScheduleItem = {
 | v2.11 | 2026-11-06 | 0장에 지원서 제출 행, 1장에 `registerApplicant`, 2.4 허용 키에 모집 키 4개 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
 | v2.12 | 2026-11-06 | 2.8a 폴더 메모 액션(BL-43) | 유승연 · Claude |
 | v2.12 | 2026-11-06 | 2.9a getRoadmap(BL-50) | 유승연 · Claude |
+| v2.13 | 2026-11-06 | getFaq 항목에 category, 2.8b FAQ 관리 액션 · sheets 래퍼 함수 3개(BL-45) | 유승연 · Claude |
