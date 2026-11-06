@@ -36,7 +36,7 @@
 | `getPublishedLedgerMonths()` / `getLedger(month)` | `string[]` / `LedgerEntry \| null` | 600초 · `ledger` | |
 | `getTemplates()` | `TemplateItem[]` | 없음 | 보관하지 않은 양식 전체(모집 화면이 지원서 양식을 찾을 때) |
 | `getTemplateBoard()` | `{ folders: { name: string; items: TemplateItem[] }[]; resources: TemplateItem[]; archived: TemplateItem[] }` | 없음 | 운영진 전용. `category`(폴더명)별 묶음, 폴더 순서 = 폴더 안 최소 `order` |
-| `getFaq()` | `FaqItem[]` | 600초 · `faq` | `published=TRUE`, `order` 오름차순. `Faq` 탭이 없으면 기존 6문항 |
+| `getFaq()` | `FaqItem[]` | 600초 · `faq` | `published=TRUE`, `order` 오름차순, 항목마다 `category`(지원 · 활동 · 부서 · 기타, 없으면 기타). `Faq` 탭이 없으면 기존 6문항 |
 | `listApplicantsForAdmin({ term, status })` | `{ items: Applicant[]; counts; terms; purged }` | 없음 | 운영진 전용(FN-A11). `getRawConfig()`로 `recruit_purged_{기수}` 확인 |
 | `listActivitiesForAdmin({ tab, dept? })` | `{ items: AdminActivity[]; counts: { pending; published; deleted } }` | 없음 | 운영진 전용 |
 | `getPublicVoices({ page?, kind? })` | `{ items: Voice[]; total: number }` | 600초 · `voices` | `scope=public` · `hidden=FALSE`, 최신순 50건 |
@@ -292,3 +292,4 @@ type ScheduleItem = {
 | v2.9 | 2026-11-06 | 2.9를 `prepareApplicationAction` · `completeApplicationAction`(S3 직접 업로드)로 교체, `/admin/applicants/file/{id}`, 환경변수 `RECRUIT_S3_*` 5개, 드라이브 업로드 API · `drive.file` 범위 삭제 | 유승연 · Claude |
 | v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |
 | v2.11 | 2026-11-06 | 0장에 지원서 제출 행, 1장에 `registerApplicant`, 2.4 허용 키에 모집 키 4개 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
+| v2.13 | 2026-11-06 | getFaq 항목에 category(BL-45) | 유승연 · Claude |

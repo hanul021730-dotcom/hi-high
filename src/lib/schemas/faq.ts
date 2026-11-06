@@ -3,6 +3,11 @@ import { z } from "zod";
 import { sheetBool, sheetInt, sheetText } from "./common";
 
 export const FAQ_TAB = "Faq";
+/** 화면에 보이는 순서. 시트 category 칸이 비었거나 모르는 값이면 "기타". */
+export const FAQ_CATEGORIES = ["지원", "활동", "부서", "기타"] as const;
+export type FaqCategory = (typeof FAQ_CATEGORIES)[number];
+const FAQ_CATEGORY_IDS: Record<FaqCategory, string> = { 지원: "apply", 활동: "activity", 부서: "dept", 기타: "etc" };
+export const faqCategoryId = (category: FaqCategory) => `faq-${FAQ_CATEGORY_IDS[category]}`;
 
 export const FaqRowSchema = z.object({
   id: z.string().trim().min(1),
@@ -10,9 +15,21 @@ export const FaqRowSchema = z.object({
   answer: sheetText.pipe(z.string().min(1).max(2000)),
   order: sheetInt,
   published: sheetBool,
+  category: z.preprocess((v) => {
+    const s = String(v ?? "").trim();
+    return (FAQ_CATEGORIES as readonly string[]).includes(s) ? s : "기타";
+  }, z.enum(FAQ_CATEGORIES)),
 });
 
-export type FaqItem = { id: string; question: string; answer: string; order: number };
+export type FaqItem = { id: string; category: FaqCategory; question: string; answer: string; order: number };
+
+/** 카테고리 순서대로 묶는다. 문항이 없는 카테고리는 뺀다. 안의 순서는 order 오름차순. */
+export function groupFaq(items: readonly FaqItem[]): { category: FaqCategory; items: FaqItem[] }[] {
+  return FAQ_CATEGORIES.map((category) => ({
+    category,
+    items: items.filter((i) => i.category === category).sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),
+  })).filter((g) => g.items.length > 0);
+}
 
 /** 답변 한 줄 안의 조각: 글자 또는 링크. 링크는 https 주소와 이 사이트의 경로만 만든다. */
 export type AnswerSegment = { kind: "text"; text: string } | { kind: "link"; text: string; href: string; external: boolean };

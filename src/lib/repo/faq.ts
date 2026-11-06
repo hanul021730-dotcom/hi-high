@@ -1,5 +1,5 @@
 import "server-only";
-// Faq 탭 → 자주 묻는 질문 (FN-P19). 공개 · 600초 · 태그 faq. published=TRUE만 order 오름차순.
+// Faq 탭 → 자주 묻는 질문 (FN-P19). 공개 · 600초 · 태그 faq. published=TRUE만 order 오름차순. category(지원 · 활동 · 부서 · 기타) 칸이 없는 시트는 전부 기타로 본다.
 import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
@@ -35,7 +35,7 @@ export const getFaq = cache(async (): Promise<FaqItem[]> => {
     const r = parsed.data;
     if (!r.published || seen.has(r.id)) continue;
     seen.add(r.id);
-    items.push({ id: r.id, question: r.question, answer: r.answer, order: r.order ?? 999 });
+    items.push({ id: r.id, category: r.category, question: r.question, answer: r.answer, order: r.order ?? 999 });
   }
   return items.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 });
