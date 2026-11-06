@@ -199,8 +199,17 @@ body:has(.landing-page .landing-showcase) .site-footer { display: none; }
 :root[data-logomark="corner"] .hero-sub { opacity: 0; transform: translateY(-10px); }
 @media (max-width: 700px) { .hero-sub-line { display: block; } }
 .hero-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hero-type { display: inline-flex; align-items: flex-end; background: linear-gradient(100deg, var(--title-a) 0%, var(--title-b) 49%, var(--title-c) 100%); -webkit-background-clip: text; background-clip: text; }
-.hero-type > span { color: transparent; -webkit-text-fill-color: transparent; }
+/* 글자색 그라데이션은 글자마다 단색으로 나눠 칠한다(background-clip: text를 쓰지 않음).
+   삼성 인터넷 등의 "강제 어둡게"는 바탕 그림은 그대로 두고 바탕색만 어둡게 바꿔 그라데이션 글자가 묻혀 버렸다.
+   단색 글자는 브라우저가 어두운 바탕에 맞춰 밝게 바꿔 준다(2026-11-06). */
+.hero-type { display: inline-flex; align-items: flex-end; }
+.hero-type > span { color: var(--title-a); }
+.hero-type > span:nth-child(2) { color: color-mix(in srgb, var(--title-a) 66%, var(--title-b)); }
+.hero-type > span:nth-child(3) { color: color-mix(in srgb, var(--title-a) 32%, var(--title-b)); }
+.hero-type > span:nth-child(4) { color: var(--title-b); }
+.hero-type > span:nth-child(5) { color: color-mix(in srgb, var(--title-b) 65%, var(--title-c)); }
+.hero-type > span:nth-child(6) { color: color-mix(in srgb, var(--title-b) 33%, var(--title-c)); }
+.hero-type > span:nth-child(7) { color: var(--title-c); }
 /* 글자가 천천히 어두워졌다 밝아진다 */
 @keyframes hihighTitleBreath { 0%, 100% { filter: brightness(1.1) saturate(1.08); } 50% { filter: brightness(.68) saturate(.88); } }
 /* 글자 자리는 처음부터 잡아 두고(가운데 정렬이 흔들리지 않게) 한 글자씩 보이게 한다. 커서는 지금 쓰는 글자 뒤에 붙는다 */

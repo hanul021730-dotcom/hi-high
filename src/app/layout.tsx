@@ -1,6 +1,6 @@
 // 루트 레이아웃 (FN-C01): 상단 메뉴 · 공지 띠 · 푸터. 디자인은 codex/planning-redesign 작업본, 데이터는 Config 탭.
 import { SmoothWheel } from "@/components/smooth-wheel";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SeedBanner } from "@/components/common";
@@ -15,6 +15,10 @@ import "./landing.css";
 import "./pastel.css";
 import "./planning-redesign.css";
 import "./header.css";
+
+// 밝은 화면만 쓴다고 알린다: 삼성 인터넷 · 크롬의 "강제 어둡게"가 바탕만 어둡게 바꿔
+// 그라데이션 글자(첫 화면 HI-HIGH)가 어두운 바탕에 묻혀 안 보이던 문제(2026-11-06).
+export const viewport: Viewport = { colorScheme: "only light" };
 
 export const metadata: Metadata = {
   title: { default: "하이하이 | 함께하는 봉사 동아리", template: "%s | 하이하이" },
