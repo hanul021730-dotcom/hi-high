@@ -5,7 +5,7 @@
 Closes #
 
 ## 어떻게 확인했나
-- [ ] Vercel 미리보기에서 **휴대폰으로** 해당 화면 확인
+- [ ] Vercel 미리보기에서 **휴대폰으로** 해당 화면 확인 — 가로로 잘리는 곳 없음 · 글자가 이상하게 줄바꿈되지 않음
 - [ ] 기능명세서 수용 기준(AC) 확인:
 - [ ] `npm run typecheck` · `npm run lint` · `npm test` · `npm run build` 통과
 - [ ] 빈 상태 · 오류 상태 확인
