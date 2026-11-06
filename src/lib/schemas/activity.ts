@@ -90,7 +90,7 @@ export const SetPublishedInputSchema = z.object({
 });
 export type SetPublishedInput = z.infer<typeof SetPublishedInputSchema>;
 
-// ───────────── 운영진 활동 작성 · 수정 (FN-A11) ─────────────
+// ───────────── 운영진 활동 작성 · 수정 (FN-A12) ─────────────
 
 export const ACTIVITY_BODY_MAX = 5000;
 /** 서버 액션 본문 한도(1MB) 안에 들어가도록 브라우저에서 줄인 뒤 보낸다. */

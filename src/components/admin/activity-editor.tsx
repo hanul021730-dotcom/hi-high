@@ -1,5 +1,5 @@
 "use client";
-// SCR-A07 활동 쓰기 · 수정 (FN-A11). 카페 글쓰기처럼 제목 · 정보 · 본문 · 사진을 한 화면에서.
+// SCR-A08 활동 쓰기 · 수정 (FN-A12). 카페 글쓰기처럼 제목 · 정보 · 본문 · 사진을 한 화면에서.
 // 저장 순서: 글(폴더 · 시트) → 인스타 게시물 사진 전부(실패 시 직접 추가) → 사진을 한 장씩(서버 액션 1MB 한도) → 대표 사진.
 import Link from "next/link";
 import { useRouter } from "next/navigation";

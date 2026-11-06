@@ -26,7 +26,7 @@
 | `getSiteConfig()` | `SiteConfig` | 600초 · `config` | 없는 키는 기본값 |
 | `getStaff()` | `{ current: Staff[]; past: Record<number, Staff[]> }` | 600초 · `staff`, `config` | `current_term` 기준 분리 |
 | `getHistory()` | `HistoryItem[]` | 600초 · `history` | 연도 내림차순 |
-| `getPublishedActivities({ dept?, year? })` | `{ items: ActivitySummary[]; total: number; years: number[] }` | 600초 · `activities` | 페이지 없음 — 필터된 전체(캐러셀용). `ActivitySummary`에 `participants` · `excerpt`(후기 앞 120자) 포함 |
+| `getPublishedActivities({ dept?, year? })` | `{ items: ActivitySummary[]; total: number; years: number[] }` | 600초 · `activities` | 페이지 없음 — 필터된 전체(홈 부서 소개 · sitemap). `ActivitySummary`에 `participants` · `excerpt`(후기 앞 120자) 포함 |
 | `getPublishedActivity(id)` | `ActivityDetail \| null` | 600초 · `activities` | 비공개 · 삭제는 `null` |
 | `getActivityPhotos(folderId)` | `DrivePhoto[]` | 600초 · `drive` | 이미지만, 이름순, 전부(페이지 넘김) |
 | `getGalleryActivities(limit=12)` | `GalleryActivity[]` | 600초 · `activities`, `drive` | FN-P18. 사진 ≤4(대표 먼저) · `instagramUrl`. 사진 0장 활동 제외, 미연결이면 `[]` |
@@ -133,7 +133,7 @@ type ActionResult<T = undefined> =
 ### 2.10 `setApplicantStatusAction({ id, status })` · `saveApplicantNoteAction({ id, note })` · `purgeApplicantsAction({ term })` — FN-A11
 `requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id` 파일을 드라이브에서 삭제(`files.delete`, 서비스 계정 소유) → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`).
 
-### 2.11 활동 쓰기 · 수정 · 사진 — FN-A11
+### 2.11 활동 쓰기 · 수정 · 사진 — FN-A12
 
 `src/app/admin/(protected)/activities/editor-actions.ts`. 모두 `requireAdmin()` → zod → repo → `invalidate`.
 
@@ -170,7 +170,7 @@ type ActionResult<T = undefined> =
 | 본문 | `{ "tags": ["activities"] }` (허용 태그만) |
 | 용도 | 나중에 Apps Script 등 외부에서 즉시 반영이 필요할 때. v1.0에서는 운영진 [사이트에 바로 반영] 버튼으로 충분 |
 
-### 3.5 `GET /api/admin-img/[fileId]` — FN-A11
+### 3.5 `GET /api/admin-img/[fileId]` — FN-A12
 
 운영진 편집 화면의 사진 미리보기. `isAdmin()` 아니면 401, 어떤 활동 폴더(공개 여부 무관)의 이미지가 아니면 404. 폭 400 썸네일, `Cache-Control: private, no-store`(검수 전 사진이 CDN에 남지 않게).
 
@@ -229,7 +229,7 @@ type ScheduleItem = {
 };
 ```
 
-### 4.5 Apps Script 웹 앱 (사진 저장 창구) — FN-A11
+### 4.5 Apps Script 웹 앱 (사진 저장 창구) — FN-A12
 
 서비스 계정은 드라이브 **뷰어**이고 개인 드라이브에 파일을 만들 수 없어서, 쓰기는 공용 계정으로 실행되는 `apps-script/SiteUpload.gs` 웹 앱이 맡는다. `src/lib/google/apps-script.ts`의 `callAppsScript(action, payload)`만 호출한다.
 
@@ -262,7 +262,7 @@ type ScheduleItem = {
 | `ADMIN_PASSWORD_HASH_B64` | | ● | bcrypt 해시를 **base64로 인코딩한 값** | `.env` 파일의 `$` 치환 문제를 피하려고 base64로 저장 |
 | `SESSION_SECRET` | | ● | 32바이트 이상 무작위(base64) | 쿠키 서명 |
 | `REVALIDATE_SECRET` | | | 무작위 | 3.2를 쓸 때만 |
-| `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A11 사진 저장 창구. Preview = dev 스크립트, Production = 운영 스크립트 |
+| `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구. Preview = dev 스크립트, Production = 운영 스크립트 |
 | `APPS_SCRIPT_UPLOAD_SECRET` | | | 24자 이상 무작위 | 스크립트 속성 `SITE_UPLOAD_SECRET`과 같은 값. 둘 중 하나라도 없으면 활동 쓰기 · 사진 올리기만 비활성 |
 
 - `src/lib/env.ts`에서 zod로 **시작 시 검증**한다. 형식이 틀리면(예: `https://`가 아닌 주소, 32자 미만 `SESSION_SECRET`) 실행이 실패해야 한다.

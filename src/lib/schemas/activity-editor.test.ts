@@ -1,4 +1,4 @@
-// FN-A11 운영진 활동 쓰기 입력 규칙
+// FN-A12 운영진 활동 쓰기 입력 규칙
 import { describe, expect, it } from "vitest";
 import { CreateActivityInputSchema, photoFileName, sheetSafeText, UpdateActivityInputSchema } from "./activity";
 import { ACTIVITY_DEPT_CHOICES, deptLabel } from "./common";

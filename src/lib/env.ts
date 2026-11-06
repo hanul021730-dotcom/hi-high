@@ -15,7 +15,7 @@ const ServerEnvSchema = z.object({
   ADMIN_PASSWORD_HASH_B64: z.string().min(20).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
   REVALIDATE_SECRET: z.string().min(16).optional(),
-  // 운영진 활동 작성: 사진 · 폴더를 공용 계정 드라이브에 저장하는 Apps Script 웹 앱 (FN-A11, apps-script/SiteUpload.gs)
+  // 운영진 활동 작성: 사진 · 폴더를 공용 계정 드라이브에 저장하는 Apps Script 웹 앱 (FN-A12, apps-script/SiteUpload.gs)
   APPS_SCRIPT_UPLOAD_URL: z.url().optional(),
   APPS_SCRIPT_UPLOAD_SECRET: z.string().min(24).optional(),
 });

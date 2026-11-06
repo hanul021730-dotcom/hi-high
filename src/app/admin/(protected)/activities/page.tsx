@@ -1,4 +1,4 @@
-// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크, FN-A11 쓰기 · 수정으로 이동)
+// SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크, FN-A12 쓰기 · 수정으로 이동)
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeptBadge } from "@/components/common";

@@ -1,4 +1,4 @@
-// FN-A11 운영진 편집 화면의 사진 미리보기. 공개 전 활동 사진도 보이되, 로그인한 운영진에게만 · 캐시 없이.
+// FN-A12 운영진 편집 화면의 사진 미리보기. 공개 전 활동 사진도 보이되, 로그인한 운영진에게만 · 캐시 없이.
 // 공개 사진 중계(/api/img)는 CDN에 캐시되므로 검수 전 사진을 그쪽으로 보내지 않는다.
 import { isAdmin } from "@/lib/auth/require-admin";
 import { fetchImageBytes, getFileMeta } from "@/lib/google/drive";

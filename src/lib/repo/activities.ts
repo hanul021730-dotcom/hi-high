@@ -167,7 +167,7 @@ export async function getPublishedFolderIds(): Promise<Set<string>> {
   return new Set((await readPublished()).map((a) => a.folderId));
 }
 
-// ───────────── 운영진 활동 작성 · 수정 (FN-A11) ─────────────
+// ───────────── 운영진 활동 작성 · 수정 (FN-A12) ─────────────
 
 type WriteFail = { ok: false; code: "NOT_FOUND" | "UPSTREAM" | "CONFLICT"; message: string };
 const NOT_CONNECTED: WriteFail = { ok: false, code: "UPSTREAM", message: "시트가 연결되지 않아 저장할 수 없어요." };

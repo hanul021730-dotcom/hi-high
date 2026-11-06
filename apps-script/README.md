@@ -35,7 +35,7 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 4. 하루 100건이 넘을 것 같으면 속성 `DIGEST_MODE=TRUE`(건수만 보냄).
 
 
-## 운영진 활동 쓰기 · 사진 저장 창구 (`SiteUpload.gs`, FN-A11)
+## 운영진 활동 쓰기 · 사진 저장 창구 (`SiteUpload.gs`, FN-A12)
 
 사이트 운영진 화면(`/admin/activities/new`)에서 활동을 쓰고 사진을 올리면, 사이트 서버가 이 웹 앱에 요청해 공용 계정 드라이브의 부서 폴더 아래에 활동 폴더와 사진을 만든다. 서비스 계정은 계속 **뷰어**다(개인 드라이브에는 서비스 계정이 파일을 만들 수 없음).
 

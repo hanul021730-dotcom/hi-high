@@ -1,5 +1,5 @@
 import "server-only";
-// 운영진 활동 작성: 드라이브 폴더 · 사진 쓰기 (FN-A11).
+// 운영진 활동 작성: 드라이브 폴더 · 사진 쓰기 (FN-A12).
 // 서비스 계정은 드라이브 뷰어라서 쓰기는 공용 계정 Apps Script 웹 앱(apps-script/SiteUpload.gs)에 맡긴다.
 import { AppsScriptError, callAppsScript } from "@/lib/google/apps-script";
 import { listFolderImages, type DrivePhoto } from "@/lib/google/drive";

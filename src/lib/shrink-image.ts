@@ -1,4 +1,4 @@
-// 브라우저 전용: 사진을 서버 액션 한도(1MB) 안으로 줄인다 (FN-A11). 긴 변을 줄이고 JPEG로 다시 저장한다.
+// 브라우저 전용: 사진을 서버 액션 한도(1MB) 안으로 줄인다 (FN-A12). 긴 변을 줄이고 JPEG로 다시 저장한다.
 import { PHOTO_UPLOAD_MAX_BYTES } from "@/lib/schemas/activity";
 
 const TARGET = PHOTO_UPLOAD_MAX_BYTES - 30_000; // multipart 여유분

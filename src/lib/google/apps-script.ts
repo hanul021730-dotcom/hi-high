@@ -1,5 +1,5 @@
 import "server-only";
-// 운영진 활동 작성용 Apps Script 웹 앱 호출 (FN-A11). 서비스 계정은 드라이브 뷰어라 쓰기는 공용 계정 스크립트가 한다.
+// 운영진 활동 작성용 Apps Script 웹 앱 호출 (FN-A12). 서비스 계정은 드라이브 뷰어라 쓰기는 공용 계정 스크립트가 한다.
 import { env, isUploadConfigured } from "@/lib/env";
 
 export class AppsScriptError extends Error {

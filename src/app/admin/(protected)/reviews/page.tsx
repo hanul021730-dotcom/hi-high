@@ -1,4 +1,4 @@
-// SCR-A06 후기 관리: 홈 후기 띠에 나오는 부서별 후기를 추가하고 내린다. 저장은 Reviews 시트 탭(지우지 않고 hidden).
+// SCR-A09 후기 관리 (FN-A13): 홈 후기 띠에 나오는 부서별 후기를 추가하고 내린다. 저장은 Reviews 시트 탭(지우지 않고 hidden).
 import type { Metadata } from "next";
 import { isSheetsConfigured } from "@/lib/env";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";

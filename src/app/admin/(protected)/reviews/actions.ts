@@ -1,5 +1,5 @@
 "use server";
-// 후기 관리: 추가 · 내리기 · 되살리기. 저장은 Reviews 시트 탭(지우지 않고 hidden).
+// FN-A13 후기 관리(SCR-A09): 추가 · 내리기 · 되살리기. 저장은 Reviews 시트 탭(지우지 않고 hidden).
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";

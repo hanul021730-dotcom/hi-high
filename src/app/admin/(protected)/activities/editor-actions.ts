@@ -1,5 +1,5 @@
 "use server";
-// FN-A11 운영진 활동 작성 · 수정 · 사진 (SCR-A07). 순서: requireAdmin → zod → repo → invalidate (CLAUDE.md 4)
+// FN-A12 운영진 활동 작성 · 수정 · 사진 (SCR-A08). 순서: requireAdmin → zod → repo → invalidate (CLAUDE.md 4)
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
 import { createActivityRow, getActivityForAdmin, setActivityCover, updateActivityRow } from "@/lib/repo/activities";

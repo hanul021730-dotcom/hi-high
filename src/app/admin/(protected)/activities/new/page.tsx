@@ -1,4 +1,4 @@
-// SCR-A07 활동 쓰기 (FN-A11): 운영진이 시트 대신 이 화면에서 새 활동을 올린다.
+// SCR-A08 활동 쓰기 (FN-A12): 운영진이 시트 대신 이 화면에서 새 활동을 올린다.
 import type { Metadata } from "next";
 import { ActivityEditor } from "@/components/admin/activity-editor";
 import { isSheetsConfigured, isUploadConfigured } from "@/lib/env";

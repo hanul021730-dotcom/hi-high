@@ -1,4 +1,4 @@
-// SCR-A07 활동 수정 (FN-A11): 글 · 부서 · 인스타 주소 · 사진 · 대표 사진.
+// SCR-A08 활동 수정 (FN-A12): 글 · 부서 · 인스타 주소 · 사진 · 대표 사진.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActivityEditor } from "@/components/admin/activity-editor";

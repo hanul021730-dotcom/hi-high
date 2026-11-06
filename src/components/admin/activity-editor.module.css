@@ -1,4 +1,4 @@
-/* SCR-A07 활동 쓰기 · 수정: 카페 글쓰기처럼 종이 한 장 위에 제목 → 정보 → 본문 → 사진 */
+/* SCR-A08 활동 쓰기 · 수정: 카페 글쓰기처럼 종이 한 장 위에 제목 → 정보 → 본문 → 사진 */
 .editor {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --danger: color-mix(in srgb, var(--dept-culture) 75%, var(--ink));
