@@ -27,6 +27,7 @@ export const RoadmapRowSchema = z.object({
   major: optionalBool.catch(null), // 주요 행사(큰 별). 비우면 분류로 정함(모집 · OT · 행사 · 이벤트)
   published: optionalBool.catch(null), // FALSE면 숨김. 비우면 공개
   summary: sheetText.pipe(z.string().max(200)).catch(""), // 별 카드의 짧은 설명
+  short_title: sheetText.pipe(z.string().max(20)).catch(""), // 별자리에 쓰는 짧은 이름. 비우면 자동으로 줄임(lib/short-title.ts)
   activity_id: sheetText.catch(""), // 활동 아카이브(Activities) id. 있으면 대표 사진 · 아카이브 링크
   star_x: optionalNumber.catch(null), // 위치 보정(지도 단위, 오른쪽 +)
   star_y: optionalNumber.catch(null), // 위치 보정(아래쪽 +)
@@ -42,6 +43,8 @@ export type RoadmapItem = {
   /** 주요 행사(큰 별). 시트에서 비우면 분류로 정해진다(isMajorKind) */
   major?: boolean;
   summary?: string;
+  /** 별자리용 짧은 이름(시트에서 직접 정했을 때). 원래 이름(title)은 카드 · 목록에 그대로 쓴다 */
+  shortTitle?: string;
   activityId?: string;
   /** 관리자 위치 보정(지도 단위). 없으면 자동 배치 */
   offset?: { x: number; y: number };

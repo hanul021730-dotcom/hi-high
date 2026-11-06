@@ -11,6 +11,7 @@ import { getSiteConfig } from "@/lib/repo/config";
 import { withCovers } from "@/lib/repo/images";
 import { getRoadmap } from "@/lib/repo/roadmap";
 import { isMajorKind, type RoadmapKind } from "@/lib/schemas/roadmap";
+import { shortTitles } from "@/lib/short-title";
 import { buildStarMap } from "@/lib/star-map";
 
 export const metadata: Metadata = { title: "로드맵" };
@@ -53,6 +54,7 @@ export default async function ScheduleRoadmap() {
       status: (p.end ?? p.start) < today ? "past" : "upcoming",
       offset: p.offset,
       summary: p.summary ?? "",
+      short: p.shortTitle ?? "",
       photoId: linked?.coverFileId ?? null,
       archiveHref: linked ? `/activities/${p.activityId}` : null,
     };
@@ -73,6 +75,7 @@ export default async function ScheduleRoadmap() {
         major: false,
         status: "upcoming",
         summary: s.place ? `장소 · ${s.place}` : "",
+        short: "",
         photoId: null,
         archiveHref: null,
         applyHref: config.apply_url || null,
@@ -80,6 +83,13 @@ export default async function ScheduleRoadmap() {
     }
   }
 
+  // 별자리용 짧은 이름: 같은 기수 · 같은 달끼리 겹치지 않게(시트 short_title이 있으면 그대로)
+  const groups = new Map<string, CosmosStar[]>();
+  for (const s of stars) groups.set(`${s.term}:${s.start.slice(0, 7)}`, [...(groups.get(`${s.term}:${s.start.slice(0, 7)}`) ?? []), s]);
+  for (const group of groups.values()) {
+    const names = shortTitles(group.map((s) => ({ id: s.id, title: s.title, fixed: s.short || undefined })));
+    for (const s of group) s.short = names.get(s.id) ?? s.title;
+  }
   const map = buildStarMap(stars);
   return (
     <main>

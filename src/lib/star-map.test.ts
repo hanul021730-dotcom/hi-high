@@ -1,7 +1,7 @@
 // SCR-P05 로드맵 우주 지도 배치(FN-P12a): 겹치지 않음 · 새 활동이 생겨도 기존 별 제자리 · 위치 보정 · 바둑판 배치
 import { describe, expect, it } from "vitest";
 import { seedRoadmap } from "./seed-roadmap";
-import { bestCols, buildStarMap, layoutGrid, MAP, tierOf, type StarInput } from "./star-map";
+import { bestCols, buildStarMap, layoutGrid, MAP, point3d, tierOf, type StarInput } from "./star-map";
 
 const toInput = (list = seedRoadmap): StarInput[] =>
   list.map((r) => ({ id: r.id, term: r.term, start: r.start, end: r.end, title: r.title, kind: r.kind, major: r.kind === "행사", status: "past" }));
@@ -85,3 +85,15 @@ describe("layoutGrid", () => {
     expect(bestCols(map, 1440, 760)).toBeGreaterThan(bestCols(map, 390, 700));
   });
 });
+
+describe("point3d", () => {
+  it("id마다 늘 같은 입체 자리, 가운데(대표 별)는 비우고 타원체 안", () => {
+    expect(point3d("R-001")).toEqual(point3d("R-001"));
+    for (const r of seedRoadmap) {
+      const p = point3d(r.id);
+      expect(Math.hypot(p.x, p.y / 0.55, p.z / 0.85)).toBeLessThanOrEqual(1.0001);
+      expect(Math.hypot(p.x, p.y / 0.55, p.z / 0.85)).toBeGreaterThan(0.35);
+    }
+  });
+});
+

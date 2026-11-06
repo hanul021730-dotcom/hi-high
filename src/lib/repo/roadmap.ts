@@ -42,6 +42,7 @@ export const getRoadmap = cache(async (): Promise<RoadmapItem[]> => {
       kind: r.kind,
       major: r.major ?? isMajorKind(r.kind),
       summary: r.summary || undefined,
+      shortTitle: r.short_title || undefined,
       activityId: r.activity_id || undefined,
       offset: r.star_x !== null || r.star_y !== null ? { x: r.star_x ?? 0, y: r.star_y ?? 0 } : undefined,
     });

@@ -188,3 +188,16 @@ export function bestCols(map: Pick<StarMap, "terms">, viewW: number, viewH: numb
   }
   return best.cols;
 }
+
+/**
+ * 전체 보기 별무리 안 자리(입체, 단위 타원체: 가로 1 · 세로 0.55 · 앞뒤 0.85).
+ * 활동 id로만 정해져 새로고침 · 새 활동에도 기존 별은 제자리. 가운데(대표 별 자리)는 비워 두고 적당히 퍼지게 한다.
+ */
+export function point3d(id: string): { x: number; y: number; z: number } {
+  const u = hash01(id, 21) * 2 - 1;
+  const phi = hash01(id, 22) * Math.PI * 2;
+  const r = 0.36 + 0.64 * Math.sqrt(hash01(id, 23));
+  const ring = Math.sqrt(1 - u * u);
+  return { x: r * ring * Math.cos(phi), y: r * u * 0.55, z: r * ring * Math.sin(phi) * 0.85 };
+}
+
