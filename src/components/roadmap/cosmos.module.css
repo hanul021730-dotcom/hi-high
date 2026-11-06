@@ -6,7 +6,9 @@
   --ink: color-mix(in srgb, var(--star-ivory) 92%, transparent);
   --ink-soft: color-mix(in srgb, var(--star-ivory) 70%, transparent);
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto 0;
+  height: 100vh;
+  height: 100dvh; /* 휴대폰 주소창 · 아래 도구 막대가 나타나거나 사라져도 보이는 높이에 맞춤 */
   z-index: 900;
   overflow: hidden;
   overflow: clip; /* 키보드 초점이 화면 밖 별로 가도 브라우저가 이 판을 스크롤하지 않게(이동은 카메라가 맡음) */
@@ -125,8 +127,11 @@
 }
 .repSpot {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 0;
   height: 0;
+  will-change: transform;
 }
 .rep {
   position: absolute;
@@ -149,12 +154,14 @@
 .repLabel {
   position: absolute;
   left: 0;
-  top: 34px;
+  top: 30px;
+  opacity: var(--front, 1); /* 앞쪽 기수일수록 또렷하게, 겹치면 뒤쪽 이름을 감춤(스크립트) */
+  transition: opacity 0.25s ease;
   display: grid;
   justify-items: center;
   gap: 2px;
   margin: 0;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--shift, 0px)));
   white-space: nowrap;
   pointer-events: none;
   text-shadow:
@@ -162,13 +169,13 @@
     0 0 16px var(--cosmos-deep);
 }
 .repLabel b {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--star-ivory);
 }
 .repLabel span {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
@@ -285,8 +292,8 @@
 
 /* 활동 별: 중심광 + 번지는 빛(+ 큰 별은 절제된 십자 빛). 누르는 영역 44px */
 .star {
-  --d: 4.5px; /* 중심광: 작은 별 */
-  --h: 30px; /* 번지는 빛 */
+  --d: 6px; /* 중심광: 작은 별 */
+  --h: 32px; /* 번지는 빛 */
   position: absolute;
   left: 0;
   top: 0;
@@ -304,12 +311,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 .star[data-tier="2"] {
-  --d: 6px;
+  --d: 7px;
   --h: 40px;
 }
+/* 주요 활동: 중심부터 확실히 크고(번짐만 키우지 않음) 광채도 넓게 */
 .star[data-tier="1"] {
-  --d: 8.5px;
-  --h: 70px;
+  --d: 15px;
+  --h: 104px;
 }
 .star {
   transition: opacity 0.35s ease;
@@ -448,9 +456,9 @@
   left: 50%;
   top: 50%;
   width: max-content;
-  max-width: 168px;
-  translate: -50% 14px;
-  font-size: 12.5px;
+  max-width: 230px;
+  translate: -50% 16px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -467,9 +475,10 @@
   pointer-events: none;
 }
 .star[data-tier="1"] .name {
-  translate: -50% 17px;
-  font-size: 14px;
+  translate: -50% 24px;
+  font-size: 22px;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--star-ivory);
 }
 /* 지금 달의 별은 이름이 모두 보인다(짧은 이름, 겹치지 않는 자리는 스크립트가 고름) */
@@ -904,8 +913,18 @@
 
 @media (max-width: 760px) {
   .name {
-    max-width: 104px;
-    font-size: 12px;
+    max-width: 132px;
+    font-size: 15px;
+  }
+  .star[data-tier="1"] .name {
+    font-size: 17px;
+  }
+  .star[data-tier="1"] {
+    --d: 13px;
+    --h: 84px;
+  }
+  .repLabel b {
+    font-size: 18px;
   }
   .top {
     padding: max(10px, env(safe-area-inset-top, 0px)) 16px 0;
@@ -917,17 +936,52 @@
   .overviewButton {
     right: 14px;
   }
+  /* 휴대폰 미리보기: 손가락을 가리지 않는 아래 패널(도구 막대 · 홈 표시줄 위) */
   .card,
   .card[data-photo] {
-    width: min(248px, calc(100vw - 24px));
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 46dvh;
+    overflow: auto;
+    translate: none !important;
+    transform-origin: 50% 100%;
+    animation: sheetUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .card[data-photo] .photo {
+    max-height: 22dvh;
+  }
+  .card[data-closing] {
+    animation: sheetDown 0.15s ease-in forwards;
+  }
+  .cosmos[data-card-open] .overviewButton {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes sheetDown {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
   }
 }
 
 @media (max-width: 360px) {
   .name {
-    max-width: 92px;
-    font-size: 11.5px;
+    max-width: 118px;
+    font-size: 14px;
     letter-spacing: -0.02em;
+  }
+  .star[data-tier="1"] .name {
+    font-size: 16px;
   }
 }
 

@@ -53,6 +53,11 @@ export type RoadmapItem = {
 const MAJOR_KINDS: readonly RoadmapKind[] = ["모집", "OT", "행사", "이벤트"];
 /** 시트 major 칸이 비었을 때: 모집 · OT · 행사 · 이벤트는 주요 행사 */
 export const isMajorKind = (kind: RoadmapKind) => MAJOR_KINDS.includes(kind);
+/** 이름으로도 주요 행사를 알아본다(분류가 달라도: "부서부원 모집"은 부서, "친목조 이벤트 시작"은 이벤트). OT · MT는 낱말 그대로일 때만 */
+const MAJOR_TITLE = /(^|[\s·(])(OT|MT)($|[\s·)])|종강총회|모집|일일호프|친목조/;
+export const isMajorTitle = (title: string) => MAJOR_TITLE.test(title);
+/** 시트 major 칸이 비었을 때 주요 행사인지: 분류(모집 · OT · 행사 · 이벤트) 또는 이름(OT · MT · 종강총회 · 모집 · 일일호프 · 친목조) */
+export const isMajorActivity = (kind: RoadmapKind, title: string) => isMajorKind(kind) || isMajorTitle(title);
 
 /** "2025-07-15" ~ "2025-08-07" → "7/15 ~ 8/7", 하루면 "9/4", 같은 달이면 "9/27 ~ 28". */
 export function formatRoadmapRange(start: string, end: string | null): string {

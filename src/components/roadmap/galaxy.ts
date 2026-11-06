@@ -1,40 +1,30 @@
-// SCR-P05 로드맵 전체 보기(FN-P12a): 기수별 입체 별무리를 캔버스 한 장에 그린다.
-// - 별무리마다 제자리에서 아주 천천히 회전(자기 축). 화면 전체가 돌거나 별무리가 떠다니지 않는다.
-// - 끌기로 각도를 바꿀 수 있지만 범위가 막혀 있어 뒤집히지 않는다. 올리거나 초점이 가면 그 별무리 회전이 부드럽게 멈추고 대표 별이 밝아진다.
-// - 대표 별(별무리 가운데 = 회전 중심)은 개별 활동과 다른 모양: 크고 따뜻한 광채 + 고리.
-// - 성운은 돌지 않으므로 따로 한 장에 한 번만 그리고, 가만히 돌 때는 초당 24장만 그린다.
-// - 들어가기: 대표 별이 살짝 휜 길로 가운데에 오며 빛 꼬리 → 빛을 머금음 → 광채가 화면 밖으로 넓어지며 활동 별이 깊이 차이를 두고 펼쳐져
-//   첫 활동 월 자리(targets)에 정렬. 나오기: 짧게 뒤로 물러나며 원래 구도, 들어갔던 대표 별이 잠깐 밝아짐.
-// 별마다 DOM 요소를 두지 않고 미리 그린 빛 그림(sprite)을 찍기만 해서 매 프레임 스타일 계산이 없다. 색은 CSS 토큰(readPalette).
+// SCR-P05 로드맵 전체 보기(FN-P12a, 2026-11-06 구형 공간): 하나의 큰 둥근 우주 공간을 캔버스 한 장에 그린다.
+// - 공간 안에 실제 데이터의 기수마다 한 구역(별무리)을 서로 다른 방향 · 깊이에 둔다. 구의 껍데기 · 격자선은 없고,
+//   앞뒤 거리에 따른 크기 · 밝기 차이와 회전할 때의 움직임으로 둥근 공간이 느껴지게 한다(공간 전체에 장식 별을 고르게 흩뿌림).
+// - 공간 전체가 하나로 아주 천천히 돈다. 끌면 같은 공간의 각도를 돌려본다(좌우는 한 바퀴 내내, 위아래는 뒤집히지 않게 막음).
+// - 기수마다 가장 밝은 대표 별(입구: 고리 + 십자 빛). 올리거나 초점이 가면 회전이 잦아들고 그 기수 별무리가 빛난다.
+// - 들어가기: 대표 별이 살짝 휜 길로 가운데에 오며 빛 꼬리 → 빛을 머금음 → 활동 별이 깊이 차이를 두고 첫 활동 월 자리(targets)로 펼쳐짐.
+//   나오기: 들어가기 직전 각도 그대로, 짧게 물러나며 공간이 다시 나타나고 들어갔던 대표 별이 잠깐 밝아짐.
+// - 별마다 DOM 요소를 두지 않고 미리 그린 빛 그림(sprite)을 찍기만 한다. 가만히 돌 때는 초당 24장(휴대폰 20장).
+//   대표 별 버튼 · 기수 이름(늘 정면)은 DOM이고, 그릴 때마다 onFrame으로 자리를 알려 준다. 색은 CSS 토큰(readPalette).
 import { hash01, point3d } from "@/lib/star-map";
 
 export type Palette = { ivory: string; lime: string; nebula: string; navy: string; teal: string; sage: string };
 export type GalaxyTerm = { term: number; stars: { id: string; tier: 1 | 2 | 3; upcoming: boolean }[] };
-export type ClusterSpot = { term: number; cx: number; cy: number; r: number };
+/** 대표 별의 화면 자리(front: 1 = 가장 앞, 0 = 가장 뒤) */
+export type RepSpot = { x: number; y: number; front: number; scale: number };
 
-type Pt = { id: string; x: number; y: number; z: number; tier: number; upcoming: boolean; tw: number; tw2: number; ph: number };
-type Cluster = {
-  term: number;
-  pts: Pt[];
-  lines: [number, number][];
-  roll: number;
-  angle: number;
-  spin: number; // 1 = 돌고, 0 = 멈춤(올림 · 초점)
-  boost: number; // 대표 별 밝기 더하기(0 ~ 1)
-  flash: number; // 나올 때 잠깐 밝아짐(1 → 0)
-  cx: number;
-  cy: number;
-  r: number;
-};
+type V3 = { x: number; y: number; z: number };
+type Pt = V3 & { id: string; tier: number; upcoming: boolean; tw: number; tw2: number; ph: number };
+type Zone = { term: number; c: V3; pts: Pt[]; lines: [number, number][]; boost: number; flash: number };
 type Phase =
   | { kind: "enter"; i: number; t0: number; from: { x: number; y: number }; targets: Map<string, { x: number; y: number }>; done: () => void; hold?: () => void; trail: { x: number; y: number; t: number }[]; fired: boolean; held: boolean }
   | { kind: "exit"; i: number; t0: number };
 
-const SPIN = 0.035; // 라디안/초: 약 3분에 한 바퀴("아까보다 각도가 조금 달라졌네")
-const BASE_PITCH = 0.42; // 비스듬히 내려다보는 각도
-const MAX_YAW = 0.8;
-const MAX_PITCH = 0.3;
-const FOCAL = 3.2;
+const SPIN = 0.04; // 라디안/초: 약 2분 40초에 한 바퀴
+const BASE_PITCH = 0.2; // 살짝 내려다보는 각도
+const MAX_PITCH = 0.55; // 위아래로 돌려볼 수 있는 범위(뒤집히지 않게)
+const FOCAL = 2.4; // 원근(구 반지름의 배수): 앞 · 뒤 크기 차이로 둥근 공간이 느껴지게
 const ENTER = { fly: 480, hold: 220, open: 700 }; // 합 1.4초
 const EXIT_MS = 560;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -62,22 +52,29 @@ function radial(ctx: CanvasRenderingContext2D, s: number, stops: [number, string
 
 export class Galaxy {
   private ctx: CanvasRenderingContext2D;
-  private clusters: Cluster[];
+  private zones: Zone[];
+  private decor: (V3 & { a: number; s: number })[];
   private w = 1;
   private h = 1;
+  private cx = 0;
+  private cy = 0;
+  private R = 200;
   private dpr = 1;
   private yaw = 0;
   private pitch = 0;
+  private spin = 1;
   private hover: number | null = null;
   private focus: number | null = null;
   private frame = 0;
   private last = 0;
-  private phase: Phase | null = null;
-  private running = false;
   private lastDraw = 0;
   private lastDrag = 0;
   private idleMs = 1000 / 24;
-  private sprites: { halo: HTMLCanvasElement; halo1: HTMLCanvasElement; core: HTMLCanvasElement; rep: HTMLCanvasElement; nebula: HTMLCanvasElement; nebula2: HTMLCanvasElement };
+  private phase: Phase | null = null;
+  private running = false;
+  private sprites: Record<"halo" | "halo1" | "core" | "core1" | "rep" | "glow" | "nebula", HTMLCanvasElement>;
+  /** 그릴 때마다 대표 별 자리를 알려 준다(DOM 버튼 · 기수 이름 자리) */
+  onFrame: ((reps: RepSpot[]) => void) | null = null;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -85,40 +82,69 @@ export class Galaxy {
     private p: Palette,
     terms: GalaxyTerm[],
     private reduced: boolean,
+    mobile: boolean,
   ) {
     this.ctx = canvas.getContext("2d")!;
-    this.clusters = terms.map((t) => {
-      const pts = t.stars.map((s) => ({ ...point3d(s.id), id: s.id, tier: s.tier, upcoming: s.upcoming, tw: 5 + hash01(s.id, 5) * 6, tw2: 3.4 + hash01(s.id, 7) * 4, ph: hash01(s.id, 6) * Math.PI * 2 }));
+    const n = terms.length;
+    this.zones = terms.map((t, i) => {
+      // 기수 구역 가운데: 구 안쪽(반지름 0.56)의 서로 다른 방향 · 높이(황금각으로 고르게 나눔, 위아래는 너무 치우치지 않게)
+      const y = n === 1 ? 0 : (1 - (2 * (i + 0.5)) / n) * 0.45;
+      const ring = Math.sqrt(1 - y * y);
+      const a = i * 2.39996 + 0.6;
+      const c = { x: Math.cos(a) * ring * 0.52, y: y * 0.52, z: Math.sin(a) * ring * 0.52 };
+      const spread = 0.42; // 구역 크기(구 반지름의 배수): 별이 공간 안에 여유 있게 퍼지게
+      const tilt = hash01(`z${t.term}`, 3) * Math.PI;
+      const pts = t.stars.map((s) => {
+        const q = point3d(s.id);
+        // 구역마다 다른 방향으로 기울인 납작한 별무리
+        const x = q.x * Math.cos(tilt) - q.z * Math.sin(tilt);
+        const z = q.x * Math.sin(tilt) + q.z * Math.cos(tilt);
+        return { x: c.x + x * spread, y: c.y + q.y * spread, z: c.z + z * spread, id: s.id, tier: s.tier, upcoming: s.upcoming, tw: 5 + hash01(s.id, 5) * 6, tw2: 3.4 + hash01(s.id, 7) * 4, ph: hash01(s.id, 6) * Math.PI * 2 };
+      });
       // 연결선: 가까운 별끼리 일부만(id로 정해져 늘 같음)
       const lines: [number, number][] = [];
-      pts.forEach((a, i) => {
+      pts.forEach((p1, a1) => {
         let best = -1;
         let bd = Infinity;
-        pts.forEach((b, j) => {
-          if (i === j) return;
-          const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+        pts.forEach((p2, b1) => {
+          if (a1 === b1) return;
+          const d = Math.hypot(p1.x - p2.x, p1.y - p2.y, p1.z - p2.z);
           if (d < bd) {
             bd = d;
-            best = j;
+            best = b1;
           }
         });
-        if (best >= 0 && bd < 0.62 && hash01(a.id + pts[best]!.id, 3) > 0.55 && !lines.some(([x, y]) => (x === best && y === i) || (x === i && y === best))) lines.push([i, best]);
+        if (best >= 0 && bd < 0.24 && hash01(p1.id + pts[best]!.id, 3) > 0.55 && !lines.some(([x2, y2]) => (x2 === best && y2 === a1) || (x2 === a1 && y2 === best))) lines.push([a1, best]);
       });
-      return { term: t.term, pts, lines, roll: (hash01(`t${t.term}`, 4) - 0.5) * 0.6, angle: hash01(`t${t.term}`, 5) * Math.PI * 2, spin: reduced ? 0 : 1, boost: 0, flash: 0, cx: 0, cy: 0, r: 100 };
+      return { term: t.term, c, pts, lines, boost: 0, flash: 0 };
     });
+    // 공간을 채우는 장식 별: 구 안에 고르게(가운데에 몰리지 않게 부피 기준). 휴대폰은 수를 줄인다
+    const count = mobile ? 180 : 420;
+    this.decor = Array.from({ length: count }, (_, k) => {
+      const u = hash01(`d${k}`, 1) * 2 - 1;
+      const phi = hash01(`d${k}`, 2) * Math.PI * 2;
+      const r = Math.cbrt(0.08 + 0.92 * hash01(`d${k}`, 3));
+      const ring = Math.sqrt(1 - u * u);
+      return { x: r * ring * Math.cos(phi), y: r * u, z: r * ring * Math.sin(phi), a: 0.35 + hash01(`d${k}`, 4) * 0.55, s: 1 + hash01(`d${k}`, 5) * 1.6 };
+    });
+    // 처음엔 가장 최근 기수가 앞쪽에 오도록
+    if (this.zones.length) this.yaw = this.facing(this.zones[this.zones.length - 1]!.c);
+    if (reduced) this.spin = 0;
     const { ivory, lime, nebula, teal, navy } = p;
     this.sprites = {
-      halo: sprite(64, (c, s) => radial(c, s, [[0, ivory, 0.5], [0.26, lime, 0.16], [0.5, nebula, 0.06], [1, nebula, 0]])),
-      halo1: sprite(96, (c, s) => radial(c, s, [[0, ivory, 0.62], [0.22, lime, 0.24], [0.45, lime, 0.08], [1, lime, 0]])),
+      halo: sprite(64, (c, s) => radial(c, s, [[0, ivory, 0.45], [0.26, lime, 0.14], [0.5, nebula, 0.05], [1, nebula, 0]])),
+      halo1: sprite(128, (c, s) => radial(c, s, [[0, ivory, 0.6], [0.16, lime, 0.3], [0.38, lime, 0.12], [0.7, lime, 0.03], [1, lime, 0]])),
       core: sprite(24, (c, s) => radial(c, s, [[0, ivory, 1], [0.22, ivory, 1], [0.42, ivory, 0.45], [1, ivory, 0]])),
+      // 주요 활동: 중심이 또렷하게 큰 별(번짐만 키우지 않음)
+      core1: sprite(40, (c, s) => radial(c, s, [[0, ivory, 1], [0.34, ivory, 1], [0.48, ivory, 0.55], [0.7, lime, 0.15], [1, lime, 0]])),
       rep: sprite(192, (c, s) => {
-        radial(c, s, [[0, ivory, 1], [0.06, ivory, 0.95], [0.16, lime, 0.42], [0.4, lime, 0.12], [1, lime, 0]]);
-        // 대표 별 표시: 가는 고리 + 십자 빛(개별 활동 별과 구분)
-        c.globalAlpha = 0.55;
+        radial(c, s, [[0, ivory, 1], [0.07, ivory, 0.95], [0.16, lime, 0.45], [0.4, lime, 0.12], [1, lime, 0]]);
+        // 대표 별 표시: 가는 고리 + 십자 빛(활동 별과 구분)
+        c.globalAlpha = 0.6;
         c.strokeStyle = ivory;
-        c.lineWidth = 1.2;
+        c.lineWidth = 1.4;
         c.beginPath();
-        c.arc(s / 2, s / 2, s * 0.13, 0, Math.PI * 2);
+        c.arc(s / 2, s / 2, s * 0.14, 0, Math.PI * 2);
         c.stroke();
         for (const horizontal of [true, false]) {
           const g = horizontal ? c.createLinearGradient(0, 0, s, 0) : c.createLinearGradient(0, 0, 0, s);
@@ -126,79 +152,63 @@ export class Galaxy {
           g.addColorStop(0.5, ivory);
           g.addColorStop(1, withAlpha(ivory, 0));
           c.fillStyle = g;
-          c.globalAlpha = horizontal ? 0.6 : 0.4;
-          if (horizontal) c.fillRect(0, s / 2 - 0.6, s, 1.2);
-          else c.fillRect(s / 2 - 0.6, s * 0.15, 1.2, s * 0.7);
+          c.globalAlpha = horizontal ? 0.65 : 0.45;
+          if (horizontal) c.fillRect(0, s / 2 - 0.7, s, 1.4);
+          else c.fillRect(s / 2 - 0.7, s * 0.12, 1.4, s * 0.76);
         }
       }),
-      nebula: sprite(256, (c, s) => radial(c, s, [[0, teal, 0.55], [0.45, nebula, 0.22], [1, navy, 0]])),
-      nebula2: sprite(256, (c, s) => radial(c, s, [[0, nebula, 0.4], [0.5, teal, 0.12], [1, teal, 0]])),
+      glow: sprite(256, (c, s) => radial(c, s, [[0, lime, 0.28], [0.35, nebula, 0.16], [1, teal, 0]])),
+      nebula: sprite(256, (c, s) => radial(c, s, [[0, teal, 0.5], [0.45, nebula, 0.2], [1, navy, 0]])),
     };
   }
 
-  /** 화면에 별무리 자리 잡기(기수 수 · 화면 비율에 맞춰 가장 크게, 사이에 여백 충분히) */
-  layout(w: number, h: number, top: number, bottom: number, dpr: number, idleFps = 24): ClusterSpot[] {
+  /** 기수 구역 가운데 c가 정면(앞쪽 가운데)에 오는 좌우 각도 */
+  private facing(c: V3) {
+    const a0 = Math.atan2(-c.x, c.z);
+    for (const a of [a0, a0 + Math.PI]) if (-c.x * Math.sin(a) + c.z * Math.cos(a) < 0) return a;
+    return a0;
+  }
+
+  /** 화면에 공간 자리 잡기: 가운데를 충분히 채우는 큰 구. 휴대폰은 화면보다 조금 커서 앞쪽 기수가 중심, 나머지는 주변 · 뒤쪽에 */
+  layout(w: number, h: number, top: number, bottom: number, dpr: number, idleFps = 24) {
     this.idleMs = 1000 / idleFps;
     this.w = w;
     this.h = h;
     this.dpr = dpr;
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
-    const n = this.clusters.length;
-    const availW = w - 48;
     const availH = h - top - bottom;
-    let best = { cols: 1, r: 0 };
-    for (let cols = 1; cols <= n; cols++) {
-      const rows = Math.ceil(n / cols);
-      const r = Math.min(availW / cols, availH / rows) * 0.37;
-      if (r > best.r) best = { cols, r };
-    }
-    const rows = Math.ceil(n / best.cols);
-    const cw = availW / best.cols;
-    const ch = availH / rows;
-    this.clusters.forEach((c, i) => {
-      const col = i % best.cols;
-      const row = Math.floor(i / best.cols);
-      const inRow = Math.min(best.cols, n - row * best.cols);
-      const offset = (best.cols - inRow) * cw * 0.5; // 마지막 줄이 덜 차면 가운데로
-      c.r = Math.min(best.r, 300);
-      c.cx = 24 + offset + col * cw + cw / 2;
-      // 한 줄이면 살짝 엇갈려 비스듬한 흐름
-      c.cy = top + row * ch + ch / 2 + (rows === 1 && n > 1 ? (i % 2 ? 1 : -1) * ch * 0.06 : 0);
-    });
-    this.drawNebulae();
+    const narrow = w < 760;
+    this.R = narrow ? Math.min(availH * 0.44, w * 0.92) : Math.min(availH * 0.5, w * 0.4);
+    this.cx = w / 2;
+    this.cy = top + availH / 2;
+    this.drawNebula();
     this.draw(performance.now(), true);
-    return this.spots();
   }
-  /** 성운은 돌지 않으므로 따로 한 번만 그린다(매 프레임 큰 그림을 다시 칠하지 않게) */
-  private drawNebulae() {
+  /** 공간 뒤의 성운: 돌지 않으므로 한 번만 그린다 */
+  private drawNebula() {
     const c = this.nebulaCanvas;
-    c.width = Math.round(this.w * Math.min(this.dpr, 1));
-    c.height = Math.round(this.h * Math.min(this.dpr, 1));
-    const ctx = c.getContext("2d")!;
     const k = Math.min(this.dpr, 1);
+    c.width = Math.round(this.w * k);
+    c.height = Math.round(this.h * k);
+    const ctx = c.getContext("2d")!;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.clearRect(0, 0, this.w, this.h);
-    for (const cl of this.clusters) {
-      const R = cl.r;
-      ctx.globalAlpha = 0.5;
-      ctx.drawImage(this.sprites.nebula, cl.cx - R * 1.7, cl.cy - R * 1.25, R * 3.4, R * 2.5);
-      ctx.globalAlpha = 0.35;
-      const ox = (hash01(`n${cl.term}`, 1) - 0.5) * R;
-      ctx.drawImage(this.sprites.nebula2, cl.cx + ox - R * 0.9, cl.cy - R * 0.8, R * 1.8, R * 1.6);
-    }
+    const R = this.R;
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(this.sprites.nebula, this.cx - R * 1.6, this.cy - R * 1.3, R * 3.2, R * 2.6);
+    ctx.globalAlpha = 0.3;
+    ctx.drawImage(this.sprites.nebula, this.cx - R * 0.4, this.cy - R * 1.1, R * 1.9, R * 1.5);
     ctx.globalAlpha = 1;
   }
-  spots(): ClusterSpot[] {
-    return this.clusters.map((c) => ({ term: c.term, cx: c.cx, cy: c.cy, r: c.r }));
-  }
+
   hitTest(x: number, y: number): number | null {
     let best: number | null = null;
-    let bd = Infinity;
-    this.clusters.forEach((c, i) => {
-      const d = Math.hypot(x - c.cx, y - c.cy);
-      if (d < c.r * 1.1 && d < bd) {
-        bd = d;
+    let bz = Infinity;
+    this.zones.forEach((z, i) => {
+      const q = this.project(z.c);
+      if (Math.hypot(x - q.sx, y - q.sy) < 40 && q.z < bz) {
+        bz = q.z;
         best = i;
       }
     });
@@ -210,73 +220,83 @@ export class Galaxy {
   setFocus(i: number | null) {
     this.focus = i;
   }
-  /** 끌어서 각도 바꾸기(범위 안에서만) */
+  /** 끌어서 같은 공간을 돌려보기: 좌우는 자유롭게, 위아래는 뒤집히지 않게 */
   drag(dx: number, dy: number) {
     this.lastDrag = performance.now();
-    this.yaw = clamp(this.yaw + dx * 0.006, -MAX_YAW, MAX_YAW);
+    this.yaw += dx * 0.006;
     this.pitch = clamp(this.pitch + dy * 0.004, -MAX_PITCH, MAX_PITCH);
   }
+  /** 그 기수를 앞쪽으로 천천히 돌려 오기(목록 · 키보드) */
+  bringToFront(i: number) {
+    const z = this.zones[i];
+    if (!z) return;
+    const target = this.facing(z.c);
+    let d = target - this.yaw;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    this.turn = { from: this.yaw, to: this.yaw + d, t0: performance.now() };
+    this.start();
+  }
+  private turn: { from: number; to: number; t0: number } | null = null;
 
   start() {
     if (this.running) return;
     this.running = true;
     this.last = 0;
+    this.lastDraw = 0;
     const loop = (now: number) => {
       if (!this.running) return;
       this.draw(now);
       this.frame = requestAnimationFrame(loop);
     };
-    this.lastDraw = 0;
     this.frame = requestAnimationFrame(loop);
   }
   stop() {
     this.running = false;
     cancelAnimationFrame(this.frame);
   }
+  /** 대표 별의 지금 화면 자리 */
+  repAt(i: number) {
+    const z = this.zones[i];
+    if (!z) return null;
+    const q = this.project(z.c);
+    return { x: q.sx, y: q.sy };
+  }
 
-  /** 들어가기 연출. targets: 활동 별이 정렬될 화면 자리(월별 화면과 같은 자리) */
-  /** hold: 별이 가운데에 도착해 빛을 머금기 시작할 때(그 사이에 기수 화면을 준비) */
   enter(i: number, targets: Map<string, { x: number; y: number }>, done: () => void, hold?: () => void) {
-    const c = this.clusters[i];
-    if (!c) return;
-    this.phase = { kind: "enter", i, t0: performance.now(), from: { x: c.cx, y: c.cy }, targets, done, hold, trail: [], fired: false, held: false };
+    const from = this.repAt(i);
+    if (!from) return;
+    this.turn = null;
+    this.phase = { kind: "enter", i, t0: performance.now(), from, targets, done, hold, trail: [], fired: false, held: false };
     this.start();
   }
-  /** 나오기 연출: 뒤로 물러나며 원래 구도, 들어갔던 대표 별이 잠깐 밝아짐 */
   exit(i: number) {
-    const c = this.clusters[i];
-    if (c) c.flash = 1;
+    const z = this.zones[i];
+    if (z) z.flash = 1;
     this.phase = { kind: "exit", i, t0: performance.now() };
     this.start();
   }
 
-  private project(c: Cluster, p: { x: number; y: number; z: number }) {
-    const yaw = c.angle + this.yaw;
+  private project(v: V3) {
+    const cyw = Math.cos(this.yaw);
+    const syw = Math.sin(this.yaw);
+    const x1 = v.x * cyw + v.z * syw;
+    const z1 = -v.x * syw + v.z * cyw;
     const pitch = BASE_PITCH + this.pitch;
-    const cy = Math.cos(yaw);
-    const sy = Math.sin(yaw);
-    const x1 = p.x * cy + p.z * sy;
-    const z1 = -p.x * sy + p.z * cy;
     const cp = Math.cos(pitch);
     const sp = Math.sin(pitch);
-    const y2 = p.y * cp - z1 * sp;
-    const z2 = p.y * sp + z1 * cp;
-    const cr = Math.cos(c.roll);
-    const sr = Math.sin(c.roll);
-    const x3 = x1 * cr - y2 * sr;
-    const y3 = x1 * sr + y2 * cr;
+    const y2 = v.y * cp - z1 * sp;
+    const z2 = v.y * sp + z1 * cp;
     const k = FOCAL / (FOCAL + z2);
-    return { x: x3 * k, y: y3 * k, z: z2, k };
+    return { sx: this.cx + x1 * k * this.R, sy: this.cy + y2 * k * this.R, z: z2, k };
+  }
+  /** 가만히 돌 때는 초당 24장만(회전 · 반짝임이 느려서 눈으로는 같고 일은 절반 이하) */
+  private settled() {
+    if (this.phase || this.turn || performance.now() - this.lastDrag < 400) return false;
+    const still = this.reduced || this.hover !== null || this.focus !== null;
+    if (Math.abs((still ? 0 : 1) - this.spin) > 0.01) return false;
+    return this.zones.every((z, i) => Math.abs((this.hover === i || this.focus === i ? 1 : 0) - z.boost) < 0.01 && z.flash === 0);
   }
 
-  /** 가만히 돌 때는 초당 24장(휴대폰 20장)만: 회전 · 반짝임이 아주 느려서 눈으로는 같고 일은 절반 이하 */
-  private settled() {
-    if (this.phase || performance.now() - this.lastDrag < 400) return false;
-    return this.clusters.every((c, i) => {
-      const still = this.reduced || this.hover === i || this.focus === i;
-      return Math.abs((still ? 0 : 1) - c.spin) < 0.01 && Math.abs((this.hover === i || this.focus === i ? 1 : 0) - c.boost) < 0.01 && c.flash === 0;
-    });
-  }
   private draw(now: number, force = false) {
     if (!force && this.settled() && now - this.lastDraw < this.idleMs) return;
     if (!force && this.reduced && this.settled() && this.lastDraw) return; // 모션 줄이기: 가만히 있으면 다시 그리지 않음
@@ -290,161 +310,203 @@ export class Galaxy {
     const ph = this.phase;
     const e = ph ? now - ph.t0 : 0;
 
-    this.clusters.forEach((c, i) => {
-      // 회전: 올리거나 초점이 가면 부드럽게 멈춤(모션 줄이기는 늘 멈춤)
-      const still = this.reduced || this.hover === i || this.focus === i || ph?.kind === "enter";
-      c.spin += ((still ? 0 : 1) - c.spin) * Math.min(1, dt * 4);
-      c.angle += SPIN * c.spin * dt;
-      c.boost += ((this.hover === i || this.focus === i ? 1 : 0) - c.boost) * Math.min(1, dt * 6);
-      c.flash = Math.max(0, c.flash - dt / 1.4);
+    // 회전: 공간 전체가 하나로. 대표 별에 올리거나 초점이 가면 잦아든다
+    const still = this.reduced || this.hover !== null || this.focus !== null || ph?.kind === "enter";
+    this.spin += ((still ? 0 : 1) - this.spin) * Math.min(1, dt * 3);
+    if (this.turn) {
+      const k = ease(clamp((now - this.turn.t0) / 700, 0, 1));
+      this.yaw = this.turn.from + (this.turn.to - this.turn.from) * k;
+      if (k >= 1) this.turn = null;
+    } else this.yaw += SPIN * this.spin * dt;
+    for (const [i, z] of this.zones.entries()) {
+      z.boost += ((this.hover === i || this.focus === i ? 1 : 0) - z.boost) * Math.min(1, dt * 6);
+      z.flash = Math.max(0, z.flash - dt / 1.4);
+    }
 
-      // 이 별무리의 연출 상태
-      let alpha = 1;
-      let scale = 1;
-      let shiftX = 0;
-      let shiftY = 0;
-      let collapse = 0; // 들어가는 별무리: 활동 별이 대표 별로 접힘(0 ~ 1)
-      let repAt: { x: number; y: number } | null = null;
-      let repAlpha = 1;
-      let repSize = 1;
-      let unfold = -1; // 0 ~ 1: 활동 별이 펼쳐짐
-      if (ph?.kind === "enter") {
-        const fly = clamp(e / ENTER.fly, 0, 1);
-        const open = clamp((e - ENTER.fly - ENTER.hold) / ENTER.open, 0, 1);
-        if (i === ph.i) {
-          const k = ease(fly);
-          const to = { x: this.w / 2, y: this.h / 2 };
-          // 살짝 휜 길(위쪽으로 부풀린 2차 곡선)
-          const mx = (ph.from.x + to.x) / 2;
-          const my = (ph.from.y + to.y) / 2 - Math.hypot(to.x - ph.from.x, to.y - ph.from.y) * 0.22;
-          repAt = {
-            x: (1 - k) * (1 - k) * ph.from.x + 2 * (1 - k) * k * mx + k * k * to.x,
-            y: (1 - k) * (1 - k) * ph.from.y + 2 * (1 - k) * k * my + k * k * to.y,
-          };
-          if (fly < 1) ph.trail.push({ x: repAt.x, y: repAt.y, t: now });
-          collapse = ease(clamp(e / (ENTER.fly * 0.8), 0, 1));
-          const hold = clamp((e - ENTER.fly) / ENTER.hold, 0, 1);
-          repSize = 1 + 0.35 * Math.sin(Math.PI * hold * 0.5) + open * 0.6;
-          repAlpha = 1 - easeOut(open);
-          unfold = open;
-        } else {
-          const k = ease(fly);
-          alpha = 1 - 0.85 * k - 0.15 * open;
-          scale = 1 - 0.14 * k;
-          shiftX = (c.cx - this.w / 2) * 0.08 * k;
-          shiftY = (c.cy - this.h / 2) * 0.08 * k;
-        }
-      } else if (ph?.kind === "exit") {
-        const k = easeOut(clamp(e / EXIT_MS, 0, 1));
-        alpha = k;
-        scale = 1.18 - 0.18 * k;
+    // 연출: 들어가는 기수 · 나머지 공간
+    const enter = ph?.kind === "enter" ? ph : null;
+    const fly = enter ? clamp(e / ENTER.fly, 0, 1) : 0;
+    const open = enter ? clamp((e - ENTER.fly - ENTER.hold) / ENTER.open, 0, 1) : 0;
+    let spaceAlpha = 1;
+    let spaceScale = 1;
+    if (enter) {
+      spaceAlpha = 1 - 0.85 * ease(fly) - 0.15 * open;
+      spaceScale = 1 - 0.1 * ease(fly);
+    } else if (ph?.kind === "exit") {
+      const k = easeOut(clamp(e / EXIT_MS, 0, 1));
+      spaceAlpha = k;
+      spaceScale = 1.15 - 0.15 * k;
+    }
+    const R = this.R;
+    const place = (q: { sx: number; sy: number }) => ({ x: this.cx + (q.sx - this.cx) * spaceScale, y: this.cy + (q.sy - this.cy) * spaceScale });
+    const depth = (z: number) => clamp((z + 1) / 2, 0, 1); // 0 = 앞, 1 = 뒤
+    let repAt: { x: number; y: number } | null = null;
+    if (enter) {
+      const k = ease(fly);
+      const to = { x: this.w / 2, y: this.h / 2 };
+      const mx = (enter.from.x + to.x) / 2;
+      const my = (enter.from.y + to.y) / 2 - Math.hypot(to.x - enter.from.x, to.y - enter.from.y) * 0.22;
+      repAt = { x: (1 - k) * (1 - k) * enter.from.x + 2 * (1 - k) * k * mx + k * k * to.x, y: (1 - k) * (1 - k) * enter.from.y + 2 * (1 - k) * k * my + k * k * to.y };
+      if (fly < 1) enter.trail.push({ x: repAt.x, y: repAt.y, t: now });
+    }
+    const collapse = enter ? ease(clamp(e / (ENTER.fly * 0.8), 0, 1)) : 0;
+
+    // 그릴 것 모으기(뒤 → 앞 순으로 찍는다)
+    type Item = { z: number; draw: () => void };
+    const items: Item[] = [];
+    if (spaceAlpha > 0.01) {
+      // 장식 별: 밝기 단계(4)별로 모아 한 번에 칠한다(별마다 그림을 찍지 않아 가볍다). 앞쪽은 크고 밝게, 뒤쪽은 작고 흐리게
+      const buckets: number[][] = [[], [], [], []];
+      for (const d of this.decor) {
+        const q = this.project(d);
+        const a = d.a * (1 - 0.7 * depth(q.z));
+        const pos = place(q);
+        const size = d.s * q.k * q.k * 1.1;
+        buckets[Math.min(3, Math.floor(a * 4.4))]!.push(pos.x - size / 2, pos.y - size / 2, size);
       }
-      if (alpha <= 0.01) return;
-      const cx = c.cx + shiftX;
-      const cy = c.cy + shiftY;
-      const R = c.r * scale;
-
-      // 별 · 선 자리
-      const proj = c.pts.map((p) => {
-        const q = this.project(c, p);
-        let x = cx + q.x * R;
-        let y = cy + q.y * R;
-        let a = alpha * (0.55 + 0.45 * clamp(1 - (q.z + 1) / 2, 0, 1));
-        let size = q.k;
-        if (repAt && unfold < 0.0001) {
-          // 대표 별로 접히며 함께 날아감
-          x += (repAt.x - x) * collapse;
-          y += (repAt.y - y) * collapse;
-          a *= 1 - collapse;
-        }
-        if (unfold > 0) {
-          // 깊이 차이를 두고 펼쳐져 월별 자리로
-          const target = ph?.kind === "enter" ? ph.targets.get(p.id) : undefined;
-          const delay = clamp((q.z + 1) / 2, 0, 1) * 0.35;
-          const u = easeOut(clamp((unfold - delay) / 0.65, 0, 1));
-          const from = repAt!;
-          x = from.x + ((target?.x ?? from.x) - from.x) * u;
-          y = from.y + ((target?.y ?? from.y) - from.y) * u;
-          a = u;
-          size = 0.5 + 0.5 * u;
-        }
-        return { p, x, y, z: q.z, a, size };
-      });
-      if (unfold < 0 || unfold === 0) {
-        // 연결선(일부만, 아주 은은하게)
-        ctx.globalAlpha = 0.12 * alpha * (1 - collapse);
-        ctx.strokeStyle = this.p.ivory;
-        ctx.lineWidth = 0.7;
+      ctx.fillStyle = this.p.ivory;
+      buckets.forEach((list, b) => {
+        if (!list.length) return;
+        ctx.globalAlpha = ((b + 0.6) / 4.4) * spaceAlpha;
         ctx.beginPath();
-        for (const [a, b] of c.lines) {
-          ctx.moveTo(proj[a]!.x, proj[a]!.y);
-          ctx.lineTo(proj[b]!.x, proj[b]!.y);
+        for (let k = 0; k < list.length; k += 3) {
+          const r = list[k + 2]! / 2;
+          ctx.moveTo(list[k]! + r * 2, list[k + 1]! + r);
+          ctx.arc(list[k]! + r, list[k + 1]! + r, r, 0, Math.PI * 2);
         }
-        ctx.stroke();
+        ctx.fill();
+      });
+    }
+    const reps: RepSpot[] = [];
+    this.zones.forEach((zone, i) => {
+      const own = enter?.i === i;
+      const alpha = own ? 1 : spaceAlpha;
+      const cq = this.project(zone.c);
+      const front = 1 - depth(cq.z);
+      reps.push({ ...place(cq), front, scale: cq.k * spaceScale });
+      if (alpha <= 0.01) return;
+      const lift = zone.boost; // 대표 별에 올리면 그 기수 별무리가 빛남
+      // 대표 별에 올리면 그 기수 근처가 은은하게 빛난다(올렸을 때만 그려 평소엔 가볍게)
+      if (lift > 0.02) {
+        const g = place(cq);
+        const gr = R * 0.7 * cq.k * spaceScale;
+        items.push({
+          z: cq.z + 0.5,
+          draw: () => {
+            ctx.globalAlpha = 0.6 * lift * (0.45 + 0.55 * front) * alpha;
+            ctx.drawImage(S.glow, g.x - gr, g.y - gr, gr * 2, gr * 2);
+          },
+        });
       }
-      // 먼 별부터
-      proj.sort((a, b) => b.z - a.z);
-      for (const s of proj) {
-        if (s.a <= 0.01) continue;
-        const pulse = this.reduced ? 0.85 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / s.p.tw + s.p.ph));
-        const glow = this.reduced ? 1 : 0.85 + 0.27 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / s.p.tw2 + s.p.ph * 1.3));
-        const base = s.p.tier === 1 ? 34 : s.p.tier === 2 ? 22 : 16;
-        const h = base * s.size * glow;
-        ctx.globalAlpha = s.a * pulse;
-        ctx.drawImage(s.p.tier === 1 ? S.halo1 : S.halo, s.x - h / 2, s.y - h / 2, h, h);
-        const d = (s.p.tier === 1 ? 7 : s.p.tier === 2 ? 5.5 : 4.4) * s.size * 1.8;
-        if (s.p.upcoming) {
-          ctx.globalAlpha = s.a * (0.6 + 0.4 * pulse);
-          ctx.strokeStyle = this.p.ivory;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, d * 0.28, 0, Math.PI * 2);
-          ctx.stroke();
-        } else {
-          ctx.globalAlpha = s.a * (0.65 + 0.35 * pulse);
-          ctx.drawImage(S.core, s.x - d / 2, s.y - d / 2, d, d);
+      // 연결선
+      if (!own || open === 0) {
+        const pts = zone.pts.map((p) => place(this.project(p)));
+        items.push({
+          z: cq.z + 0.3,
+          draw: () => {
+            ctx.globalAlpha = (0.1 + 0.12 * lift) * (0.4 + 0.6 * front) * alpha * (own ? 1 - collapse : 1);
+            ctx.strokeStyle = this.p.ivory;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            for (const [a, b] of zone.lines) {
+              ctx.moveTo(pts[a]!.x, pts[a]!.y);
+              ctx.lineTo(pts[b]!.x, pts[b]!.y);
+            }
+            ctx.stroke();
+          },
+        });
+      }
+      for (const p of zone.pts) {
+        const q = this.project(p);
+        const dz = depth(q.z);
+        let pos = place(q);
+        let a = alpha * (1 - 0.62 * dz) * (1 + 0.35 * lift);
+        let size = q.k * (1 + 0.25 * lift);
+        if (own && repAt) {
+          if (open === 0) {
+            pos = { x: pos.x + (repAt.x - pos.x) * collapse, y: pos.y + (repAt.y - pos.y) * collapse };
+            a *= 1 - collapse;
+          } else {
+            // 깊이 차이를 두고 펼쳐져 월별 자리로
+            const target = enter!.targets.get(p.id);
+            const delay = dz * 0.35;
+            const u = easeOut(clamp((open - delay) / 0.65, 0, 1));
+            pos = { x: repAt.x + ((target?.x ?? repAt.x) - repAt.x) * u, y: repAt.y + ((target?.y ?? repAt.y) - repAt.y) * u };
+            a = u;
+            size = 0.6 + 0.6 * u;
+          }
         }
+        if (a <= 0.01) continue;
+        const pulse = this.reduced ? 0.85 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / p.tw + p.ph));
+        const glow = this.reduced ? 1 : 0.85 + 0.27 * (0.5 + 0.5 * Math.sin((t * Math.PI * 2) / p.tw2 + p.ph * 1.3));
+        items.push({
+          z: own && open > 0 ? -10 : q.z,
+          draw: () => {
+            // 주요 활동은 중심부터 크게, 광채도 넓게. 일반 활동은 작게
+            const hs = (p.tier === 1 ? 46 : p.tier === 2 ? 22 : 17) * size * glow;
+            ctx.globalAlpha = Math.min(1, a * pulse);
+            ctx.drawImage(p.tier === 1 ? S.halo1 : S.halo, pos.x - hs / 2, pos.y - hs / 2, hs, hs);
+            const d = (p.tier === 1 ? 15 : p.tier === 2 ? 8.5 : 7) * size;
+            if (p.upcoming) {
+              ctx.globalAlpha = Math.min(1, a * (0.6 + 0.4 * pulse));
+              ctx.strokeStyle = this.p.ivory;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(pos.x, pos.y, d * 0.3, 0, Math.PI * 2);
+              ctx.stroke();
+            } else {
+              ctx.globalAlpha = Math.min(1, a * (0.7 + 0.3 * pulse));
+              ctx.drawImage(p.tier === 1 ? S.core1 : S.core, pos.x - d / 2, pos.y - d / 2, d, d);
+            }
+          },
+        });
       }
-
-      // 대표 별(회전 중심 = 입구): 올리면 · 나올 때 더 밝게
-      const rx = repAt?.x ?? cx;
-      const ry = repAt?.y ?? cy;
-      const lift = 1 + c.boost * 0.35 + c.flash * 0.6;
-      const rs = Math.min(150, R * 0.62) * repSize * (1 + c.boost * 0.12 + c.flash * 0.25);
-      ctx.globalAlpha = Math.min(1, alpha * repAlpha * (this.reduced ? 0.92 : 0.85 + 0.15 * Math.sin(t * 1.3 + i)) * lift);
-      ctx.drawImage(S.rep, rx - rs / 2, ry - rs / 2, rs, rs);
+      // 대표 별(입구): 가장 밝게, 올리거나 나올 때 더 밝게
+      const rp = repAt && own ? repAt : place(cq);
+      const hold = enter && own ? clamp((e - ENTER.fly) / ENTER.hold, 0, 1) : 0;
+      const repSize = Math.min(150, R * 0.32) * (own ? cq.k : cq.k * spaceScale) * (1 + 0.15 * lift + 0.3 * zone.flash + 0.35 * Math.sin((Math.PI * hold) / 2) + 0.6 * open);
+      const repAlpha = (own ? 1 - easeOut(open) : alpha * (0.5 + 0.5 * front)) * (this.reduced ? 0.95 : 0.88 + 0.12 * Math.sin(t * 1.3 + i));
+      items.push({
+        z: own ? -20 : cq.z - 0.05,
+        draw: () => {
+          ctx.globalAlpha = Math.min(1, repAlpha * (1 + 0.3 * lift + 0.5 * zone.flash));
+          ctx.drawImage(S.rep, rp.x - repSize / 2, rp.y - repSize / 2, repSize, repSize);
+        },
+      });
     });
+    items.sort((a, b) => b.z - a.z);
+    for (const it of items) it.draw();
 
-    if (ph?.kind === "enter") {
+    if (enter) {
       // 빛 꼬리: 지나간 자리부터 사라짐
-      ph.trail = ph.trail.filter((p) => now - p.t < 280);
-      for (let k = 1; k < ph.trail.length; k++) {
-        const a = ph.trail[k - 1]!;
-        const b = ph.trail[k]!;
+      enter.trail = enter.trail.filter((q) => now - q.t < 280);
+      ctx.strokeStyle = this.p.ivory;
+      ctx.lineCap = "round";
+      for (let k = 1; k < enter.trail.length; k++) {
+        const a = enter.trail[k - 1]!;
+        const b = enter.trail[k]!;
         const life = 1 - (now - b.t) / 280;
         ctx.globalAlpha = 0.55 * life;
-        ctx.strokeStyle = this.p.ivory;
         ctx.lineWidth = 0.6 + 2.6 * life;
-        ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
       }
-      // 광채가 화면 바깥으로 넓어지는 빛은 DOM 한 장(.bloom, transform · opacity만)으로 그린다
-      if (e >= ENTER.fly && !ph.held) {
-        ph.held = true;
-        ph.hold?.();
+      if (e >= ENTER.fly && !enter.held) {
+        enter.held = true;
+        enter.hold?.();
       }
-      if (e >= ENTER.fly + ENTER.hold + ENTER.open && !ph.fired) {
-        ph.fired = true;
+      if (e >= ENTER.fly + ENTER.hold + ENTER.open && !enter.fired) {
+        enter.fired = true;
         this.phase = null;
         this.stop();
-        ph.done();
+        enter.done();
       }
     } else if (ph?.kind === "exit" && e > EXIT_MS) {
       this.phase = null;
     }
     ctx.globalAlpha = 1;
+    this.onFrame?.(reps);
   }
 }

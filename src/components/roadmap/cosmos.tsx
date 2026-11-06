@@ -14,7 +14,7 @@ import { toParagraphs } from "@/lib/format";
 import { compareByMonth, formatRoadmapRange, type RoadmapItem, type RoadmapKind } from "@/lib/schemas/roadmap";
 import { hash01, layoutGrid, type PlacedStar, type StarInput, type StarMap } from "@/lib/star-map";
 import styles from "./cosmos.module.css";
-import { Galaxy, type ClusterSpot } from "./galaxy";
+import { Galaxy, type RepSpot } from "./galaxy";
 import { farStars, galaxyBand, nearStars, readPalette } from "./sky";
 
 export type CosmosStar = StarInput & {
@@ -52,9 +52,20 @@ const wrap = (v: number, t: number) => ((((v % t) + t) % t) - t).toFixed(1);
 
 /* ── 기수 하나의 배치(순수 계산): 화면에 그리기 전에 들어가기 연출의 도착 자리를 미리 구할 때도 쓴다 ── */
 type MonthInfo = StarMap["clusters"][number] & { cx: number; cy: number; bw: number; bh: number; rx: number; ry: number; capY: number };
-function termModel(map: StarMap<CosmosStar>, i: number | null) {
+function termModel(map: StarMap<CosmosStar>, i: number | null, narrow = false) {
   const term = i === null ? null : (map.terms[i] ?? null);
-  const tStars = term ? map.stars.filter((s) => s.term === term.term) : [];
+  const raw = term ? map.stars.filter((s) => s.term === term.term) : [];
+  // 휴대폰: 가로로 넓은 별자리는 90도 돌려 세로 공간을 쓴다(별 사이 관계 · id로 정한 자리는 그대로, 방향만)
+  const turned = new Set<string>();
+  if (narrow) {
+    for (const key of new Set(raw.map((s) => s.cluster))) {
+      const own = raw.filter((s) => s.cluster === key);
+      const bw = Math.max(...own.map((s) => s.lx)) - Math.min(...own.map((s) => s.lx));
+      const bh = Math.max(...own.map((s) => s.ly)) - Math.min(...own.map((s) => s.ly));
+      if (bw > bh * 1.1) turned.add(key);
+    }
+  }
+  const tStars = raw.map((s) => (turned.has(s.cluster) ? { ...s, lx: -s.ly, ly: s.lx } : s));
   const grid = layoutGrid({ terms: term ? [term] : [] }, Math.max(1, term?.months.length ?? 1));
   const pos = new Map(
     tStars.map((s) => {
@@ -90,12 +101,12 @@ function camFor(months: MonthInfo[], i: number, view: { w: number; h: number; to
   const { w, h, top, bottom } = view;
   if (!c) return { x: 0, y: 0, s: 1 };
   const narrow = w < NARROW;
-  const sideRoom = narrow ? 54 : 150; // 양옆 이름 자리(휴대폰은 긴 이름을 두 줄로 접어 폭을 줄임)
-  const availH = h - top - bottom - 130;
-  const s = clamp(Math.min((w - 2 * sideRoom) / Math.max(c.bw, 120), availH / Math.max(c.bh, 100)), 0.42, narrow ? 1.2 : 1.45);
-  // 좁은 화면은 가로에 맞추느라 세로가 많이 남는다: 별자리를 세로로만 조금 늘려(최대 2배) 이름 자리를 넓힌다
-  const k = narrow ? clamp((availH * 0.78) / Math.max(c.bh * s, 1), 1, 2) : 1;
-  return { x: w / 2 - c.cx * s, y: top + (h - top - bottom) / 2 + 10 - c.cy * s * k, s, k };
+  const sideRoom = narrow ? 62 : 210; // 양옆 이름 자리(글씨가 커서 넉넉히. 휴대폰은 긴 이름을 두 줄로 접어 폭을 줄임)
+  const availH = h - top - bottom - (narrow ? 110 : 150);
+  const s = clamp(Math.min((w - 2 * sideRoom) / Math.max(c.bw, 120), availH / Math.max(c.bh, 100)), 0.42, narrow ? 1.3 : 1.6);
+  // 가로에 맞추느라 세로가 남으면 별자리를 세로로만 늘려(데스크톱 1.5배 · 휴대폰 2.4배까지) 글씨를 줄이지 않고 이름 자리를 넓힌다
+  const k = clamp((availH * (narrow ? 0.86 : 0.8)) / Math.max(c.bh * s, 1), 1, narrow ? 2.4 : 1.5);
+  return { x: w / 2 - c.cx * s, y: top + (h - top - bottom) / 2 + 16 - c.cy * s * k, s, k };
 }
 
 /* ── 별 하나(올림 · 초점 · 고름이 바뀌면 바뀐 별만 다시 그린다) ── */
@@ -152,8 +163,8 @@ const StarButton = memo(function StarButton({ star: s, active, on }: { star: Sta
 });
 
 /* ── 목록(활동명 · 날짜로 빠르게 찾기). 지도 상태가 바뀌어도 다시 그리지 않는다 ── */
-type ListProps = { open: boolean; stars: Star[]; terms: StarMap["terms"]; onClose: () => void; onPick: (id: string) => void };
-const CosmosList = memo(function CosmosList({ open, stars, terms, onClose, onPick }: ListProps) {
+type ListProps = { open: boolean; stars: Star[]; terms: StarMap["terms"]; onClose: () => void; onPick: (id: string) => void; onTerm: (term: number) => void };
+const CosmosList = memo(function CosmosList({ open, stars, terms, onClose, onPick, onTerm }: ListProps) {
   const [mode, setMode] = useState<"term" | "month">("term");
   const byTerm = useMemo(
     () =>
@@ -185,7 +196,11 @@ const CosmosList = memo(function CosmosList({ open, stars, terms, onClose, onPic
           .reverse()
           .map((t) => (
             <section key={t.term} className={styles.listTerm}>
-              <h3>{t.term}기</h3>
+              <h3>
+                <button type="button" className={styles.listTermButton} onClick={() => onTerm(t.term)} aria-label={`${t.term}기로 들어가기`}>
+                  {t.term}기
+                </button>
+              </h3>
               {t.months.map((m) => (
                 <div key={m.month} className={styles.listMonth}>
                   <h4>{yearMonth(m.month)}</h4>
@@ -259,7 +274,11 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   const viewRef = useRef<View>("overview");
   const idx = useRef(0); // 기수 안: 지금 별자리(그 기수 달 순서)
   const pending = useRef<{ month: number; openId?: string } | null>(null);
-  const finishEnter = useRef<() => void>(() => {}); // 들어가는 연출이 끝나면 부를 마무리(기수 자리가 잡힐 때 정해짐)
+  const finishEnter = useRef<() => void>(() => {});
+  const repSpots = useRef(new Map<number, HTMLDivElement>());
+  const labelSizes = useRef(new Map<number, { w: number; h: number }>());
+  /** 회전하는 대표 별을 따라 버튼 · 기수 이름을 옮긴다(이름은 늘 정면). 앞쪽일수록 또렷하게, 이름이 겹치면 뒤쪽 것을 감춘다 */
+  const placeReps = useRef<(reps: RepSpot[]) => void>(() => {}); // 들어가는 연출이 끝나면 부를 마무리(기수 자리가 잡힐 때 정해짐)
   const exitTimer = useRef(0);
   const dragging = useRef(false);
   const dragged = useRef(false);
@@ -274,14 +293,14 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
 
   const [view, setView] = useState<View>("overview");
   const [termIdx, setTermIdx] = useState<number | null>(null);
-  const [spots, setSpots] = useState<ClusterSpot[]>([]);
+  const [narrow, setNarrow] = useState(false); // 휴대폰 폭: 월 화면 배치가 달라진다
   const [active, setActive] = useState<{ id: string; closing: boolean } | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [announce, setAnnounce] = useState("");
 
   const starById = useMemo(() => new Map(map.stars.map((s) => [s.id, s])), [map.stars]);
   // 지금 들어가 있는 기수의 별 · 달(그 기수만 DOM으로 그린다)
-  const model = useMemo(() => termModel(map, termIdx), [map, termIdx]);
+  const model = useMemo(() => termModel(map, termIdx, narrow), [map, termIdx, narrow]);
   const { term, tStars, grid, pos, months } = model;
   const current = active ? starById.get(active.id) : undefined;
 
@@ -292,7 +311,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     const el = card.current;
     const id = activeRef.current;
     const p = id ? pos.get(id) : undefined;
-    if (!el || !p) return;
+    if (!el || !p || vp.current.w < NARROW) return; // 휴대폰은 아래 패널(CSS)
     const { x, y, s, k = 1 } = cam.current;
     const { w, h, top } = vp.current;
     const sx = p.x * s + x;
@@ -376,7 +395,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       return { st, x: q.x * s + x, y: q.y * s * k + y };
     });
     const dots: Rect[] = pts.map((v) => {
-      const d = v.st.tier === 1 ? 9 : 7;
+      const d = v.st.tier === 1 ? 11 : 7;
       return { l: v.x - d, t: v.y - d, r: v.x + d, b: v.y + d };
     });
     const order = [...pts].sort((a, b) => a.st.tier - b.st.tier || a.st.id.localeCompare(b.st.id));
@@ -390,7 +409,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
         sizes.current.set(name, z);
       }
       const { w: nw, h: nh } = z;
-      const g = v.st.tier === 1 ? 17 : 14;
+      const g = v.st.tier === 1 ? 22 : 15; // 별 가장자리에서 이름까지(주요 활동은 별이 커서 더 멀리)
       const d = g * 0.75;
       const base: [number, number][] = [
         [-nw / 2, g], // 아래
@@ -572,7 +591,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
         return;
       }
       // 도착 자리는 계산만 미리 해 두고, 기수 화면(별 DOM)은 별이 빛을 머금는 동안 그린다(누르는 순간 끊기지 않게)
-      const m = termModel(map, i);
+      const m = termModel(map, i, vp.current.w < NARROW);
       const c = camFor(m.months, clamp(month, 0, Math.max(0, m.months.length - 1)), vp.current);
       const targets = new Map([...m.pos].map(([id, q]) => [id, { x: q.x * c.s + c.x, y: q.y * c.s * (c.k ?? 1) + c.y }]));
       g.enter(
@@ -627,6 +646,33 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     // 기수가 바뀔 때만
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [termIdx]);
+  useEffect(() => {
+    placeReps.current = (reps) => {
+      const shown: Rect[] = [];
+      const order = reps.map((r, i) => ({ r, i })).sort((a, b) => b.r.front - a.r.front);
+      for (const { r, i } of order) {
+        const el = repSpots.current.get(i);
+        if (!el) continue;
+        let size = labelSizes.current.get(i);
+        if (!size) {
+          const lab = el.querySelector<HTMLElement>("[data-label]");
+          size = { w: lab?.offsetWidth ?? 80, h: lab?.offsetHeight ?? 40 };
+          labelSizes.current.set(i, size);
+        }
+        // 이름은 화면 안으로 밀어 넣는다(별은 그대로)
+        const { w: vw } = vp.current;
+        const shift = clamp(r.x, 10 + size.w / 2, vw - 10 - size.w / 2) - r.x;
+        const rect = { l: r.x + shift - size.w / 2, t: r.y + 30, r: r.x + shift + size.w / 2, b: r.y + 30 + size.h };
+        const offscreen = r.x < -20 || r.x > vw + 20 || r.y < 40 || r.y > vp.current.h - 20;
+        const clash = offscreen || shown.some((q) => hit(rect, q, 6));
+        el.style.setProperty("--shift", `${shift.toFixed(1)}px`);
+        if (!clash) shown.push(rect);
+        el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0)`;
+        el.style.zIndex = String(Math.round(r.front * 10));
+        el.style.setProperty("--front", (clash ? 0 : 0.4 + 0.6 * r.front).toFixed(2));
+      }
+    };
+  });
   // 기수 화면이 보이면 전체 보기 그리기를 멈춘다(한 장 남은 그림은 CSS로 사라짐)
   useEffect(() => {
     const g = galaxy.current;
@@ -718,6 +764,14 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     const p = pos.get(active.id);
     if (!p) return;
     cardSize.current = { w: el.offsetWidth, h: el.offsetHeight };
+    if (vp.current.w < NARROW) {
+      // 휴대폰 아래 패널: 고른 별이 패널에 가리면 그만큼만 위로 옮긴다
+      const { y, s, k = 1 } = cam.current;
+      const sy = p.y * s * k + y;
+      const limit = el.getBoundingClientRect().top - 56;
+      if (sy > limit) flyTo({ ...cam.current, y: cam.current.y - (sy - limit) });
+      return;
+    }
     const { x, y, s, k = 1 } = cam.current;
     const { w, h } = vp.current;
     const sx = p.x * s + x;
@@ -728,7 +782,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     cardDir.current = { h: right || !left ? "r" : "l", v: down ? "d" : "u" };
     el.dataset.dir = cardDir.current.h + cardDir.current.v;
     placeCard();
-  }, [active, placeCard, pos]);
+  }, [active, flyTo, placeCard, pos]);
 
   /* ── 처음: 배경 · 전체 보기 캔버스 · 화면 재기 · 입장 연출 종류 · 스크롤 잠금 ── */
   const measure = useCallback(() => {
@@ -736,6 +790,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     if (!el) return;
     const t = topBar.current;
     vp.current = { w: el.clientWidth, h: el.clientHeight, top: t ? t.offsetTop + t.offsetHeight + 8 : 64, bottom: 28 };
+    setNarrow(el.clientWidth < NARROW);
   }, []);
   useEffect(() => {
     const el = root.current;
@@ -762,9 +817,10 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       if (near.current) near.current.style.backgroundImage = `url(${nearStars(p)})`;
       if (canvas.current) {
         const terms = map.terms.map((t) => ({ term: t.term, stars: map.stars.filter((s) => s.term === t.term).map((s) => ({ id: s.id, tier: s.tier, upcoming: s.status === "upcoming" })) }));
-        galaxy.current = new Galaxy(canvas.current, nebula.current!, p, terms, reducedMotion());
         const { w, h, top, bottom } = vp.current;
-        setSpots(galaxy.current.layout(w, h, top + 10, bottom + 40, dpr, coarse ? 20 : 24));
+        galaxy.current = new Galaxy(canvas.current, nebula.current!, p, terms, reducedMotion(), coarse || w < NARROW);
+        galaxy.current.onFrame = (reps) => placeReps.current(reps);
+        galaxy.current.layout(w, h, top + 10, bottom + 30, dpr, coarse ? 20 : 24);
         galaxy.current.start();
       }
     } catch (error) {
@@ -776,13 +832,19 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       arrange();
     });
     const onResize = () => {
+      const before = `${vp.current.w}x${vp.current.h}`;
       measure();
+      if (`${vp.current.w}x${vp.current.h}` === before) return;
       const { w, h, top, bottom } = vp.current;
-      if (galaxy.current) setSpots(galaxy.current.layout(w, h, top + 10, bottom + 40, dpr, coarse ? 20 : 24));
+      galaxy.current?.layout(w, h, top + 10, bottom + 30, dpr, coarse ? 20 : 24);
       laid.current = "";
+      sizes.current.clear();
+      places.current.clear();
       if (viewRef.current === "term") flyTo(monthCam(idx.current), true);
     };
     window.addEventListener("resize", onResize);
+    // 휴대폰 주소창 · 아래 도구 막대가 나타나거나 사라질 때도 다시 맞춘다
+    window.visualViewport?.addEventListener("resize", onResize);
     // overflow: clip을 모르는 브라우저: 초점 이동으로 판이 스크롤되면 바로 되돌린다
     const unscroll = (e: Event) => {
       const t = e.target as HTMLElement;
@@ -798,6 +860,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
       html.style.overflow = prev;
       hidden.forEach((node) => (node.inert = false));
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
       cancelAnimationFrame(frame.current);
       galaxy.current?.stop();
       [restTimer, openTimer, closeTimer, exitTimer].forEach((r) => window.clearTimeout(r.current));
@@ -987,6 +1050,22 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
     [closeCard, enterTerm, goMonth, map.clusters, map.terms, openCard, starById, termIdx],
   );
   const closeList = useCallback(() => setListOpen(false), []);
+  /** 목록에서 기수 이름: 그 기수 첫 활동 월로 바로 */
+  const pickTerm = useCallback(
+    (termNo: number) => {
+      const ti = map.terms.findIndex((t) => t.term === termNo);
+      setListOpen(false);
+      if (ti < 0) return;
+      if (viewRef.current === "overview") enterTerm(ti, 0);
+      else if (viewRef.current === "term" && ti === termIdx) goMonth(0);
+      else if (viewRef.current === "term") {
+        closeCard(true);
+        pending.current = { month: 0 };
+        setTermIdx(ti);
+      }
+    },
+    [closeCard, enterTerm, goMonth, map.terms, termIdx],
+  );
 
   const empty = map.stars.length === 0;
   const lineFor = (id: string) => pos.get(id);
@@ -994,7 +1073,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
   const termLines = useMemo(() => map.lines.filter((l) => pos.has(l.from) && pos.has(l.to)), [map.lines, pos]);
 
   return (
-    <div ref={root} className={styles.cosmos} data-intro="full" data-view={view} role="region" aria-label="하이하이 로드맵 우주 지도. 기수 별무리의 대표 별을 누르면 그 기수의 월별 활동으로 들어가요.">
+    <div ref={root} className={styles.cosmos} data-intro="full" data-view={view} data-card-open={(active && !active.closing) || undefined} role="region" aria-label="하이하이 로드맵 우주 지도. 기수 별무리의 대표 별을 누르면 그 기수의 월별 활동으로 들어가요.">
       {/* 배경: 먼 별 → 은하 띠 성운 → 가까운 별(시차가 서로 다름) */}
       <div className={styles.sky} aria-hidden>
         <div ref={far} className={styles.far} />
@@ -1025,12 +1104,17 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
 
       {/* 전체 보기: 대표 별(입구) 버튼 · 기수 이름(늘 정면) */}
       <div className={styles.reps} inert={view !== "overview"}>
-        {spots.map((sp, i) => {
-          const t = map.terms[i];
-          if (!t) return null;
+        {map.terms.map((t, i) => {
           const count = map.stars.filter((s) => s.term === t.term).length;
           return (
-            <div key={sp.term} className={styles.repSpot} style={{ left: sp.cx, top: sp.cy }}>
+            <div
+              key={t.term}
+              ref={(el) => {
+                if (el) repSpots.current.set(i, el);
+                else repSpots.current.delete(i);
+              }}
+              className={styles.repSpot}
+            >
               <button
                 ref={(el) => {
                   if (el) repEls.current.set(i, el);
@@ -1039,16 +1123,20 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
                 type="button"
                 data-rep
                 className={styles.rep}
-                aria-label={`${t.term}기 별무리로 들어가기, 활동 ${count}개, ${yearMonth(t.months[0] ?? "")}부터 ${yearMonth(t.months[t.months.length - 1] ?? "")}까지`}
-                onFocus={() => galaxy.current?.setFocus(i)}
+                aria-label={`${t.term}기로 들어가기, 활동 ${count}개, ${yearMonth(t.months[0] ?? "")}부터 ${yearMonth(t.months[t.months.length - 1] ?? "")}까지`}
+                onFocus={() => {
+                  galaxy.current?.setFocus(i);
+                  if (pointerKind.current === "key") galaxy.current?.bringToFront(i); // 키보드로 고르면 뒤쪽 기수도 앞으로 돌려 온다
+                }}
                 onBlur={() => galaxy.current?.setFocus(null)}
                 onPointerEnter={() => galaxy.current?.setHover(i)}
+                onPointerLeave={() => galaxy.current?.setHover(null)}
                 onClick={(e) => {
                   e.stopPropagation();
                   enterTerm(i);
                 }}
               />
-              <p className={styles.repLabel} aria-hidden>
+              <p className={styles.repLabel} data-label aria-hidden>
                 <b>{t.term}기</b>
                 <span>
                   {yearMonth(t.months[0] ?? "")} – {yearMonth(t.months[t.months.length - 1] ?? "")}
@@ -1174,7 +1262,7 @@ export function RoadmapCosmos({ map, scheduleFailed }: { map: StarMap<CosmosStar
         </div>
       )}
 
-      <CosmosList open={listOpen} stars={map.stars} terms={map.terms} onClose={closeList} onPick={pickFromList} />
+      <CosmosList open={listOpen} stars={map.stars} terms={map.terms} onClose={closeList} onPick={pickFromList} onTerm={pickTerm} />
     </div>
   );
 }

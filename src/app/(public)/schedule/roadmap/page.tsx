@@ -10,7 +10,7 @@ import { getAllPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
 import { withCovers } from "@/lib/repo/images";
 import { getRoadmap } from "@/lib/repo/roadmap";
-import { isMajorKind, type RoadmapKind } from "@/lib/schemas/roadmap";
+import { isMajorActivity, type RoadmapKind } from "@/lib/schemas/roadmap";
 import { shortTitles } from "@/lib/short-title";
 import { buildStarMap } from "@/lib/star-map";
 
@@ -50,7 +50,7 @@ export default async function ScheduleRoadmap() {
       end: p.end,
       title: p.title,
       kind: p.kind,
-      major: p.major ?? isMajorKind(p.kind),
+      major: p.major ?? isMajorActivity(p.kind, p.title),
       status: (p.end ?? p.start) < today ? "past" : "upcoming",
       offset: p.offset,
       summary: p.summary ?? "",
@@ -72,7 +72,7 @@ export default async function ScheduleRoadmap() {
         end: null,
         title: s.title,
         kind,
-        major: false,
+        major: isMajorActivity(kind, s.title),
         status: "upcoming",
         summary: s.place ? `장소 · ${s.place}` : "",
         short: "",

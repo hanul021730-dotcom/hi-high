@@ -5,7 +5,7 @@ import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
 import { readTabs } from "@/lib/google/sheets";
-import { isMajorKind, ROADMAP_TAB, RoadmapRowSchema, type RoadmapItem } from "@/lib/schemas/roadmap";
+import { isMajorActivity, ROADMAP_TAB, RoadmapRowSchema, type RoadmapItem } from "@/lib/schemas/roadmap";
 import { seedRoadmap } from "@/lib/seed-roadmap";
 
 export const getRoadmap = cache(async (): Promise<RoadmapItem[]> => {
@@ -40,7 +40,7 @@ export const getRoadmap = cache(async (): Promise<RoadmapItem[]> => {
       end: r.end && r.end !== r.start ? r.end : null,
       title: r.title,
       kind: r.kind,
-      major: r.major ?? isMajorKind(r.kind),
+      major: r.major ?? isMajorActivity(r.kind, r.title),
       summary: r.summary || undefined,
       shortTitle: r.short_title || undefined,
       activityId: r.activity_id || undefined,
