@@ -4,7 +4,7 @@ import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
 import { addHeaderColumns, addTab, appendRow, appendRows, deleteRow, hasTab, readTabs, updateCells } from "@/lib/google/sheets";
-import { FAQ_COLUMNS, FAQ_TAB, FaqRowSchema, nextFaqId, type FaqAdminItem, type FaqItem, type FaqSaveInput } from "@/lib/schemas/faq";
+import { FAQ_COLUMNS, FAQ_TAB, FaqRowSchema, isBlankFaqRow, nextFaqId, type FaqAdminItem, type FaqItem, type FaqSaveInput } from "@/lib/schemas/faq";
 import { legacyFaq, seedFaq } from "@/lib/seed";
 
 /**
@@ -27,6 +27,7 @@ export const getFaq = cache(async (): Promise<FaqItem[]> => {
   const items: FaqItem[] = [];
   const seen = new Set<string>();
   for (const row of tab.rows) {
+    if (isBlankFaqRow(row.cells)) continue; // 체크박스만 있는 빈 줄
     const parsed = FaqRowSchema.safeParse(row.cells);
     if (!parsed.success) {
       console.warn("[repo:faq] invalid row", { row: row.rowNumber, id: row.cells["id"], issues: parsed.error.issues.map((i) => i.path.join(".")) });
@@ -55,6 +56,7 @@ async function readForAdmin(): Promise<AdminSheet> {
   const ids: string[] = [];
   let invalid = 0;
   for (const row of tab.rows) {
+    if (isBlankFaqRow(row.cells)) continue; // 체크박스만 있는 빈 줄은 문항도, 잘못된 줄도 아니다
     const rawId = (row.cells["id"] ?? "").trim();
     if (rawId) ids.push(rawId);
     const parsed = FaqRowSchema.safeParse(row.cells);

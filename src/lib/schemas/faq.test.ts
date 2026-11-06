@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seedFaq } from "../seed";
-import { FaqRowSchema, FaqSaveInputSchema, groupFaq, isPlaceholderAnswer, linkifyParagraph, nextFaqId, parseAnswer, type FaqItem } from "./faq";
+import { FaqRowSchema, FaqSaveInputSchema, groupFaq, isBlankFaqRow, isPlaceholderAnswer, linkifyParagraph, nextFaqId, parseAnswer, type FaqItem } from "./faq";
 
 const row = { id: "F-001", question: "누가 지원할 수 있나요?", answer: "[지원서 확인 후 채움]", order: "1", published: "TRUE" };
 
@@ -84,5 +84,16 @@ describe("운영진 FAQ 입력 (FN-A15)", () => {
   it("새 id는 F-숫자 최대 + 1", () => {
     expect(nextFaqId([])).toBe("F-001");
     expect(nextFaqId(["F-031", "L-001", "F-7"])).toBe("F-032");
+  });
+});
+
+describe("isBlankFaqRow (published 열이 체크박스인 시트)", () => {
+  it("체크박스 값만 있는 줄은 빈 줄", () => {
+    expect(isBlankFaqRow({ id: "", question: "", answer: "", order: "", published: "FALSE" })).toBe(true);
+    expect(isBlankFaqRow({ published: "TRUE", category: "" })).toBe(true);
+  });
+  it("id · 질문 · 답변 중 하나라도 있으면 문항 줄(잘못됐으면 잘못된 줄로 센다)", () => {
+    expect(isBlankFaqRow({ id: "F-001", question: "", answer: "", published: "FALSE" })).toBe(false);
+    expect(isBlankFaqRow({ id: "", question: "질문만", answer: "", published: "FALSE" })).toBe(false);
   });
 });

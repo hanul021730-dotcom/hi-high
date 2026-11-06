@@ -21,6 +21,14 @@ export const FaqRowSchema = z.object({
   }, z.enum(FAQ_CATEGORIES)),
 });
 
+/**
+ * 내용이 없는 줄인지. 시트에서 published 열을 체크박스로 만들어 두면 빈 줄에도 FALSE가 들어 있어
+ * "빈 줄"로 걸러지지 않는다 — id · 질문 · 답변이 모두 비었으면 문항이 아니라 빈 줄로 본다.
+ */
+export function isBlankFaqRow(cells: Record<string, string>): boolean {
+  return ["id", "question", "answer"].every((key) => (cells[key] ?? "").trim() === "");
+}
+
 export type FaqItem = { id: string; category: FaqCategory; question: string; answer: string; order: number };
 /** 운영진 화면용: 숨긴 문항까지. */
 export type FaqAdminItem = FaqItem & { published: boolean };
