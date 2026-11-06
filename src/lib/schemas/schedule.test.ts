@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { toScheduleItem } from "./schedule";
+
+describe("toScheduleItem", () => {
+  it("확인된 필드만으로도 일정이 된다", () => {
+    const item = toScheduleItem({ activityId: "ACT-20261031-C1E8E6", name: "플로깅", activityDate: "2026-10-31" });
+    expect(item).toEqual({ id: "ACT-20261031-C1E8E6", title: "플로깅", date: "2026-10-31", startTime: null, place: null, kind: "기타", recruiting: null });
+  });
+
+  it("유형 · 모집 상태를 추론한다", () => {
+    const item = toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08T00:00:00Z", type: "봉사", status: "OPEN", location: "보육원" });
+    expect(item?.kind).toBe("봉사");
+    expect(item?.recruiting).toBe(true);
+    expect(item?.date).toBe("2026-11-08");
+    expect(item?.place).toBe("보육원");
+  });
+
+  it("필수 값이 없으면 null", () => {
+    expect(toScheduleItem({ name: "x" })).toBeNull();
+    expect(toScheduleItem("문자열")).toBeNull();
+  });
+
+  it("실제 신청 사이트 응답: BUCKET · VOLUNTEER · place · 모집 상태 · 정원", () => {
+    const base = { activityId: "ACT-20261107-D74EB4", name: "제과제빵 봉사", activityDate: "2026-11-07", startTime: "10:00", place: "자비애빵", publicStatus: "PUBLIC", memberRecruitmentStatus: "OPEN", memberCapacity: 29 };
+    expect(toScheduleItem({ ...base, type: "VOLUNTEER", confirmedCount: 22 })).toEqual({ id: "ACT-20261107-D74EB4", title: "제과제빵 봉사", date: "2026-11-07", startTime: "10:00", place: "자비애빵", kind: "봉사", recruiting: true });
+    expect(toScheduleItem({ ...base, type: "BUCKET", confirmedCount: 22 })?.kind).toBe("버킷");
+  });
+
+  it("정원이 차면 OPEN이어도 마감, 닫힘 상태도 마감", () => {
+    const base = { activityId: "1", name: "x", activityDate: "2026-11-08", type: "BUCKET", memberCapacity: 14, memberRecruitmentStatus: "OPEN" };
+    expect(toScheduleItem({ ...base, confirmedCount: 14 })?.recruiting).toBe(false);
+    expect(toScheduleItem({ ...base, confirmedCount: 3, memberRecruitmentStatus: "CLOSED" })?.recruiting).toBe(false);
+  });
+
+  it("공개가 아닌 활동은 일정에서 뺀다", () => {
+    expect(toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "HIDDEN" })).toBeNull();
+    expect(toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "public" })).not.toBeNull();
+  });
+});

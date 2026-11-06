@@ -1,0 +1,49 @@
+// 공용 문구 (화면설계서 7장). 해요체 · 짧게.
+export const COPY = {
+  emptyActivities: "아직 공개된 활동이 없어요",
+  emptyActivitiesHint: "부서장이 활동을 제출하고 운영진이 공개하면 여기에 나와요.",
+  noMatchActivities: "조건에 맞는 활동이 없어요",
+  noMatchActivitiesHint: "다른 부서나 연도를 골라 보세요.",
+  resetFilter: "필터 초기화",
+  scheduleFailed: "일정을 불러오지 못했어요",
+  scheduleFailedHint: "신청 사이트에서 바로 확인할 수 있어요.",
+  emptySchedule: "다가오는 일정이 없어요",
+  faqAnswerPending: "답변을 준비하고 있어요. 조금만 기다려 주세요.",
+  loginFailed: "비밀번호가 맞지 않아요. 회장에게 확인해 주세요.",
+  authNotConfigured: "운영진 비밀번호가 아직 설정되지 않았어요. 환경변수를 먼저 넣어 주세요.",
+  seedBanner: "예시 데이터로 표시 중이에요. 시트를 연결하면 실제 내용이 나와요.",
+  notFoundTitle: "페이지를 찾지 못했어요",
+  notFoundHint: "주소가 바뀌었거나 비공개로 전환된 활동일 수 있어요.",
+  errorTitle: "문제가 생겼어요",
+  errorHint: "잠시 후 다시 시도해 주세요. 계속 그러면 운영진에게 알려 주세요.",
+  voiceOff: "지금은 한마디를 받지 않아요.",
+  noticesOff: "지금은 공지사항을 운영하지 않아요.",
+  emptyNotices: "아직 올라온 공지가 없어요",
+  emptyNoticesHint: "새 소식이 생기면 여기에 올릴게요.",
+  linkCopied: "링크를 복사했어요",
+  linkCopyFailed: "복사하지 못했어요. 주소창의 링크를 직접 복사해 주세요.",
+  emptyVoices: "아직 올라온 한마디가 없어요",
+  emptyVoicesHint: "첫 한마디를 남겨 보세요.",
+} as const;
+
+// 홈 부서 소개 책(SCR-P01)의 부서별 역할. 운영진이 정리한 부서 소개 글을 해요체로 옮김.
+export const DEPT_STORY = {
+  봉사부: {
+    english: "Volunteer Team",
+    role: "부원들과 조를 짜서 봉사를 기획해요. 1365 · VMS에서 봉사를 골라 함께 가기도 하고, 직접 기획하고 주최하기도 해요.",
+    highlights: ["어린이집 산타 봉사", "제과 · 제빵 봉사", "1365 · VMS 봉사"],
+    perk: "농활처럼 인기 있는 봉사에 선착순 없이 미리 이름을 올릴 수 있어요.",
+  },
+  문화부: {
+    english: "Culture & Bucket List",
+    role: "부원들과 조를 짜서 버킷을 기획해요. 가벼운 모임부터 여행까지, 하고 싶었던 걸 같이 해요.",
+    highlights: ["볼링", "을지로 모임", "월미도 당일치기 여행"],
+    perk: "일일호프 · 할로윈 파티처럼 인기 있는 버킷에 선착순 없이 미리 이름을 올릴 수 있어요.",
+  },
+  홍보부: {
+    english: "Press & Promotion",
+    role: "홍보팀과 기자단으로 나뉘어 카페 · 인스타그램 관리, 카드뉴스 제작, 활동 촬영을 맡아요. 홍보팀은 홍보물을 만들고, 기자단은 현장을 찍어요.",
+    highlights: ["카드뉴스 제작", "인스타그램 · 카페 관리", "활동 촬영"],
+    perk: "활동을 기록하려고 봉사 · 버킷에 우선 참여해요. 선착순 없이 미리 이름을 올릴 수 있어요.",
+  },
+} as const;

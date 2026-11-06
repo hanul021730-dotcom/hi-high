@@ -1,0 +1,506 @@
+/* SCR-P01 홈 쇼케이스. 레퍼런스: BOAZ(About · Our Tracks · 후기 띠 · 진행 바), grail-app.com(마지막 화면), mandl.design(배경색 전환).
+   색은 토큰만. 숨김 상태는 [data-ready]일 때만 써서, 스크립트 실패 · 모션 줄이기에서도 최종 상태가 보인다. */
+.showcase {
+  --mono: "Space Mono", ui-monospace, monospace;
+  --display: Manrope, "Noto Sans KR", sans-serif;
+  --hair: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 한 번 올라오기 */
+.showcase [data-up] {
+  transition:
+    opacity 0.9s ease,
+    transform 1.05s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--d, 0) * 110ms);
+}
+.showcase[data-ready] [data-up]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(40px);
+}
+.showcase [data-up][data-instant] {
+  transition: none;
+}
+
+/* 오른쪽 진행 바 */
+.progress {
+  position: fixed;
+  top: 50%;
+  right: 22px;
+  z-index: 25;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.progress[data-on] {
+  opacity: 1;
+}
+/* 부서 소개의 포레스트 무대에서는 진행 바를 밝게 */
+:global(.landing-showcase[data-tone="forest"]) .progressSeg {
+  background: color-mix(in srgb, var(--lime) 22%, transparent);
+}
+:global(.landing-showcase[data-tone="forest"]) .progressSeg::after {
+  background: var(--lime);
+}
+:global(.landing-showcase[data-tone="forest"]) .progressLabel {
+  color: var(--lime);
+}
+.progressSegs {
+  display: grid;
+  gap: 8px;
+}
+.progressSeg {
+  position: relative;
+  display: block;
+  width: 2px;
+  height: 56px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  overflow: hidden;
+}
+.progressSeg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--deep);
+  transform: scaleY(var(--fill, 0));
+  transform-origin: top;
+}
+.progressLabel {
+  margin-top: calc(var(--at, 0) * 64px + 20px);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: margin-top 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.eyebrow {
+  margin: 0 0 16px;
+  font-family: var(--display);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--brand);
+}
+/* About: 스크롤과 함께 채워지는 소개 (그 뒤 성장 이야기는 growth-story) */
+.about {
+  padding: 0;
+}
+.aboutIntro {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 140px 0;
+  text-align: center;
+}
+.fillText {
+  margin: 0;
+  font-size: clamp(26px, 3.3vw, 48px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.fillText span {
+  opacity: clamp(0.16, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1);
+  transition: opacity 0.15s linear;
+}
+
+.head {
+  max-width: 900px;
+  margin: 0 auto 80px;
+  text-align: center;
+}
+.headline {
+  margin: 0;
+  font-size: clamp(40px, 5.4vw, 78px);
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+
+/* 부서 소개: 머리말은 무대(team-chapters) 안에 있고, 구간 자체는 여백 없이 무대만 */
+.teams {
+  position: relative;
+}
+
+/* 후기 띠 */
+.reviews {
+  scroll-snap-align: start;
+  min-height: 100svh;
+  padding: 150px 0 180px;
+}
+.reviews .head {
+  margin-bottom: 40px;
+}
+.band {
+  display: grid;
+  gap: 26px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding: 70px 0;
+}
+.bandRow {
+  overflow: visible;
+}
+.bandTrack {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  width: max-content;
+  animation: marquee 80s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.bandRow[data-dir="right"] .bandTrack {
+  animation-direction: reverse;
+}
+/* 스크립트가 움직이면 CSS 애니메이션은 끈다(마우스를 올린 줄만 천천히 느려짐) */
+.bandTrack[data-driven] {
+  animation: none;
+  will-change: transform;
+}
+.bandWord {
+  flex: none;
+  font-family: var(--display);
+  font-size: clamp(56px, 7vw, 112px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  white-space: nowrap;
+}
+.reviewCard {
+  flex: none;
+  width: 420px;
+  margin: 0;
+  padding: 24px 28px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.reviewCard figcaption {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.reviewCard figcaption b {
+  color: var(--ink);
+}
+.reviewCard figcaption span {
+  font-weight: 700;
+  color: var(--brand);
+}
+.reviewCard blockquote {
+  display: -webkit-box;
+  margin: 12px 0 0;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+  word-break: keep-all;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+/* 마지막 화면: 진초록이 아래에서 차오르고 소식 받기 */
+.join {
+  scroll-snap-align: start;
+  --r: 1;
+  height: 240vh;
+}
+.joinStage {
+  position: sticky;
+  top: 0;
+  width: 100vw;
+  height: 100svh;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+}
+/* 셔터: 진초록 판이 아래에서 부드럽게 올라온다(--r, 보간) */
+.joinPanel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc((1 - var(--r)) * 56px) calc((1 - var(--r)) * 56px) 0 0;
+  transform: translateY(calc((1 - var(--r)) * 100%));
+  will-change: transform;
+}
+.joinCurtain {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--brand) 55%, var(--deep)) 0, transparent 46%),
+    linear-gradient(180deg, var(--deep), color-mix(in srgb, var(--deep) 75%, var(--ink)));
+}
+.joinInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  --pad-x: 40px;
+  padding: 88px var(--pad-x) 0;
+  color: var(--paper);
+  opacity: clamp(0, calc((var(--r) - 0.55) * 2.6), 1);
+}
+.joinCenter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.appIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 26px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand-soft) 92%, var(--paper)), color-mix(in srgb, var(--brand-soft) 70%, var(--brand)));
+  box-shadow:
+    0 0 70px color-mix(in srgb, var(--brand-soft) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--paper) 30%, transparent);
+}
+.appIcon::before {
+  content: "";
+  position: absolute;
+  inset: -140px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-soft) 30%, transparent), transparent 62%);
+}
+.appIcon img {
+  width: 58px;
+  height: auto;
+}
+.joinCenter h2 {
+  margin: 24px 0 8px;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.2vw, 30px);
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+.joinCenter > p {
+  margin: 0;
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+.joinForm {
+  width: min(100%, 760px);
+  margin-top: 32px;
+}
+.joinField input {
+  width: 100%;
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: clamp(30px, 4.6vw, 68px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  text-align: center;
+  outline: none;
+}
+.joinField input::placeholder {
+  color: color-mix(in srgb, var(--paper) 38%, transparent);
+}
+.joinField input:focus {
+  border-bottom-color: var(--paper);
+}
+.honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.joinRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+  text-align: left;
+}
+.joinAgree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 640px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.joinAgree input {
+  margin-top: 2px;
+  accent-color: var(--brand-soft);
+}
+.joinAgree a {
+  color: var(--paper);
+  text-decoration: underline;
+}
+.joinSubmit {
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--deep);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.joinSubmit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.joinStatus {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+/* 아래 정보 띠: 폼과 구분되게 한 단계 진한 바탕을 화면 끝까지 */
+.joinFoot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 16px;
+  margin: 0 calc(var(--pad-x) * -1);
+  padding: 26px var(--pad-x) 30px;
+  background: color-mix(in srgb, var(--deep) 55%, var(--ink));
+  border-top: 1px solid color-mix(in srgb, var(--paper) 12%, transparent);
+  font-size: 14px;
+  color: color-mix(in srgb, var(--paper) 85%, transparent);
+}
+.joinFoot > div {
+  display: grid;
+  gap: 6px;
+}
+.joinFoot > div:last-child {
+  text-align: right;
+}
+.joinFoot a {
+  color: var(--paper);
+}
+.joinBrand {
+  justify-items: center;
+  text-align: center;
+}
+.joinBrand strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Fredoka, var(--display);
+  font-size: 22px;
+  color: var(--paper);
+}
+
+@media (max-width: 700px) {
+  .progress {
+    right: 6px;
+  }
+  .progressLabel {
+    display: none;
+  }
+  .progressSeg {
+    height: 34px;
+  }
+  .aboutIntro {
+    padding: 110px 0;
+  }
+  .head {
+    margin-bottom: 48px;
+  }
+  .headline {
+    font-size: clamp(32px, 9vw, 42px);
+  }
+  .reviews {
+    padding: 110px 0 120px;
+  }
+  .band {
+    gap: 18px;
+    padding: 40px 0;
+  }
+  .bandWord {
+    font-size: 44px;
+  }
+  .reviewCard {
+    width: 280px;
+    padding: 18px 20px;
+  }
+  .join {
+    height: 200vh;
+  }
+  .joinInner {
+    --pad-x: 18px;
+    padding: 72px var(--pad-x) 0;
+  }
+  .appIcon {
+    width: 76px;
+    height: 76px;
+    border-radius: 21px;
+  }
+  .appIcon img {
+    width: 46px;
+  }
+  .joinForm {
+    margin-top: 20px;
+  }
+  .joinField input {
+    font-size: 28px;
+  }
+  .joinFoot {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .joinFoot > div:last-child {
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showcase [data-up],
+  .fillText span {
+    transition: none;
+  }
+  .bandTrack {
+    animation: none;
+  }
+  .join {
+    --r: 1 !important;
+    height: auto;
+  }
+  .joinStage {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+  .joinPanel {
+    transform: none;
+    border-radius: 0;
+  }
+}

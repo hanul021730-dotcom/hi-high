@@ -1,7 +1,28 @@
-node_modules
-.next
-.env
-.env.local
-.env.*.local
+# deps / build
+node_modules/
+.next/
+out/
+build/
+coverage/
 *.tsbuildinfo
-.vercel
+.vercel/
+
+# env & secrets — 절대 커밋 금지
+.env
+.env.*
+!.env.example
+*.pem
+*service-account*.json
+*-sa-key*.json
+.aws/
+
+# apps script: 실제 배포 대상 파일은 복사해서 쓰므로 무시
+apps-script/.clasp.json
+.clasprc.json
+
+# 기타
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

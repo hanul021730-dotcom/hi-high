@@ -1,0 +1,180 @@
+// SCR-P01 홈 쇼케이스 구간 (FN-P01, P02, P04). 레퍼런스: BOAZ(About · Our Tracks · 후기 띠), grail-app.com(마지막 화면), mandl.design(배경색 전환).
+// data-fill: 스크롤과 함께 단어가 채워지는 문단(--p, 되돌아감), data-count: 화면에 들어오며 올라가는 숫자, data-up: 한 번 올라오는 요소,
+// data-tone: 구간 배경색, data-chapter: 오른쪽 진행 바의 구간 이름. 움직임은 ShowcaseMotion이 붙인다.
+import Image from "next/image";
+import Link from "next/link";
+import type { Team } from "@/components/landing/team-desk";
+import type { Review, ReviewDept } from "@/lib/schemas/review";
+import { GrowthStory } from "./growth-story";
+import { JoinForm } from "./join-form";
+import styles from "./showcase.module.css";
+import { MarqueeTrack } from "./marquee-track";
+import { TeamChapters } from "./team-chapters";
+
+const up = (d = 0) => ({ "data-up": "", style: { "--d": d } as React.CSSProperties });
+
+/** About: 스크롤과 함께 채워지는 소개 → 시계 장면(운영 기간 · 운영 기수) → 사람 장면(누적 · 현재 활동 회원).
+ *  시계: 기수가 시계의 시(時)처럼 둘레에 놓이고, 스크롤하면 바늘이 돌며 기수가 하나씩 켜지고 연도가 흐른다.
+ *  사람: 스크롤할수록 사람 아이콘이 뿅뿅 튀어나오며 누적 인원이 늘어난다(아이콘 하나 = 여러 명). 현재 활동 회원은 따로 적는다. */
+export function ShowcaseAbout({
+  intro,
+  foundedYear,
+  currentYear,
+  term,
+  members,
+  total,
+  termCounts,
+}: {
+  intro: string;
+  foundedYear: number;
+  currentYear: number;
+  term: number;
+  members: number;
+  total: number;
+  termCounts: number[];
+}) {
+  const words = intro.split(/\s+/).filter(Boolean);
+  return (
+    <section id="about" className={styles.about} data-tone="paper" data-chapter="About" aria-labelledby="about-title">
+      <div className={styles.aboutIntro}>
+        {/* 손가락 · 휠 스크롤이 멈추는 자리: 소개 문장이 다 진해진 위치 */}
+        <span className="snap-point" data-snap="" style={{ top: "20svh" }} aria-hidden />
+        <p id="about-title" className={styles.eyebrow} {...up(0)}>
+          About HI-HIGH
+        </p>
+        <p className={styles.fillText} data-fill style={{ "--n": words.length } as React.CSSProperties}>
+          {words.map((word, i) => (
+            <span key={i} style={{ "--i": i } as React.CSSProperties}>
+              {word}{" "}
+            </span>
+          ))}
+        </p>
+      </div>
+
+      <GrowthStory foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
+    </section>
+  );
+}
+
+export function ShowcaseTeams({ teams }: { teams: Team[] }) {
+  return (
+    <section id="teams" className={styles.teams} data-tone="leaf" data-chapter="Teams" aria-labelledby="teams-title">
+      <TeamChapters
+        teams={teams}
+        intro={
+          <header className={styles.head}>
+            <p className={styles.eyebrow}>Our Teams</p>
+            <h2 id="teams-title" className={styles.headline}>
+              부서 소개
+            </h2>
+          </header>
+        }
+      />
+    </section>
+  );
+}
+
+const ROWS: { dept: ReviewDept; word: string; dir: "right" | "left" }[] = [
+  { dept: "봉사부", word: "VOLUNTEER", dir: "right" },
+  { dept: "문화부", word: "CULTURE", dir: "left" },
+  { dept: "홍보부", word: "PROMOTION", dir: "right" },
+];
+
+/** 후기 띠: 수평 띠 세 줄이 번갈아 반대로 흐른다. 부서마다 한 줄, 사이사이 큰 영문 부서명. 마우스를 올린 줄만 느려진다(MarqueeTrack). */
+export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
+  if (reviews.length === 0) return null;
+  return (
+    <section id="reviews" className={styles.reviews} data-tone="sage" data-chapter="Moments" data-snap="" aria-labelledby="reviews-title">
+      <header className={styles.head}>
+        <p className={styles.eyebrow} {...up(0)}>
+          Moments
+        </p>
+        <h2 id="reviews-title" className={styles.headline} {...up(1)}>
+          함께한 사람들의 이야기
+        </h2>
+      </header>
+      <div className={styles.band}>
+        {ROWS.map((row) => {
+          const own = reviews.filter((r) => r.dept === row.dept);
+          const list = own.length ? own : reviews;
+          const loop = Array.from({ length: Math.max(1, Math.ceil(4 / list.length)) }, () => list).flat();
+          const half = loop.flatMap((r, i) => [i % 2 === 0 ? { word: row.word, key: `w${i}` } : null, { review: r, key: `${r.id}-${i}` }]).filter(Boolean) as (
+            | { word: string; key: string }
+            | { review: Review; key: string }
+          )[];
+          return (
+            <div key={row.dept} className={styles.bandRow} data-dir={row.dir}>
+              <MarqueeTrack dir={row.dir} className={styles.bandTrack}>
+                {[0, 1].map((copy) =>
+                  half.map((item) =>
+                    "word" in item ? (
+                      <span key={`${copy}-${item.key}`} className={styles.bandWord} aria-hidden>
+                        {item.word}
+                      </span>
+                    ) : (
+                      <figure key={`${copy}-${item.key}`} className={styles.reviewCard} aria-hidden={copy === 1 ? true : undefined}>
+                        <figcaption>
+                          <b>{item.review.name}</b>
+                          <span>
+                            {item.review.term}기 {item.review.dept}
+                          </span>
+                        </figcaption>
+                        <blockquote>{item.review.body}</blockquote>
+                      </figure>
+                    ),
+                  ),
+                )}
+              </MarqueeTrack>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** 마지막 화면(grail-app.com 참고): 스크롤하면 진초록 판이 셔터처럼 아래에서 올라오고, 손 아이콘 · 소식 받기(영문) · 하단 정보가 나온다. */
+export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: string; email: string; instagram: string; year: string }) {
+  const handle = instagram ? `@${instagram.replace(/\/+$/, "").split("/").pop()}` : "";
+  return (
+    <section id="join" className={styles.join} data-tone="paper" data-chapter="Join" data-snap="" data-reveal-stage aria-labelledby="join-title">
+      <div className={styles.joinStage}>
+        <div className={styles.joinPanel}>
+          <div className={styles.joinCurtain} aria-hidden />
+          <div className={styles.joinInner}>
+            <div className={styles.joinCenter}>
+              <span className={styles.appIcon}>
+                <Image src="/images/hihigh-original-hand.png" alt="" width={96} height={96} />
+              </span>
+              <h2 id="join-title">새 활동 소식을 가장 먼저 받아 보세요</h2>
+              <p>모집이 열리면 메일로 바로 알려 드려요.</p>
+              <JoinForm />
+            </div>
+            <footer className={styles.joinFoot}>
+              <div>
+                {email && <a href={`mailto:${email}`}>{email}</a>}
+                <Link href="/privacy">개인정보 · 사진 안내</Link>
+              </div>
+              <div className={styles.joinBrand}>
+                <strong>
+                  <Image src="/images/hihigh-original-hand.png" alt="" width={28} height={28} /> {clubName}
+                </strong>
+                <span>작은 실천이 모여 큰 변화를 만듭니다.</span>
+              </div>
+              <div>
+                {instagram && (
+                  <a href={instagram} target="_blank" rel="noopener noreferrer">
+                    {handle}
+                  </a>
+                )}
+                <span>
+                  © {year} {clubName}
+                </span>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,126 @@
+// Config 탭 (DSGN-02 §2.1) → SiteConfig. 없는 키는 기본값, 모르는 키는 무시.
+import { z } from "zod";
+import { Dept } from "./common";
+
+const bool = z.preprocess((v) => String(v ?? "").trim().toUpperCase() === "TRUE", z.boolean());
+const int = (fallback: number) =>
+  z.preprocess((v) => {
+    const n = Number(String(v ?? "").replace(/[,\s]/g, ""));
+    return Number.isFinite(n) && String(v ?? "").trim() !== "" ? n : fallback;
+  }, z.number().int());
+const text = (max: number, fallback = "") =>
+  z.preprocess((v) => (v == null ? fallback : String(v).trim()), z.string().max(max));
+const url = (fallback: string) =>
+  z.preprocess((v) => {
+    const s = String(v ?? "").trim();
+    return /^https?:\/\//.test(s) ? s : fallback;
+  }, z.string());
+
+export const SiteConfigSchema = z.object({
+  club_name: text(30, "HI-HIGH"),
+  banner_title: text(60, "함께하면, 더 높이 닿을 수 있어요."),
+  banner_subtitle: text(120, "서로 하이파이브하는 봉사 동아리"),
+  banner_file_id: text(80),
+  member_count: int(0),
+  total_member_count: int(0),
+  term_member_counts: text(400),
+  founded_year: int(0),
+  notice_on: bool,
+  notice_text: text(80),
+  notice_url: url(""),
+  mvp_month: text(7),
+  mvp_name: text(20),
+  mvp_dept: z.preprocess((v) => String(v ?? "").trim(), Dept.or(z.literal(""))),
+  mvp_reason: text(80),
+  apply_url: url("https://dqdah6kfngwp0.cloudfront.net/"),
+  instagram_url: url(""),
+  contact_email: text(120),
+  // 푸터 CONTACT 칸 (BL-44). 키가 없으면 기본 카페 주소, 일부러 비우면 빈 값(→ 이메일 표시)
+  cafe_url: z.preprocess((v) => {
+    if (v == null) return "https://cafe.naver.com/skybluej7n94";
+    const s = String(v).trim();
+    return /^https?:\/\//.test(s) ? s : "";
+  }, z.string()),
+  finance_on: bool,
+  current_term: int(0),
+  about_text: text(4000),
+  dept_promo_desc: text(300, "카드뉴스 · SNS 운영"),
+  dept_culture_desc: text(300, "버킷 활동 · 행사 기획"),
+  dept_volunteer_desc: text(300, "정기 · 외부 봉사"),
+  recruit_on: bool,
+  recruit_term: text(10),
+  recruit_period: text(60),
+  recruit_text: text(1000),
+  recruit_form_url: url(""),
+  recruit_file_url: url(""),
+  recruit_next_notice: text(80),
+  recruit_schedule: text(600), // 한 줄에 하나 `단계|기간` (FN-P15)
+  recruit_notify_email: text(120, "hihigh0909@naver.com"), // 접수 알림 메일(Apps Script가 읽는다, FN-P15a)
+  recruit_folder_id: text(80), // 드라이브 지원서 폴더 ID(공용 계정 소유). 접수된 지원서를 {기수}기/ 로 복사한다. 비면 복사하지 않는다
+  voice_on: bool,
+  notices_on: bool, // 공지사항 게시판(BL-47). 한 줄 공지 띠 notice_on과는 다른 설정이다
+});
+
+export type SiteConfig = z.infer<typeof SiteConfigSchema>;
+
+/** 운영진 화면에서 저장할 수 있는 키 (API 명세서 2.4). 그 외 키는 무시한다. */
+export const SettingsInputSchema = z.object({
+  about_text: z.string().trim().max(4000),
+  member_count: z.coerce.number().int().min(0).max(999),
+  total_member_count: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(99999)),
+  term_member_counts: z
+    .string()
+    .trim()
+    .max(400)
+    .refine((v) => v === "" || /^\d{1,4}(\s*,\s*\d{1,4})*$/.test(v), "기수별 인원은 1기부터 숫자를 쉼표로 이어 적어 주세요 (예: 38, 57, 97)"),
+  founded_year: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().refine((n) => n === 0 || (n >= 1900 && n <= 2100), "연도를 4자리로 적어 주세요")),
+  current_term: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(999)),
+  notice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  notice_text: z.string().trim().max(60),
+  notice_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  mvp_month: z.string().trim().refine((v) => v === "" || /^\d{4}-\d{2}$/.test(v), "YYYY-MM 형식으로 적어 주세요"),
+  mvp_name: z.string().trim().max(20),
+  mvp_dept: Dept.or(z.literal("")),
+  mvp_reason: z.string().trim().max(60),
+  apply_url: z.string().trim().url().startsWith("https://"),
+  instagram_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  cafe_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  finance_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  recruit_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  recruit_term: z.string().trim().max(10),
+  recruit_period: z.string().trim().max(60),
+  recruit_text: z.string().trim().max(1000),
+  recruit_form_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  recruit_file_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
+  recruit_next_notice: z.string().trim().max(80),
+  recruit_schedule: z.string().trim().max(600, "접수 일정은 600자까지예요"),
+  recruit_notify_email: z.string().trim().max(120).refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "이메일 주소를 확인해 주세요"),
+  recruit_folder_id: z
+    .string()
+    .trim()
+    .max(200)
+    .transform((v) => extractDriveId(v)),
+  voice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  notices_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+});
+
+export type SettingsInput = z.infer<typeof SettingsInputSchema>;
+export const SETTINGS_KEYS = Object.keys(SettingsInputSchema.shape) as (keyof SettingsInput)[];
+
+/** 드라이브 링크(…/d/{id}/…, ?id={id}, folders/{id}) 또는 ID 자체에서 ID를 뽑는다. */
+export function extractDriveId(value: string): string {
+  const v = value.trim();
+  if (v === "") return "";
+  const m = /\/d\/([A-Za-z0-9_-]{20,})/.exec(v) ?? /[?&]id=([A-Za-z0-9_-]{20,})/.exec(v) ?? /folders\/([A-Za-z0-9_-]{20,})/.exec(v);
+  if (m?.[1]) return m[1];
+  return /^[A-Za-z0-9_-]{20,}$/.test(v) ? v : "";
+}
+
+/** 기수별 인원 문자열("38, 57, 97")을 숫자 배열로. 1기부터 순서대로, 잘못된 칸은 건너뛴다. */
+export function parseTermCounts(value: string): number[] {
+  return value
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => /^\d+$/.test(part))
+    .map(Number);
+}
