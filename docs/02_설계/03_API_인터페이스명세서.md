@@ -132,6 +132,13 @@ type ActionResult<T = undefined> =
 | 실패 | 저장소 · 시트 미연결 → `UPSTREAM`. 파일이 없거나 크기가 다르면 `VALIDATION`. 시트 쓰기 실패 → `UPSTREAM` + 서버 로그 `[recruit] orphan file { key }`(운영진이 수동 등록, 런북 장애표) |
 | 응답 | 파일 내용 · 서명 주소 · 접수표 · AWS 키를 로그에 절대 포함하지 않는다. 서명 주소는 해당 지원자에게만 응답으로 준다 |
 
+### 2.9a `getRoadmap()` — FN-P12a (공개 읽기)
+
+| 처리 | `lib/repo/roadmap.ts`: `Roadmap` 탭을 헤더 이름으로 읽어 `RoadmapRowSchema`로 검증(잘못된 행은 건너뛰고 `console.warn`, 같은 `id`는 첫 줄만). 10분 캐시 · 태그 `roadmap` |
+| --- | --- |
+| 대체 | 시트 미연결 · 탭 없음 · 읽기 실패면 `seed-roadmap.ts`(내장 80줄) |
+| 쓰기 | 없음 — 운영진이 시트에서 직접 이어 쓴다. [사이트에 바로 반영](`invalidate(...ALL_TAGS)`)이 이 태그도 갱신 |
+
 ### 2.10 `setApplicantStatusAction({ id, status })` · `saveApplicantNoteAction({ id, note })` · `purgeApplicantsAction({ term })` — FN-A11
 `requireAdmin()` → `id` 형식 `P-YYYYMMDD-xxxx` → 행 재조회 → `status` 또는 `note` 셀만 갱신. `purgeApplicantsAction`: 해당 `term` 행의 `file_id`(저장소 키) 파일을 S3에서 삭제 → `name` · `contact` · `file_url` 비움 → Config `recruit_purged_{term}=TRUE`. 모집 종료 + 30일 전에는 거절(`VALIDATION`). 드라이브 재복사: `copyApplicantToDriveAction({ id })` — `requireAdmin()` → `copyApplicantToDrive(id)`(= `presignDownload` → Apps Script `saveApplication { folderId, term, name, url }` → `drive_url` 셀 기록). 삭제 때는 Apps Script `trashRecruitTerm { folderId, term }`. 내려받기: `GET /admin/applicants/file/{id}` — `isAdmin()` → `getApplicantFileUrl(id)` → 5분짜리 S3 주소로 302(`attachment`, `Cache-Control: no-store`).
 
@@ -292,3 +299,4 @@ type ScheduleItem = {
 | v2.9 | 2026-11-06 | 2.9를 `prepareApplicationAction` · `completeApplicationAction`(S3 직접 업로드)로 교체, `/admin/applicants/file/{id}`, 환경변수 `RECRUIT_S3_*` 5개, 드라이브 업로드 API · `drive.file` 범위 삭제 | 유승연 · Claude |
 | v2.10 | 2026-11-06 | 지원서 드라이브 복사: `copyApplicantToDrive` · `copyApplicantToDriveAction`, Apps Script `saveApplication` · `trashRecruitTerm`, `ApplicationInput.name` 글자만 | 유승연 · Claude |
 | v2.11 | 2026-11-06 | 0장에 지원서 제출 행, 1장에 `registerApplicant`, 2.4 허용 키에 모집 키 4개 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
+| v2.12 | 2026-11-06 | 2.9a getRoadmap(BL-50) | 유승연 · Claude |

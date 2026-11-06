@@ -1,17 +1,20 @@
-// SCR-P05 일정 · 로드맵 탭 (FN-P12): HI-HIGH 신청 사이트 일정을 오늘부터 앞으로 6개월, 일정이 있는 달만 차례로. 실패하면 영역에서 안내.
+// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a): HI-HIGH 신청 사이트 일정을 오늘부터 앞으로 6개월, 일정이 있는 달만 차례로. 실패하면 영역에서 안내.
+// 그 아래에 지난 기수(10기~) 로드맵을 기수별 · 시기별로 보여 준다(시트 Roadmap 탭).
 import type { Metadata } from "next";
 import { EmptyState, ErrorNotice, PageHeader } from "@/components/common";
+import { PastRoadmap } from "@/components/schedule/past-roadmap";
 import { ScheduleTabs } from "@/components/schedule/schedule-tabs";
 import { COPY } from "@/lib/copy";
 import { formatMonth, formatShortDate, shiftMonth, thisMonthKST, todayKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
 import { getSiteConfig } from "@/lib/repo/config";
+import { getRoadmap } from "@/lib/repo/roadmap";
 import type { ScheduleItem } from "@/lib/schemas/schedule";
 
 export const metadata: Metadata = { title: "로드맵" };
 
 export default async function ScheduleRoadmap() {
-  const config = await getSiteConfig();
+  const [config, past] = await Promise.all([getSiteConfig(), getRoadmap()]);
   let all: ScheduleItem[] | null = null;
   try {
     all = await getSchedule();
@@ -26,7 +29,7 @@ export default async function ScheduleRoadmap() {
 
   return (
     <main>
-      <PageHeader eyebrow="ROADMAP" title="하이하이의 일정" description="앞으로 6개월 동안의 흐름을 달별로 볼 수 있어요." />
+      <PageHeader eyebrow="ROADMAP" title="하이하이의 일정" description="앞으로 6개월의 흐름과, 지난 기수가 어떻게 보냈는지 달별로 볼 수 있어요." />
       <ScheduleTabs current="roadmap" />
       <section className="container section compact" aria-labelledby="roadmap-title">
         <div className="section-head">
@@ -57,6 +60,7 @@ export default async function ScheduleRoadmap() {
           </ol>
         )}
       </section>
+      {past.length > 0 && <PastRoadmap items={past} />}
     </main>
   );
 }
