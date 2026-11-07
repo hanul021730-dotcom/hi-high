@@ -1,315 +1,81 @@
-/* SCR-P05 로드맵 요약 '하이하이의 1년': 아이보리 · 옅은 연두 바탕, 짙은 초록 점과 가는 선(뒤의 입체 연결망과 같은 모양) */
+/* SCR-P05 로드맵 요약: 메인과 같은 아이보리 · 연두 바탕, 가는 선 위에 주요 활동 이름(같은 간격) */
 .summary {
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  position: relative;
-  padding: clamp(20px, 3vh, 36px) clamp(20px, 4vw, 56px) 44px;
-  background:
-    radial-gradient(ellipse 60% 70% at 88% 10%, var(--net-bg-2), transparent 70%),
-    var(--net-bg);
-  color: var(--net-ink);
-  overflow: clip;
-}
-.head {
   max-width: 1200px;
-  margin: 0 auto 4px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vh, 56px) clamp(20px, 4vw, 56px) 56px;
+  color: var(--net-ink);
 }
 .title {
   margin: 0;
-  font-size: clamp(26px, 2.4vw, 34px);
+  font-size: clamp(26px, 2.6vw, 36px);
   font-weight: 700;
-  letter-spacing: -0.01em;
-  animation: up 0.5s var(--ease) both;
 }
 .lead {
-  margin: 4px 0 0;
-  font-size: 16px;
-  line-height: 1.55;
+  margin: 6px 0 0;
+  font-size: 15px;
   color: var(--net-sub);
   word-break: keep-all;
-  animation: up 0.5s 0.06s var(--ease) both;
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 18px;
-  margin: 12px 0 0;
-  font-size: 14px;
-  color: var(--net-sub);
-  animation: up 0.5s 0.1s var(--ease) both;
-}
-.legendMajor,
-.legendMinor {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  color: var(--net-ink);
-}
-.legendMajor::before,
-.legendMinor::before {
-  content: "";
-  border-radius: 50%;
-  background: var(--net-dot);
-}
-.legendMajor::before {
-  width: 12px;
-  height: 12px;
-}
-.legendMinor::before {
-  width: 6px;
-  height: 6px;
-  background: var(--net-line);
-}
-.legendHint {
-  word-break: keep-all;
-}
-
-/* ── 데스크톱 두 줄 ── */
 .rows {
-  list-style: none;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0;
+  display: grid;
+  gap: 14px;
+  margin: 28px 0 32px;
 }
 .row {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 96px 1fr;
   align-items: center;
-  padding: 6px 0;
-}
-.row + .row {
-  border-top: 1px solid color-mix(in srgb, var(--net-line) 18%, transparent);
-}
-.side {
-  animation: up 0.5s calc(0.12s + var(--r) * 0.1s) var(--ease) both;
+  padding: 22px 28px;
+  border-radius: 20px;
+  background: var(--net-bg-2);
 }
 .half {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
   color: var(--net-dot);
-  white-space: nowrap;
 }
-.basis {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--net-sub);
-  white-space: nowrap;
-}
-/* 타임라인 한 줄: 위 시기 | 선 · 점 | 아래 행사명 */
-.track {
+/* 같은 간격의 칸, 칸 사이를 가는 선으로 잇는다 */
+.flow {
   position: relative;
-  height: 132px;
-  margin: 0 28px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.line {
+.flow::before {
+  content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 64px;
+  left: calc(50% / var(--n));
+  right: calc(50% / var(--n));
+  top: 6px;
   height: 1.5px;
   background: var(--net-line);
-  transform-origin: left center;
-  animation: grow 0.7s calc(0.15s + var(--r) * 0.1s) var(--ease) both;
 }
-.summary[data-entering] .line {
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.events {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.event {
-  position: absolute;
-  left: var(--x);
-  top: 0;
-  width: 0;
-  height: 100%;
-}
-.dot {
-  position: absolute;
-  left: -7px;
-  top: 58px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--net-dot);
-  box-shadow: 0 0 0 4px var(--net-bg);
-  animation: pop 0.35s calc(0.45s + var(--r) * 0.1s + var(--i) * 0.06s) var(--ease) both;
-}
-.when,
-.name {
-  position: absolute;
-  left: 0;
-  transform: translateX(calc(-50% + var(--dx, 0px)));
-  white-space: nowrap;
-  animation: up 0.45s calc(0.5s + var(--r) * 0.1s + var(--i) * 0.06s) var(--ease) both;
-}
-.when {
-  top: 22px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--net-sub);
-  font-variant-numeric: tabular-nums;
-}
-.name {
-  top: 84px;
+.flow li {
+  position: relative;
+  padding-top: 24px;
+  text-align: center;
   font-size: 18px;
   font-weight: 700;
-  color: var(--net-ink);
-}
-/* 봉사 · 버킷: 그 달 구간 위 작은 점(누르면 그 달 기록) */
-.minor {
-  position: absolute;
-  left: var(--a);
-  width: var(--w);
-  top: 52px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 13px;
-  background: none;
-  cursor: pointer;
-  animation: fadeIn 0.4s calc(0.7s + var(--r) * 0.1s) ease both;
-}
-.minor:hover,
-.minor[aria-expanded="true"] {
-  background: color-mix(in srgb, var(--net-dot) 8%, transparent);
-}
-.minor:focus-visible {
-  outline: 2px solid var(--net-dot);
-  outline-offset: 1px;
-}
-.small,
-.bundle {
-  position: absolute;
-  left: var(--x);
-  top: 50%;
-  translate: -50% -50%;
-}
-.small {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--net-line);
-}
-.bundle {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.bundle i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--net-line);
-}
-.bundle em {
-  margin-left: 3px;
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--net-sub);
-  background: var(--net-bg);
-  padding: 0 4px;
-  border-radius: 6px;
-}
-
-/* ── 펼친 기록 ── */
-.detailWrap {
-  grid-column: 2;
-  margin: 0 28px 8px 12px;
-}
-.details {
-  padding: 12px 16px 14px;
-  border-radius: 14px;
-  background: var(--net-card);
-  border: 1px solid color-mix(in srgb, var(--net-line) 25%, transparent);
-  animation: up 0.25s var(--ease) both;
-}
-.detailsHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.detailsHead p {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  align-items: baseline;
-}
-.detailsHead b {
-  font-size: 16px;
-}
-.detailsHead span {
-  font-size: 13px;
-  color: var(--net-sub);
-}
-.detailsHead button {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--net-bg-2);
-  color: var(--net-ink);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.details ul {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 2px 18px;
-}
-.details li {
-  display: grid;
-  grid-template-columns: 44px 1fr auto;
-  gap: 8px;
-  align-items: baseline;
-  padding: 4px 0;
-  font-size: 15px;
-}
-.dDate {
-  font-size: 13px;
-  color: var(--net-sub);
-  font-variant-numeric: tabular-nums;
-}
-.dTitle {
   word-break: keep-all;
 }
-.dKind {
-  font-size: 12px;
-  color: var(--net-sub);
-}
-
-/* ── 다음 단계 ── */
-.next {
-  max-width: 1200px;
-  margin: 18px auto 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-  padding-left: 132px;
-}
-.nextLead {
-  margin: 0;
-  font-size: 16px;
-  color: var(--net-sub);
-  word-break: keep-all;
+.flow li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: var(--net-dot);
+  box-shadow: 0 0 0 4px var(--net-bg-2);
 }
 .enter {
   min-height: 48px;
-  padding: 0 24px;
+  padding: 0 26px;
   border: 0;
   border-radius: 999px;
   background: var(--net-dot);
@@ -318,7 +84,6 @@
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s;
 }
 .enter:hover {
   background: var(--net-ink);
@@ -328,171 +93,38 @@
   outline-offset: 3px;
 }
 
-@keyframes up {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes pop {
-  from {
-    opacity: 0;
-    scale: 0.3;
-  }
-}
-@keyframes grow {
-  from {
-    scale: 0 1;
-  }
-}
-
-/* 낮은 노트북 화면: 안내 문장을 줄여 두 학기가 첫 화면에 들어오게(글자 크기는 그대로) */
-@media (max-height: 760px) and (min-width: 761px) {
-  .lead {
-    display: none;
-  }
-}
-
-/* ── 휴대폰: 세로 타임라인 ── */
-.vertical {
-  display: none;
-}
+/* 휴대폰: 학기마다 세로로(이름 크기 그대로) */
 @media (max-width: 760px) {
   .summary {
-    padding: 24px 16px 36px;
+    padding: 24px 16px 40px;
   }
-  .legendHint {
-    flex-basis: 100%;
-  }
-  .rows {
-    display: none;
-  }
-  .vertical {
-    display: grid;
-    gap: 22px;
-    list-style: none;
-    margin: 18px 0 0;
-    padding: 0;
-  }
-  .vBasis {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--net-sub);
-  }
-  .vList {
-    position: relative;
-    list-style: none;
-    margin: 10px 0 0;
-    padding: 0 0 0 30px;
-  }
-  /* 세로 선 */
-  .vList::before {
-    content: "";
-    position: absolute;
-    left: 9px;
-    top: 10px;
-    bottom: 10px;
-    width: 1.5px;
-    background: var(--net-line);
-    transform-origin: top;
-    animation: vgrow 0.6s var(--ease) both;
-  }
-  .vEvent {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 7px 0;
-    animation: up 0.4s calc(0.2s + var(--i) * 0.05s) var(--ease) both;
-  }
-  .vDot {
-    position: absolute;
-    left: -27px;
-    top: 50%;
-    width: 14px;
-    height: 14px;
-    margin-top: -7px;
-    border-radius: 50%;
-    background: var(--net-dot);
-    box-shadow: 0 0 0 4px var(--net-bg);
-  }
-  .vWhen {
-    flex: none;
-    width: 34px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--net-sub);
-    font-variant-numeric: tabular-nums;
-  }
-  .vName {
-    font-size: 18px;
-    font-weight: 700;
-  }
-  .vMinor {
-    position: relative;
-    padding: 2px 0;
-  }
-  .vMinor > button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 40px;
-    padding: 0 8px 0 0;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    color: var(--net-sub);
-    font: inherit;
-    font-size: 15px;
-    text-align: left;
-    cursor: pointer;
-  }
-  .vMinor > button[aria-expanded="true"] {
-    color: var(--net-ink);
-  }
-  .vSmall {
-    position: absolute;
-    left: -24px;
-    display: grid;
-    gap: 3px;
-  }
-  .vSmall i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--net-line);
-  }
-  .vMinor > button > span:last-child {
-    margin-left: 34px;
-  }
-  .details {
-    margin: 4px 0 8px;
-  }
-  .details ul {
+  .row {
     grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 20px;
   }
-  .next {
-    padding-left: 0;
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .flow::before {
+    left: 6px;
+    right: auto;
+    top: 12px;
+    bottom: 12px;
+    width: 1.5px;
+    height: auto;
+  }
+  .flow li {
+    padding: 0 0 0 30px;
+    text-align: left;
+  }
+  .flow li::before {
+    left: 6px;
+    top: 50%;
+    margin-top: -6.5px;
   }
   .enter {
     width: 100%;
-  }
-}
-@keyframes vgrow {
-  from {
-    scale: 1 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .summary,
-  .summary * {
-    animation: none !important;
   }
 }

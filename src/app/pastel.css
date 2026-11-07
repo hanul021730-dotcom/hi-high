@@ -16,18 +16,18 @@
   /* 활동 시네마 · 아카이브 인트로 글자(어두운 바탕): 주요 아이보리, 보조 세이지 그레이 */
   --archive-ivory: #f0f2e9;
   --archive-sage: #a7b1a4;
-  /* 로드맵 우주 지도: 검정에 가까운 남색 · 초록빛 바탕, 성운, 아이보리 별빛 */
-  --cosmos-deep: #04070c;
-  --cosmos-navy: #0a1424;
-  --cosmos-teal: #0b2421;
-  --cosmos-nebula: #2a5a48;
-  --star-ivory: #f4f1df;
-  /* 로드맵(2026-11-07): 홈과 같은 아이보리 · 옅은 연두 바탕에 짙은 초록 점과 가는 선 */
-  --net-bg: #f5f6ed;
+  /* 로드맵 전체 기록(2026-11-07): 짙은 포레스트 그린 · 청록 하늘, 초록 오로라(nebula), 따뜻한 아이보리 별 */
+  --cosmos-deep: #03130e;
+  --cosmos-navy: #062019;
+  --cosmos-teal: #0a2f2a;
+  --cosmos-nebula: #3fae74;
+  --aurora-mint: #9fe7b4;
+  --aurora-teal: #3fc7a8;
+  --star-ivory: #f7efd6;
+  /* 로드맵 요약(2026-11-07): 홈과 같은 아이보리 · 연두 바탕에 짙은 초록 점과 가는 선 */
   --net-bg-2: #e8f0d8;
   --net-dot: #2f5a32;
   --net-line: #6f8f68;
-  --net-faint: #aebda5;
   --net-ink: #1f3826;
   --net-sub: #5f725a;
   --net-card: #fdfdf9;
