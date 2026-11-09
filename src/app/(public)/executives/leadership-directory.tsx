@@ -1,8 +1,9 @@
 "use client";
-// SCR-P09 역대 임원진: 기수를 고르면 그 기수 임원진이 피라미드로 놓인다.
-// 이름표에 마우스를 올리거나(키보드 초점 · 터치는 누르기) 하면 그 자리 위로 사진과 한마디가 떠오른다.
-import { useEffect, useState } from "react";
-import styles from "./pyramid.module.css";
+// SCR-P09 임원진 (FN-P08, 2026-11-10): 기수 탭 → 2단 조직도. 위 회장단(회장 · 부회장 · 총무, 같은 너비) → 가는 선 → 봉사부 · 문화부 · 홍보부(부장 · 차장).
+// 9개 직책 자리는 늘 같은 구조로 두고, 사람은 직책 이름으로 자리에 넣는다(부서 칸이 달라도 '봉사차장'이면 봉사부 차장 자리).
+// 등록되지 않은 자리는 기본 프로필 + '미정'(이름을 지어 넣지 않음). 9자리 밖의 직책은 그 부서(없으면 회장단) 끝에 덧붙인다.
+import { useMemo, useState } from "react";
+import styles from "./org.module.css";
 
 export type Executive = {
   id: string;
@@ -16,106 +17,136 @@ export type Executive = {
 
 export type Generation = { label: string; members: Executive[] };
 
-const DEPT_TINT: Record<string, string> = { 봉사부: "volunteer", 문화부: "culture", 홍보부: "promo" };
+/** 부서 한 줄 소개(알려진 부서만, 나머지는 이름만) */
+const DEPT_INTRO: Record<string, string> = {
+  봉사부: "봉사를 기획하고 함께 실천해요",
+  문화부: "버킷과 문화 활동을 만들어요",
+  홍보부: "하이하이의 활동을 전해요",
+};
+const DEPT_ORDER = ["봉사부", "문화부", "홍보부"];
 
-function Person({ member, open, side, onOpen, onClose }: { member: Executive; open: boolean; side: "left" | "right"; onOpen: () => void; onClose: () => void }) {
+function Portrait({ member }: { member?: Executive }) {
   return (
-    <li className={styles.node} data-side={side} data-open={open || undefined} data-tint={DEPT_TINT[member.dept] ?? "common"} onMouseEnter={onOpen} onMouseLeave={onClose}>
-      <button type="button" className={styles.tag} aria-expanded={open} aria-controls={`person-${member.id}`} onClick={onOpen} onFocus={onOpen} onBlur={onClose}>
-        <span className={styles.role}>{member.dept && !member.role.includes(member.dept.slice(0, 2)) ? `${member.dept} ${member.role}` : member.role}</span>
-        <span className={styles.name}>{member.name}</span>
-      </button>
-      <div className={styles.card} id={`person-${member.id}`} role="group" aria-label={`${member.role} ${member.name}`}>
-        <div className={styles.portrait}>
-          {member.photoFileId ? (
-            // 운영진 사진(이미지 중계 API, Staff 탭 photo_file_id). 자르지 않고 원본 비율.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/img/${member.photoFileId}?w=400`} alt={`${member.name} 사진`} loading="lazy" />
-          ) : (
-            <span className={styles.initial} aria-hidden="true">
-              {member.name.slice(0, 1)}
-            </span>
-          )}
-        </div>
-        <p className={styles.cardRole}>{member.dept ? `${member.dept} · ${member.role}` : member.role}</p>
-        <p className={styles.cardName}>{member.name}</p>
-        {member.message && <p className={styles.message}>{member.message}</p>}
-      </div>
+    <span className={styles.portrait}>
+      {member?.photoFileId ? (
+        // 운영진 사진(이미지 중계 API, Staff 탭 photo_file_id)
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/api/img/${member.photoFileId}?w=240`} alt={`${member.name} 사진`} loading="lazy" />
+      ) : (
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="47" r="22" />
+          <path d="M18 120c3-27 21-41 42-41s39 14 42 41z" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+type Seat = { key: string; role: string; member?: Executive };
+
+function Person({ seat }: { seat: Seat }) {
+  const m = seat.member;
+  return (
+    <li className={styles.person} data-empty={m ? undefined : ""}>
+      <Portrait member={m} />
+      <p className={styles.role}>{m?.role ?? seat.role}</p>
+      <p className={styles.name}>{m ? m.name : "미정"}</p>
+      {m?.message && <p className={styles.message}>{m.message}</p>}
     </li>
   );
 }
 
+const HEAD_ROLES = ["회장", "부회장", "총무"];
+const norm = (r: string) => r.replace(/\s/g, "");
+/** 직책 이름 → 9자리 중 하나(회장단 or 부서 · 부장/차장). 모르는 직책은 null */
+function seatOf(role: string): { area: string; role: string } | null {
+  const r = norm(role);
+  if (HEAD_ROLES.includes(r)) return { area: "회장단", role: r };
+  const m = /^(봉사|문화|홍보)(?:부)?(부장|차장)$/.exec(r);
+  return m ? { area: `${m[1]}부`, role: `${m[1]}${m[2]}` } : null;
+}
+
 export function LeadershipDirectory({ generations }: { generations: Generation[] }) {
   const [selected, setSelected] = useState(0);
-  const [openId, setOpenId] = useState<string | null>(null);
   const generation = generations[selected];
 
-  // 바깥을 누르면 닫는다(터치 화면)
-  useEffect(() => {
-    if (!openId) return;
-    const close = (event: PointerEvent) => {
-      if (!(event.target instanceof Element) || !event.target.closest(`.${styles.node}`)) setOpenId(null);
-    };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [openId]);
-
-  const tiers = generation ? ([0, 1, 2] as const).map((t) => generation.members.filter((m) => m.tier === t)).filter((row) => row.length > 0) : [];
+  const { heads, depts } = useMemo(() => {
+    const members = generation?.members ?? [];
+    const areas = new Map<string, Seat[]>([
+      ["회장단", HEAD_ROLES.map((role) => ({ key: role, role }))],
+      ...DEPT_ORDER.map((d): [string, Seat[]] => [d, ["부장", "차장"].map((p) => ({ key: `${d}${p}`, role: `${d.slice(0, 2)}${p}` }))]),
+    ]);
+    for (const m of members) {
+      const at = seatOf(m.role);
+      const seats = at ? areas.get(at.area)! : (areas.get(m.dept) ?? areas.get("회장단")!);
+      const empty = at && seats.find((x) => x.role === at.role && !x.member);
+      if (empty) empty.member = m;
+      else seats.push({ key: m.id, role: m.role, member: m }); // 같은 직책이 둘 이상이거나 9자리 밖의 직책
+    }
+    return { heads: areas.get("회장단")!, depts: DEPT_ORDER.map((d) => [d, areas.get(d)!] as const) };
+  }, [generation]);
 
   return (
-    <main className="executives-page">
-      <section className="executives-intro">
-        <div className="container executives-intro-inner">
-          <h1>하이하이를 이어 온 사람들</h1>
-          <p className="executives-lead">기수마다 하이하이를 꾸려 온 임원진이에요. 이름에 마우스를 올리거나 누르면 사진과 한마디가 보여요.</p>
-        </div>
-      </section>
+    <main className={styles.page}>
+      <header className={styles.intro}>
+        <h1>하이하이를 이끄는 사람들</h1>
+        <p>함께 만들고, 함께 움직이는 운영진</p>
+      </header>
 
-      <section className={`container ${styles.section}`} aria-labelledby="executives-heading">
-        <h2 id="executives-heading" className={styles.srOnly}>
-          역대 임원진
-        </h2>
-        {!generation ? (
-          <p className="muted">임원진 정보를 준비 중이에요.</p>
-        ) : (
-          <>
-            <div className={styles.terms} role="tablist" aria-label="기수 고르기">
-              {generations.map((item, index) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  role="tab"
-                  id={`term-tab-${index}`}
-                  aria-controls="term-panel"
-                  aria-selected={selected === index}
-                  className={styles.term}
-                  onClick={() => {
-                    setSelected(index);
-                    setOpenId(null);
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+      {!generation ? (
+        <p className={styles.empty}>임원진 정보를 준비 중이에요.</p>
+      ) : (
+        <>
+          <div className={styles.terms} role="tablist" aria-label="기수 고르기">
+            {generations.map((item, index) => (
+              <button
+                key={item.label}
+                type="button"
+                role="tab"
+                id={`term-tab-${index}`}
+                aria-controls="term-panel"
+                aria-selected={selected === index}
+                className={styles.term}
+                onClick={() => setSelected(index)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
 
-            <div key={generation.label} id="term-panel" role="tabpanel" aria-labelledby={`term-tab-${selected}`} className={styles.pyramid}>
-              {tiers.map((row, t) => (
-                <ul key={t} className={styles.tier} data-level={t}>
-                  {row.map((member, i) => (
-                    <Person
-                      key={member.id}
-                      member={member}
-                      // 오른쪽 절반의 이름표는 카드를 왼쪽에 띄워 화면 밖으로 나가지 않게
-                      side={row.length > 1 && i >= row.length / 2 ? "left" : "right"}
-                      open={openId === member.id} onOpen={() => setOpenId(member.id)} onClose={() => setOpenId((id) => (id === member.id ? null : id))} />
+          <div key={generation.label} id="term-panel" role="tabpanel" aria-labelledby={`term-tab-${selected}`} className={styles.chart} data-depts={depts.length}>
+            {heads.length > 0 && (
+              <section className={styles.heads} aria-label="회장단">
+                <h2>회장단</h2>
+                <ul className={styles.people}>
+                  {heads.map((seat) => (
+                    <Person key={seat.key} seat={seat} />
                   ))}
                 </ul>
-              ))}
-            </div>
-          </>
-        )}
-      </section>
+              </section>
+            )}
+            {depts.length > 0 && (
+              <>
+                {/* 회장단에서 부서들로 이어지는 선 */}
+                <div className={styles.branch} aria-hidden style={{ "--n": depts.length } as React.CSSProperties} />
+                <div className={styles.depts} style={{ "--n": depts.length } as React.CSSProperties}>
+                  {depts.map(([dept, members]) => (
+                    <section key={dept} className={styles.dept} aria-label={dept}>
+                      <h2>{dept}</h2>
+                      {DEPT_INTRO[dept] && <p className={styles.deptIntro}>{DEPT_INTRO[dept]}</p>}
+                      <ul className={styles.people}>
+                        {members.map((seat) => (
+                          <Person key={seat.key} seat={seat} />
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </>
+      )}
     </main>
   );
 }

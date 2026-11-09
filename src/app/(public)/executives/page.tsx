@@ -1,12 +1,11 @@
-// SCR-P09 역대 임원진 (FN-P08): Staff 탭을 기수별 피라미드로. 회장 → 공통 임원 → 부서 임원 순서로 층을 나눈다.
+// SCR-P09 임원진 (FN-P08): Staff 탭을 기수별 조직도로. 회장단(회장 · 부서 없는 임원) → 부서별 임원.
 import type { Metadata } from "next";
 import { getStaff } from "@/lib/repo/staff";
 import { LeadershipDirectory, type Generation } from "./leadership-directory";
-import "./executives.css";
 
 export const metadata: Metadata = { title: "역대 임원진", description: "하이하이를 이어 온 역대 임원진을 소개합니다." };
 
-/** 피라미드 층: 0 = 회장, 1 = 부서가 없는 임원(부회장 · 총무 등), 2 = 부서 임원 */
+/** 0 = 회장, 1 = 부서가 없는 임원(부회장 · 총무 등) → 회장단, 2 = 부서 임원 → 부서 상자 */
 function tierOf(role: string, dept: string): 0 | 1 | 2 {
   if (role.replace(/\s/g, "") === "회장") return 0;
   return !dept || dept === "공통" ? 1 : 2;
