@@ -1,10 +1,9 @@
-// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a, 2026-11-10): 요약 '하이하이의 1년' → 전체 활동 기록(기수 탭 · 월별 세로 목록).
+// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a, 2026-11-10): 전체 활동 기록(기수 탭 · 월별 세로 목록).
 // 데이터는 시트 Roadmap 탭(지난 · 미리 적어 둔 활동)과 HI-HIGH 신청 사이트 일정(앞으로의 활동, 현재 기수)을 그대로 쓴다.
 // Roadmap 행의 activity_id가 공개 활동 아카이브와 이어질 때만 '자세히 보기' 링크를 준다(사진은 쓰지 않음).
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common";
 import { RoadmapRecords, type RecordItem } from "@/components/roadmap/records";
-import { YearSummary } from "@/components/roadmap/year-summary";
 import { ScheduleTabs } from "@/components/schedule/schedule-tabs";
 import { todayKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
@@ -12,7 +11,6 @@ import { getAllPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRoadmap } from "@/lib/repo/roadmap";
 import { isMajorActivity, type RoadmapKind } from "@/lib/schemas/roadmap";
-import { semesterFlow } from "@/lib/semester";
 
 export const metadata: Metadata = { title: "로드맵" };
 
@@ -77,9 +75,8 @@ export default async function ScheduleRoadmap() {
 
   return (
     <main>
-      <PageHeader eyebrow="ROADMAP" title="하이하이 로드맵" description="한 해의 흐름과 기수마다 해 온 활동을 달별로 볼 수 있어요." />
+      <PageHeader eyebrow="SCHEDULE" title="HI-HIGH ROADMAP" description="기수마다 해 온 활동을 달별로 볼 수 있어요." />
       <ScheduleTabs current="roadmap" />
-      <YearSummary semesters={semesterFlow(past)} />
       <RoadmapRecords items={items} defaultTerm={currentTerm} scheduleFailed={upcoming === null} />
     </main>
   );
