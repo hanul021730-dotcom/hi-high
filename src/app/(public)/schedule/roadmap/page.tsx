@@ -1,15 +1,18 @@
-// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a): 기수별 연혁(2026-11-09). 기수마다 선 하나, 날짜 자리에 별빛.
+// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a, 2026-11-10): 요약 '하이하이의 1년' → 전체 활동 기록(기수 탭 · 월별 세로 목록).
 // 데이터는 시트 Roadmap 탭(지난 · 미리 적어 둔 활동)과 HI-HIGH 신청 사이트 일정(앞으로의 활동, 현재 기수)을 그대로 쓴다.
+// Roadmap 행의 activity_id가 공개 활동 아카이브와 이어질 때만 '자세히 보기' 링크를 준다(사진은 쓰지 않음).
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common";
-import { RoadmapHistory, type HistoryItem } from "@/components/roadmap/history";
+import { RoadmapRecords, type RecordItem } from "@/components/roadmap/records";
+import { YearSummary } from "@/components/roadmap/year-summary";
 import { ScheduleTabs } from "@/components/schedule/schedule-tabs";
 import { todayKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
+import { getAllPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRoadmap } from "@/lib/repo/roadmap";
 import { isMajorActivity, type RoadmapKind } from "@/lib/schemas/roadmap";
-import { shortTitles } from "@/lib/short-title";
+import { semesterFlow } from "@/lib/semester";
 
 export const metadata: Metadata = { title: "로드맵" };
 
@@ -22,11 +25,22 @@ export default async function ScheduleRoadmap() {
   try {
     upcoming = (await getSchedule()).filter((s) => s.date >= today);
   } catch {
-    upcoming = null; // 신청 사이트를 못 읽어도 지난 기록 우주는 보인다
+    upcoming = null; // 신청 사이트를 못 읽어도 지난 기록은 보인다
+  }
+
+  // 아카이브와 실제로 이어진 활동만 링크
+  const linkedIds = new Set(past.map((p) => p.activityId).filter((v): v is string => Boolean(v)));
+  let published = new Set<string>();
+  if (linkedIds.size > 0) {
+    try {
+      published = new Set((await getAllPublishedActivities()).filter((a) => linkedIds.has(a.id)).map((a) => a.id));
+    } catch (error) {
+      console.warn("[roadmap] archive links failed", { error: error instanceof Error ? error.message : error });
+    }
   }
 
   const currentTerm = config.current_term || Math.max(0, ...past.map((p) => p.term));
-  const stars: HistoryItem[] = past.map((p) => ({
+  const items: RecordItem[] = past.map((p) => ({
     id: p.id,
     term: p.term,
     start: p.start,
@@ -35,15 +49,17 @@ export default async function ScheduleRoadmap() {
     kind: p.kind,
     major: p.major ?? isMajorActivity(p.kind, p.title),
     status: (p.end ?? p.start) < today ? "past" : "upcoming",
-    short: p.shortTitle ?? "",
+    summary: p.summary ?? "",
+    archiveHref: p.activityId && published.has(p.activityId) ? `/activities/${p.activityId}` : null,
+    applyHref: null,
   }));
   // 신청 사이트 일정: Roadmap에 같은 날 같은 이름이 이미 있으면 하나로
   if (upcoming && currentTerm > 0) {
-    const known = new Set(stars.map((s) => `${s.start}|${norm(s.title)}`));
+    const known = new Set(items.map((s) => `${s.start}|${norm(s.title)}`));
     for (const s of upcoming) {
       if (known.has(`${s.date}|${norm(s.title)}`)) continue;
       const kind: RoadmapKind = s.kind === "봉사" ? "봉사" : s.kind === "버킷" ? "버킷" : "기타";
-      stars.push({
+      items.push({
         id: `S-${s.id}`,
         term: currentTerm,
         start: s.date,
@@ -52,23 +68,19 @@ export default async function ScheduleRoadmap() {
         kind,
         major: isMajorActivity(kind, s.title),
         status: "upcoming",
-        short: "",
+        summary: s.place ? `장소 · ${s.place}` : "",
+        archiveHref: null,
+        applyHref: config.apply_url || null,
       });
     }
   }
 
-  // 주요 행사 이름표용 짧은 이름: 같은 기수 · 같은 달끼리 겹치지 않게(시트 short_title이 있으면 그대로)
-  const groups = new Map<string, HistoryItem[]>();
-  for (const s of stars) groups.set(`${s.term}:${s.start.slice(0, 7)}`, [...(groups.get(`${s.term}:${s.start.slice(0, 7)}`) ?? []), s]);
-  for (const group of groups.values()) {
-    const names = shortTitles(group.map((s) => ({ id: s.id, title: s.title, fixed: s.short || undefined })));
-    for (const s of group) s.short = names.get(s.id) ?? s.title;
-  }
   return (
     <main>
-      <PageHeader eyebrow="HISTORY" title="하이하이 연혁" description="기수마다 한 해 동안 어떤 활동을 했는지 별빛으로 이어 봤어요." />
+      <PageHeader eyebrow="ROADMAP" title="하이하이 로드맵" description="한 해의 흐름과 기수마다 해 온 활동을 달별로 볼 수 있어요." />
       <ScheduleTabs current="roadmap" />
-      <RoadmapHistory items={stars} scheduleFailed={upcoming === null} />
+      <YearSummary semesters={semesterFlow(past)} />
+      <RoadmapRecords items={items} defaultTerm={currentTerm} scheduleFailed={upcoming === null} />
     </main>
   );
 }

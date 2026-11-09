@@ -1,0 +1,133 @@
+/* SCR-P05 로드맵 요약: 메인과 같은 아이보리 · 연두 바탕, 가는 선 위에 주요 활동 이름(같은 간격) */
+.summary {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vh, 56px) clamp(20px, 4vw, 56px) 56px;
+  color: var(--ink);
+}
+.title {
+  margin: 0;
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 700;
+}
+.lead {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.rows {
+  display: grid;
+  gap: 14px;
+  margin: 28px 0 32px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  padding: 22px 28px;
+  border-radius: 20px;
+  background: var(--mint);
+}
+.half {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--deep);
+}
+/* 같은 간격의 칸, 칸 사이를 가는 선으로 잇는다 */
+.flow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow::before {
+  content: "";
+  position: absolute;
+  left: calc(50% / var(--n));
+  right: calc(50% / var(--n));
+  top: 6px;
+  height: 1.5px;
+  background: var(--sage-ink);
+}
+.flow li {
+  position: relative;
+  padding-top: 24px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+.flow li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: var(--deep);
+  box-shadow: 0 0 0 4px var(--mint);
+}
+.enter {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--deep);
+  color: var(--paper);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.enter:hover {
+  background: var(--ink);
+}
+.enter:focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 3px;
+}
+
+/* 휴대폰: 학기마다 세로로(이름 크기 그대로) */
+@media (max-width: 760px) {
+  .summary {
+    padding: 24px 16px 40px;
+  }
+  .row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 20px;
+  }
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .flow::before {
+    left: 6px;
+    right: auto;
+    top: 12px;
+    bottom: 12px;
+    width: 1.5px;
+    height: auto;
+  }
+  .flow li {
+    padding: 0 0 0 30px;
+    text-align: left;
+  }
+  .flow li::before {
+    left: 6px;
+    top: 50%;
+    margin-top: -6.5px;
+  }
+  .enter {
+    width: 100%;
+  }
+}

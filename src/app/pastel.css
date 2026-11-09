@@ -16,13 +16,6 @@
   /* 활동 시네마 · 아카이브 인트로 글자(어두운 바탕): 주요 아이보리, 보조 세이지 그레이 */
   --archive-ivory: #f0f2e9;
   --archive-sage: #a7b1a4;
-  /* 로드맵 연혁(2026-11-09): 밝은 바탕 위 별빛. 주요 행사 · 봉사 = 초록, 버킷 = 금빛, 그 밖 = 세이지 */
-  --hist-line: #33463a;
-  --hist-green: #3fa24c;
-  --hist-green-core: #1f6b2a;
-  --hist-gold: #e0a32a;
-  --hist-gold-core: #a86d09;
-  --hist-sage: #8fa38a;
   /* 상단 캡슐 메뉴(밝은 세이지): 바탕 · 주요 글자 · 보조 글자 · 버튼 바탕(호버 · 포커스) · 활동 신청 · 테두리 · 그림자 */
   --cap-bg: #e8eedf;
   --cap-ink: #263e30;
