@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seedRoadmap } from "../seed-roadmap";
-import { compareByMonth, formatRoadmapRange, groupRoadmapByTerm, RoadmapRowSchema, type RoadmapItem } from "./roadmap";
+import { compareByMonth, formatRoadmapRange, groupRoadmapByTerm, isMajorActivity, RoadmapRowSchema, type RoadmapItem } from "./roadmap";
 
 const item = (id: string, term: number, start: string, end: string | null, title: string, kind: RoadmapItem["kind"]): RoadmapItem => ({ id, term, start, end, title, kind });
 
@@ -53,5 +53,20 @@ describe("seedRoadmap (10 ~ 12기)", () => {
     expect([10, 11, 12].map((t) => seedRoadmap.filter((i) => i.term === t).length)).toEqual([36, 39, 5]);
     expect(seedRoadmap.every((i) => !i.end || i.end >= i.start)).toBe(true);
     expect(new Set(seedRoadmap.map((i) => i.id)).size).toBe(80);
+  });
+});
+
+describe("isMajorActivity", () => {
+  it("분류가 달라도 이름으로 주요 행사를 알아본다", () => {
+    expect(isMajorActivity("부서", "부서부원 모집")).toBe(true);
+    expect(isMajorActivity("이벤트", "친목조 이벤트 시작")).toBe(true);
+    expect(isMajorActivity("행사", "MT")).toBe(true);
+    expect(isMajorActivity("기타", "2학기 OT")).toBe(true);
+    expect(isMajorActivity("기타", "종강총회")).toBe(true);
+    expect(isMajorActivity("행사", "일일호프")).toBe(true);
+  });
+  it("일반 활동은 주요 행사가 아니다(OT · MT는 낱말 그대로일 때만)", () => {
+    expect(isMajorActivity("봉사", "굿네이버스 마라톤 보조 봉사")).toBe(false);
+    expect(isMajorActivity("버킷", "MTB 자전거 버킷")).toBe(false);
   });
 });
