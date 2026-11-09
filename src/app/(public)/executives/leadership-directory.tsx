@@ -1,6 +1,7 @@
 "use client";
-// SCR-P09 임원진 (FN-P08, 2026-11-10): 기수 탭 → 조직도. 위 회장단(회장 · 부회장 · 총무 등 공통 임원) → 가는 선 → 부서별 상자.
-// 부서와 사람은 Staff 탭 데이터 그대로(없는 부서 · 자리는 만들지 않음). 사진이 없으면 같은 모양의 실루엣.
+// SCR-P09 임원진 (FN-P08, 2026-11-10): 기수 탭 → 2단 조직도. 위 회장단(회장 · 부회장 · 총무, 같은 너비) → 가는 선 → 봉사부 · 문화부 · 홍보부(부장 · 차장).
+// 9개 직책 자리는 늘 같은 구조로 두고, 사람은 직책 이름으로 자리에 넣는다(부서 칸이 달라도 '봉사차장'이면 봉사부 차장 자리).
+// 등록되지 않은 자리는 기본 프로필 + '미정'(이름을 지어 넣지 않음). 9자리 밖의 직책은 그 부서(없으면 회장단) 끝에 덧붙인다.
 import { useMemo, useState } from "react";
 import styles from "./org.module.css";
 
@@ -24,10 +25,10 @@ const DEPT_INTRO: Record<string, string> = {
 };
 const DEPT_ORDER = ["봉사부", "문화부", "홍보부"];
 
-function Portrait({ member }: { member: Executive }) {
+function Portrait({ member }: { member?: Executive }) {
   return (
     <span className={styles.portrait}>
-      {member.photoFileId ? (
+      {member?.photoFileId ? (
         // 운영진 사진(이미지 중계 API, Staff 탭 photo_file_id)
         // eslint-disable-next-line @next/next/no-img-element
         <img src={`/api/img/${member.photoFileId}?w=240`} alt={`${member.name} 사진`} loading="lazy" />
@@ -41,15 +42,28 @@ function Portrait({ member }: { member: Executive }) {
   );
 }
 
-function Person({ member }: { member: Executive }) {
+type Seat = { key: string; role: string; member?: Executive };
+
+function Person({ seat }: { seat: Seat }) {
+  const m = seat.member;
   return (
-    <li className={styles.person}>
-      <Portrait member={member} />
-      <p className={styles.role}>{member.role}</p>
-      <p className={styles.name}>{member.name}</p>
-      {member.message && <p className={styles.message}>{member.message}</p>}
+    <li className={styles.person} data-empty={m ? undefined : ""}>
+      <Portrait member={m} />
+      <p className={styles.role}>{m?.role ?? seat.role}</p>
+      <p className={styles.name}>{m ? m.name : "미정"}</p>
+      {m?.message && <p className={styles.message}>{m.message}</p>}
     </li>
   );
+}
+
+const HEAD_ROLES = ["회장", "부회장", "총무"];
+const norm = (r: string) => r.replace(/\s/g, "");
+/** 직책 이름 → 9자리 중 하나(회장단 or 부서 · 부장/차장). 모르는 직책은 null */
+function seatOf(role: string): { area: string; role: string } | null {
+  const r = norm(role);
+  if (HEAD_ROLES.includes(r)) return { area: "회장단", role: r };
+  const m = /^(봉사|문화|홍보)(?:부)?(부장|차장)$/.exec(r);
+  return m ? { area: `${m[1]}부`, role: `${m[1]}${m[2]}` } : null;
 }
 
 export function LeadershipDirectory({ generations }: { generations: Generation[] }) {
@@ -58,12 +72,18 @@ export function LeadershipDirectory({ generations }: { generations: Generation[]
 
   const { heads, depts } = useMemo(() => {
     const members = generation?.members ?? [];
-    const heads = members.filter((m) => m.tier < 2);
-    const byDept = new Map<string, Executive[]>();
-    for (const m of members.filter((x) => x.tier === 2)) byDept.set(m.dept, [...(byDept.get(m.dept) ?? []), m]);
-    const rank = (d: string) => (DEPT_ORDER.includes(d) ? DEPT_ORDER.indexOf(d) : DEPT_ORDER.length);
-    const depts = [...byDept.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]));
-    return { heads, depts };
+    const areas = new Map<string, Seat[]>([
+      ["회장단", HEAD_ROLES.map((role) => ({ key: role, role }))],
+      ...DEPT_ORDER.map((d): [string, Seat[]] => [d, ["부장", "차장"].map((p) => ({ key: `${d}${p}`, role: `${d.slice(0, 2)}${p}` }))]),
+    ]);
+    for (const m of members) {
+      const at = seatOf(m.role);
+      const seats = at ? areas.get(at.area)! : (areas.get(m.dept) ?? areas.get("회장단")!);
+      const empty = at && seats.find((x) => x.role === at.role && !x.member);
+      if (empty) empty.member = m;
+      else seats.push({ key: m.id, role: m.role, member: m }); // 같은 직책이 둘 이상이거나 9자리 밖의 직책
+    }
+    return { heads: areas.get("회장단")!, depts: DEPT_ORDER.map((d) => [d, areas.get(d)!] as const) };
   }, [generation]);
 
   return (
@@ -99,8 +119,8 @@ export function LeadershipDirectory({ generations }: { generations: Generation[]
               <section className={styles.heads} aria-label="회장단">
                 <h2>회장단</h2>
                 <ul className={styles.people}>
-                  {heads.map((m) => (
-                    <Person key={m.id} member={m} />
+                  {heads.map((seat) => (
+                    <Person key={seat.key} seat={seat} />
                   ))}
                 </ul>
               </section>
@@ -115,8 +135,8 @@ export function LeadershipDirectory({ generations }: { generations: Generation[]
                       <h2>{dept}</h2>
                       {DEPT_INTRO[dept] && <p className={styles.deptIntro}>{DEPT_INTRO[dept]}</p>}
                       <ul className={styles.people}>
-                        {members.map((m) => (
-                          <Person key={m.id} member={m} />
+                        {members.map((seat) => (
+                          <Person key={seat.key} seat={seat} />
                         ))}
                       </ul>
                     </section>

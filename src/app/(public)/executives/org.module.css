@@ -65,22 +65,30 @@
   animation: enter 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* 사람 한 명: 동그란 사진 · 직책 · 이름 */
+/* 사람 한 명(따로 상자 없이 영역 안에 바로): 동그란 사진 · 직책 · 이름. 같은 줄은 같은 너비 */
 .people {
   list-style: none;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start; /* 한마디가 있는 사람 때문에 옆 사람이 내려가지 않게 */
-  gap: 20px clamp(24px, 6vw, 96px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start; /* 한마디가 있는 사람 때문에 옆 사람이 내려가지 않게 */
+  gap: 20px 16px;
+  max-width: 760px;
+}
+.dept .people {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: none;
 }
 .person {
   display: grid;
   justify-items: center;
-  width: 150px;
+  min-width: 0;
   text-align: center;
+  word-break: keep-all;
+}
+.person[data-empty] .name {
+  opacity: 0.6;
 }
 .portrait {
   display: grid;
@@ -200,10 +208,7 @@
   word-break: keep-all;
 }
 .dept .people {
-  gap: 16px 24px;
-}
-.dept .person {
-  width: 128px;
+  gap: 16px 12px;
 }
 .dept .portrait {
   width: 104px;
@@ -222,9 +227,6 @@
 
 /* 좁은 데스크톱 · 태블릿: 부서 상자 안 사람을 조금 작게 */
 @media (max-width: 1000px) and (min-width: 761px) {
-  .dept .person {
-    width: 104px;
-  }
   .dept .portrait {
     width: 84px;
     height: 84px;
@@ -239,17 +241,17 @@
   .heads {
     padding: 18px 12px 22px;
   }
-  .people {
-    gap: 16px 8px;
-  }
-  .person,
-  .dept .person {
-    width: 100px;
+  .people,
+  .dept .people {
+    gap: 14px 6px;
   }
   .portrait,
   .dept .portrait {
-    width: 80px;
-    height: 80px;
+    width: 76px;
+    height: 76px;
+  }
+  .dept {
+    padding: 20px 12px 22px;
   }
   .role,
   .dept .role {
