@@ -198,10 +198,19 @@ type ActionResult<T = undefined> =
 
 ### 3.2 `GET /apply` — FN-C01 신청 리다이렉트
 
-| 처리 | `getSiteConfig().applyUrl`로 **307** 리다이렉트. 쿼리 문자열은 그대로 붙여 전달. `apply_url`이 비면 HI-HIGH 기본 주소(`https://dqdah6kfngwp0.cloudfront.net`) |
+| 처리 | `getSiteConfig().applyUrl`로 **307** 리다이렉트. 쿼리 문자열은 그대로 붙여 전달. `apply_url`이 비면 HI-HIGH 기본 주소(`https://d1uxffzku5enxk.cloudfront.net` — 2026-11-10 복제 신청 사이트로 바꿈. 이전 `dqdah6kfngwp0`) |
 | --- | --- |
 | 위치 | `src/app/apply/route.ts` (페이지 아님). 도메인 구매 후 `apply.hihigh.kr`을 쓰게 되면 `apply_url` 값만 바꾼다 |
 | 캐시 | `config` 태그(600초) |
+
+### 3.2a `GET /admin/apply-sso` — FN-A01a 신청 사이트 로그인 넘기기 (ADR-18)
+
+| 위치 | `src/app/admin/apply-sso/route.ts` · 서명 `src/lib/auth/apply-sso.ts` |
+| --- | --- |
+| 인증 | `proxy.ts` + `requireAdmin()`. 안 됐으면 303 `/admin/login?next=/admin/apply-sso` |
+| 응답 | 303 `{apply_url의 https origin}/#hh_token={JWT}` · `Cache-Control: no-store` · `Referrer-Policy: no-referrer`. `APPLY_SSO_SECRET` 없음 → 503, `apply_url`이 https가 아님 → 500 |
+| 토큰 | HS256(`APPLY_SSO_SECRET`) `{ iss: 'hihigh-web', aud: 'hihigh-apply', sub: 'hihigh-admin', role: 'admin', 'cognito:username': 'hihigh-admin', username, token_use: 'id', jti, iat, exp(+8시간) }`. `sub` · `cognito:username`은 신청 사이트 화면(Amplify)이 로그인 사용자로 읽는 값 |
+| 받는 쪽 | 신청 사이트 `frontend/index.html`(토큰 저장) · `backend/admin-token.mjs`(관리자 API 검증: 서명 · iss · aud · role · 만료 · 최대 8시간+1분 · alg=HS256만) |
 
 ### 3.3 `POST /api/revalidate` (P1, 선택)
 
@@ -249,7 +258,7 @@ type ActionResult<T = undefined> =
 
 | 항목 | 내용 |
 | --- | --- |
-| 베이스 | `HIHIGH_API_BASE` (API Gateway 주소 — 프론트 코드에서 확인) |
+| 베이스 | `HIHIGH_API_BASE` (API Gateway 주소 — 프론트 코드에서 확인). 2026-11-10부터 복제 신청 사이트 `https://95lkmt584d.execute-api.ap-northeast-2.amazonaws.com`(스테이지 경로 없음). 응답 형태는 원본과 같게 만든 것(`backend/index.mjs` `publicActivities`) |
 | 요청 | `GET /activities` · 인증 없음 · 제한시간 4초 |
 | 확인된 형태 | `{ "activities": [ { "activityId": "ACT-20261031-C1E8E6", "name": "…", "activityDate": "2026-10-31", … } ] }` |
 | 확인된 필드(2026-11-04, 실제 응답) | `count` · `activities[]`: `activityId` · `name` · `type`(`BUCKET` | `VOLUNTEER`) · `activityDate` · `startTime` · `place` · `memberCapacity` · `confirmedCount` · `reporterCapacity` · `reporterCount` · `memberOpenAt` · `publicStatus`(`PUBLIC`) · `memberRecruitmentStatus`(`OPEN` …) · `reporterRecruitmentStatus`. 인증 없는 공개 GET |
@@ -298,10 +307,11 @@ type ScheduleItem = {
 | `SHEET_ID` | | ○ | `1AbC…` | 운영 = `club-data`, 미리보기 · 로컬 = `club-data-dev`. 없으면 예시 데이터 |
 | `GOOGLE_SA_CLIENT_EMAIL` | | ○ | `hihigh-site-dev@…iam.gserviceaccount.com` | Production = `hihigh-site-prod`, Preview · 로컬 = `hihigh-site-dev` |
 | `GOOGLE_SA_PRIVATE_KEY` | | ○ | `-----BEGIN PRIVATE KEY-----\n…` | 줄바꿈은 `\n`로 저장, 코드에서 복원 |
-| `HIHIGH_API_BASE` | | ● | `https://h2a6g2mjr8.execute-api.ap-northeast-2.amazonaws.com/Prod` (공개 주소, `/activities`는 코드가 붙인다) | |
+| `HIHIGH_API_BASE` | | ● | `https://95lkmt584d.execute-api.ap-northeast-2.amazonaws.com` (복제 신청 사이트, 2026-11-10~. 이전 원본 `https://h2a6g2mjr8…/Prod`. `/activities`는 코드가 붙인다) | |
 | `ADMIN_PASSWORD_HASH_B64` | | ● | bcrypt 해시를 **base64로 인코딩한 값** | `.env` 파일의 `$` 치환 문제를 피하려고 base64로 저장 |
 | `SESSION_SECRET` | | ● | 32바이트 이상 무작위(base64) | 쿠키 서명 |
 | `REVALIDATE_SECRET` | | | 무작위 | 3.2를 쓸 때만 |
+| `APPLY_SSO_SECRET` | | | 32자 이상 무작위 | FN-A01a 신청 사이트 로그인 토큰 서명(ADR-18). 신청 사이트 `deploy.sh`의 `APPLY_SSO_SECRET`과 **같은 값**. 없으면 `/admin/apply-sso`만 503 |
 | `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구 + FN-P15a 지원서 드라이브 복사. Preview = dev 스크립트, Production = 운영 스크립트 |
 | `APPS_SCRIPT_UPLOAD_SECRET` | | | 24자 이상 무작위 | 스크립트 속성 `SITE_UPLOAD_SECRET`과 같은 값. 둘 중 하나라도 없으면 활동 쓰기 · 사진 올리기만 비활성 |
 | `RECRUIT_S3_BUCKET` | | | `hihigh-recruit-…` | FN-P15a 지원서 저장소(비공개 버킷). **없으면 사이트 지원서 제출만 비활성**(“지금은 제출을 받을 수 없어요”) |
@@ -334,3 +344,4 @@ type ScheduleItem = {
 | v2.13 | 2026-11-06 | 2.9a getRoadmap(BL-50) | 유승연 · Claude |
 | v2.14 | 2026-11-06 | getFaq 항목에 category, 2.8b FAQ 관리 액션 · sheets 래퍼 함수 3개(BL-45) | 유승연 · Claude |
 | v2.15 | 2026-11-06 | 공지사항: `getPublicNotices` · `notices` 태그 · 2.12 관리 액션 · 설정 허용 키 `notices_on`(BL-47) | 유승연 · Claude |
+| v2.16 | 2026-11-10 | 3.2a `GET /admin/apply-sso`(FN-A01a), 환경변수 `APPLY_SSO_SECRET`, `HIHIGH_API_BASE` · 기본 `apply_url`을 복제 신청 사이트로(ADR-18) | 유승연 · Claude |

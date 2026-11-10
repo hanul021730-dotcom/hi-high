@@ -266,6 +266,17 @@ flowchart TB
 - **비용**: 지원서 1GB 기준 월 수십 원. 패키지 `@aws-sdk/client-s3` · `@aws-sdk/s3-request-presigner` 추가(서버 전용).
 - **되돌릴 조건**: 업로드 장애(S3 · 서명 주소 · 시간 초과로 제출 실패)가 **월 2회 이상** → 그 모집은 구글폼 폴백(`recruit_form_url`)으로 운영하고 원인 해결 후 복귀. FN-P15의 "폴백"이 가리키는 조건이 이것이다.
 
+### ADR-18 신청 사이트 임원진 로그인 = 하이하이 웹 로그인으로 넘기기 (DEV-06 예외)
+
+- **맥락**: 지금 쓰는 신청 사이트(`dqdah6kfngwp0.cloudfront.net`)는 고칠 수 없다. 그래서 같은 화면 · API를 AWS에 복제한 사이트(`d1uxffzku5enxk.cloudfront.net`, 원본 폴더 `OneDrive\유승연\하이하이 신청 사이트`)로 옮기기로 했다(2026-11-10, 유승연). 복제본의 임원진 로그인은 Cognito(이메일 + 개인 비밀번호, `admin.sh`로 계정 발급)라서 하이하이 웹(공용 비밀번호 1개, FN-A01)과 따로 놀았다. 두 사이트는 도메인이 달라(`*.vercel.app` ↔ `*.cloudfront.net`) 쿠키를 같이 쓸 수 없다. 복제본 화면은 원본 빌드 파일(minify된 번들)이라 소스가 없다.
+- **결정**: 신청 사이트 "임원진 로그인" → **하이하이 웹 `/admin/apply-sso`**(로그인 안 됐으면 `/admin/login`을 거침) → 하이하이 웹이 **8시간짜리 HS256 토큰**(`iss=hihigh-web` · `aud=hihigh-apply` · `role=admin`)을 서명해 **`{apply_url의 origin}/#hh_token=…`** 으로 303. 신청 사이트 `index.html`의 작은 스크립트가 토큰을 화면(Amplify)이 읽는 Cognito 토큰 자리(`localStorage`)에 넣고 주소에서 지운다. 화면은 이 토큰을 관리자 API `Authorization` 헤더로 보내고, **Lambda(`backend/admin-token.mjs`)가 같은 키로 서명 · iss · aud · role · 만료(최대 8시간)를 검증**한다. API Gateway의 Cognito Authorizer는 뺐다.
+- **키**: `APPLY_SSO_SECRET`(32자 이상) — 하이하이 웹 Vercel 환경변수와 신청 사이트 `deploy.sh`(→ CloudFormation `ApplySsoSecret` NoEcho → Lambda 환경변수)에 **같은 값**. 운영진 세션 키(`SESSION_SECRET`)와 섞지 않는다. 키를 바꾸면 신청 사이트 로그인이 모두 풀린다.
+- **안전장치**: 돌아갈 주소는 `Config.apply_url`의 https origin만(경로 · 다른 주소 불가 → open redirect 없음). 토큰은 주소의 `#` 뒤라 서버 로그 · Referer에 남지 않고, 받자마자 `history.replaceState`로 지운다. 응답은 `Cache-Control: no-store` · `Referrer-Policy: no-referrer`.
+- **한계**: 하이하이 웹에서 로그아웃하거나 비밀번호를 바꿔도 이미 넘겨준 신청 사이트 토큰은 최대 8시간 유효하다. 바로 끊으려면 `APPLY_SSO_SECRET`을 바꿔 다시 배포한다.
+- **대안**: ① 번들을 다시 빌드해 로그인 화면 교체(소스 없음) ② 같은 상위 도메인(`hihigh.kr` · `apply.hihigh.kr`)에서 쿠키 공유(도메인 미구매) ③ Cognito 유지 + 계정만 정리(로그인 두 벌 그대로).
+- **되돌릴 조건**: 토큰 넘기기가 안 되면 `template.yaml`의 관리자 경로에 Cognito Authorizer를 다시 붙이고 `frontend/index.html`을 백업본(`OneDrive\유승연\하이하이 신청 사이트_백업_2026-11-10`)으로 돌린 뒤 `./deploy.sh`. UserPool은 지우지 않고 남겨 뒀다. 도메인을 사면 ②로 바꾸는 것을 검토한다.
+- **DEV-06과의 관계**: "신청 사이트 코드는 수정하지 않는다"의 **예외**. 지금 쓰는 원본은 여전히 건드리지 않고, 옮겨 갈 복제본만 이 레포 밖(OneDrive 폴더)에서 고친다.
+
 ## 변경 이력
 
 | 버전 | 일자 | 내용 | 작성 |
@@ -278,3 +289,4 @@ flowchart TB
 | v2.5 | 2026-11-06 | ADR-17 지원서 파일 = S3 직접 업로드(ADR-13 저장 방식 대체) | 유승연 · Claude |
 | v2.6 | 2026-11-06 | ADR-17에 드라이브 자동 복사(Apps Script 창구) 추가 | 유승연 · Claude |
 | v2.7 | 2026-11-06 | 구성도에 지원서 제출 · S3 · 접수 알림 · Apps Script 웹 앱 추가(구글폼은 폴백), 캐시표 `faq`, ADR-13 개정 맥락, ADR-17 되돌릴 조건 — OneDrive v2.4 대조 반영 | 유승연 · Claude |
+| v2.8 | 2026-11-10 | ADR-18 신청 사이트 임원진 로그인을 하이하이 웹 로그인으로 넘기기(복제 신청 사이트 `d1uxffzku5enxk`, DEV-06 예외) | 유승연 · Claude |

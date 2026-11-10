@@ -27,7 +27,7 @@ export const seedConfig: SiteConfig = {
   mvp_name: "홍길동",
   mvp_dept: "봉사부",
   mvp_reason: "한 달 동안 봉사 4회 참여",
-  apply_url: "https://dqdah6kfngwp0.cloudfront.net/",
+  apply_url: "https://d1uxffzku5enxk.cloudfront.net/",
   instagram_url: "https://www.instagram.com/hihigh__official/",
   contact_email: "hihigh0909@naver.com",
   cafe_url: "https://cafe.naver.com/skybluej7n94",
