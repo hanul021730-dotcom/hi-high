@@ -1,7 +1,9 @@
 // SCR-A10 공지사항 관리 (FN-A14): 공지 글쓰기 · 수정 · 내리기. 저장은 Notices 시트 탭(지우지 않고 hidden).
+// BL-55: [목록 · 수정] · [글쓰기] 탭(?view=new). 게시판이 꺼져 있으면 글쓰기 탭 없이 보관 목록만
 // 설정 notices_on이 꺼져 있으면 글쓰기를 숨기고 지금까지의 글만 보여 준다(보관). 클라이언트 JS 없이 <form action>.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminViewTabs, pickView } from "@/components/admin/view-tabs";
 import { isSheetsConfigured } from "@/lib/env";
 import { formatDotDate, toExcerpt } from "@/lib/format";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
@@ -30,7 +32,7 @@ function Fields({ notice }: { notice?: Notice }) {
   );
 }
 
-export default async function AdminNotices({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
+export default async function AdminNotices({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; view?: string }> }) {
   const [config, list, sp] = await Promise.all([
     getSiteConfig(),
     listNoticesForAdmin().catch((error: unknown) => {
@@ -44,6 +46,7 @@ export default async function AdminNotices({ searchParams }: { searchParams: Pro
   const sheets = isSheetsConfigured();
   const sheetLink = sheets && list && !list.missing ? sheetUrl(await getSheetGid(NOTICE_TAB).catch(() => null)) : null;
   const shown = items.filter((n) => !n.hidden).length;
+  const view = on ? pickView(sp.view, ["list", "new"] as const) : "list";
 
   return (
     <>
@@ -99,6 +102,17 @@ export default async function AdminNotices({ searchParams }: { searchParams: Pro
         )}
 
         {on && (
+          <AdminViewTabs
+            base="/admin/notices"
+            current={view}
+            tabs={[
+              { key: "list", label: "목록 · 수정", count: items.length },
+              { key: "new", label: "글쓰기" },
+            ]}
+          />
+        )}
+
+        {on && view === "new" && (
           <section className="admin-panel">
             <h2>글쓰기</h2>
             <p className="muted">올리면 커뮤니티 → 공지사항에 바로 보여요. 사진은 넣을 수 없고 글만 올라가요. 이름 · 연락처 같은 개인정보는 적지 않아요.</p>
@@ -113,6 +127,7 @@ export default async function AdminNotices({ searchParams }: { searchParams: Pro
           </section>
         )}
 
+        {view === "list" && (
         <section className="admin-panel">
           <h2>
             {on ? "올린 글" : "보관된 글"}{" "}
@@ -168,6 +183,7 @@ export default async function AdminNotices({ searchParams }: { searchParams: Pro
             </ul>
           )}
         </section>
+        )}
       </div>
     </>
   );

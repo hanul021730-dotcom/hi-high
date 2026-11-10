@@ -1,6 +1,8 @@
 // SCR-A06 정산 장부 (FN-A10): 총무가 만든 모임통장 정산 프로그램을 운영진 화면 안에 띄운다. 데이터는 이 브라우저에만 저장된다.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LedgerFrame } from "@/components/admin/ledger-frame";
+// BL-55: 프로그램 위 [크게 보기](화면 전체) · [새 창에서 열기] 버튼
 
 export const metadata: Metadata = { title: "정산 장부", robots: { index: false, follow: false } };
 
@@ -11,11 +13,6 @@ export default function AdminLedger() {
         <div>
           <p className="eyebrow">HIHIGH ADMIN</p>
           <h1>정산 장부</h1>
-        </div>
-        <div className="admin-top-actions">
-          <a className="status-pill" href="/admin/ledger/app" target="_blank" rel="noopener noreferrer">
-            새 창에서 크게 열기
-          </a>
         </div>
       </header>
       <div className="admin-content">
@@ -32,9 +29,7 @@ export default function AdminLedger() {
             </li>
           </ul>
         </div>
-        <div className="ledger-frame">
-          <iframe src="/admin/ledger/app" title="모임통장 정산 프로그램" loading="lazy" />
-        </div>
+        <LedgerFrame src="/admin/ledger/app" title="모임통장 정산 프로그램" />
       </div>
     </>
   );

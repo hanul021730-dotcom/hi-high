@@ -1,0 +1,298 @@
+/* SCR-P09 임원진 조직도: 아이보리 바탕, 짙은 초록 회장단 상자 → 가는 선 → 연한 연두 부서 상자 */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(32px, 6vh, 64px) clamp(16px, 4vw, 48px) 96px;
+  color: var(--ink);
+}
+.intro {
+  text-align: center;
+}
+.intro h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--deep);
+  word-break: keep-all;
+}
+.intro p {
+  margin: 8px 0 0;
+  font-size: clamp(16px, 1.6vw, 20px);
+  color: var(--muted);
+  word-break: keep-all;
+}
+.empty {
+  text-align: center;
+  color: var(--muted);
+}
+
+/* 기수 탭 */
+.terms {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 28px;
+}
+.term {
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: var(--deep);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.term:hover {
+  background: var(--pistachio);
+}
+.term[aria-selected="true"] {
+  background: var(--deep);
+  color: var(--paper);
+}
+.term:focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 2px;
+}
+
+.chart {
+  animation: enter 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* 사람 한 명(따로 상자 없이 영역 안에 바로): 동그란 사진 · 직책 · 이름. 같은 줄은 같은 너비 */
+.people {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start; /* 한마디가 있는 사람 때문에 옆 사람이 내려가지 않게 */
+  gap: 20px 16px;
+  max-width: 760px;
+}
+.dept .people {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: none;
+}
+.person {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+  word-break: keep-all;
+}
+.person[data-empty] .name {
+  opacity: 0.6;
+}
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.portrait svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--archive-sage);
+}
+.role {
+  margin: 12px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+.name {
+  margin: 2px 0 0;
+  font-size: 16px;
+}
+.message {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.8;
+  word-break: keep-all;
+}
+
+/* 회장단: 짙은 초록 */
+.heads {
+  padding: 22px 32px 30px;
+  border-radius: 20px;
+  background: var(--deep);
+  color: var(--paper);
+}
+.heads h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* 회장단 → 부서들: 가운데에서 내려와 가로로 갈라지는 가는 선 */
+.branch {
+  position: relative;
+  height: 64px;
+}
+.branch::before,
+.branch::after {
+  content: "";
+  position: absolute;
+  border-color: var(--sage-ink);
+  border-style: solid;
+  border-width: 0;
+}
+.branch::before {
+  left: 50%;
+  top: 0;
+  height: 32px;
+  border-left-width: 2px;
+}
+/* 양 끝 부서 가운데까지 가로선 + 각 부서로 내려가는 선(바깥 둘) */
+.branch::after {
+  left: calc(50% / var(--n));
+  right: calc(50% / var(--n));
+  top: 32px;
+  bottom: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-right-width: 2px;
+  border-radius: 6px 6px 0 0;
+}
+.chart[data-depts="1"] .branch::after {
+  left: 50%;
+  right: auto;
+  border-top-width: 0;
+  border-right-width: 0;
+}
+.depts {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 16px;
+}
+/* 가운데 부서(3개일 때)로 내려가는 선 */
+.chart[data-depts="3"] .depts {
+  position: relative;
+}
+.chart[data-depts="3"] .branch {
+  background: linear-gradient(var(--sage-ink), var(--sage-ink)) 50% 100% / 2px 32px no-repeat;
+}
+
+/* 부서: 연한 연두 */
+.dept {
+  padding: 24px 16px 28px;
+  border-radius: 20px;
+  background: var(--pistachio);
+  text-align: center;
+}
+.dept h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--deep);
+}
+.deptIntro {
+  margin: 6px 0 18px;
+  font-size: 15px;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.dept .people {
+  gap: 16px 12px;
+}
+.dept .portrait {
+  width: 104px;
+  height: 104px;
+}
+.dept .role {
+  font-size: 18px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* 좁은 데스크톱 · 태블릿: 부서 상자 안 사람을 조금 작게 */
+@media (max-width: 1000px) and (min-width: 761px) {
+  .dept .portrait {
+    width: 84px;
+    height: 84px;
+  }
+  .dept .role {
+    font-size: 16px;
+  }
+}
+
+/* 휴대폰: 회장단은 그대로 한 줄(사진 작게), 부서는 세로로 쌓고 세로선 하나로 잇는다 */
+@media (max-width: 760px) {
+  .heads {
+    padding: 18px 12px 22px;
+  }
+  .people,
+  .dept .people {
+    gap: 14px 6px;
+  }
+  .portrait,
+  .dept .portrait {
+    width: 76px;
+    height: 76px;
+  }
+  .dept {
+    padding: 20px 12px 22px;
+  }
+  .role,
+  .dept .role {
+    font-size: 16px;
+  }
+  .name {
+    font-size: 15px;
+  }
+  .branch {
+    height: 24px;
+    background: none !important;
+  }
+  .branch::before {
+    height: 24px;
+  }
+  .branch::after {
+    display: none;
+  }
+  .depts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .dept + .dept {
+    margin-top: 24px;
+    position: relative;
+  }
+  .dept + .dept::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -24px;
+    height: 24px;
+    border-left: 2px solid var(--sage-ink);
+  }
+  .dept h2 {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart {
+    animation: none;
+  }
+}

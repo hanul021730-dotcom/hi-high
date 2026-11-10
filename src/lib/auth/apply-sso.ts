@@ -23,6 +23,22 @@ export async function signApplySsoToken(secret: string): Promise<string> {
     .sign(new TextEncoder().encode(secret));
 }
 
+/**
+ * 하이하이 웹 서버가 신청 사이트 운영진 목록(GET /admin/activities)을 읽을 때 쓰는 토큰(BL-53).
+ * 10분 칸마다 같은 값이 되도록 발급 시각을 칸의 시작으로 고정한다 → fetch 캐시(10분)가 매번 새 요청으로 갈리지 않는다.
+ */
+export async function signApplyReaderToken(secret: string, nowSeconds = Math.floor(Date.now() / 1000), windowSeconds = 600): Promise<string> {
+  const iat = Math.floor(nowSeconds / windowSeconds) * windowSeconds;
+  return new SignJWT({ role: "admin", "cognito:username": "hihigh-web-reader", username: "hihigh-web-reader", token_use: "id" })
+    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setIssuer(APPLY_SSO_ISSUER)
+    .setAudience(APPLY_SSO_AUDIENCE)
+    .setSubject("hihigh-web-reader")
+    .setIssuedAt(iat)
+    .setExpirationTime(iat + 60 * 60)
+    .sign(new TextEncoder().encode(secret));
+}
+
 /** 로그인 요청을 받아 줄 신청 사이트 origin. Config.apply_url의 https origin만(다른 주소의 요청은 CORS로 막는다). */
 export function applySiteOrigin(applyUrl: string): string | null {
   let url: URL;

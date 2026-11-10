@@ -261,10 +261,10 @@ type ActionResult<T = undefined> =
 | 항목 | 내용 |
 | --- | --- |
 | 베이스 | `HIHIGH_API_BASE` (API Gateway 주소 — 프론트 코드에서 확인). 2026-11-10부터 복제 신청 사이트 `https://95lkmt584d.execute-api.ap-northeast-2.amazonaws.com`(스테이지 경로 없음). 응답 형태는 원본과 같게 만든 것(`backend/index.mjs` `publicActivities`) |
-| 요청 | `GET /activities` · 인증 없음 · 제한시간 4초 |
+| 요청 | **기본(2026-11-10~, BL-53)**: `GET /admin/activities` + `Authorization: {읽기 토큰}` — `APPLY_SSO_SECRET`으로 서명한 HS256(`iss=hihigh-web` · `aud=hihigh-apply` · `role=admin` · `sub=hihigh-web-reader`, 1시간, 발급 시각을 10분 칸 시작으로 고정해 fetch 캐시 10분이 그대로 동작). 숨김(PRIVATE) · 지난 활동까지 전부. 실패하면 **대신** `GET /activities`(인증 없음, 공개 · 오늘 이후만). 둘 다 제한시간 4초, `schedule` 태그 600초 |
 | 확인된 형태 | `{ "activities": [ { "activityId": "ACT-20261031-C1E8E6", "name": "…", "activityDate": "2026-10-31", … } ] }` |
 | 확인된 필드(2026-11-04, 실제 응답) | `count` · `activities[]`: `activityId` · `name` · `type`(`BUCKET` | `VOLUNTEER`) · `activityDate` · `startTime` · `place` · `memberCapacity` · `confirmedCount` · `reporterCapacity` · `reporterCount` · `memberOpenAt` · `publicStatus`(`PUBLIC`) · `memberRecruitmentStatus`(`OPEN` …) · `reporterRecruitmentStatus`. 인증 없는 공개 GET |
-| 매핑 | `type` → 봉사 · 버킷, `publicStatus`가 PUBLIC이 아니면 제외, 모집 중 = `memberRecruitmentStatus`가 OPEN이고 `confirmedCount < memberCapacity`(정원이 차면 마감) |
+| 매핑 | `type` → 봉사 · 버킷, `publicStatus`가 PUBLIC이 아니면 공개 목록에서는 제외 · 운영진 목록에서는 `unlisted: true`(화면에 '공개 전', 신청 링크 없음 · 모집 상태 표시 없음), 모집 중 = `memberRecruitmentStatus`가 OPEN이고 `confirmedCount < memberCapacity`(정원이 차면 마감) |
 | 확인 필요 | 특정 활동으로 바로 가는 링크(신청 사이트가 SPA라 주소별 이동 미확인) → 지금은 신청 사이트 첫 화면으로 연결 |
 | 매핑 | 응답을 zod `passthrough`로 받아 아래 내부 타입으로 변환. 모르는 값은 `null` |
 
@@ -348,3 +348,5 @@ type ScheduleItem = {
 | v2.15 | 2026-11-06 | 공지사항: `getPublicNotices` · `notices` 태그 · 2.12 관리 액션 · 설정 허용 키 `notices_on`(BL-47) | 유승연 · Claude |
 | v2.16 | 2026-11-10 | 3.2a `GET /admin/apply-sso`(FN-A01a), 환경변수 `APPLY_SSO_SECRET`, `HIHIGH_API_BASE` · 기본 `apply_url`을 복제 신청 사이트로(ADR-18) | 유승연 · Claude |
 | v2.17 | 2026-11-10 | 3.2a를 `POST /api/apply-login`(신청 사이트 로그인 칸, CORS)으로 교체, `/admin/apply-sso` 삭제 | 유승연 · Claude |
+| v2.18 | 2026-11-10 | 4.4 신청 사이트 일정: 운영진 목록(숨김 활동 포함)을 읽기 토큰으로 먼저 읽고 실패하면 공개 목록, `unlisted`(BL-53) | 유승연 · Claude |
+| v2.19 | 2026-11-10 | 2.10에 `deleteApplicantAction({ id })` 추가 — requireAdmin → zod(APPLICANT_ID_RE) → `deleteApplicant`(S3 → 시트 행 deleteRow, 쓰기 직전 id로 행 재조회)(BL-55) | 유승연 · Claude |

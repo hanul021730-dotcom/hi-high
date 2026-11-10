@@ -236,6 +236,11 @@ export const seedStaff: Staff[] = [
   { id: "S-012-02", term: 12, name: "이OO", role: "부회장", dept: "공통", photoFileId: null, intro: "", order: 2 },
   { id: "S-012-03", term: 12, name: "박OO", role: "총무", dept: "공통", photoFileId: null, intro: "", order: 3 },
   { id: "S-012-04", term: 12, name: "최OO", role: "봉사부장", dept: "봉사부", photoFileId: null, intro: "", order: 4 },
+  { id: "S-012-05", term: 12, name: "한OO", role: "봉사차장", dept: "봉사부", photoFileId: null, intro: "", order: 5 },
+  { id: "S-012-06", term: 12, name: "윤OO", role: "문화부장", dept: "문화부", photoFileId: null, intro: "", order: 6 },
+  { id: "S-012-07", term: 12, name: "장OO", role: "문화차장", dept: "문화부", photoFileId: null, intro: "", order: 7 },
+  { id: "S-012-08", term: 12, name: "임OO", role: "홍보부장", dept: "홍보부", photoFileId: null, intro: "", order: 8 },
+  { id: "S-012-09", term: 12, name: "오OO", role: "홍보차장", dept: "홍보부", photoFileId: null, intro: "", order: 9 },
   { id: "S-011-01", term: 11, name: "정OO", role: "회장", dept: "공통", photoFileId: null, intro: "", order: 1 },
 ];
 

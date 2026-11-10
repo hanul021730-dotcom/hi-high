@@ -1,5 +1,8 @@
 // SCR-A09 후기 관리 (FN-A13): 홈 후기 띠에 나오는 부서별 후기를 추가하고 내린다. 저장은 Reviews 시트 탭(지우지 않고 hidden).
+// BL-55: [목록 · 수정] · [후기 추가] 탭(?view=new)
 import type { Metadata } from "next";
+import Link from "next/link";
+import { AdminViewTabs, pickView } from "@/components/admin/view-tabs";
 import { isSheetsConfigured } from "@/lib/env";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { listReviewsForAdmin } from "@/lib/repo/reviews";
@@ -8,7 +11,7 @@ import { addReviewFormAction, setReviewHiddenFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "후기 관리", robots: { index: false, follow: false } };
 
-export default async function AdminReviews({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
+export default async function AdminReviews({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; view?: string }> }) {
   const [list, sp] = await Promise.all([
     listReviewsForAdmin().catch((error: unknown) => {
       console.warn("[admin:reviews] list failed", error);
@@ -20,6 +23,7 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
   const missing = list?.missing ?? false;
   const sheets = isSheetsConfigured();
   const sheetLink = sheets ? sheetUrl(await getSheetGid(REVIEW_TAB).catch(() => null)) : null;
+  const view = pickView(sp.view, ["list", "new"] as const);
 
   return (
     <>
@@ -62,6 +66,15 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
             시트에 아직 {REVIEW_TAB} 탭이 없어요. 첫 후기를 추가하면 탭이 자동으로 만들어져요.
           </div>
         )}
+        <AdminViewTabs
+          base="/admin/reviews"
+          current={view}
+          tabs={[
+            { key: "list", label: "목록 · 수정", count: items.length },
+            { key: "new", label: "후기 추가" },
+          ]}
+        />
+        {view === "new" && (
         <section className="admin-panel">
           <h2>후기 추가</h2>
           <p className="muted">홈 맨 아래 후기 띠에 부서별로 흘러가요. 이름은 가려서 적어 주세요(예: 민**).</p>
@@ -97,7 +110,13 @@ export default async function AdminReviews({ searchParams }: { searchParams: Pro
             </div>
           </form>
         </section>
-        {REVIEW_DEPTS.map((dept) => {
+        )}
+        {view === "list" && items.length === 0 && (
+          <p className="admin-empty">
+            아직 후기가 없어요. <Link href="/admin/reviews?view=new">후기 추가</Link> 탭에서 첫 후기를 올려 주세요.
+          </p>
+        )}
+        {view === "list" && REVIEW_DEPTS.map((dept) => {
           const list = items.filter((r) => r.dept === dept);
           return (
             <section key={dept} className="admin-panel">

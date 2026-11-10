@@ -12,12 +12,13 @@ import type { Team } from "@/components/landing/team-desk";
 import styles from "./team-chapters.module.css";
 
 const ENGLISH: Record<Team["tint"], string> = { volunteer: "Volunteer", culture: "Culture", promo: "Public Relations" };
-const INTRO = 0.5; // 도입 전환 구간(화면 높이 배수)
-const STEP = 0.9; // 부서 하나당 스크롤(화면 높이 배수)
-const SETTLE = 0.3; // 카드가 다 올라와 선 뒤 멈추는 자리(부서 단계 안 위치, 화면 높이 배수)
+// 2026-11-10 BL-49: 너무 길다는 의견으로 도입 0.5→0.35, 부서당 0.9→0.6 (전체 스크롤 350svh → 245svh)
+const INTRO = 0.35; // 도입 전환 구간(화면 높이 배수)
+const STEP = 0.6; // 부서 하나당 스크롤(화면 높이 배수)
+const SETTLE = 0.2; // 카드가 다 올라와 선 뒤 멈추는 자리(부서 단계 안 위치, 화면 높이 배수)
 const OUTRO = 0.4; // 마지막 카드 뒤 다음 구간 색으로 넘어가는 구간(화면 높이 배수)
 const FOLLOW = 5; // 보여 주는 진행도가 스크롤을 쫓아가는 빠르기
-const MAX_SPEED = 1.1; // 최대 빠르기(초당 화면 높이 배수). 한 장(0.9화면)이 넘어가는 데 약 1초.
+const MAX_SPEED = 1.1; // 최대 빠르기(초당 화면 높이 배수). 한 장(0.6화면)이 넘어가는 데 약 0.55초.
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => 1 - Math.pow(1 - v, 3);
 
@@ -121,7 +122,7 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
   }, []);
 
   return (
-    <div ref={root} className={styles.track} style={{ "--n": teams.length } as React.CSSProperties}>
+    <div ref={root} className={styles.track} style={{ "--n": teams.length, "--intro": INTRO, "--step": STEP } as React.CSSProperties}>
       <div className={styles.stage}>
         <div className={styles.intro}>{intro}</div>
         <div className={styles.words} aria-hidden>

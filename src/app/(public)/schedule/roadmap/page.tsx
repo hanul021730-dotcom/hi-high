@@ -1,66 +1,88 @@
-// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a): HI-HIGH 신청 사이트 일정을 오늘부터 앞으로 6개월, 일정이 있는 달만 차례로. 실패하면 영역에서 안내.
-// 그 아래에 지난 기수(10기~) 로드맵을 기수별 · 시기별로 보여 준다(시트 Roadmap 탭).
+// SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a, 2026-11-10): 전체 활동 기록(기수 탭 · 월별 세로 목록).
+// 데이터는 시트 Roadmap 탭(지난 · 미리 적어 둔 활동)과 HI-HIGH 신청 사이트 일정(앞으로의 활동, 현재 기수)을 그대로 쓴다.
+// Roadmap 행의 activity_id가 공개 활동 아카이브와 이어질 때만 '자세히 보기' 링크를 준다(사진은 쓰지 않음).
+// 2026-11-10: 신청 사이트 활동은 앞으로의 것만이 아니라 **현재 기수 시작일 이후 전부**(지난 것 포함) 넣는다 — 12기 활동이 신청 사이트에서 계속 채워지게.
+//   숨김 활동까지 읽는 것은 lib/hihigh.ts(BL-53). 현재 기수 시작일 = Roadmap 탭에서 그 기수의 가장 이른 날짜(없으면 신청 사이트 활동 전부).
 import type { Metadata } from "next";
-import { EmptyState, ErrorNotice, PageHeader } from "@/components/common";
-import { PastRoadmap } from "@/components/schedule/past-roadmap";
+import { PageHeader } from "@/components/common";
+import { RoadmapRecords, type RecordItem } from "@/components/roadmap/records";
 import { ScheduleTabs } from "@/components/schedule/schedule-tabs";
-import { COPY } from "@/lib/copy";
-import { formatMonth, formatShortDate, shiftMonth, thisMonthKST, todayKST } from "@/lib/format";
+import { todayKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
+import { getAllPublishedActivities } from "@/lib/repo/activities";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRoadmap } from "@/lib/repo/roadmap";
-import type { ScheduleItem } from "@/lib/schemas/schedule";
+import { isMajorActivity, type RoadmapKind } from "@/lib/schemas/roadmap";
 
 export const metadata: Metadata = { title: "로드맵" };
 
+const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+
 export default async function ScheduleRoadmap() {
-  const [config, past] = await Promise.all([getSiteConfig(), getRoadmap()]);
-  let all: ScheduleItem[] | null = null;
-  try {
-    all = await getSchedule();
-  } catch {
-    all = null;
-  }
   const today = todayKST();
-  const months = Array.from({ length: 6 }, (_, i) => shiftMonth(thisMonthKST(), i));
-  const roadmap = all
-    ? months.map((m) => ({ month: m, items: all.filter((s) => s.date.startsWith(m) && s.date >= today).sort((a, b) => a.date.localeCompare(b.date)) })).filter((g) => g.items.length > 0)
-    : null;
+  const [config, past] = await Promise.all([getSiteConfig(), getRoadmap()]);
+  let fromApply: Awaited<ReturnType<typeof getSchedule>> | null = null;
+  try {
+    fromApply = await getSchedule();
+  } catch {
+    fromApply = null; // 신청 사이트를 못 읽어도 지난 기록은 보인다
+  }
+
+  // 아카이브와 실제로 이어진 활동만 링크
+  const linkedIds = new Set(past.map((p) => p.activityId).filter((v): v is string => Boolean(v)));
+  let published = new Set<string>();
+  if (linkedIds.size > 0) {
+    try {
+      published = new Set((await getAllPublishedActivities()).filter((a) => linkedIds.has(a.id)).map((a) => a.id));
+    } catch (error) {
+      console.warn("[roadmap] archive links failed", { error: error instanceof Error ? error.message : error });
+    }
+  }
+
+  const currentTerm = config.current_term || Math.max(0, ...past.map((p) => p.term));
+  const items: RecordItem[] = past.map((p) => ({
+    id: p.id,
+    term: p.term,
+    start: p.start,
+    end: p.end,
+    title: p.title,
+    kind: p.kind,
+    major: p.major ?? isMajorActivity(p.kind, p.title),
+    status: (p.end ?? p.start) < today ? "past" : "upcoming",
+    summary: p.summary ?? "",
+    archiveHref: p.activityId && published.has(p.activityId) ? `/activities/${p.activityId}` : null,
+    applyHref: null,
+  }));
+  // 신청 사이트 일정: 현재 기수 시작일 이후 전부. Roadmap에 같은 날 같은 이름이 이미 있으면 하나로
+  if (fromApply && currentTerm > 0) {
+    const termStart = past.filter((p) => p.term === currentTerm).reduce<string | null>((min, p) => (min === null || p.start < min ? p.start : min), null);
+    const known = new Set(items.map((s) => `${s.start}|${norm(s.title)}`));
+    for (const s of fromApply) {
+      if (termStart && s.date < termStart) continue;
+      if (known.has(`${s.date}|${norm(s.title)}`)) continue;
+      const kind: RoadmapKind = s.kind === "봉사" ? "봉사" : s.kind === "버킷" ? "버킷" : "기타";
+      items.push({
+        id: `S-${s.id}`,
+        term: currentTerm,
+        start: s.date,
+        end: null,
+        title: s.title,
+        kind,
+        major: isMajorActivity(kind, s.title),
+        status: s.date < today ? "past" : "upcoming",
+        summary: s.place ? `장소 · ${s.place}` : "",
+        archiveHref: null,
+        // 신청 링크는 앞으로의 공개 활동만(숨김 활동은 신청 사이트에 아직 안 보임)
+        applyHref: s.date >= today && !("unlisted" in s && s.unlisted) ? config.apply_url || null : null,
+      });
+    }
+  }
 
   return (
     <main>
-      <PageHeader eyebrow="ROADMAP" title="하이하이의 일정" description="앞으로 6개월의 흐름과, 지난 기수가 어떻게 보냈는지 달별로 볼 수 있어요." />
+      <PageHeader eyebrow="SCHEDULE" title="HI-HIGH ROADMAP" description="기수마다 해 온 활동을 달별로 볼 수 있어요." />
       <ScheduleTabs current="roadmap" />
-      <section className="container section compact" aria-labelledby="roadmap-title">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">ROADMAP</p>
-            <h2 id="roadmap-title">앞으로의 흐름</h2>
-          </div>
-        </div>
-        {roadmap === null ? (
-          <ErrorNotice title={COPY.scheduleFailed} description={COPY.scheduleFailedHint} href={config.apply_url} linkLabel="신청 사이트에서 보기" />
-        ) : roadmap.length === 0 ? (
-          <EmptyState title="앞으로 등록된 일정이 없어요" description="새 활동이 올라오면 여기에 달별로 보여요." />
-        ) : (
-          <ol className="roadmap">
-            {roadmap.map((g) => (
-              <li key={g.month} className="roadmap-month">
-                <h3>{formatMonth(g.month)}</h3>
-                <ul>
-                  {g.items.map((s) => (
-                    <li key={s.id}>
-                      <time dateTime={s.date}>{formatShortDate(s.date)}</time>
-                      <span>{s.title}</span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-      {past.length > 0 && <PastRoadmap items={past} />}
+      <RoadmapRecords items={items} defaultTerm={currentTerm} scheduleFailed={fromApply === null} />
     </main>
   );
 }

@@ -232,6 +232,10 @@
 .resource-pill{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:var(--brand-deep);background:var(--brand-soft);padding:3px 9px;border:0;border-radius:6px;cursor:pointer;font-family:inherit;line-height:1.6;list-style:none}
 .resource-pill::-webkit-details-marker{display:none}
 .resource-pill:hover{background:var(--brand);color:#fff}
+/* SCR-A12 임원진 관리: 기수 고르기 */
+.staff-terms{display:flex;flex-wrap:wrap;gap:8px}
+.staff-terms .resource-pill{font-size:13px;padding:6px 12px;text-decoration:none}
+.staff-terms .resource-pill[aria-current="page"]{background:var(--brand-deep);color:var(--paper)}
 .resource-pill-quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .resource-pill-quiet:hover{background:#fdeaea;color:#b94b53;border-color:#f0c7c7}
 .resource-actions .resource-edit{margin:0}
@@ -301,3 +305,83 @@
 .notice-admin-list .resource-item>.tag{margin-left:6px}
 .notice-admin-list .resource-actions{flex-wrap:wrap;align-items:center}
 .notice-admin-list li:has(.resource-edit[open]) .resource-actions{display:contents}
+
+/* ---- BL-54 운영진 메뉴 묶음 · 아이콘 · 지금 메뉴 (components/admin/admin-nav.tsx) ---- */
+.admin-sidebar .admin-nav{gap:18px}
+.admin-nav-group{display:flex;flex-direction:column;gap:2px}
+.admin-nav-title{margin:0 0 4px;padding:0 14px;font-size:10px;font-weight:800;letter-spacing:.14em;color:color-mix(in srgb,var(--paper) 55%,transparent)}
+.admin-sidebar .admin-nav a{padding:9px 14px}
+.admin-sidebar .admin-nav a:hover{background:color-mix(in srgb,var(--paper) 14%,transparent);color:var(--paper)}
+.admin-sidebar .admin-nav a[aria-current="page"]{background:var(--paper);color:var(--brand-deep)}
+.admin-sidebar .admin-nav a:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.admin-nav-icon{flex:none;opacity:.9}
+@media(max-width:700px){
+  .admin-sidebar .admin-nav{flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .admin-nav-group{flex-direction:row;gap:4px}
+  .admin-nav-group+.admin-nav-group{padding-left:8px;border-left:1px solid color-mix(in srgb,var(--paper) 25%,transparent)}
+  .admin-nav-title{display:none}
+  .admin-sidebar .admin-nav a{white-space:nowrap;width:auto;font-size:12px;padding:8px 11px}
+  .admin-nav-icon{display:none}
+}
+
+/* ---- BL-54 사이트 설정: 눌러서 여는 칸 · 구간 칩 · 저장 줄 (settings/page.tsx · components/admin/settings-guide.tsx) ---- */
+.admin-fold{padding:0}
+.admin-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 28px;cursor:pointer;list-style:none;border-radius:16px}
+.admin-fold>summary::-webkit-details-marker{display:none}
+.admin-fold>summary:hover{background:color-mix(in srgb,var(--brand) 6%,transparent)}
+.admin-fold>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.admin-fold-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;min-width:0}
+.admin-fold-head h2{margin:0}
+.admin-fold-head small{font-size:13px;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.admin-fold-toggle{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);position:relative}
+.admin-fold-toggle::before,.admin-fold-toggle::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.6px;margin:-.8px 0 0 -5.5px;background:var(--ink);transition:transform .2s ease}
+.admin-fold-toggle::after{transform:rotate(90deg)}
+.admin-fold[open] .admin-fold-toggle::after{transform:rotate(0deg)}
+.admin-fold[open]>summary{border-bottom:1px solid var(--line);border-radius:16px 16px 0 0}
+.admin-fold-body{padding:20px 28px 8px}
+.settings-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.settings-chips a{display:inline-flex;align-items:center;min-height:34px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.settings-chips a:hover,.settings-chips a:focus-visible{border-color:var(--brand);color:var(--brand-deep)}
+.settings-savebar{position:sticky;bottom:16px;z-index:5;display:none;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:12px 16px 12px 20px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 14%,transparent);font-size:14px;font-weight:700}
+.settings-savebar[data-on]{display:flex}
+.settings-savebar-actions{display:flex;gap:8px}
+.settings-savebar .button{padding:10px 16px}
+@media(max-width:700px){
+  .admin-fold>summary{padding:16px 19px}
+  .admin-fold-body{padding:16px 19px 4px}
+  .settings-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}
+  .settings-savebar{flex-direction:column;align-items:stretch;bottom:10px}
+  .settings-savebar-actions .button{flex:1}
+}
+/* 운영진 안내 문구가 단어 중간에서 끊기지 않게 (BL-46 · BL-54) */
+.admin-alert,.admin-message{word-break:keep-all;overflow-wrap:anywhere}
+
+/* ---- BL-55 운영진 화면 탭 (components/admin/view-tabs.tsx) ---- */
+.admin-view-tabs{display:flex;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.admin-view-tabs a{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap}
+.admin-view-tabs a:hover{color:var(--ink)}
+.admin-view-tabs a[aria-current="page"]{color:var(--brand-deep);border-bottom-color:var(--brand-deep)}
+.admin-view-tabs a:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;border-radius:6px}
+.admin-view-count{min-width:22px;padding:1px 7px;border-radius:999px;background:var(--brand-soft);color:var(--brand-deep);font-size:12px;text-align:center}
+.admin-empty{margin:8px 0 18px;padding:22px;border:1px dashed var(--line);border-radius:14px;background:var(--paper);font-size:14px;color:var(--muted);word-break:keep-all}
+.admin-empty a,.admin-panel .muted a{color:var(--brand-deep);font-weight:700;text-decoration:underline}
+.admin-summary-line{margin:-6px 0 16px;font-size:13px;color:var(--muted)}
+@media(max-width:700px){.admin-view-tabs a{padding:10px 12px;font-size:14px}}
+
+/* ---- BL-55 지원자 삭제 확인 팝업 (components/admin/delete-applicant-button.tsx) ---- */
+.admin-confirm{width:min(420px,calc(100vw - 32px));padding:28px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 24px 60px color-mix(in srgb,var(--ink) 30%,transparent);word-break:keep-all}
+.admin-confirm::backdrop{background:color-mix(in srgb,var(--ink) 45%,transparent)}
+.admin-confirm h2{margin:6px 0 10px;font-size:20px}
+.admin-confirm p{margin:0 0 10px;font-size:14px;line-height:1.7}
+.admin-confirm-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--dept-culture) 16%,transparent);color:var(--dept-culture);font-weight:800;font-size:20px}
+.admin-confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.admin-danger-button{background:var(--dept-culture);color:var(--paper)}
+.admin-danger-button:hover{background:color-mix(in srgb,var(--dept-culture) 85%,var(--ink))}
+
+/* ---- BL-55 정산 장부 크게 보기 (components/admin/ledger-frame.tsx) ---- */
+.ledger-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);background:var(--paper);font-size:13px;font-weight:700}
+.ledger-bar-actions{display:flex;gap:8px}
+.ledger-bar .button{padding:9px 14px;font-size:13px}
+.ledger-frame[data-full]{position:fixed;inset:0;z-index:100;border:0;border-radius:0;display:flex;flex-direction:column}
+.ledger-frame[data-full] iframe{flex:1;height:auto}
+@media(max-width:640px){.ledger-bar{flex-direction:column;align-items:stretch}.ledger-bar-actions .button{flex:1}}
