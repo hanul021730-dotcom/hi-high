@@ -203,14 +203,16 @@ type ActionResult<T = undefined> =
 | 위치 | `src/app/apply/route.ts` (페이지 아님). 도메인 구매 후 `apply.hihigh.kr`을 쓰게 되면 `apply_url` 값만 바꾼다 |
 | 캐시 | `config` 태그(600초) |
 
-### 3.2a `GET /admin/apply-sso` — FN-A01a 신청 사이트 로그인 넘기기 (ADR-18)
+### 3.2a `POST /api/apply-login` — FN-A01a 신청 사이트 임원진 로그인 (ADR-18)
 
-| 위치 | `src/app/admin/apply-sso/route.ts` · 서명 `src/lib/auth/apply-sso.ts` |
+| 위치 | `src/app/api/apply-login/route.ts` · 서명 `src/lib/auth/apply-sso.ts` |
 | --- | --- |
-| 인증 | `proxy.ts` + `requireAdmin()`. 안 됐으면 303 `/admin/login?next=/admin/apply-sso` |
-| 응답 | 303 `{apply_url의 https origin}/#hh_token={JWT}` · `Cache-Control: no-store` · `Referrer-Policy: no-referrer`. `APPLY_SSO_SECRET` 없음 → 503, `apply_url`이 https가 아님 → 500 |
+| CORS | `Origin`이 `Config.apply_url`의 https origin과 같을 때만. `OPTIONS` → 204(허용 헤더 `content-type`), 다른 주소 → 403 |
+| 요청 | `{ "password": string(1~200) }` (JSON) |
+| 응답 | 200 `{ token }` · 401 `{ message }`(비밀번호 틀림 · 본문 오류) · 503(`APPLY_SSO_SECRET` 또는 비밀번호 해시 없음) · 403(다른 주소). 모두 `Cache-Control: no-store`. 약 1초 지연 후 응답 |
 | 토큰 | HS256(`APPLY_SSO_SECRET`) `{ iss: 'hihigh-web', aud: 'hihigh-apply', sub: 'hihigh-admin', role: 'admin', 'cognito:username': 'hihigh-admin', username, token_use: 'id', jti, iat, exp(+8시간) }`. `sub` · `cognito:username`은 신청 사이트 화면(Amplify)이 로그인 사용자로 읽는 값 |
-| 받는 쪽 | 신청 사이트 `frontend/index.html`(토큰 저장) · `backend/admin-token.mjs`(관리자 API 검증: 서명 · iss · aud · role · 만료 · 최대 8시간+1분 · alg=HS256만) |
+| 받는 쪽 | 신청 사이트 `frontend/index.html`(로그인 칸 · 토큰 저장) · `backend/admin-token.mjs`(관리자 API 검증: 서명 · iss · aud · role · 만료 · 최대 8시간+1분 · alg=HS256만) |
+| 기록 | 같은 날 1차안 `GET /admin/apply-sso`(로그인 뒤 `#hh_token=`으로 리다이렉트)는 삭제 |
 
 ### 3.3 `POST /api/revalidate` (P1, 선택)
 
@@ -311,7 +313,7 @@ type ScheduleItem = {
 | `ADMIN_PASSWORD_HASH_B64` | | ● | bcrypt 해시를 **base64로 인코딩한 값** | `.env` 파일의 `$` 치환 문제를 피하려고 base64로 저장 |
 | `SESSION_SECRET` | | ● | 32바이트 이상 무작위(base64) | 쿠키 서명 |
 | `REVALIDATE_SECRET` | | | 무작위 | 3.2를 쓸 때만 |
-| `APPLY_SSO_SECRET` | | | 32자 이상 무작위 | FN-A01a 신청 사이트 로그인 토큰 서명(ADR-18). 신청 사이트 `deploy.sh`의 `APPLY_SSO_SECRET`과 **같은 값**. 없으면 `/admin/apply-sso`만 503 |
+| `APPLY_SSO_SECRET` | | | 32자 이상 무작위 | FN-A01a 신청 사이트 로그인 토큰 서명(ADR-18). 신청 사이트 `deploy.sh`의 `APPLY_SSO_SECRET`과 **같은 값**. 없으면 `/api/apply-login`만 503 |
 | `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구 + FN-P15a 지원서 드라이브 복사. Preview = dev 스크립트, Production = 운영 스크립트 |
 | `APPS_SCRIPT_UPLOAD_SECRET` | | | 24자 이상 무작위 | 스크립트 속성 `SITE_UPLOAD_SECRET`과 같은 값. 둘 중 하나라도 없으면 활동 쓰기 · 사진 올리기만 비활성 |
 | `RECRUIT_S3_BUCKET` | | | `hihigh-recruit-…` | FN-P15a 지원서 저장소(비공개 버킷). **없으면 사이트 지원서 제출만 비활성**(“지금은 제출을 받을 수 없어요”) |
@@ -345,3 +347,4 @@ type ScheduleItem = {
 | v2.14 | 2026-11-06 | getFaq 항목에 category, 2.8b FAQ 관리 액션 · sheets 래퍼 함수 3개(BL-45) | 유승연 · Claude |
 | v2.15 | 2026-11-06 | 공지사항: `getPublicNotices` · `notices` 태그 · 2.12 관리 액션 · 설정 허용 키 `notices_on`(BL-47) | 유승연 · Claude |
 | v2.16 | 2026-11-10 | 3.2a `GET /admin/apply-sso`(FN-A01a), 환경변수 `APPLY_SSO_SECRET`, `HIHIGH_API_BASE` · 기본 `apply_url`을 복제 신청 사이트로(ADR-18) | 유승연 · Claude |
+| v2.17 | 2026-11-10 | 3.2a를 `POST /api/apply-login`(신청 사이트 로그인 칸, CORS)으로 교체, `/admin/apply-sso` 삭제 | 유승연 · Claude |

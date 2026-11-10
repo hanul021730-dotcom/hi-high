@@ -3,7 +3,7 @@
 ## 프로젝트 한 줄
 HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사이트. **공개 8화면 + 운영진 5화면 + 구글폼 자동화 1개**가 전부다(범위: `docs/01_기획/01_서비스기획서.md` 4장). 활동 **신청**은 이 레포가 아니라 기존 HI-HIGH 신청 사이트(AWS)가 맡는다.
 
-- 데이터: 구글 스프레드시트 `club-data`(Sheets API v4) · 구글 드라이브(활동 사진) · AWS S3 비공개 버킷(지원서 파일, 브라우저 직접 업로드 — ADR-17) · HI-HIGH 신청 사이트 `GET /activities`(일정, 읽기만. 2026-11-10부터 복제본 `d1uxffzku5enxk.cloudfront.net`, 임원진 로그인은 하이하이 웹이 넘겨줌 — ADR-18)
+- 데이터: 구글 스프레드시트 `club-data`(Sheets API v4) · 구글 드라이브(활동 사진) · AWS S3 비공개 버킷(지원서 파일, 브라우저 직접 업로드 — ADR-17) · HI-HIGH 신청 사이트 `GET /activities`(일정, 읽기만. 2026-11-10부터 복제본 `d1uxffzku5enxk.cloudfront.net`, 임원진 로그인은 하이하이 웹 운영진 비밀번호를 `/api/apply-login`이 확인 — ADR-18)
 - 스택: Next.js **16.4.3** App Router · React 19 · TypeScript strict · 일반 CSS + `globals.css` 토큰(Tailwind · shadcn 없음, ADR-14) · zod · google-auth-library + fetch · bcryptjs · jose · Vitest · **npm**
 - 배포: Vercel Hobby (PR = Preview, `main` = Production, 지금 주소 hihigh.vercel.app)
 - 환경변수가 없으면 `src/lib/seed.ts`의 예시 데이터로 동작한다(CI · 첫 배포용). 운영 값은 시트에만 있다.
@@ -35,7 +35,7 @@ HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사�
 - 새 의존성 추가 · 삭제, `next.config.*` · `tsconfig.json` · ESLint 설정 변경 → **먼저 물어본다**.
 - `.env*` · `*.pem` · 서비스 계정 JSON 파일을 읽거나 내용을 출력하지 않는다.
 - 운영 시트(`club-data`)에 쓰는 코드를 로컬에서 실행하지 않는다. 로컬 · Preview는 `club-data-dev`.
-- 활동 신청 폼 · 신청자 관리 기능을 이 레포에 다시 만들지 않는다(DEV-06). HI-HIGH 신청 사이트 코드도 수정하지 않는다(예외: 옮겨 갈 복제본의 로그인 넘기기, ADR-18).
+- 활동 신청 폼 · 신청자 관리 기능을 이 레포에 다시 만들지 않는다(DEV-06). HI-HIGH 신청 사이트 코드도 수정하지 않는다(예외: 옮겨 갈 복제본의 임원진 로그인, ADR-18).
 - 범위 밖 기능(검색 · 차트 · 개별 로그인 · 정산 연동)을 "있으면 좋아서" 추가하지 않는다(서비스기획서 4.2).
 
 ## 작업 방식

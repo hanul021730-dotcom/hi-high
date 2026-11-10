@@ -3,7 +3,7 @@ import { decodeJwt, decodeProtectedHeader, jwtVerify } from "jose";
 
 vi.mock("server-only", () => ({}));
 
-const { APPLY_SSO_AUDIENCE, APPLY_SSO_ISSUER, APPLY_SSO_TTL_SECONDS, applySsoTarget, signApplySsoToken } = await import("./apply-sso");
+const { APPLY_SSO_AUDIENCE, APPLY_SSO_ISSUER, APPLY_SSO_TTL_SECONDS, applySiteOrigin, signApplySsoToken } = await import("./apply-sso");
 
 const SECRET = "a".repeat(40);
 const key = (s: string) => new TextEncoder().encode(s);
@@ -28,12 +28,12 @@ describe("apply-sso 토큰 (FN-A01a)", () => {
     expect(p.jti).toBeTruthy();
   });
 
-  it("넘길 주소는 apply_url의 https origin만 쓴다", () => {
-    expect(applySsoTarget("https://d1uxffzku5enxk.cloudfront.net/", "t.o.k")).toBe("https://d1uxffzku5enxk.cloudfront.net/#hh_token=t.o.k");
-    expect(applySsoTarget("https://apply.example.com/some/path?x=1#y", "t")).toBe("https://apply.example.com/#hh_token=t");
-    expect(applySsoTarget("http://apply.example.com/", "t")).toBeNull();
-    expect(applySsoTarget("javascript:alert(1)", "t")).toBeNull();
-    expect(applySsoTarget("https://user:pw@apply.example.com/", "t")).toBeNull();
-    expect(applySsoTarget("not a url", "t")).toBeNull();
+  it("로그인 요청을 받을 신청 사이트 origin은 apply_url의 https origin만", () => {
+    expect(applySiteOrigin("https://d1uxffzku5enxk.cloudfront.net/")).toBe("https://d1uxffzku5enxk.cloudfront.net");
+    expect(applySiteOrigin("https://apply.example.com/some/path?x=1#y")).toBe("https://apply.example.com");
+    expect(applySiteOrigin("http://apply.example.com/")).toBeNull();
+    expect(applySiteOrigin("javascript:alert(1)")).toBeNull();
+    expect(applySiteOrigin("https://user:pw@apply.example.com/")).toBeNull();
+    expect(applySiteOrigin("not a url")).toBeNull();
   });
 });
