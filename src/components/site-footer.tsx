@@ -1,33 +1,32 @@
-// FN-C01 공통 푸터 (2026-11-11 정리): 연한 초록 바탕 · 손 로고 · 한 줄 소개
-// → 연락처 세 칸(NAVER CAFE 아이콘 · INSTAGRAM 아이콘 · CONTACT 이메일 글자) → 하단 보조 링크(개인정보 · 사진 안내) → 저작권(가운데).
-// 아이콘은 짙은 초록 단색 선 그림(같은 크기 · 같은 선 굵기), 누르는 영역 44×44px 이상. 이메일은 링크 없이 복사할 수 있는 글자.
-// 휴대폰(2026-11-11): 큰 로고 · 슬로건은 빼고 두 단 — ① 왼쪽 CONTACT + 이메일 두 줄, 오른쪽 카페 · 인스타 아이콘 두 개(이메일 묶음과 세로 가운데)
-//   ② 얇은 선 아래 개인정보 · 사진 안내 + 저작권. 아이콘 라벨은 휴대폰에서 숨기고 접근성 이름(aria-label)만 남긴다.
+// FN-C01 공통 푸터 (2026-11-11 정리): 연한 초록 바탕, 얇은 구분선 하나를 둔 두 단.
+// ① 왼쪽 CONTACT + 이메일(링크 없는 글자, 선택 · 복사 가능) 두 줄, 오른쪽 네이버 카페 · 인스타그램 원형 버튼(지름 44px, 사이 8px, 연락처와 세로 가운데)
+// ② 구분선 아래 왼쪽 작은 HI-HIGH(데스크톱은 작은 손 로고 함께), 오른쪽 개인정보 · 사진 안내, 그 아래 왼쪽 저작권.
+// 버튼은 딥그린 단색 아이콘(카페 = 찻잔 실루엣, 인스타 = 카메라 윤곽)만, 영문 라벨 · 화살표 · 테두리 · 그림자 없음. 접근성 이름은 aria-label.
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./site-footer.module.css";
 
 type Props = { clubName: string; cafeUrl: string; instagramUrl: string; email: string; year: string };
 
+/** 찻잔 실루엣(채움). 일반 찻잔 모양이며 네이버 카페 로고를 따라 그리지 않는다. */
 function CafeIcon() {
-  // 일반 커피잔(네이버 카페 로고를 따라 그리지 않는다)
   return (
     <svg viewBox="0 0 24 24" aria-hidden focusable="false">
-      <path d="M4 9h12v4.5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z" />
-      <path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16" />
-      <path d="M8 3.5c-.6.8-.6 1.7 0 2.5M11.5 3.5c-.6.8-.6 1.7 0 2.5" />
-      <path d="M3.5 21h14" />
+      <path className={styles.fill} d="M3 8.2h13.6v4.3c0 3.6-2.9 6.5-6.5 6.5h-.6C5.9 19 3 16.1 3 12.5V8.2Z" />
+      <path className={styles.line} d="M16.6 9.6h1.6a2.7 2.7 0 0 1 0 5.4h-2" />
+      <path className={styles.fill} d="M2 20.2h16.6a.9.9 0 0 1 0 1.8H2a.9.9 0 0 1 0-1.8Z" />
+      <path className={styles.line} d="M7.4 2.6c-.8.9-.8 2 0 2.9M11.2 2.6c-.8.9-.8 2 0 2.9" />
     </svg>
   );
 }
 
+/** 카메라 윤곽(일반 카메라 선 그림). */
 function CameraIcon() {
-  // 일반 카메라 선 그림
   return (
     <svg viewBox="0 0 24 24" aria-hidden focusable="false">
-      <path d="M3.5 8.5A2 2 0 0 1 5.5 6.5h2L9 4.5h6l1.5 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9Z" />
-      <circle cx="12" cy="13" r="3.6" />
-      <circle cx="17.3" cy="9.6" r=".4" />
+      <path className={styles.line} d="M3 8.6c0-1.2.9-2.1 2.1-2.1h2.4L9.1 4.4h5.8l1.6 2.1h2.4c1.2 0 2.1.9 2.1 2.1v9c0 1.2-.9 2.1-2.1 2.1H5.1C3.9 19.7 3 18.8 3 17.6v-9Z" />
+      <circle className={styles.line} cx="12" cy="13" r="3.7" />
+      <circle className={styles.fill} cx="17.4" cy="9.4" r="1" />
     </svg>
   );
 }
@@ -35,48 +34,48 @@ function CameraIcon() {
 export function SiteFooter({ clubName, cafeUrl, instagramUrl, email, year }: Props) {
   return (
     <footer className={`site-footer ${styles.footer}`}>
-      <div className={styles.inner}>
-        <div className={styles.brand}>
-          <p className={styles.logo}>
-            <Image src="/images/hihigh-original-hand.png" alt="" width={52} height={52} />
-            <span>{clubName}</span>
-          </p>
-          <p className={styles.tagline}>작은 실천이 모여 큰 변화를 만듭니다.</p>
-        </div>
-
-        <ul className={styles.contacts}>
-          {cafeUrl && (
-            <li className={`${styles.item} ${styles.iconItem}`}>
-              <span className={styles.label}>NAVER CAFE</span>
-              <a className={styles.icon} href={cafeUrl} target="_blank" rel="noopener noreferrer" aria-label="하이하이 네이버 카페 열기">
-                <CafeIcon />
-              </a>
-            </li>
-          )}
-          {instagramUrl && (
-            <li className={`${styles.item} ${styles.iconItem}`}>
-              <span className={styles.label}>INSTAGRAM</span>
-              <a className={styles.icon} href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="하이하이 인스타그램 열기">
-                <CameraIcon />
-              </a>
-            </li>
-          )}
+      <div className={styles.wrap}>
+        <div className={styles.top}>
           {email && (
-            <li className={`${styles.item} ${styles.contact}`}>
+            <p className={styles.contact}>
               <span className={styles.label}>CONTACT</span>
               <span className={styles.email}>{email}</span>
-            </li>
+            </p>
           )}
-        </ul>
-      </div>
+          {(cafeUrl || instagramUrl) && (
+            <ul className={styles.links}>
+              {cafeUrl && (
+                <li>
+                  <a className={styles.circle} href={cafeUrl} target="_blank" rel="noopener noreferrer" aria-label="하이하이 네이버 카페 열기">
+                    <CafeIcon />
+                  </a>
+                </li>
+              )}
+              {instagramUrl && (
+                <li>
+                  <a className={styles.circle} href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="하이하이 인스타그램 열기">
+                    <CameraIcon />
+                  </a>
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
 
-      <div className={styles.bottom}>
-        <Link className={styles.sub} href="/privacy">
-          개인정보 · 사진 안내
-        </Link>
-        <p className={styles.copyright}>
-          © {year} {clubName}. All rights reserved.
-        </p>
+        <div className={styles.bottom}>
+          <div className={styles.meta}>
+            <p className={styles.name}>
+              <Image className={styles.hand} src="/images/hihigh-original-hand.png" alt="" width={24} height={24} />
+              {clubName}
+            </p>
+            <Link className={styles.privacy} href="/privacy">
+              개인정보 · 사진 안내
+            </Link>
+          </div>
+          <p className={styles.copyright}>
+            © {year} {clubName}. All rights reserved.
+          </p>
+        </div>
       </div>
     </footer>
   );
