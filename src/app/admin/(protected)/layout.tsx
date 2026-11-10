@@ -1,22 +1,11 @@
-// 운영진 영역 공통: 탭 · 로그아웃 · requireAdmin (proxy는 1차 관문일 뿐)
+// 운영진 영역 공통: 메뉴 · 로그아웃 · requireAdmin (proxy는 1차 관문일 뿐)
+// 메뉴 묶음 · 아이콘 · 지금 메뉴 표시는 AdminNav(BL-54)
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdminNav } from "@/components/admin/admin-nav";
 import { isAdmin } from "@/lib/auth/require-admin";
 import { isSheetsConfigured } from "@/lib/env";
 import { logoutAction } from "../login/actions";
-
-const TABS = [
-  ["/admin/activities", "활동 검수", "◫"],
-  ["/admin/settings", "사이트 설정", "⚙"],
-  ["/admin/resources", "자료함", "▤"],
-  ["/admin/ledger", "정산 장부", "₩"],
-  ["/admin/notices", "공지사항", "📢"],
-  ["/admin/voice", "한마디", "💬"],
-  ["/admin/applicants", "지원자", "📄"],
-  ["/admin/reviews", "후기 관리", "✎"],
-  ["/admin/faq", "FAQ 관리", "?"],
-  ["/admin/staff", "임원진", "◎"],
-] as const;
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
   if (!(await isAdmin())) redirect("/admin/login");
@@ -28,14 +17,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
           ✳ hihigh.
         </Link>
         <p>OPERATIONS</p>
-        <nav aria-label="운영진 메뉴">
-          {TABS.map(([href, label, icon]) => (
-            <Link key={href} href={href}>
-              <span aria-hidden>{icon}</span>
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <AdminNav />
         <div className="sidebar-bottom">
           <a href="/" target="_blank" rel="noopener noreferrer">
             공개 사이트 보기

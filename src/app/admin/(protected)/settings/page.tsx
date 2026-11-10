@@ -1,11 +1,41 @@
 // SCR-A03 사이트 설정 (FN-A06, FN-A07)
+// BL-54: 자주 안 바꾸는 4칸(소개 문구 · 홈 지표 · 공지 띠 · 이달의 활동왕)은 눌러서 여는 칸(<details>, 접힌 채로도 지금 값 한 줄),
+// 맨 위 구간 바로 가기 칩(SettingsChips) · 바뀐 칸이 있을 때 화면 아래에 붙는 저장 줄(SettingsSaveBar). 접힌 칸의 값도 그대로 함께 저장된다.
 import type { Metadata } from "next";
+import { SettingsChips, SettingsSaveBar } from "@/components/admin/settings-guide";
 import { getSiteConfig } from "@/lib/repo/config";
 import { DEPTS } from "@/lib/schemas/common";
 import { revalidateAllAction } from "../activities/actions";
 import { saveSettingsFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "사이트 설정", robots: { index: false, follow: false } };
+
+const FORM_ID = "settings-form";
+const SECTIONS = [
+  { id: "set-intro", label: "소개 문구" },
+  { id: "set-stats", label: "홈 지표" },
+  { id: "set-notice", label: "공지 띠" },
+  { id: "set-mvp", label: "이달의 활동왕" },
+  { id: "set-links", label: "링크 · 공개 범위" },
+  { id: "set-recruit", label: "모집 · 지원" },
+];
+const short = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n)}…` : s);
+
+/** 접힌 칸 제목 옆 요약 */
+function Fold({ id, title, summary, children }: { id: string; title: string; summary: string; children: React.ReactNode }) {
+  return (
+    <details id={id} className="admin-panel admin-fold">
+      <summary>
+        <span className="admin-fold-head">
+          <h2>{title}</h2>
+          <small>{summary}</small>
+        </span>
+        <span className="admin-fold-toggle" aria-hidden />
+      </summary>
+      <div className="admin-fold-body">{children}</div>
+    </details>
+  );
+}
 
 export default async function AdminSettings({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
   const [c, sp] = await Promise.all([getSiteConfig(), searchParams]);
@@ -34,18 +64,21 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           {sp.error}
         </div>
       )}
-      <form action={saveSettingsFormAction} className="admin-content">
-        <section className="admin-panel">
-          <h2>About HI-HIGH 소개 문구</h2>
+      <form id={FORM_ID} action={saveSettingsFormAction} className="admin-content">
+        <SettingsChips sections={SECTIONS} />
+        <Fold id="set-intro" title="About HI-HIGH 소개 문구" summary={c.about_text ? short(c.about_text.replace(/s+/g, " ")) : "비어 있음"}>
           <p className="muted">홈 About HI-HIGH(스크롤하면 글자가 차례로 채워지는 문단)와 소개 페이지에 나와요. 빈 줄로 문단을 나누면 홈에는 첫 문단만 나와요. 저장하면 10분 안에, [사이트에 바로 반영]을 누르면 즉시 바뀌어요.</p>
           <label>
             소개 문구 (4000자)
             <textarea name="about_text" rows={5} maxLength={4000} defaultValue={c.about_text} />
           </label>
-        </section>
+        </Fold>
 
-        <section className="admin-panel">
-          <h2>홈 지표</h2>
+        <Fold
+          id="set-stats"
+          title="홈 지표"
+          summary={[c.founded_year ? `${c.founded_year}년 시작` : "", c.current_term ? `${c.current_term}기` : "", `활동 회원 ${c.member_count}명`].filter(Boolean).join(" · ")}
+        >
           <p className="muted">홈의 운영 기간 · 운영 기수 · 현재 활동 회원 · 누적 활동 회원에 나와요. 운영 기간은 시작 연도로 자동 계산해요. 누적 활동 회원을 비워 두면 기수별 인원을 더한 값이 나오고, 둘 다 없으면 &lsquo;집계 중&rsquo;으로 나와요.</p>
           <div className="field-grid">
             <label>
@@ -69,10 +102,9 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
             기수별 인원 (1기부터 쉼표로, 홈 그래프에 쓰여요)
             <textarea name="term_member_counts" rows={2} maxLength={400} defaultValue={c.term_member_counts} placeholder="38, 57, 97, 85, 95, 107, 131, 133, 138, 144, 156, 170" />
           </label>
-        </section>
+        </Fold>
 
-        <section className="admin-panel">
-          <h2>공지 띠</h2>
+        <Fold id="set-notice" title="공지 띠" summary={c.notice_on ? `켜짐 · ${short(c.notice_text || "문구 없음", 24)}` : "꺼짐"}>
           <label className="checkbox-label">
             <input type="checkbox" name="notice_on" defaultChecked={c.notice_on} /> 공지 띠 켜기
           </label>
@@ -86,10 +118,9 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               <input name="notice_url" defaultValue={c.notice_url} placeholder="https://" />
             </label>
           </div>
-        </section>
+        </Fold>
 
-        <section className="admin-panel">
-          <h2>이달의 활동왕</h2>
+        <Fold id="set-mvp" title="이달의 활동왕" summary={c.mvp_month && c.mvp_name ? `${c.mvp_month} · ${c.mvp_name}${c.mvp_dept ? ` (${c.mvp_dept})` : ""}` : "비어 있음 — 홈에서 숨김"}>
           <p className="muted">공개 동의를 받은 이름만 적어요. 달 · 이름이 비면 홈에서 숨겨져요.</p>
           <div className="field-grid">
             <label>
@@ -116,10 +147,10 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               <input name="mvp_reason" defaultValue={c.mvp_reason} maxLength={60} />
             </label>
           </div>
-        </section>
+        </Fold>
 
-        <section className="admin-panel">
-          <h2>링크 · 공개 범위</h2>
+        <section id="set-links" className="admin-panel">
+          <h2 tabIndex={-1}>링크 · 공개 범위</h2>
           <div className="field-grid">
             <label>
               활동 신청 사이트 주소
@@ -145,8 +176,8 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           </label>
         </section>
 
-        <section className="admin-panel">
-          <h2>모집 · 지원</h2>
+        <section id="set-recruit" className="admin-panel">
+          <h2 tabIndex={-1}>모집 · 지원</h2>
           <label className="checkbox-label">
             <input type="checkbox" name="recruit_on" defaultChecked={c.recruit_on} /> 모집 페이지 열기 (메뉴에 “모집” 표시)
           </label>
@@ -197,6 +228,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
             변경사항 저장
           </button>
         </div>
+        <SettingsSaveBar formId={FORM_ID} />
       </form>
     </>
   );
