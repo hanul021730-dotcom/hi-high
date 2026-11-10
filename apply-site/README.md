@@ -1,10 +1,10 @@
 # HI-HIGH 활동 신청 시스템 (AWS)
 
-> **2026-11-10부터 이 폴더는 하이하이 웹 레포의 `apply-site/`에 있습니다**(예전 위치: `OneDrive유승연하이하이 신청 사이트`).
+> **2026-11-10부터 이 폴더는 하이하이 웹 레포의 `apply-site/`에 있습니다**(예전 위치: `OneDrive\유승연\하이하이 신청 사이트` — 지금은 안내 파일만 남음).
 > 하이하이 웹(Next.js)과는 따로 배포합니다 — Vercel은 이 폴더를 쓰지 않고, 이 폴더는 `./deploy.sh`로 AWS에 올립니다.
 > git에 올리지 않는 것: `node_modules/` · `.aws-sam/` · `.site/` · **신청자 명단 CSV(개인정보)**(레포 `.gitignore`). CSV는 레포 밖(내려받기 폴더 등)에 두고 경로로 넘기세요.
 > `import-data.sh`에 필요한 패키지(`@aws-sdk/client-dynamodb` · `@aws-sdk/lib-dynamodb`)는 레포에 없으니, 쓸 때만 이 폴더에서 설치하세요(커밋하지 않음).
-> 이 PC에서 AWS 명령이 "SSL validation failed"로 막히면 AVG 백신 때문입니다 — `AWS_CA_BUNDLE`을 `%USERPROFILE%.hihigh-secretsaws-ca-bundle.pem`으로 지정하세요(레포 `docs/04_운영/04_운영_작업_기록.md` 2026-11-10).
+> 이 PC에서 AWS 명령이 "SSL validation failed"로 막히면 AVG 백신 때문입니다 — `AWS_CA_BUNDLE`을 `%USERPROFILE%\.hihigh-secrets\aws-ca-bundle.pem`으로 지정하세요(레포 `docs/04_운영/04_운영_작업_기록.md` 2026-11-10).
 > `frontend/assets/index-*.js` 첫 줄의 `/* eslint-disable */`는 하이하이 웹 lint에서 빼려고 붙인 주석입니다(동작 영향 없음).
 
 S3 + CloudFront 로 화면을, API Gateway + Lambda + DynamoDB 로 서버를 처리합니다.
