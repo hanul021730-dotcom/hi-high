@@ -2,14 +2,16 @@
 // ① 첫 화면: 실제 활동 사진(운영진이 SCR-A13에서 관리, 6초 크로스페이드) + 왼쪽 짙은 초록 그라데이션 위에 기수 · 접수 기간 · '지원하기'.
 //    '지원하기'는 신입 부원 지원서 접수(같은 페이지 아래로 이동). 상단 메뉴의 외부 '활동 신청'과는 다른 버튼이다.
 // ② 아이보리 바탕: 안내문 · 모집 일정(데스크톱 한 줄, 휴대폰 세로).
-// ③ 접수 영역 하나를 두 단계로: 양식 내려받기 → 작성한 지원서 제출(로그인 없이 S3 직접 업로드, 운영진 알림 그대로).
+// ③ 지원 단계(components/recruit/recruit-steps.tsx): '지원하기'를 누르면 일정 아래에 STEP 1 양식 내려받기가 열리고,
+//    내려받기를 시작하면 같은 자리에서 STEP 2 제출(로그인 없이 S3 직접 업로드, 운영진 알림 그대로)로 바뀐다. 한 번에 한 단계만.
 // 모집이 닫혀 있으면 첫 화면 버튼과 접수 영역이 같은 '마감' 상태를 보여 주고, 알림 신청만 받는다. recruit_form_url이 있으면 제출 폼 대신 구글폼 버튼(폴백).
 // 정적 페이지(ISR + config · templates 태그). 알림 결과(?alert=)는 components/recruit/alert-status.tsx가 브라우저에서 읽는다.
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RecruitAlertStatus } from "@/components/recruit/alert-status";
-import { ApplicationForm } from "@/components/recruit/application-form";
 import { HeroSlides, JumpLink } from "@/components/recruit/recruit-hero";
+import { ApplyStartButton, RecruitSteps } from "@/components/recruit/recruit-steps";
+import { toDownloadUrl } from "@/lib/download-url";
 import { todayKST, toParagraphs } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRecruitHeroSlides } from "@/lib/repo/recruit-hero";
@@ -46,7 +48,6 @@ export default async function Recruit() {
   const today = todayKST();
   const stages = parseSchedule(config.recruit_schedule, today);
   const { currentIndex } = scheduleStatus(stages, today);
-  const fallbackForm = Boolean(config.recruit_form_url);
 
   return (
     <main className={styles.page}>
@@ -80,9 +81,7 @@ export default async function Recruit() {
           )}
           <div className={styles.heroActions}>
             {open ? (
-              <JumpLink target="recruit-download" className={styles.heroButton} ariaLabel="신입 부원 지원하기: 지원서 양식 내려받기로 이동">
-                지원하기
-              </JumpLink>
+              <ApplyStartButton className={styles.heroButton} />
             ) : (
               <>
                 <span className={styles.heroButton} data-closed aria-disabled="true">
@@ -129,59 +128,21 @@ export default async function Recruit() {
         </section>
       )}
 
-      {/* ③ 접수 영역 */}
-      <section id="recruit-apply" className={styles.apply} aria-label="지원서 접수" data-closed={!open || undefined}>
-        {open ? (
-          <>
-            <div className={styles.step}>
-              <div className={styles.stepHead}>
-                <p className={styles.stepNo}>STEP 1</p>
-                <h2 id="recruit-download" tabIndex={-1} className={styles.stepTitle}>
-                  지원서 양식 내려받기
-                </h2>
-              </div>
-              <div className={styles.stepBody}>
-                <p className={styles.stepText}>{fileUrl ? `양식을 내려받아 작성한 뒤 ${FILE_RULE}로 저장해 주세요.` : "양식은 문의 이메일로 요청해 주세요."}</p>
-                <div className={styles.stepActions}>
-                  {fileUrl && (
-                    <a className={styles.download} href={fileUrl} target="_blank" rel="noopener noreferrer">
-                      양식 내려받기
-                    </a>
-                  )}
-                  <JumpLink target="recruit-submit" className={styles.textLink}>
-                    작성한 지원서 제출하기
-                  </JumpLink>
-                </div>
-              </div>
-            </div>
+      {/* ③ 지원 단계(모집 중) — '지원하기'를 누르면 열린다 */}
+      {open && (
+        <RecruitSteps
+          fileUrl={fileUrl ? toDownloadUrl(fileUrl) : ""}
+          fileRule={FILE_RULE}
+          fallbackFormUrl={config.recruit_form_url}
+          contactEmail={config.contact_email}
+          prepare={prepareApplicationAction}
+          complete={completeApplicationAction}
+        />
+      )}
 
-            <div className={styles.step}>
-              <div className={styles.stepHead}>
-                <p className={styles.stepNo}>STEP 2</p>
-                <h2 id="recruit-submit" tabIndex={-1} className={styles.stepTitle}>
-                  작성한 지원서 제출하기
-                </h2>
-              </div>
-              <div className={styles.stepBody}>
-                {fallbackForm ? (
-                  <>
-                    <p className={styles.stepText}>지금은 구글폼으로 제출을 받고 있어요. 파일을 올리려면 구글 로그인이 필요해요.</p>
-                    <div className={styles.stepActions}>
-                      <a className={styles.download} href={config.recruit_form_url} target="_blank" rel="noopener noreferrer">
-                        구글폼으로 제출하기
-                      </a>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className={styles.stepText}>로그인 없이 바로 제출돼요. 제출하면 운영진에게 알림이 가요.</p>
-                    <ApplicationForm prepare={prepareApplicationAction} complete={completeApplicationAction} contactEmail={config.contact_email} />
-                  </>
-                )}
-              </div>
-            </div>
-          </>
-        ) : (
+      {/* ③ 마감: 같은 '마감' 상태 + 알림 신청 */}
+      <section className={styles.apply} aria-label={open ? "문의" : "모집 마감 안내"}>
+        {!open && (
           <>
             <div className={styles.step}>
               <div className={styles.stepHead}>
