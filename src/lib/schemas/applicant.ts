@@ -176,6 +176,7 @@ export type Applicant = {
 export const SetApplicantStatusInputSchema = z.object({ id: z.string().regex(APPLICANT_ID_RE), status: z.enum(APPLICANT_STATUSES) });
 export const SaveApplicantNoteInputSchema = z.object({ id: z.string().regex(APPLICANT_ID_RE), note: z.string().trim().max(200, "메모는 200자까지예요") });
 export const PurgeApplicantsInputSchema = z.object({ term: z.string().trim().min(1).max(10) });
+export const DeleteApplicantInputSchema = z.object({ id: z.string().regex(APPLICANT_ID_RE) });
 
 /** CSV(면접 시간표 작성용): 접수 시각 · 이름 · 연락처 · 상태 · 메모. 엑셀용 BOM 포함. */
 export function applicantsToCsv(items: readonly Applicant[]): string {

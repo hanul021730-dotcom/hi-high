@@ -1,12 +1,12 @@
 "use server";
-// FN-A11 지원자 관리: 상태 · 메모 · 30일 삭제 (DSGN-03 §2.9). 첫 줄 requireAdmin → zod → repo.
+// FN-A11 지원자 관리: 상태 · 메모 · 30일 삭제 · 한 명 삭제(BL-55) (DSGN-03 §2.9). 첫 줄 requireAdmin → zod → repo.
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
 import { todayKST } from "@/lib/format";
-import { copyApplicantToDrive, purgeApplicants, saveApplicantNote, setApplicantStatus } from "@/lib/repo/applicants";
+import { copyApplicantToDrive, deleteApplicant, purgeApplicants, saveApplicantNote, setApplicantStatus } from "@/lib/repo/applicants";
 import { getSiteConfig, setConfigValue } from "@/lib/repo/config";
-import { addDays, APPLICANT_ID_RE, parseSchedule, PurgeApplicantsInputSchema, SaveApplicantNoteInputSchema, scheduleEndDate, SetApplicantStatusInputSchema } from "@/lib/schemas/applicant";
+import { addDays, APPLICANT_ID_RE, DeleteApplicantInputSchema, parseSchedule, PurgeApplicantsInputSchema, SaveApplicantNoteInputSchema, scheduleEndDate, SetApplicantStatusInputSchema } from "@/lib/schemas/applicant";
 import type { ActionResult } from "@/lib/types";
 
 export async function setApplicantStatusAction(input: unknown): Promise<ActionResult<{ id: string }>> {
@@ -23,6 +23,15 @@ export async function saveApplicantNoteAction(input: unknown): Promise<ActionRes
   const parsed = SaveApplicantNoteInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "입력 값을 확인해 주세요." };
   return saveApplicantNote(parsed.data.id, parsed.data.note);
+}
+
+/** 지원자 한 명 삭제(BL-55). 화면에서 확인 팝업을 거친 뒤에만 불린다. */
+export async function deleteApplicantAction(input: unknown): Promise<ActionResult<{ name: string; driveUrl: string }>> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth;
+  const parsed = DeleteApplicantInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "VALIDATION", message: "입력 값을 확인해 주세요." };
+  return deleteApplicant(parsed.data.id);
 }
 
 /** 모집 종료 + 30일이 지나야 가능. 현재 모집 중인 기수는 거절. 끝나면 Config recruit_purged_{기수}=TRUE. */
@@ -99,6 +108,17 @@ export async function purgeApplicantsFormAction(formData: FormData): Promise<voi
     const d = result.data;
     const drive = d.drive === null ? "" : d.drive === "failed" ? " 드라이브의 기수 폴더는 지우지 못했어요 — 드라이브에서 직접 지워 주세요." : ` 드라이브 폴더의 ${d.drive}개 파일도 휴지통으로 보냈어요(휴지통 비우기까지 해 주세요).`;
     q.set("msg", `${d.purged}건의 파일 · 이름 · 연락처 · 링크를 지웠어요.${d.failed ? ` 파일 삭제 실패 ${d.failed}건은 다시 실행해 주세요.` : ""}${drive}`);
+  } else if (result.ok) q.set("msg", "삭제했어요.");
+  else q.set("error", result.message);
+  backTo(formData, q);
+}
+
+export async function deleteApplicantFormAction(formData: FormData): Promise<void> {
+  const result = await deleteApplicantAction({ id: String(formData.get("id") ?? "") });
+  const q = new URLSearchParams();
+  if (result.ok && result.data) {
+    const drive = result.data.driveUrl ? " 드라이브에 복사해 둔 사본은 남아 있으니 드라이브에서 직접 지워 주세요." : "";
+    q.set("msg", `${result.data.name || "지원자"}의 지원서와 기록을 삭제했어요.${drive}`);
   } else if (result.ok) q.set("msg", "삭제했어요.");
   else q.set("error", result.message);
   backTo(formData, q);

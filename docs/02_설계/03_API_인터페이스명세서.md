@@ -348,3 +348,4 @@ type ScheduleItem = {
 | v2.15 | 2026-11-06 | 공지사항: `getPublicNotices` · `notices` 태그 · 2.12 관리 액션 · 설정 허용 키 `notices_on`(BL-47) | 유승연 · Claude |
 | v2.16 | 2026-11-10 | 3.2a `GET /admin/apply-sso`(FN-A01a), 환경변수 `APPLY_SSO_SECRET`, `HIHIGH_API_BASE` · 기본 `apply_url`을 복제 신청 사이트로(ADR-18) | 유승연 · Claude |
 | v2.17 | 2026-11-10 | 3.2a를 `POST /api/apply-login`(신청 사이트 로그인 칸, CORS)으로 교체, `/admin/apply-sso` 삭제 | 유승연 · Claude |
+| v2.19 | 2026-11-10 | 2.10에 `deleteApplicantAction({ id })` 추가 — requireAdmin → zod(APPLICANT_ID_RE) → `deleteApplicant`(S3 → 시트 행 deleteRow, 쓰기 직전 id로 행 재조회)(BL-55) | 유승연 · Claude |
