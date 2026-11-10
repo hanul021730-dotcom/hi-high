@@ -1,6 +1,8 @@
 // SCR-P05 일정 · 로드맵 탭 (FN-P12, FN-P12a, 2026-11-10): 전체 활동 기록(기수 탭 · 월별 세로 목록).
 // 데이터는 시트 Roadmap 탭(지난 · 미리 적어 둔 활동)과 HI-HIGH 신청 사이트 일정(앞으로의 활동, 현재 기수)을 그대로 쓴다.
 // Roadmap 행의 activity_id가 공개 활동 아카이브와 이어질 때만 '자세히 보기' 링크를 준다(사진은 쓰지 않음).
+// 2026-11-10: 신청 사이트 활동은 앞으로의 것만이 아니라 **현재 기수 시작일 이후 전부**(지난 것 포함) 넣는다 — 12기 활동이 신청 사이트에서 계속 채워지게.
+//   숨김 활동까지 읽는 것은 lib/hihigh.ts(BL-53). 현재 기수 시작일 = Roadmap 탭에서 그 기수의 가장 이른 날짜(없으면 신청 사이트 활동 전부).
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common";
 import { RoadmapRecords, type RecordItem } from "@/components/roadmap/records";
@@ -19,11 +21,11 @@ const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 export default async function ScheduleRoadmap() {
   const today = todayKST();
   const [config, past] = await Promise.all([getSiteConfig(), getRoadmap()]);
-  let upcoming: Awaited<ReturnType<typeof getSchedule>> | null = null;
+  let fromApply: Awaited<ReturnType<typeof getSchedule>> | null = null;
   try {
-    upcoming = (await getSchedule()).filter((s) => s.date >= today);
+    fromApply = await getSchedule();
   } catch {
-    upcoming = null; // 신청 사이트를 못 읽어도 지난 기록은 보인다
+    fromApply = null; // 신청 사이트를 못 읽어도 지난 기록은 보인다
   }
 
   // 아카이브와 실제로 이어진 활동만 링크
@@ -51,10 +53,12 @@ export default async function ScheduleRoadmap() {
     archiveHref: p.activityId && published.has(p.activityId) ? `/activities/${p.activityId}` : null,
     applyHref: null,
   }));
-  // 신청 사이트 일정: Roadmap에 같은 날 같은 이름이 이미 있으면 하나로
-  if (upcoming && currentTerm > 0) {
+  // 신청 사이트 일정: 현재 기수 시작일 이후 전부. Roadmap에 같은 날 같은 이름이 이미 있으면 하나로
+  if (fromApply && currentTerm > 0) {
+    const termStart = past.filter((p) => p.term === currentTerm).reduce<string | null>((min, p) => (min === null || p.start < min ? p.start : min), null);
     const known = new Set(items.map((s) => `${s.start}|${norm(s.title)}`));
-    for (const s of upcoming) {
+    for (const s of fromApply) {
+      if (termStart && s.date < termStart) continue;
       if (known.has(`${s.date}|${norm(s.title)}`)) continue;
       const kind: RoadmapKind = s.kind === "봉사" ? "봉사" : s.kind === "버킷" ? "버킷" : "기타";
       items.push({
@@ -65,10 +69,11 @@ export default async function ScheduleRoadmap() {
         title: s.title,
         kind,
         major: isMajorActivity(kind, s.title),
-        status: "upcoming",
+        status: s.date < today ? "past" : "upcoming",
         summary: s.place ? `장소 · ${s.place}` : "",
         archiveHref: null,
-        applyHref: config.apply_url || null,
+        // 신청 링크는 앞으로의 공개 활동만(숨김 활동은 신청 사이트에 아직 안 보임)
+        applyHref: s.date >= today && !("unlisted" in s && s.unlisted) ? config.apply_url || null : null,
       });
     }
   }
@@ -77,7 +82,7 @@ export default async function ScheduleRoadmap() {
     <main>
       <PageHeader eyebrow="SCHEDULE" title="HI-HIGH ROADMAP" description="기수마다 해 온 활동을 달별로 볼 수 있어요." />
       <ScheduleTabs current="roadmap" />
-      <RoadmapRecords items={items} defaultTerm={currentTerm} scheduleFailed={upcoming === null} />
+      <RoadmapRecords items={items} defaultTerm={currentTerm} scheduleFailed={fromApply === null} />
     </main>
   );
 }
