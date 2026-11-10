@@ -1,7 +1,8 @@
 // FN-C01 공통 푸터 (2026-11-11 정리): 연한 초록 바탕 · 손 로고 · 한 줄 소개
 // → 연락처 세 칸(NAVER CAFE 아이콘 · INSTAGRAM 아이콘 · CONTACT 이메일 글자) → 하단 보조 링크(개인정보 · 사진 안내) → 저작권(가운데).
 // 아이콘은 짙은 초록 단색 선 그림(같은 크기 · 같은 선 굵기), 누르는 영역 44×44px 이상. 이메일은 링크 없이 복사할 수 있는 글자.
-// 휴대폰에서 이메일이 한 줄에 안 들어가면 글자를 줄이지 않고 CONTACT 칸이 다음 줄로 내려간다.
+// 휴대폰(2026-11-11): 큰 로고 · 슬로건은 빼고 두 단 — ① 왼쪽 CONTACT + 이메일 두 줄, 오른쪽 카페 · 인스타 아이콘 두 개(이메일 묶음과 세로 가운데)
+//   ② 얇은 선 아래 개인정보 · 사진 안내 + 저작권. 아이콘 라벨은 휴대폰에서 숨기고 접근성 이름(aria-label)만 남긴다.
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./site-footer.module.css";
@@ -45,7 +46,7 @@ export function SiteFooter({ clubName, cafeUrl, instagramUrl, email, year }: Pro
 
         <ul className={styles.contacts}>
           {cafeUrl && (
-            <li className={styles.item}>
+            <li className={`${styles.item} ${styles.iconItem}`}>
               <span className={styles.label}>NAVER CAFE</span>
               <a className={styles.icon} href={cafeUrl} target="_blank" rel="noopener noreferrer" aria-label="하이하이 네이버 카페 열기">
                 <CafeIcon />
@@ -53,7 +54,7 @@ export function SiteFooter({ clubName, cafeUrl, instagramUrl, email, year }: Pro
             </li>
           )}
           {instagramUrl && (
-            <li className={styles.item}>
+            <li className={`${styles.item} ${styles.iconItem}`}>
               <span className={styles.label}>INSTAGRAM</span>
               <a className={styles.icon} href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="하이하이 인스타그램 열기">
                 <CameraIcon />

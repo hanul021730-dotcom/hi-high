@@ -140,31 +140,61 @@ footer.footer {
   color: var(--muted);
 }
 
+/* 휴대폰: 두 단. 로고 · 슬로건 없이 ① 연락처 한 줄(이메일 왼쪽 · 아이콘 오른쪽) ② 보조 링크 · 저작권 */
 @media (max-width: 760px) {
   footer.footer {
-    padding: 40px 0 24px;
+    padding: 28px 0 22px;
   }
   .inner,
   .bottom {
     width: calc(100% - 32px);
   }
   .inner {
-    flex-direction: column;
+    display: block;
   }
-  /* 보통 휴대폰(390px 안팎)에서는 세 칸이 한 줄, 더 좁으면 CONTACT만 다음 줄 */
+  .brand {
+    display: none;
+  }
   .contacts {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
     width: 100%;
-    gap: 18px 16px;
+  }
+  .contact {
+    order: -1;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 8px;
+    row-gap: 2px;
+    grid-template-rows: auto auto;
+  }
+  .iconItem {
+    display: block;
+  }
+  .iconItem .label {
+    display: none;
+  }
+  .iconItem .icon {
+    margin-left: 0;
   }
   .label {
     font-size: 11px;
-    letter-spacing: 0.08em;
+    line-height: 16px;
   }
+  /* 이메일은 줄이지 않고, 정말 좁으면 @ 앞뒤에서 줄바꿈 */
   .email {
+    display: block;
+    min-height: 0;
     font-size: 15px;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
-  .logo img {
-    width: 46px;
-    height: 46px;
+  .bottom {
+    margin-top: 22px;
+    padding-top: 14px;
+    gap: 2px;
   }
 }
