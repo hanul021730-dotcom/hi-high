@@ -156,16 +156,10 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
         }
         segs.forEach((seg, i) => seg?.toggleAttribute("aria-current", i === current));
       }
-      // 건너뛰기: 긴 구간 안에 있고 아직 한 화면 넘게 남았을 때만
+      // 건너뛰기: 긴 구간(About · Teams) 안에 있는 동안. 2026-11-10 BL-49b: 지표가 올라가는 끝부분에서도 누를 수 있게
+      // 구간이 거의 끝날 때(남은 거리 화면 0.1장)까지 보이고, 구간에 들어서자마자(소개 문장부터) 뜬다.
       if (skip) {
-        const here = chapters[skipFrom];
-        const name = here?.dataset.chapter ?? "";
-        let show = false;
-        if (here && SKIPPABLE.has(name) && skipFrom + 1 < chapters.length) {
-          const r = here.getBoundingClientRect();
-          show = r.top <= mid && r.bottom - vh > vh * 0.6;
-        }
-        // 지금 구간을 다시 고른다(가운데 선 기준)
+        // 지금 구간(가운데 선 기준)을 먼저 고른 뒤 그 구간으로 판단한다(한 박자 늦게 뜨던 문제)
         const idx = chapters.findIndex((el) => {
           const r = el.getBoundingClientRect();
           return r.top <= mid && r.bottom > mid;
@@ -175,7 +169,13 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
           const next = chapters[idx + 1]?.dataset.chapter;
           if (skipText && next) skipText.textContent = `${KOREAN[next] ?? next}로`;
           if (next) skip.setAttribute("aria-label", `${KOREAN[chapters[idx]!.dataset.chapter ?? ""] ?? ""} 건너뛰고 ${KOREAN[next] ?? next}로 이동`);
-          return request(); // 바뀐 구간 기준으로 한 번 더
+        }
+        const here = idx >= 0 ? chapters[idx] : undefined;
+        const name = here?.dataset.chapter ?? "";
+        let show = false;
+        if (here && SKIPPABLE.has(name) && idx + 1 < chapters.length) {
+          const r = here.getBoundingClientRect();
+          show = r.bottom - vh > vh * 0.1;
         }
         if (skip.hasAttribute("data-on") !== show) {
           skip.toggleAttribute("data-on", show);
