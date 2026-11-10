@@ -1,10 +1,10 @@
 import "server-only";
-// Staff · History 탭 (FN-P07, FN-P08)
+// Staff · History 탭 (FN-P07, FN-P08) + 운영진 임원진 관리(FN-A16)
 import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
-import { readTabs } from "@/lib/google/sheets";
-import { HistoryRowSchema, StaffRowSchema, type HistoryItem, type Staff } from "@/lib/schemas/others";
+import { addHeaderColumns, addTab, appendRow, deleteRow, hasTab, readTabs, updateCells } from "@/lib/google/sheets";
+import { HistoryRowSchema, nextStaffId, STAFF_COLUMNS, STAFF_TAB, StaffRowSchema, type HistoryItem, type Staff, type StaffAdminItem, type StaffSaveInput } from "@/lib/schemas/others";
 import { seedHistory, seedStaff } from "@/lib/seed";
 import { getSiteConfig } from "./config";
 
@@ -58,3 +58,93 @@ export const getHistory = cache(async (): Promise<HistoryItem[]> => {
   }
   return [...items].sort((a, b) => b.year - a.year || a.order - b.order || (a.month ?? 0) - (b.month ?? 0));
 });
+
+/* ── 운영진 임원진 관리(FN-A16 · SCR-A12) ── */
+type WriteResult<T = { id: string }> = { ok: true; data: T } | { ok: false; code: "NOT_FOUND" | "UPSTREAM"; message: string };
+const NOT_CONNECTED = { ok: false as const, code: "UPSTREAM" as const, message: "시트가 연결되지 않아 저장할 수 없어요." };
+const CHANGED = { ok: false as const, code: "NOT_FOUND" as const, message: "시트가 바뀌었어요. 새로고침 후 다시 시도해 주세요." };
+
+type AdminSheet = { header: string[]; items: StaffAdminItem[]; rowById: Map<string, number>; invalid: number; ids: string[] };
+async function readForAdmin(): Promise<AdminSheet> {
+  const tab = (await readTabs([STAFF_TAB]))[STAFF_TAB];
+  const items: StaffAdminItem[] = [];
+  const rowById = new Map<string, number>();
+  const ids: string[] = [];
+  let invalid = 0;
+  for (const row of tab?.rows ?? []) {
+    const rawId = (row.cells["id"] ?? "").trim();
+    if (!rawId && !(row.cells["name"] ?? "").trim()) continue; // 빈 줄
+    if (rawId) ids.push(rawId);
+    const parsed = StaffRowSchema.safeParse(row.cells);
+    if (!parsed.success || rowById.has(parsed.data.id)) {
+      invalid++;
+      continue;
+    }
+    const r = parsed.data;
+    rowById.set(r.id, row.rowNumber);
+    items.push({ id: r.id, term: r.term, name: r.name, role: r.role, dept: r.dept, photoFileId: r.photo_file_id || null, intro: r.intro, order: r.order ?? 999, active: r.active });
+  }
+  return { header: tab?.header ?? [], items, rowById, invalid, ids };
+}
+
+/** 운영진 목록: 숨긴 사람까지. invalid = 읽지 못한 줄 수(시트에서 고쳐야 함). */
+export async function listStaffForAdmin(): Promise<{ items: StaffAdminItem[]; invalid: number; currentTerm: number }> {
+  const config = await getSiteConfig();
+  const sheet = isSheetsConfigured() ? await readForAdmin() : { items: seedStaff.map((s) => ({ ...s, active: true })), invalid: 0 };
+  const items = [...sheet.items].sort((a, b) => b.term - a.term || a.order - b.order);
+  return { items, invalid: sheet.invalid, currentTerm: config.current_term || Math.max(0, ...items.map((s) => s.term)) };
+}
+
+async function openForWrite(): Promise<AdminSheet> {
+  if (!(await hasTab(STAFF_TAB))) await addTab(STAFF_TAB, STAFF_COLUMNS);
+  const sheet = await readForAdmin();
+  sheet.header = await addHeaderColumns(STAFF_TAB, sheet.header, STAFF_COLUMNS);
+  return sheet;
+}
+const bool = (v: boolean) => (v ? "TRUE" : "FALSE");
+
+/** 추가(id 없음) 또는 수정. 추가할 때 순서를 비우면 그 기수 맨 뒤. 공통 부서는 시트에 '공통'으로 적는다. */
+export async function saveStaff(input: StaffSaveInput): Promise<WriteResult> {
+  if (!isSheetsConfigured()) return NOT_CONNECTED;
+  const sheet = await openForWrite();
+  const fields: Record<string, string> = {
+    term: String(input.term),
+    name: input.name,
+    role: input.role,
+    dept: input.dept,
+    photo_file_id: input.photo,
+    intro: input.intro,
+    active: bool(input.active),
+  };
+  if (input.id) {
+    const rowNumber = sheet.rowById.get(input.id);
+    if (!rowNumber) return CHANGED;
+    if (input.order !== undefined) fields.order = String(input.order);
+    await updateCells({ [STAFF_TAB]: sheet.header }, Object.entries(fields).map(([column, value]) => ({ tab: STAFF_TAB, rowNumber, column, value })));
+    return { ok: true, data: { id: input.id } };
+  }
+  const id = nextStaffId(input.term, sheet.ids);
+  const lastOrder = sheet.items.filter((s) => s.term === input.term).reduce((max, s) => (s.order < 999 && s.order > max ? s.order : max), 0);
+  await appendRow(STAFF_TAB, sheet.header, { id, ...fields, order: String(input.order ?? lastOrder + 1) });
+  return { ok: true, data: { id } };
+}
+
+/** 공개 화면 표시 · 숨김(행은 그대로). */
+export async function setStaffActive(id: string, active: boolean): Promise<WriteResult> {
+  if (!isSheetsConfigured()) return NOT_CONNECTED;
+  const sheet = await readForAdmin();
+  const rowNumber = sheet.rowById.get(id);
+  if (!rowNumber) return CHANGED;
+  await updateCells({ [STAFF_TAB]: sheet.header }, [{ tab: STAFF_TAB, rowNumber, column: "active", value: bool(active) }]);
+  return { ok: true, data: { id } };
+}
+
+/** 시트에서 행을 지운다(되돌릴 수 없음 — 시트 버전 기록으로만 복구). 잠깐 내리려면 setStaffActive. */
+export async function deleteStaff(id: string): Promise<WriteResult> {
+  if (!isSheetsConfigured()) return NOT_CONNECTED;
+  const sheet = await readForAdmin();
+  const rowNumber = sheet.rowById.get(id);
+  if (!rowNumber) return CHANGED;
+  await deleteRow(STAFF_TAB, rowNumber);
+  return { ok: true, data: { id } };
+}

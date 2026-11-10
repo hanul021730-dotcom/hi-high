@@ -232,6 +232,10 @@
 .resource-pill{display:inline-flex;align-items:center;font-size:11px;font-weight:800;color:var(--brand-deep);background:var(--brand-soft);padding:3px 9px;border:0;border-radius:6px;cursor:pointer;font-family:inherit;line-height:1.6;list-style:none}
 .resource-pill::-webkit-details-marker{display:none}
 .resource-pill:hover{background:var(--brand);color:#fff}
+/* SCR-A12 임원진 관리: 기수 고르기 */
+.staff-terms{display:flex;flex-wrap:wrap;gap:8px}
+.staff-terms .resource-pill{font-size:13px;padding:6px 12px;text-decoration:none}
+.staff-terms .resource-pill[aria-current="page"]{background:var(--brand-deep);color:var(--paper)}
 .resource-pill-quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .resource-pill-quiet:hover{background:#fdeaea;color:#b94b53;border-color:#f0c7c7}
 .resource-actions .resource-edit{margin:0}
