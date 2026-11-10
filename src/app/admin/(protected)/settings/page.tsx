@@ -1,5 +1,6 @@
 // SCR-A03 사이트 설정 (FN-A06, FN-A07)
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getSiteConfig } from "@/lib/repo/config";
 import { DEPTS } from "@/lib/schemas/common";
 import { revalidateAllAction } from "../activities/actions";
@@ -147,6 +148,9 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
 
         <section className="admin-panel">
           <h2>모집 · 지원</h2>
+          <p className="muted">
+            모집 페이지 첫 화면의 배경 사진(순서 · 중심점)은 <Link href="/admin/recruit-photos">모집 첫 화면 사진</Link>에서 따로 관리해요.
+          </p>
           <label className="checkbox-label">
             <input type="checkbox" name="recruit_on" defaultChecked={c.recruit_on} /> 모집 페이지 열기 (메뉴에 “모집” 표시)
           </label>

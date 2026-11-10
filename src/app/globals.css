@@ -237,6 +237,11 @@
 .staff-terms{display:flex;flex-wrap:wrap;gap:8px}
 .staff-terms .resource-pill{font-size:13px;padding:6px 12px;text-decoration:none}
 .staff-terms .resource-pill[aria-current="page"]{background:var(--brand-deep);color:var(--paper)}
+/* SCR-A13 모집 첫 화면 사진 */
+.hero-admin-list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.hero-admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hero-admin-head h2{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.hero-admin-focus{display:grid;gap:12px}
 .resource-pill-quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .resource-pill-quiet:hover{background:#fdeaea;color:#b94b53;border-color:#f0c7c7}
 .resource-actions .resource-edit{margin:0}

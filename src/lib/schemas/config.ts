@@ -56,6 +56,8 @@ export const SiteConfigSchema = z.object({
   recruit_next_notice: text(80),
   recruit_schedule: text(600), // 한 줄에 하나 `단계|기간` (FN-P15)
   recruit_notify_email: text(120, "hihigh0909@naver.com"), // 접수 알림 메일(Apps Script가 읽는다, FN-P15a)
+  recruit_hero: text(1200), // 모집 첫 화면 사진 목록(SCR-A13). 한 줄에 `파일ID|가로%|세로%`, 줄 순서 = 보이는 순서
+  recruit_hero_folder_id: text(80), // 그 사진을 올리는 드라이브 폴더(공통 부서 폴더 아래, 첫 업로드 때 사이트가 만든다)
   recruit_folder_id: text(80), // 드라이브 지원서 폴더 ID(공용 계정 소유). 접수된 지원서를 {기수}기/ 로 복사한다. 비면 복사하지 않는다
   voice_on: bool,
   notices_on: bool, // 공지사항 게시판(BL-47). 한 줄 공지 띠 notice_on과는 다른 설정이다

@@ -44,6 +44,13 @@ export async function setConfigValue(key: string, value: string): Promise<void> 
   else await appendRow(TAB, tab.header, { key, value, description: `사이트에서 추가됨 ${nowKST()}` });
 }
 
+/** 키 하나를 캐시 없이 읽는다(운영진 쓰기 직전 확인용). 없으면 "". */
+export async function getConfigValueFresh(key: string): Promise<string> {
+  if (!isSheetsConfigured()) return "";
+  const tab = (await readTabs([TAB]))[TAB];
+  return (tab?.rows.find((r) => (r.cells["key"] ?? "").trim() === key)?.cells["value"] ?? "").trim();
+}
+
 /** 사이트 설정. 같은 요청 안에서는 한 번만 읽는다. */
 export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
   if (!isSheetsConfigured()) return seedConfig;
