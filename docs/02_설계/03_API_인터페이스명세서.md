@@ -350,3 +350,4 @@ type ScheduleItem = {
 | v2.17 | 2026-11-10 | 3.2a를 `POST /api/apply-login`(신청 사이트 로그인 칸, CORS)으로 교체, `/admin/apply-sso` 삭제 | 유승연 · Claude |
 | v2.18 | 2026-11-10 | 4.4 신청 사이트 일정: 운영진 목록(숨김 활동 포함)을 읽기 토큰으로 먼저 읽고 실패하면 공개 목록, `unlisted`(BL-53) | 유승연 · Claude |
 | v2.19 | 2026-11-10 | 2.10에 `deleteApplicantAction({ id })` 추가 — requireAdmin → zod(APPLICANT_ID_RE) → `deleteApplicant`(S3 → 시트 행 deleteRow, 쓰기 직전 id로 행 재조회)(BL-55) | 유승연 · Claude |
+| v2.20 | 2026-11-10 | `saveStaffBulkAction({ term, rows[] })`(FN-A16a): requireAdmin → zod(StaffBulkInputSchema, 줄 최대 12, 이름 있는데 직책 없으면 거절) → `saveStaffBulk`(탭 한 번 읽기, updateCells · appendRows) → invalidate(staff) | 유승연 · Claude |
