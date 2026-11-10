@@ -3,8 +3,8 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
-import { deleteStaff, saveStaff, setStaffActive } from "@/lib/repo/staff";
-import { DeleteStaffInputSchema, SetStaffActiveInputSchema, StaffSaveInputSchema } from "@/lib/schemas/others";
+import { deleteStaff, saveStaff, saveStaffBulk, setStaffActive } from "@/lib/repo/staff";
+import { DeleteStaffInputSchema, SetStaffActiveInputSchema, STAFF_EXTRA_ROWS, STAFF_SLOTS, StaffBulkInputSchema, StaffSaveInputSchema } from "@/lib/schemas/others";
 import type { ActionResult } from "@/lib/types";
 
 const UPSTREAM = { ok: false as const, code: "UPSTREAM" as const, message: "시트에 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
@@ -22,6 +22,18 @@ export async function saveStaffAction(input: unknown): Promise<ActionResult<{ id
   const parsed = StaffSaveInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "입력 값을 확인해 주세요." };
   const result = await saveStaff(parsed.data).catch(failed("save"));
+  if (!result.ok) return result;
+  invalidate(TAGS.staff);
+  return { ok: true, data: result.data };
+}
+
+/** 한 기수 임원진을 한 번에 추가 · 수정(BL-57). */
+export async function saveStaffBulkAction(input: unknown): Promise<ActionResult<{ added: number; updated: number }>> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth;
+  const parsed = StaffBulkInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "VALIDATION", message: parsed.error.issues[0]?.message ?? "입력 값을 확인해 주세요." };
+  const result = await saveStaffBulk(parsed.data).catch(failed("bulk"));
   if (!result.ok) return result;
   invalidate(TAGS.staff);
   return { ok: true, data: result.data };
@@ -84,3 +96,26 @@ export async function setStaffActiveFormAction(formData: FormData): Promise<void
 export async function deleteStaffFormAction(formData: FormData): Promise<void> {
   back(await deleteStaffAction({ id: String(formData.get("id") ?? "") }), "임원을 지웠어요.", String(formData.get("term") ?? ""));
 }
+
+/** 한 번에 추가 폼: 줄마다 r{번호}_name · _role · _dept · _intro · _photo · _id. 9자리는 직책 · 부서가 정해져 있다. */
+export async function saveStaffBulkFormAction(formData: FormData): Promise<void> {
+  const term = String(formData.get("term") ?? "");
+  const total = STAFF_SLOTS.length + STAFF_EXTRA_ROWS;
+  const rows = Array.from({ length: total }, (_, i) => {
+    const slot = STAFF_SLOTS[i];
+    const id = String(formData.get(`r${i}_id`) ?? "");
+    return {
+      ...(id ? { id } : {}),
+      role: slot ? slot.role : String(formData.get(`r${i}_role`) ?? ""),
+      dept: slot ? slot.dept : String(formData.get(`r${i}_dept`) ?? "공통"),
+      name: String(formData.get(`r${i}_name`) ?? ""),
+      intro: String(formData.get(`r${i}_intro`) ?? ""),
+      photo: String(formData.get(`r${i}_photo`) ?? ""),
+      order: i + 1,
+    };
+  });
+  const result = await saveStaffBulkAction({ term, rows });
+  const msg = result.ok && result.data ? `${term}기 임원진을 저장했어요 — 추가 ${result.data.added}명 · 수정 ${result.data.updated}명. 임원진 화면에 바로 반영돼요.` : "저장했어요.";
+  back(result, msg, term);
+}
+

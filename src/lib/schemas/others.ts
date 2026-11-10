@@ -53,6 +53,41 @@ export const StaffSaveInputSchema = z.object({
 });
 export type StaffSaveInput = z.infer<typeof StaffSaveInputSchema>;
 export const SetStaffActiveInputSchema = z.object({ id: staffId, active: z.boolean() });
+
+/** 임원진 한 번에 추가 · 수정(BL-57, FN-A16a): 공개 조직도(/executives)의 9자리. 순서(order)는 이 순서대로 1~9 */
+export const STAFF_SLOTS: readonly { role: string; dept: (typeof STAFF_DEPTS)[number] }[] = [
+  { role: "회장", dept: "공통" },
+  { role: "부회장", dept: "공통" },
+  { role: "총무", dept: "공통" },
+  { role: "봉사부장", dept: "봉사부" },
+  { role: "봉사차장", dept: "봉사부" },
+  { role: "문화부장", dept: "문화부" },
+  { role: "문화차장", dept: "문화부" },
+  { role: "홍보부장", dept: "홍보부" },
+  { role: "홍보차장", dept: "홍보부" },
+];
+/** 9자리 밖 직책을 직접 적는 줄 수 */
+export const STAFF_EXTRA_ROWS = 3;
+const bulkRow = z.object({
+  id: staffId.optional(), // 이미 있는 사람이면 수정
+  role: z.string().trim().max(20, "직책은 20자까지"),
+  dept: z.enum(STAFF_DEPTS, { message: "부서를 골라 주세요" }),
+  name: z.string().trim().max(20, "이름은 20자까지"),
+  intro: z.string().trim().max(60, "한마디는 60자까지"),
+  photo: z.preprocess((v) => driveFileId(String(v ?? "")), z.string().max(120, "사진 링크가 너무 길어요").regex(/^[\w-]*$/, "드라이브 공유 링크나 파일 id를 넣어 주세요")),
+  order: z.number().int().min(0).max(9999),
+});
+export const StaffBulkInputSchema = z
+  .object({
+    term: z.preprocess((v) => Number(v), z.number({ message: "기수를 적어 주세요" }).int("기수는 숫자예요").min(1, "기수를 적어 주세요").max(999)),
+    rows: z.array(bulkRow).max(STAFF_SLOTS.length + STAFF_EXTRA_ROWS),
+  })
+  .superRefine((v, ctx) => {
+    v.rows.forEach((r, i) => {
+      if (r.name && !r.role) ctx.addIssue({ code: "custom", path: ["rows", i, "role"], message: `${r.name}의 직책을 적어 주세요` });
+    });
+  });
+export type StaffBulkInput = z.infer<typeof StaffBulkInputSchema>;
 export const DeleteStaffInputSchema = z.object({ id: staffId });
 
 /** 새 id: S-{기수 3자리}-{그 기수 순번 2자리}(기존 중 최대 + 1) */
