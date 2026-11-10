@@ -26,3 +26,9 @@ apps-script/.clasp.json
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# 신청 사이트(apply-site/, AWS SAM) — 빌드 결과 · 패키지 · 신청자 명단(개인정보)은 올리지 않는다
+apply-site/node_modules/
+apply-site/.aws-sam/
+apply-site/.site/
+apply-site/**/*.csv
