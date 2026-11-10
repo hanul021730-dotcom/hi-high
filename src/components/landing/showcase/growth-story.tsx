@@ -16,7 +16,8 @@ const W = 1000;
 const H = 400;
 const PAD = 24;
 const SEEN_KEY = "hihigh-growth-seen";
-const MAX_SPEED = 0.26; // 보여 주는 진행도의 최대 빠르기(초당). 연도 구간(0~0.68)이 적어도 약 2.6초 걸린다.
+const MAX_SPEED = 0.38; // 보여 주는 진행도의 최대 빠르기(초당). 연도 구간(0~0.68)이 적어도 약 1.8초 걸린다(BL-49: 0.26→0.38).
+const RUN_SVH = 120; // 무대 아래 진행 구간 길이(svh). growth-story.module.css .track 높이 - 100svh (BL-49: 200→120)
 
 type Props = { foundedYear: number; currentYear: number; termCounts: number[]; total: number; members: number; term: number };
 
@@ -333,9 +334,9 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
           {years[0]}년부터 {currentYear}년까지 누적 회원 {fmt(last)}명, 운영 기간 {finalYears}년, 현재 활동 회원 {fmt(members)}명, 운영 기수 {term}기.
         </p>
       </div>
-      {/* 멈추는 자리: 이야기 시작 · 마지막 연도 · 대시보드(진행도 0 · 0.68 · 1, 무대 아래 200svh 구간) */}
+      {/* 멈추는 자리: 이야기 시작 · 마지막 연도 · 대시보드(진행도 0 · 0.68 · 1, 무대 아래 RUN_SVH 구간) */}
       {[0, 0.68, 1].map((p) => (
-        <span key={p} className="snap-point" data-snap="growth" data-p={p} style={{ top: `${p * 200}svh` }} aria-hidden />
+        <span key={p} className="snap-point" data-snap="growth" data-p={p} style={{ top: `${p * RUN_SVH}svh` }} aria-hidden />
       ))}
     </div>
   );

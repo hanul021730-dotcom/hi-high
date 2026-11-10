@@ -35,7 +35,8 @@
   --m-y: 27%;
   --m-y2: 27%;
   position: relative;
-  height: 300svh;
+  /* 무대 한 화면 + 진행 구간 120svh (BL-49: 200svh → 120svh). growth-story.tsx의 RUN_SVH와 같이 바꾼다 */
+  height: 220svh;
 }
 /* 대시보드 고정 뒤: 연도 진행 스크롤 구간을 잘라 한 화면 */
 .track[data-collapsed] {

@@ -6,8 +6,8 @@
   --x: 0;
   position: relative;
   width: 100vw;
-  /* 붙기 전 한 화면 + 도입 반 화면 + 부서마다 0.9화면 + 끝 전환 */
-  height: calc(100svh + 50svh + var(--n, 3) * 90svh + 30svh);
+  /* 붙기 전 한 화면 + 도입(--intro) + 부서마다 --step 화면 + 끝 전환. 값은 team-chapters.tsx의 INTRO · STEP */
+  height: calc(100svh + var(--intro, 0.35) * 100svh + var(--n, 3) * var(--step, 0.6) * 100svh + 30svh);
   margin-left: calc(50% - 50vw);
 }
 .stage {
@@ -236,7 +236,8 @@
     left: 16px;
     right: 16px;
     top: auto;
-    bottom: 3svh;
+    /* 아래 건너뛰기 버튼(showcase .skip, 약 56px)에 카드 글자가 가리지 않게 (BL-49) */
+    bottom: calc(3svh + 56px);
     width: auto;
     margin: 0;
     padding: 22px 22px 24px;
@@ -258,7 +259,7 @@
     font-size: clamp(32px, 9vw, 44px);
   }
   .card[data-side] {
-    bottom: 2svh;
+    bottom: calc(2svh + 52px);
     padding: 18px 20px 20px;
   }
   .title {
