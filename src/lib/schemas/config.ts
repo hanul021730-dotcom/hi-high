@@ -32,7 +32,7 @@ export const SiteConfigSchema = z.object({
   mvp_name: text(20),
   mvp_dept: z.preprocess((v) => String(v ?? "").trim(), Dept.or(z.literal(""))),
   mvp_reason: text(80),
-  apply_url: url("https://dqdah6kfngwp0.cloudfront.net/"),
+  apply_url: url("https://d1uxffzku5enxk.cloudfront.net/"),
   instagram_url: url(""),
   contact_email: text(120),
   // 푸터 CONTACT 칸 (BL-44). 키가 없으면 기본 카페 주소, 일부러 비우면 빈 값(→ 이메일 표시)

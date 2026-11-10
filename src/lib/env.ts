@@ -15,6 +15,8 @@ const ServerEnvSchema = z.object({
   ADMIN_PASSWORD_HASH_B64: z.string().min(20).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
   REVALIDATE_SECRET: z.string().min(16).optional(),
+  // 신청 사이트 임원진 로그인 넘기기 토큰 서명 키 (FN-A01a, ADR-18). 신청 사이트 deploy.sh의 APPLY_SSO_SECRET과 같은 값.
+  APPLY_SSO_SECRET: z.string().min(32).optional(),
   // 운영진 활동 작성: 사진 · 폴더를 공용 계정 드라이브에 저장하는 Apps Script 웹 앱 (FN-A12, apps-script/SiteUpload.gs)
   APPS_SCRIPT_UPLOAD_URL: z.url().optional(),
   APPS_SCRIPT_UPLOAD_SECRET: z.string().min(24).optional(),
