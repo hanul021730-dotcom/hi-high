@@ -140,9 +140,9 @@ export default async function Recruit() {
         />
       )}
 
-      {/* ③ 마감: 같은 '마감' 상태 + 알림 신청 */}
-      <section className={styles.apply} aria-label={open ? "문의" : "모집 마감 안내"}>
-        {!open && (
+      {/* ③ 마감: 같은 '마감' 상태 + 알림 신청. 연락처는 공통 푸터에서 한 번만 */}
+      {!open && (
+        <section className={styles.apply} aria-label="모집 마감 안내">
           <>
             <div className={styles.step}>
               <div className={styles.stepHead}>
@@ -188,20 +188,8 @@ export default async function Recruit() {
               </div>
             </div>
           </>
-        )}
-
-        {(config.contact_email || config.instagram_url) && (
-          <p className={styles.contact}>
-            문의 {config.contact_email && <a href={`mailto:${config.contact_email}`}>{config.contact_email}</a>}
-            {config.contact_email && config.instagram_url && " · "}
-            {config.instagram_url && (
-              <a href={config.instagram_url} target="_blank" rel="noopener noreferrer">
-                인스타그램
-              </a>
-            )}
-          </p>
-        )}
-      </section>
+        </section>
+      )}
     </main>
   );
 }
