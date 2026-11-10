@@ -24,6 +24,45 @@ export type Staff = {
   order: number;
 };
 
+/* ── 운영진 임원진 관리(FN-A16 · SCR-A12): Staff 탭에 추가 · 수정 · 숨김 · 삭제 ── */
+export const STAFF_TAB = "Staff";
+export const STAFF_COLUMNS = ["id", "term", "name", "role", "dept", "photo_file_id", "intro", "order", "active"];
+/** 화면에서 고르는 부서(공통 = 회장단). 홍보부는 예전 기수에도 있어 그대로 둔다 */
+export const STAFF_DEPTS = ["공통", "봉사부", "문화부", "홍보부"] as const;
+export type StaffAdminItem = Staff & { active: boolean };
+
+/** 사진 칸: 드라이브 공유 링크를 붙여 넣어도 파일 id만 남긴다 */
+export function driveFileId(v: string): string {
+  const s = v.trim();
+  if (!s) return "";
+  const m = /\/d\/([\w-]{10,})/.exec(s) ?? /[?&]id=([\w-]{10,})/.exec(s);
+  return m ? m[1]! : s;
+}
+const staffId = z.string().trim().regex(/^S-\d{3}-\d{2,3}$/, "id 형식이 아니에요");
+const staffFormBool = z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean());
+export const StaffSaveInputSchema = z.object({
+  id: staffId.optional(), // 없으면 추가
+  term: z.preprocess((v) => Number(v), z.number({ message: "기수를 적어 주세요" }).int("기수는 숫자예요").min(1, "기수를 적어 주세요").max(999)),
+  name: z.string().trim().min(1, "이름을 적어 주세요").max(20, "이름은 20자까지"),
+  role: z.string().trim().min(1, "직책을 적어 주세요").max(20, "직책은 20자까지"),
+  dept: z.enum(STAFF_DEPTS, { message: "부서를 골라 주세요" }),
+  photo: z.preprocess((v) => driveFileId(String(v ?? "")), z.string().max(120, "사진 링크가 너무 길어요").regex(/^[\w-]*$/, "드라이브 공유 링크나 파일 id를 넣어 주세요")),
+  intro: z.string().trim().max(60, "한마디는 60자까지"),
+  order: z.preprocess((v) => (v === "" || v == null ? undefined : Number(v)), z.number().int("순서는 정수예요").min(0).max(9999).optional()),
+  active: staffFormBool,
+});
+export type StaffSaveInput = z.infer<typeof StaffSaveInputSchema>;
+export const SetStaffActiveInputSchema = z.object({ id: staffId, active: z.boolean() });
+export const DeleteStaffInputSchema = z.object({ id: staffId });
+
+/** 새 id: S-{기수 3자리}-{그 기수 순번 2자리}(기존 중 최대 + 1) */
+export function nextStaffId(term: number, ids: readonly string[]): string {
+  const prefix = `S-${String(term).padStart(3, "0")}-`;
+  let max = 0;
+  for (const id of ids) if (id.startsWith(prefix)) max = Math.max(max, Number(id.slice(prefix.length)) || 0);
+  return `${prefix}${String(max + 1).padStart(2, "0")}`;
+}
+
 export const HistoryRowSchema = z.object({
   id: z.string().trim().min(1),
   year: sheetIntRequired,
