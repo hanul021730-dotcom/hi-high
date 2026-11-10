@@ -1,0 +1,191 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: HI-HIGH 활동 신청 시스템 (S3 + CloudFront + API Gateway + Lambda + DynamoDB + Cognito)
+
+Parameters:
+  ExtraAllowedOrigin:
+    Type: String
+    Default: http://localhost:8080
+    Description: CloudFront 주소 외에 API 호출을 허용할 주소 (개인 도메인이나 로컬 테스트용)
+  ApplySsoSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: 하이하이 웹과 같이 쓰는 임원진 토큰 서명 키 (하이하이 웹 Vercel 환경변수 APPLY_SSO_SECRET 과 같은 값)
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 20
+
+Resources:
+  # ---------------- 데이터베이스 ----------------
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+        - { AttributeName: type, AttributeType: S }
+        - { AttributeName: gsk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        - IndexName: ByType
+          KeySchema:
+            - { AttributeName: type, KeyType: HASH }
+            - { AttributeName: gsk, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  # ---------------- 임원진 로그인 (Cognito) ----------------
+  # 2026-11-10부터 로그인은 하이하이 웹에서 합니다. 아래 UserPool 은 화면(Amplify) 설정값과 되돌리기용으로만 남겨 둡니다.
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolName: !Sub ${AWS::StackName}-admins
+      UsernameAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true          # 외부 회원가입 불가, 임원진은 직접 추가
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+          TemporaryPasswordValidityDays: 7
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - { Name: verified_email, Priority: 1 }
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: web
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 8
+      IdTokenValidity: 8
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: hours
+        IdToken: hours
+        RefreshToken: days
+
+  # ---------------- API ----------------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Sub https://${Distribution.DomainName}
+          - !Ref ExtraAllowedOrigin
+        AllowHeaders: [content-type, authorization]
+        AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+        MaxAge: 600
+      # 2026-11-10: 관리자 경로의 Cognito 인증을 뺐습니다. 하이하이 웹이 서명한 토큰을 Lambda(backend/admin-token.mjs)가 검증합니다.
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 200
+        ThrottlingRateLimit: 100
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: index.handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Table
+          APPLY_SSO_SECRET: !Ref ApplySsoSecret
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+      Events:
+        ListActivities:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET,  Path: "/activities" } }
+        Roster:          { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET,  Path: "/activities/{id}/applications" } }
+        Apply:           { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/applications" } }
+        Cancel:          { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/applications/cancel" } }
+        AdminApps:       { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET,    Path: "/admin/applications" } }
+        AdminAttendance: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT,    Path: "/admin/applications/attendance" } }
+        AdminRename:     { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT,    Path: "/admin/applications/name" } }
+        AdminReplace:    { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST,   Path: "/admin/applications/replacement" } }
+        AdminActs:       { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET,    Path: "/admin/activities" } }
+        AdminCreateAct:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST,   Path: "/admin/activities" } }
+        AdminUpdateAct:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT,    Path: "/admin/activities/{id}" } }
+        AdminDeleteAct:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/admin/activities/{id}" } }
+        AdminStats:      { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET,    Path: "/admin/stats/monthly" } }
+
+  # ---------------- 화면 호스팅 (S3 + CloudFront) ----------------
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+
+  SiteOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-oac
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt SiteOAC.Id
+            S3OriginConfig: { OriginAccessIdentity: "" }
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6   # Managed-CachingOptimized
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub ${SiteBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}
+
+Outputs:
+  SiteUrl:          { Value: !Sub "https://${Distribution.DomainName}" }
+  ApiUrl:           { Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com" }
+  UserPoolId:       { Value: !Ref UserPool }
+  UserPoolClientId: { Value: !Ref UserPoolClient }
+  BucketName:       { Value: !Ref SiteBucket }
+  DistributionId:   { Value: !Ref Distribution }
+  TableName:        { Value: !Ref Table }

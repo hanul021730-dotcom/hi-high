@@ -1,0 +1,7 @@
+{
+  "name": "hihigh-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HI-HIGH 활동 신청 API. AWS SDK v3 는 Lambda 런타임에 포함되어 있어 별도 설치가 필요 없습니다."
+}
