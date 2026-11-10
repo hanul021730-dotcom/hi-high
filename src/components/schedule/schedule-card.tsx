@@ -13,6 +13,7 @@ export function ScheduleCard({ item, applyUrl }: { item: ScheduleItem; applyUrl:
       <div className="activity-content">
         <div className="tag-row">
           <span className="tag">{item.kind}</span>
+          {item.unlisted && <span className="tag tag-gray">공개 전</span>}
           {item.recruiting !== null && <span className={item.recruiting ? "tag tag-green" : "tag tag-gray"}>{item.recruiting ? "모집 중" : "마감"}</span>}
         </div>
         <h3>{item.title}</h3>
@@ -21,9 +22,12 @@ export function ScheduleCard({ item, applyUrl }: { item: ScheduleItem; applyUrl:
           <span>◷ {item.startTime ?? "시간 미정"}</span>
         </div>
       </div>
-      <a className="round-arrow" href={applyUrl} target="_blank" rel="noopener noreferrer" aria-label={`${item.title} 신청 사이트에서 보기`}>
-        ↗
-      </a>
+      {/* 공개 전 활동은 신청 사이트에 아직 없어서 링크를 두지 않는다 (BL-53) */}
+      {!item.unlisted && (
+        <a className="round-arrow" href={applyUrl} target="_blank" rel="noopener noreferrer" aria-label={`${item.title} 신청 사이트에서 보기`}>
+          ↗
+        </a>
+      )}
     </article>
   );
 }

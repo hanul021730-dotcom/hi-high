@@ -15,6 +15,13 @@ describe("toScheduleItem", () => {
     expect(item?.place).toBe("보육원");
   });
 
+  it("숨김(PRIVATE) 활동: 공개 목록에서는 빼고, 운영진 목록에서는 '공개 전'으로 (BL-53)", () => {
+    const raw = { activityId: "a1", name: "연말 봉사", activityDate: "2026-12-20", type: "VOLUNTEER", publicStatus: "PRIVATE", memberRecruitmentStatus: "CLOSED" };
+    expect(toScheduleItem(raw)).toBeNull();
+    expect(toScheduleItem(raw, { includeUnlisted: true })).toEqual({ id: "a1", title: "연말 봉사", date: "2026-12-20", startTime: null, place: null, kind: "봉사", recruiting: null, unlisted: true });
+    expect(toScheduleItem({ ...raw, publicStatus: "PUBLIC" }, { includeUnlisted: true })?.unlisted).toBeUndefined();
+  });
+
   it("필수 값이 없으면 null", () => {
     expect(toScheduleItem({ name: "x" })).toBeNull();
     expect(toScheduleItem("문자열")).toBeNull();
