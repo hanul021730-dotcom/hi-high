@@ -32,3 +32,25 @@ describe("StaffSaveInputSchema", () => {
     expect(StaffSaveInputSchema.safeParse({ ...base, photo: "https://example.com/a b" }).success).toBe(false);
   });
 });
+
+describe("StaffBulkInputSchema (BL-57 한 번에 추가)", async () => {
+  const { StaffBulkInputSchema, STAFF_SLOTS } = await import("./others");
+  const row = (o: Record<string, unknown>) => ({ role: "회장", dept: "공통", name: "", intro: "", photo: "", order: 1, ...o });
+  it("빈 줄은 통과하고, 이름만 있어도 저장 대상", () => {
+    const r = StaffBulkInputSchema.safeParse({ term: "12", rows: [row({ name: "김하이" }), row({ role: "부회장", order: 2 })] });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.term).toBe(12);
+  });
+  it("직접 쓰는 줄에 이름은 있는데 직책이 없으면 거절", () => {
+    const r = StaffBulkInputSchema.safeParse({ term: 12, rows: [row({ role: "", name: "박하이" })] });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0]?.message).toContain("직책");
+  });
+  it("사진 칸에 드라이브 공유 링크를 넣으면 파일 id만 남는다", () => {
+    const r = StaffBulkInputSchema.safeParse({ term: 12, rows: [row({ name: "김하이", photo: "https://drive.google.com/file/d/1AbCdEfGhIjKlMn/view" })] });
+    expect(r.success && r.data.rows[0]?.photo).toBe("1AbCdEfGhIjKlMn");
+  });
+  it("조직도 9자리", () => {
+    expect(STAFF_SLOTS.map((s) => s.role)).toEqual(["회장", "부회장", "총무", "봉사부장", "봉사차장", "문화부장", "문화차장", "홍보부장", "홍보차장"]);
+  });
+});

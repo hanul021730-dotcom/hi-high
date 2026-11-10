@@ -385,3 +385,21 @@
 .ledger-frame[data-full]{position:fixed;inset:0;z-index:100;border:0;border-radius:0;display:flex;flex-direction:column}
 .ledger-frame[data-full] iframe{flex:1;height:auto}
 @media(max-width:640px){.ledger-bar{flex-direction:column;align-items:stretch}.ledger-bar-actions .button{flex:1}}
+
+/* ---- BL-57 임원진 한 번에 추가 · 수정 표 (admin/staff ?view=new) ---- */
+.staff-bulk-term{display:flex;align-items:flex-end;gap:10px;margin:4px 0 14px}
+.staff-bulk-term label{margin:0;min-width:120px}
+.staff-bulk{display:grid;gap:8px}
+.staff-bulk-head,.staff-bulk-row{display:grid;grid-template-columns:150px 1fr 1.4fr 1fr;gap:8px;align-items:center}
+.staff-bulk-head{font-size:12px;font-weight:800;color:var(--muted);padding:0 2px}
+.staff-bulk-role{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;word-break:keep-all}
+.staff-bulk-row.is-extra .staff-bulk-role{display:grid;gap:4px;font-weight:600}
+.staff-bulk-row input,.staff-bulk-row select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--paper);font:inherit;font-size:14px;color:var(--ink)}
+.staff-bulk-row input:focus,.staff-bulk-row select:focus{outline:2px solid var(--brand);outline-offset:1px}
+.staff-bulk-row.is-extra{padding-top:8px;border-top:1px dashed var(--line)}
+@media(max-width:700px){
+  .staff-bulk-head{display:none}
+  .staff-bulk-row{grid-template-columns:1fr 1fr;padding:10px 0;border-bottom:1px solid var(--line)}
+  .staff-bulk-role{grid-column:1/-1}
+  .staff-bulk-row input[name$="_name"]{grid-column:1/-1}
+}

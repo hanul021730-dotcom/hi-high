@@ -3,8 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
-import { addHeaderColumns, addTab, appendRow, deleteRow, hasTab, readTabs, updateCells } from "@/lib/google/sheets";
-import { HistoryRowSchema, nextStaffId, STAFF_COLUMNS, STAFF_TAB, StaffRowSchema, type HistoryItem, type Staff, type StaffAdminItem, type StaffSaveInput } from "@/lib/schemas/others";
+import { addHeaderColumns, addTab, appendRow, appendRows, deleteRow, hasTab, readTabs, updateCells } from "@/lib/google/sheets";
+import { HistoryRowSchema, nextStaffId, STAFF_COLUMNS, STAFF_TAB, StaffRowSchema, type HistoryItem, type Staff, type StaffAdminItem, type StaffBulkInput, type StaffSaveInput } from "@/lib/schemas/others";
 import { seedHistory, seedStaff } from "@/lib/seed";
 import { getSiteConfig } from "./config";
 
@@ -127,6 +127,39 @@ export async function saveStaff(input: StaffSaveInput): Promise<WriteResult> {
   const lastOrder = sheet.items.filter((s) => s.term === input.term).reduce((max, s) => (s.order < 999 && s.order > max ? s.order : max), 0);
   await appendRow(STAFF_TAB, sheet.header, { id, ...fields, order: String(input.order ?? lastOrder + 1) });
   return { ok: true, data: { id } };
+}
+
+/**
+ * 한 기수 임원진을 한 번에(BL-57): 이름이 있는 줄만 처리한다. id가 있으면 바뀐 칸만 수정, 없으면 새로 추가(공개).
+ * 이름을 지운 줄은 건드리지 않는다(삭제는 목록의 [삭제]로). 탭은 한 번만 읽고 쓰기 직전 id로 행을 찾는다.
+ */
+export async function saveStaffBulk(input: StaffBulkInput): Promise<{ ok: true; data: { added: number; updated: number } } | { ok: false; code: "NOT_FOUND" | "UPSTREAM"; message: string }> {
+  if (!isSheetsConfigured()) return NOT_CONNECTED;
+  const sheet = await openForWrite();
+  const ids = [...sheet.ids];
+  const updates: Parameters<typeof updateCells>[1] = [];
+  const appends: Record<string, string>[] = [];
+  let updated = 0;
+  for (const row of input.rows) {
+    if (!row.name) continue;
+    const fields: Record<string, string> = { name: row.name, role: row.role, dept: row.dept, intro: row.intro, photo_file_id: row.photo };
+    if (row.id) {
+      const rowNumber = sheet.rowById.get(row.id);
+      const before = sheet.items.find((s) => s.id === row.id);
+      if (!rowNumber || !before) return CHANGED;
+      const prev: Record<string, string> = { name: before.name, role: before.role, dept: before.dept || "공통", intro: before.intro, photo_file_id: before.photoFileId ?? "" };
+      const changed = Object.entries(fields).filter(([k, v]) => (prev[k] ?? "") !== v);
+      if (changed.length) updated += 1;
+      for (const [column, value] of changed) updates.push({ tab: STAFF_TAB, rowNumber, column, value });
+      continue;
+    }
+    const id = nextStaffId(input.term, ids);
+    ids.push(id);
+    appends.push({ id, term: String(input.term), ...fields, order: String(row.order), active: "TRUE" });
+  }
+  if (updates.length) await updateCells({ [STAFF_TAB]: sheet.header }, updates);
+  if (appends.length) await appendRows(STAFF_TAB, sheet.header, appends);
+  return { ok: true, data: { added: appends.length, updated } };
 }
 
 /** 공개 화면 표시 · 숨김(행은 그대로). */
