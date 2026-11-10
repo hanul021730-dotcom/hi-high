@@ -1,7 +1,9 @@
 // SCR-A12 임원진 관리 (FN-A16): 기수별 임원을 화면에서 추가 · 수정 · 숨김 · 삭제한다. 저장은 Staff 시트 탭 → 공개 /executives 조직도.
 // 운영진 전용. 클라이언트 JS 없이 <form action> — 삭제 확인도 <details>로 한 번 더 누르게 한다.
+// BL-55: [목록 · 수정] · [임원 추가] 탭(?view=new). 기수(?term=)는 탭을 바꿔도 유지된다.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminViewTabs, pickView } from "@/components/admin/view-tabs";
 import { isSheetsConfigured } from "@/lib/env";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { listStaffForAdmin } from "@/lib/repo/staff";
@@ -62,7 +64,7 @@ function Fields({ item, term }: { item?: StaffAdminItem; term: number }) {
   );
 }
 
-export default async function AdminStaff({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; term?: string }> }) {
+export default async function AdminStaff({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; term?: string; view?: string }> }) {
   const [list, sp] = await Promise.all([
     listStaffForAdmin().catch((error: unknown) => {
       console.warn("[admin:staff] list failed", error instanceof Error ? error.message : error);
@@ -76,6 +78,7 @@ export default async function AdminStaff({ searchParams }: { searchParams: Promi
   const terms = [...new Set([list?.currentTerm ?? 0, ...items.map((s) => s.term)])].filter((t) => t > 0).sort((a, b) => b - a);
   const term = Number(sp.term) > 0 ? Number(sp.term) : (terms[0] ?? 0);
   const own = items.filter((s) => s.term === term);
+  const view = pickView(sp.view, ["list", "new"] as const);
   const groups = STAFF_DEPTS.map((d) => ({ dept: d, members: own.filter((s) => (s.dept || "공통") === d) })).filter((g) => g.members.length > 0);
 
   return (
@@ -123,6 +126,17 @@ export default async function AdminStaff({ searchParams }: { searchParams: Promi
           </div>
         )}
 
+        <AdminViewTabs
+          base="/admin/staff"
+          current={view}
+          keep={{ term: sp.term }}
+          tabs={[
+            { key: "list", label: "목록 · 수정", count: items.length },
+            { key: "new", label: "임원 추가" },
+          ]}
+        />
+
+        {view === "new" && (
         <section className="admin-panel">
           <h2>임원 추가</h2>
           <p className="muted">회장 · 부회장 · 총무처럼 부서가 없는 임원은 부서를 ‘공통(회장단)’으로 골라 주세요. 새 기수는 기수 칸에 숫자만 바꿔 적으면 돼요.</p>
@@ -135,8 +149,9 @@ export default async function AdminStaff({ searchParams }: { searchParams: Promi
             </div>
           </form>
         </section>
+        )}
 
-        {terms.length > 0 && (
+        {view === "list" && terms.length > 0 && (
           <nav className="admin-panel staff-terms" aria-label="기수 고르기">
             {terms.map((t) => (
               <Link key={t} href={`/admin/staff?term=${t}`} className="resource-pill" aria-current={t === term ? "page" : undefined}>
@@ -146,13 +161,15 @@ export default async function AdminStaff({ searchParams }: { searchParams: Promi
           </nav>
         )}
 
-        {own.length === 0 && term > 0 && (
+        {view === "list" && own.length === 0 && term > 0 && (
           <section className="admin-panel">
-            <p className="muted">{term}기 임원이 아직 없어요. 위에서 추가해 주세요.</p>
+            <p className="muted">
+              {term}기 임원이 아직 없어요. <Link href={`/admin/staff?term=${term}&view=new`}>임원 추가</Link> 탭에서 추가해 주세요.
+            </p>
           </section>
         )}
 
-        {groups.map((g) => (
+        {view === "list" && groups.map((g) => (
           <details key={g.dept} className="admin-panel resource-folder" open>
             <summary>
               {term}기 {deptLabel(g.dept)} <span className="muted">{g.members.length}명</span>

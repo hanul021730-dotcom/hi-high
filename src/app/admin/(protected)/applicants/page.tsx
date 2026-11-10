@@ -7,7 +7,8 @@ import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { isDriveCopyEnabled, listApplicantsForAdmin } from "@/lib/repo/applicants";
 import { getRawConfig, getSiteConfig } from "@/lib/repo/config";
 import { addDays, APPLICANT_STATUS_LABEL, APPLICANT_STATUSES, APPLICANT_TAB, parseSchedule, scheduleEndDate, type ApplicantStatus } from "@/lib/schemas/applicant";
-import { copyApplicantToDriveFormAction, purgeApplicantsFormAction, saveApplicantNoteFormAction, setApplicantStatusFormAction } from "./actions";
+import { copyApplicantToDriveFormAction, purgeApplicantsFormAction, saveApplicantNoteFormAction, setApplicantStatusFormAction, deleteApplicantFormAction } from "./actions";
+import { DeleteApplicantButton } from "@/components/admin/delete-applicant-button";
 
 /** 시트에서 온 값이라 드라이브 주소일 때만 링크로 쓴다. */
 const isDriveLink = (url: string) => /^https:\/\/(drive|docs)\.google\.com\//.test(url);
@@ -156,6 +157,7 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                   </form>
                 )}
                 <span className="muted applicant-id">{a.id}</span>
+                <DeleteApplicantButton action={deleteApplicantFormAction} id={a.id} name={a.purged ? "" : a.name} term={term} statusFilter={status} hasDriveCopy={isDriveLink(a.driveUrl)} />
               </div>
               <div className="applicant-forms">
                 <form action={setApplicantStatusFormAction} className="applicant-status-form">

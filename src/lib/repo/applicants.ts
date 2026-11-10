@@ -8,7 +8,7 @@ import { deleteObject, getObjectSize, presignDownload, presignUpload } from "@/l
 import { env, isSheetsConfigured, isUploadConfigured, publicEnv } from "@/lib/env";
 import { nowKST, todayKST } from "@/lib/format";
 import { AppsScriptError, callAppsScript } from "@/lib/google/apps-script";
-import { appendRow, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
+import { appendRow, deleteRow, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
 import { APPLICANT_ID_RE, APPLICANT_TAB, applicationObjectKey, ApplicantRowSchema, MAX_FILE_BYTES, objectFileName, type Applicant, type ApplicantStatus } from "@/lib/schemas/applicant";
 import { seedApplicants } from "@/lib/seed";
 import { getSiteConfig } from "./config";
@@ -123,6 +123,30 @@ export async function copyApplicantToDrive(id: string): Promise<DriveCopyResult>
     console.warn("[repo:applicants] drive copy failed", { id, error: error instanceof Error ? error.message : error });
     return { status: "failed", message };
   }
+}
+
+/**
+ * 지원자 한 명 삭제(BL-55, 운영진 화면 [삭제] → 확인 팝업): 저장소(S3) 파일을 먼저 지우고, 성공하면 시트 행을 지운다.
+ * 파일 삭제에 실패하면 행을 남겨 두고 멈춘다(파일만 남는 일이 없게). 드라이브 사본은 지우지 않는다 — 운영진이 직접(2026-11-10 결정).
+ * 쓰기 직전에 id로 행을 다시 찾는다(CLAUDE.md 6).
+ */
+export async function deleteApplicant(id: string): Promise<WriteResult<{ name: string; driveUrl: string }>> {
+  if (!isSheetsConfigured()) return { ok: false, code: "UPSTREAM", message: "시트가 연결되지 않아 삭제할 수 없어요." };
+  const sheet = await readAll();
+  if ("ok" in sheet) return sheet;
+  const applicant = sheet.items.find((a) => a.id === id);
+  const rowNumber = sheet.rowById.get(id);
+  if (!applicant || !rowNumber) return { ok: false, code: "NOT_FOUND", message: "지원자를 찾지 못했어요. 새로고침해 주세요." };
+  if (applicant.fileId) {
+    try {
+      await deleteObject(applicant.fileId);
+    } catch (error) {
+      console.warn("[repo:applicants] delete: file delete failed", { id, error: error instanceof Error ? error.message : error });
+      return { ok: false, code: "UPSTREAM", message: "지원서 파일을 지우지 못해 삭제를 멈췄어요. 잠시 후 다시 시도해 주세요." };
+    }
+  }
+  await deleteRow(APPLICANT_TAB, rowNumber);
+  return { ok: true, data: { name: applicant.name, driveUrl: applicant.driveUrl } };
 }
 
 /** 운영진 내려받기: 접수 id → 5분짜리 서명 주소. 없는 id · 삭제된 파일은 null. */

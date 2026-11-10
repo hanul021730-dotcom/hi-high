@@ -1,6 +1,8 @@
 // SCR-A11 FAQ 관리 (FN-A15): /faq 문항을 화면에서 추가 · 수정 · 숨김 · 삭제한다. 저장은 Faq 시트 탭.
 // 운영진 전용. 클라이언트 JS 없이 <form action> — 삭제 확인도 <details>로 한 번 더 누르게 한다.
+// BL-55: [목록 · 수정] · [질문 추가] 탭(?view=new). 기본 문항 넣기는 문항이 하나도 없을 때 두 탭 모두에 보인다.
 import type { Metadata } from "next";
+import { AdminViewTabs, pickView } from "@/components/admin/view-tabs";
 import { isSheetsConfigured } from "@/lib/env";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { listFaqForAdmin } from "@/lib/repo/faq";
@@ -43,7 +45,7 @@ function Fields({ item, category }: { item?: FaqAdminItem; category?: FaqCategor
   );
 }
 
-export default async function AdminFaq({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
+export default async function AdminFaq({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; view?: string }> }) {
   const [list, sp] = await Promise.all([
     listFaqForAdmin().catch((error: unknown) => {
       console.warn("[admin:faq] list failed", error instanceof Error ? error.message : error);
@@ -57,6 +59,7 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
   const groups = groupFaq(items);
   const todo = items.filter((i) => isPlaceholderAnswer(i.answer)).length;
   const hidden = items.filter((i) => !i.published).length;
+  const view = pickView(sp.view, ["list", "new"] as const);
 
   return (
     <>
@@ -102,6 +105,19 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
             시트에 읽지 못한 줄이 {list.invalid}개 있어요(질문 · 답변이 비었거나 id가 겹쳐요). [시트에서 열기]로 고쳐 주세요.
           </div>
         )}
+        <AdminViewTabs
+          base="/admin/faq"
+          current={view}
+          tabs={[
+            { key: "list", label: "목록 · 수정", count: items.length },
+            { key: "new", label: "질문 추가" },
+          ]}
+        />
+        {view === "list" && items.length > 0 && (
+          <p className="admin-summary-line">
+            공개 {items.length - hidden}개 · 숨김 {hidden}개 · 답변 필요 {todo}개
+          </p>
+        )}
         {list && sheets && items.length === 0 && list.invalid === 0 && (
           <section className="admin-panel">
             <h2>기본 문항 넣기</h2>
@@ -117,6 +133,7 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
           </section>
         )}
 
+        {view === "new" && (
         <section className="admin-panel">
           <h2>질문 추가</h2>
           <p className="muted">
@@ -131,8 +148,9 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
             </div>
           </form>
         </section>
+        )}
 
-        {groups.map((g) => (
+        {view === "list" && groups.map((g) => (
           <details key={g.category} className="admin-panel resource-folder" open>
             <summary>
               {g.category} <span className="muted">{g.items.length}개</span>
