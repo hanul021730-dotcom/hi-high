@@ -6,18 +6,37 @@
 // 4) [data-chapter]: 오른쪽 진행 바(구간마다 한 칸, 지금 구간 이름 표시).
 // 아래는 스크롤 위치를 목표로 삼아 진행도를 부드럽게 따라간다(보간 — 휠 단위로 끊기지 않고, 스크롤이 멈춰도 끝까지 이어서 움직임).
 // 5) [data-reveal-stage]: 마지막 화면이 셔터처럼 아래에서 올라온다(--r). 레퍼런스: grail-app.com.
+// 6) 건너뛰기(BL-49): 긴 스크롤 구간(About의 성장 이야기 · Teams의 부서 카드) 동안 오른쪽 아래에 "부서 소개로 ↓" · "후기로 ↓" 버튼.
+//    누르면 다음 구간 맨 위로 바로 이동한다. 진행 바의 칸도 버튼이라 눌러서 원하는 구간으로 갈 수 있다.
 // 모션 줄이기 · 스크립트 실패 시에는 최종 상태(숨김은 [data-ready]일 때만).
 import { useEffect, useRef } from "react";
 import styles from "./showcase.module.css";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => v * v * (3 - 2 * v);
+const CHAPTERS = ["About", "Teams", "Moments", "Join"] as const;
+/** 진행 바 · 건너뛰기 버튼에 읽어 주는 이름 */
+const KOREAN: Record<string, string> = { About: "소개", Teams: "부서 소개", Moments: "후기", Join: "함께하기" };
+/** 이 구간에 있는 동안 건너뛰기 버튼을 띄운다(긴 스크롤 구간만) */
+const SKIPPABLE = new Set(["About", "Teams"]);
+
+/** 구간 맨 위로 바로 이동(부드럽게 지나가면 중간 장면이 전부 재생되므로 한 번에). 키보드 사용자를 위해 제목에 초점을 옮긴다. */
+function jumpTo(section: HTMLElement) {
+  const top = Math.round(section.getBoundingClientRect().top + window.scrollY);
+  window.scrollTo({ top, behavior: "instant" });
+  const heading = section.querySelector<HTMLElement>("h2, [id$='-title']");
+  if (heading) {
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
+}
 
 type Driven = { target: number; shown: number; rate: number; measure: (vh: number) => number; paint: (p: number) => void };
 
 export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const wrap = root.current;
@@ -34,7 +53,22 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
     for (const seg of allSegs) seg.hidden = !names.has(seg.dataset.seg);
     const segs = chapters.map((el) => allSegs.find((seg) => seg.dataset.seg === el.dataset.chapter));
     const label = rail?.querySelector<HTMLElement>("[data-label]") ?? null;
+    const skip = skipRef.current;
+    const skipText = skip?.querySelector<HTMLElement>("[data-skip-text]") ?? null;
+    let skipFrom = -1;
     let reveal = 0;
+    // 진행 바 칸 · 건너뛰기 버튼 누르기
+    const onSeg = (event: MouseEvent) => {
+      const name = (event.currentTarget as HTMLElement).dataset.seg;
+      const section = chapters.find((el) => el.dataset.chapter === name);
+      if (section) jumpTo(section);
+    };
+    const onSkip = () => {
+      const next = chapters[skipFrom + 1];
+      if (next) jumpTo(next);
+    };
+    for (const seg of allSegs) seg.addEventListener("click", onSeg);
+    skip?.addEventListener("click", onSkip);
 
     // ── 보간으로 움직이는 것들 ──
     const driven: Driven[] = [];
@@ -120,6 +154,34 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
           if (label.textContent !== name) label.textContent = name;
           label.style.setProperty("--at", String(current));
         }
+        segs.forEach((seg, i) => seg?.toggleAttribute("aria-current", i === current));
+      }
+      // 건너뛰기: 긴 구간 안에 있고 아직 한 화면 넘게 남았을 때만
+      if (skip) {
+        const here = chapters[skipFrom];
+        const name = here?.dataset.chapter ?? "";
+        let show = false;
+        if (here && SKIPPABLE.has(name) && skipFrom + 1 < chapters.length) {
+          const r = here.getBoundingClientRect();
+          show = r.top <= mid && r.bottom - vh > vh * 0.6;
+        }
+        // 지금 구간을 다시 고른다(가운데 선 기준)
+        const idx = chapters.findIndex((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top <= mid && r.bottom > mid;
+        });
+        if (idx >= 0 && idx !== skipFrom) {
+          skipFrom = idx;
+          const next = chapters[idx + 1]?.dataset.chapter;
+          if (skipText && next) skipText.textContent = `${KOREAN[next] ?? next}로`;
+          if (next) skip.setAttribute("aria-label", `${KOREAN[chapters[idx]!.dataset.chapter ?? ""] ?? ""} 건너뛰고 ${KOREAN[next] ?? next}로 이동`);
+          return request(); // 바뀐 구간 기준으로 한 번 더
+        }
+        if (skip.hasAttribute("data-on") !== show) {
+          skip.toggleAttribute("data-on", show);
+          skip.tabIndex = show ? 0 : -1;
+          skip.setAttribute("aria-hidden", show ? "false" : "true");
+        }
       }
     };
     const request = () => {
@@ -148,19 +210,27 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
       document.documentElement.removeAttribute("data-topbar-away");
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
+      for (const seg of allSegs) seg.removeEventListener("click", onSeg);
+      skip?.removeEventListener("click", onSkip);
     };
   }, []);
 
   return (
     <div ref={root} className={styles.showcase}>
-      <div ref={bar} className={styles.progress} aria-hidden>
-        <span className={styles.progressLabel} data-label />
+      <nav ref={bar} className={styles.progress} aria-label="홈 구간 바로 가기">
+        <span className={styles.progressLabel} data-label aria-hidden />
         <div className={styles.progressSegs}>
-          {["About", "Teams", "Moments", "Join"].map((name) => (
-            <span key={name} className={styles.progressSeg} data-seg={name} />
+          {CHAPTERS.map((name) => (
+            <button key={name} type="button" className={styles.progressSeg} data-seg={name} aria-label={`${KOREAN[name]}로 이동`} />
           ))}
         </div>
-      </div>
+      </nav>
+      <button ref={skipRef} type="button" className={styles.skip} tabIndex={-1} aria-hidden="true">
+        <span data-skip-text>부서 소개로</span>
+        <span className={styles.skipArrow} aria-hidden>
+          ↓
+        </span>
+      </button>
       {children}
     </div>
   );

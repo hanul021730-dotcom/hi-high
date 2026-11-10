@@ -46,8 +46,12 @@
 .progress[data-on] {
   opacity: 1;
 }
+/* 칸은 눌러서 그 구간으로 가는 버튼(BL-49). 보일 때만 누를 수 있다 */
+.progress[data-on] .progressSeg {
+  pointer-events: auto;
+}
 /* 부서 소개의 포레스트 무대에서는 진행 바를 밝게 */
-:global(.landing-showcase[data-tone="forest"]) .progressSeg {
+:global(.landing-showcase[data-tone="forest"]) .progressSeg::before {
   background: color-mix(in srgb, var(--lime) 22%, transparent);
 }
 :global(.landing-showcase[data-tone="forest"]) .progressSeg::after {
@@ -60,22 +64,110 @@
   display: grid;
   gap: 8px;
 }
+/* 보이는 선은 2px, 누르는 자리는 24px */
 .progressSeg {
   position: relative;
   display: block;
-  width: 2px;
+  width: 24px;
   height: 56px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ink) 14%, transparent);
-  overflow: hidden;
+  margin: 0 -11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
 }
+.progressSeg::before,
 .progressSeg::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  transition: width 0.2s ease, margin-left 0.2s ease;
+}
+.progressSeg::before {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.progressSeg::after {
   background: var(--deep);
   transform: scaleY(var(--fill, 0));
   transform-origin: top;
+}
+.progressSeg:hover::before,
+.progressSeg:hover::after,
+.progressSeg:focus-visible::before,
+.progressSeg:focus-visible::after {
+  width: 4px;
+  margin-left: -2px;
+}
+.progressSeg:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 건너뛰기(BL-49): 긴 구간 동안 오른쪽 아래. 다음 구간 이름을 말해 준다 */
+.skip {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid color-mix(in srgb, var(--paper) 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 86%, transparent);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  word-break: keep-all;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 22%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.skip[data-on] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.skip:hover {
+  background: var(--ink);
+}
+.skip:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+.skipArrow {
+  display: inline-block;
+  font-size: 15px;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skip[data-on] .skipArrow {
+    animation: skipNudge 1.6s ease-in-out infinite;
+  }
+}
+@keyframes skipNudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(3px);
+  }
 }
 .progressLabel {
   margin-top: calc(var(--at, 0) * 64px + 20px);
@@ -427,6 +519,13 @@
   }
   .progressSeg {
     height: 34px;
+  }
+  .skip {
+    right: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 13px;
   }
   .aboutIntro {
     padding: 110px 0;
