@@ -36,14 +36,18 @@ export type ScheduleItem = {
   place: string | null;
   kind: ScheduleKind;
   recruiting: boolean | null;
+  /** 신청 사이트에서 아직 숨김(PRIVATE) — 운영진 목록으로만 알게 된 활동(BL-53). 신청 링크 대신 '공개 전' */
+  unlisted?: true;
 };
 
-export function toScheduleItem(raw: unknown): ScheduleItem | null {
+/** includeUnlisted: 운영진 목록에서 읽었을 때 숨김 활동도 '공개 전'으로 넣는다(BL-53). 공개 목록에서는 숨김을 뺀다. */
+export function toScheduleItem(raw: unknown, { includeUnlisted = false }: { includeUnlisted?: boolean } = {}): ScheduleItem | null {
   const parsed = HihighActivitySchema.safeParse(raw);
   if (!parsed.success) return null;
   const a = parsed.data;
   // 공개가 아닌 활동(비공개 · 임시 등)은 일정에 올리지 않는다. 필드가 없으면 공개로 본다.
-  if (a.publicStatus && a.publicStatus.toUpperCase() !== "PUBLIC") return null;
+  const unlisted = Boolean(a.publicStatus && a.publicStatus.toUpperCase() !== "PUBLIC");
+  if (unlisted && !includeUnlisted) return null;
   const typeText = `${a.type ?? ""} ${a.category ?? ""}`;
   const kind: ScheduleKind = /봉사|volunteer/i.test(typeText) ? "봉사" : /버킷|bucket/i.test(typeText) ? "버킷" : "기타";
   const statusText = (a.memberRecruitmentStatus ?? a.status ?? "").toLowerCase();
@@ -63,6 +67,7 @@ export function toScheduleItem(raw: unknown): ScheduleItem | null {
     startTime: a.startTime ?? a.time ?? null,
     place: a.location ?? a.place ?? null,
     kind,
-    recruiting,
+    recruiting: unlisted ? null : recruiting,
+    ...(unlisted ? { unlisted: true as const } : {}),
   };
 }
