@@ -13,7 +13,7 @@ export function JoinForm() {
   const [agree, setAgree] = useState(false);
   const status =
     state === null
-      ? "모집 소식만 보내요. 광고는 없어요."
+      ? "모집 소식만 보내요."
       : state.ok
         ? state.data?.added === false
           ? "이미 알림을 신청한 메일이에요."

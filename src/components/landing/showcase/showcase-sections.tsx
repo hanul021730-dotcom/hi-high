@@ -146,8 +146,8 @@ export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: s
               <span className={styles.appIcon}>
                 <Image src="/images/hihigh-original-hand.png" alt="" width={96} height={96} />
               </span>
-              <h2 id="join-title">새 활동 소식을 가장 먼저 받아 보세요</h2>
-              <p>모집이 열리면 메일로 바로 알려 드려요.</p>
+              {/* 2026-11-10 BL-58: 문구는 이 한 줄만(요청) */}
+              <h2 id="join-title">다음 기수의 모집이 열리면 메일로 알려 드려요.</h2>
               <JoinForm />
             </div>
             <footer className={styles.joinFoot}>
