@@ -21,8 +21,9 @@ const GROUPS = [
   {
     title: "Recruiting",
     links: [
-      ["/admin/applicants", "지원자 관리"],
+      ["/admin/recruit-settings", "모집 설정"],
       ["/admin/recruit-photos", "모집 첫 화면 사진"],
+      ["/admin/applicants", "지원자 관리"],
     ],
   },
   {

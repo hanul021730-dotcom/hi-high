@@ -123,6 +123,12 @@ export const SettingsInputSchema = z.object({
 export type SettingsInput = z.infer<typeof SettingsInputSchema>;
 export const SETTINGS_KEYS = Object.keys(SettingsInputSchema.shape) as (keyof SettingsInput)[];
 
+/** 모집 설정(SCR-A14, Recruiting 메뉴)에서 저장하는 키. 나머지는 사이트 설정(SCR-A03). 두 화면은 서로의 키를 건드리지 않는다. */
+export const RECRUIT_SETTINGS_KEYS = SETTINGS_KEYS.filter((k) => k.startsWith("recruit_") || k === "kakao_channel_url");
+export const SITE_SETTINGS_KEYS = SETTINGS_KEYS.filter((k) => !RECRUIT_SETTINGS_KEYS.includes(k));
+export type SettingsScope = "site" | "recruit";
+export const settingsKeysFor = (scope: SettingsScope) => (scope === "recruit" ? RECRUIT_SETTINGS_KEYS : SITE_SETTINGS_KEYS);
+
 /** 드라이브 링크(…/d/{id}/…, ?id={id}, folders/{id}) 또는 ID 자체에서 ID를 뽑는다. */
 export function extractDriveId(value: string): string {
   const v = value.trim();

@@ -8,6 +8,7 @@ import { after } from "next/server";
 import { isProduction, isRecruitStorageConfigured, isSheetsConfigured } from "@/lib/env";
 import { todayKST } from "@/lib/format";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { isRecruitOpen } from "@/lib/recruit-status";
 import { copyApplicantToDrive, createApplicationUpload, registerApplicant } from "@/lib/repo/applicants";
 import { getSiteConfig } from "@/lib/repo/config";
 import { addRecruitAlert } from "@/lib/repo/recruit-alerts";
@@ -64,7 +65,7 @@ export type PrepareApplicationResult = ActionResult<{ skip: true } | { skip: fal
 export type CompleteApplicationResult = ActionResult<{ id: string; receipt: string; nextStep: string | null }>;
 
 /**
- * 1단계. 순서: honeypot → recruit_on · 폴백 아님 → IP 10분 10건 → 이름 · 연락처 · 동의 검증 → 파일 이름 · 형식 · 크기 검증 →
+ * 1단계. 순서: honeypot → 모집 중(스위치 + 서류 접수 기간) · 폴백 아님 → IP 10분 10건 → 이름 · 연락처 · 동의 검증 → 파일 이름 · 형식 · 크기 검증 →
  * 저장소 · 시트 연결 확인 → 업로드 주소(10분) + 접수표(15분) 발급. 파일 자체는 받지 않는다.
  */
 export async function prepareApplicationAction(input: unknown): Promise<PrepareApplicationResult> {
@@ -72,7 +73,7 @@ export async function prepareApplicationAction(input: unknown): Promise<PrepareA
   if (String(record.website ?? "") !== "") return { ok: true, data: { skip: true } };
 
   const config = await getSiteConfig();
-  if (!config.recruit_on) return { ok: false, code: "VALIDATION", message: "지금은 모집 기간이 아니에요." };
+  if (!isRecruitOpen(config, todayKST())) return { ok: false, code: "VALIDATION", message: "지금은 모집 기간이 아니에요." };
   if (config.recruit_form_url) return { ok: false, code: "VALIDATION", message: "지금은 구글폼으로 제출을 받고 있어요. 페이지의 버튼을 눌러 주세요." };
   if (!applyLimiter.hit(clientIp(await headers()))) return { ok: false, code: "CONFLICT", message: "요청이 너무 많아요. 10분 뒤에 다시 시도해 주세요." };
 

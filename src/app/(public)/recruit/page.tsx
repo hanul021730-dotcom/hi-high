@@ -15,7 +15,7 @@ import { toDownloadUrl } from "@/lib/download-url";
 import { todayKST } from "@/lib/format";
 import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
 import { bodyParagraphs, titleLines } from "@/lib/recruit-intro";
-import { RECRUIT_STATUS_LABEL, recruitStatus } from "@/lib/recruit-status";
+import { isRecruitOpen, RECRUIT_STATUS_LABEL, recruitStatus } from "@/lib/recruit-status";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRecruitHeroSlides } from "@/lib/repo/recruit-hero";
 import { getTemplates } from "@/lib/repo/templates";
@@ -43,7 +43,8 @@ const FILE_RULE = `${ALLOWED_EXTENSIONS.join(" · ")} 파일, ${MAX_FILE_MB}MB �
 
 export default async function Recruit() {
   const [config, slides] = await Promise.all([getSiteConfig(), getRecruitHeroSlides().catch(() => [])]);
-  const open = config.recruit_on;
+  // 모집 중 = 스위치 + 서류 접수 기간 안(기간이 지나면 저절로 닫힌다)
+  const open = isRecruitOpen(config, todayKST());
   // 안내문(제목 · 본문): 둘 다 비면 영역을 접는다
   const hasIntro = titleLines(config.recruit_title).length > 0 || bodyParagraphs(config.recruit_text).length > 0;
   const fileUrl = open ? await resolveFormFileUrl(config.recruit_file_url) : "";
