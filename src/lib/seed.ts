@@ -45,7 +45,7 @@ export const seedConfig: SiteConfig = {
   recruit_text: RECRUIT_BODY_DEFAULT,
   recruit_form_url: "",
   recruit_file_url: "",
-  recruit_next_notice: "",
+  recruit_next_notice: "다음 지원서 접수: 2027년 3월 첫째 주 예정",
   recruit_schedule: "서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)",
   kakao_channel_url: "",
   recruit_hero: "",
