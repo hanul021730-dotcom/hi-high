@@ -140,16 +140,6 @@ a.heroButton:hover {
   /* 마지막 날짜 아래 여백(그다음은 지원 단계나 연두색 푸터) */
   padding: clamp(40px, 6vw, 64px) 0 36px;
 }
-.intro {
-  max-width: 760px;
-  margin-bottom: 40px;
-}
-.intro p {
-  margin: 0 0 12px;
-  font-size: 17px;
-  line-height: 1.8;
-  word-break: keep-all;
-}
 .sectionLabel {
   margin: 0 0 20px;
   font-size: clamp(24px, 2.6vw, 32px);

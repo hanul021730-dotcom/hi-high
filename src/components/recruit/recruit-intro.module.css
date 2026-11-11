@@ -1,0 +1,55 @@
+/* SCR-P07 ② 모집 안내문: 아이보리 바탕 가운데, 짙은 초록 굵은 글씨, 글 길이만큼만 높이. 색은 토큰만 */
+.intro {
+  max-width: 20em;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px) 0 clamp(56px, 7vw, 88px);
+  text-align: center;
+  color: var(--forest);
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-size: clamp(40px, 3.6vw, 48px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.035em;
+  word-break: keep-all; /* 단어 중간에서 끊지 않는다 */
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.intro p {
+  margin: 0;
+}
+.line {
+  display: block;
+  text-wrap: balance;
+}
+.intro p + p {
+  margin-top: 0.7em;
+}
+
+/* 나타나기: JS가 data-reveal="hidden"을 붙였을 때만 숨긴다 */
+.intro[data-reveal="hidden"] p {
+  opacity: 0;
+  translate: 0 10px;
+}
+.intro[data-reveal="shown"] p {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+@media (max-width: 760px) {
+  .intro {
+    max-width: none;
+    font-size: clamp(24px, 7vw, 30px);
+    letter-spacing: -0.03em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro[data-reveal] p {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}

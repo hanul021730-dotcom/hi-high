@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RecruitAlertStatus } from "@/components/recruit/alert-status";
 import { HeroSlides, JumpLink } from "@/components/recruit/recruit-hero";
+import { RecruitIntro } from "@/components/recruit/recruit-intro";
 import { ApplyStartButton, RecruitSteps } from "@/components/recruit/recruit-steps";
 import { toDownloadUrl } from "@/lib/download-url";
 import { todayKST, toParagraphs } from "@/lib/format";
@@ -41,7 +42,10 @@ const FILE_RULE = `${ALLOWED_EXTENSIONS.join(" · ")} 파일, ${MAX_FILE_MB}MB �
 export default async function Recruit() {
   const [config, slides] = await Promise.all([getSiteConfig(), getRecruitHeroSlides().catch(() => [])]);
   const open = config.recruit_on;
-  const paragraphs = toParagraphs(config.recruit_text);
+  // 안내문: 빈 줄 = 문단, 줄바꿈 = 줄바꿈. 컬러 이모지는 빼고 글자만
+  const paragraphs = toParagraphs(config.recruit_text.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ""))
+    .map((p) => p.split("\n").map((line) => line.trim()).filter(Boolean))
+    .filter((lines) => lines.length > 0);
   const fileUrl = open ? await resolveFormFileUrl(config.recruit_file_url) : "";
   const term = config.recruit_term;
   const nextNotice = config.recruit_next_notice;
@@ -104,11 +108,7 @@ export default async function Recruit() {
       {(paragraphs.length > 0 || stages.length > 0) && (
         <section className={styles.info} aria-label="모집 안내와 일정">
           {paragraphs.length > 0 && (
-            <div className={styles.intro}>
-              {paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
+            <RecruitIntro paragraphs={paragraphs} />
           )}
           {stages.length > 0 && (
             <div className={styles.schedule}>
