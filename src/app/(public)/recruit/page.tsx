@@ -16,7 +16,7 @@ import { todayKST, toParagraphs } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRecruitHeroSlides } from "@/lib/repo/recruit-hero";
 import { getTemplates } from "@/lib/repo/templates";
-import { ALLOWED_EXTENSIONS, MAX_FILE_MB, parseSchedule, scheduleStatus } from "@/lib/schemas/applicant";
+import { ALLOWED_EXTENSIONS, formatStageDates, MAX_FILE_MB, parseSchedule, periodMatchesFirstStage, scheduleStatus } from "@/lib/schemas/applicant";
 import { completeApplicationAction, prepareApplicationAction, subscribeRecruitAlertFormAction } from "./actions";
 import styles from "./recruit.module.css";
 
@@ -48,6 +48,10 @@ export default async function Recruit() {
   const today = todayKST();
   const stages = parseSchedule(config.recruit_schedule, today);
   const { currentIndex } = scheduleStatus(stages, today);
+  // 첫 화면 접수 기간과 첫 일정 카드는 따로 적는 설정값이라, 날짜가 어긋나면 로그로 알린다
+  if (open && !periodMatchesFirstStage(config.recruit_period, stages, today)) {
+    console.warn("[recruit] recruit_period differs from first recruit_schedule stage", { period: config.recruit_period, stage: stages[0]?.period });
+  }
 
   return (
     <main className={styles.page}>
@@ -113,13 +117,9 @@ export default async function Recruit() {
               </h2>
               <ol className={styles.stages} aria-labelledby="recruit-schedule-title">
                 {stages.map((s, i) => (
-                  <li key={`${s.stage}-${i}`} data-now={i === currentIndex || undefined} aria-current={i === currentIndex ? "step" : undefined}>
-                    <span className={styles.stageNo} aria-hidden>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <b>{s.stage}</b>
-                    <span className={styles.stagePeriod}>{s.period}</span>
-                    {i === currentIndex && <em>진행 중</em>}
+                  <li key={`${s.stage}-${i}`} aria-current={i === currentIndex ? "step" : undefined}>
+                    <span className={styles.stageName}>{s.stage}</span>
+                    <span className={styles.stageDate}>{formatStageDates(s)}</span>
                   </li>
                 ))}
               </ol>

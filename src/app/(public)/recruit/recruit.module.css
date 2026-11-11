@@ -151,69 +151,56 @@ a.heroButton:hover {
   word-break: keep-all;
 }
 .sectionLabel {
-  margin: 0 0 18px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--deep);
+  margin: 0 0 20px;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--forest);
 }
-/* 데스크톱: 같은 너비의 열, 위 · 아래 테두리 없이 단계 사이에만 짧고 옅은 세로선 */
+/* 모집 일정 카드: 2열 2행 같은 크기, 첫 카드(서류 접수)만 짙은 초록. 테두리 · 그림자 · 번호 · 구분선 없음 */
 .stages {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  max-width: 760px;
 }
 .stages li {
-  position: relative;
   display: grid;
-  align-content: start;
-  gap: 4px;
-  padding: 16px 18px;
-  border-radius: 12px;
+  align-content: center;
+  gap: 8px;
   min-width: 0;
+  padding: 28px 24px;
+  border-radius: 18px;
+  background: var(--schedule-2);
+  color: var(--forest);
 }
-.stages li + li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: 44px;
-  translate: 0 -50%;
-  border-left: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+.stages li:nth-child(3) {
+  background: var(--schedule-3);
 }
-.stageNo {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--sage-ink);
-  font-variant-numeric: tabular-nums;
+.stages li:nth-child(4n) {
+  background: var(--schedule-4);
 }
-.stages b {
+.stages li:first-child {
+  background: var(--schedule-lead);
+  color: var(--archive-ivory);
+}
+.stageName {
   font-size: 18px;
   font-weight: 700;
-  color: var(--forest);
+  line-height: 1.3;
   word-break: keep-all;
 }
-.stagePeriod {
-  font-size: 15px;
-  color: var(--muted);
-  word-break: keep-all;
-}
-.stages em {
-  justify-self: start;
-  margin-top: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--lime);
-  color: var(--forest);
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 700;
-}
-.stages li[data-now] {
-  background: var(--mint);
+.stageDate {
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* ── ③ 접수 영역: 한 덩어리, 단계는 여백과 얇은 선으로 ── */
@@ -355,18 +342,6 @@ a.heroButton:hover {
 
 /* 좁은 데스크톱 · 태블릿: 일정은 두 줄 격자 */
 @media (max-width: 900px) {
-  .stages {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 12px;
-  }
-  /* 두 열: 같은 줄의 두 칸 사이에만 세로선 */
-  .stages li + li::before {
-    display: none;
-  }
-  .stages li:nth-child(2n)::before {
-    display: block;
-  }
   .step {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -402,31 +377,22 @@ a.heroButton:hover {
   .heroButton {
     width: 100%;
   }
-  /* 세로 목록: 번호 옆에 일정명 + 날짜를 한 묶음으로, 묶음 사이 간격은 같게. 구분선 없음 */
+  /* 휴대폰도 2×2: 안쪽 여백과 날짜 크기를 줄여 기간이 한 줄에 */
   .stages {
-    grid-template-columns: 1fr;
-    row-gap: 8px;
+    gap: 10px;
   }
   .stages li {
-    grid-template-columns: 40px minmax(0, 1fr);
-    column-gap: 12px;
-    row-gap: 2px;
-    padding: 10px 12px;
+    gap: 6px;
+    padding: 18px 14px;
+    border-radius: 16px;
   }
-  .stages li:nth-child(2n)::before {
-    display: none;
+  .stageName {
+    font-size: 14px;
   }
-  .stageNo {
-    grid-row: span 3;
-    padding-top: 3px;
-  }
-  .stages b,
-  .stagePeriod,
-  .stages em {
-    grid-column: 2;
-  }
-  .stages em {
-    margin-top: 4px;
+  .stageDate {
+    font-size: clamp(20px, 6.6vw, 28px);
+    letter-spacing: -0.04em;
+    white-space: normal; /* 12.24 – 12.31처럼 아주 긴 기간만 대시 뒤에서 줄바꿈 */
   }
   .step {
     padding: 28px 0;
