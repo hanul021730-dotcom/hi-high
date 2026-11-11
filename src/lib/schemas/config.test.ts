@@ -53,3 +53,15 @@ describe("recruit intro settings", () => {
     expect(SiteConfigSchema.parse({ recruit_title: "", recruit_text: "" })).toMatchObject({ recruit_title: "", recruit_text: "" });
   });
 });
+
+describe("kakao_channel_url", () => {
+  const parse = (v: string) => SettingsInputSchema.shape.kakao_channel_url.safeParse(v);
+  it("accepts the http link from the channel admin and saves it as https", () => {
+    expect(parse(" http://pf.kakao.com/_vbxhNX ")).toEqual({ success: true, data: "https://pf.kakao.com/_vbxhNX" });
+    expect(parse("https://pf.kakao.com/_vbxhNX/friend").success).toBe(true);
+    expect(parse("").success).toBe(true);
+  });
+  it("rejects other sites", () => {
+    expect(parse("https://example.com/_vbxhNX").success).toBe(false);
+  });
+});

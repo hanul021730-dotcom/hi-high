@@ -104,11 +104,17 @@ export const SettingsInputSchema = z.object({
   recruit_form_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_file_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_next_notice: z.string().trim().max(80),
-  kakao_channel_url: z
-    .string()
-    .trim()
-    .max(300)
-    .refine((v) => v === "" || /^https:\/\/(pf\.kakao\.com|open\.kakao\.com|accounts\.kakao\.com|kakao\.com)\//.test(v), "카카오톡 채널 주소(https://pf.kakao.com/…)를 넣어 주세요"),
+  // 채널 관리자센터가 주는 http:// 주소도 받아서 https://로 바꿔 저장한다(앞뒤 공백 · 주소창의 www 없이)
+  kakao_channel_url: z.preprocess(
+    (v) =>
+      String(v ?? "")
+        .trim()
+        .replace(/^http:\/\//i, "https://"),
+    z
+      .string()
+      .max(300)
+      .refine((v) => v === "" || /^https:\/\/(pf|open)\.kakao\.com\/\S+$/i.test(v), "카카오톡 채널 주소(pf.kakao.com/…)를 넣어 주세요"),
+  ),
   recruit_schedule: z.string().trim().max(600, "접수 일정은 600자까지예요"),
   recruit_notify_email: z.string().trim().max(120).refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "이메일 주소를 확인해 주세요"),
   recruit_folder_id: z

@@ -113,7 +113,7 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
           <h2>다음 모집 소식</h2>
           <label>
             카카오톡 채널 친구 추가 링크 (메인 하단 · 모집 페이지의 ‘카카오톡 채널 추가하기’ 버튼, 비우면 모집 상태 안내만 보여요)
-            <input name="kakao_channel_url" type="url" defaultValue={c.kakao_channel_url} placeholder="https://pf.kakao.com/_xxxxxx/friend" maxLength={300} />
+            <input name="kakao_channel_url" type="url" defaultValue={c.kakao_channel_url} placeholder="http://pf.kakao.com/_xxxxxx" maxLength={300} />
           </label>
           <p className="muted">모집 시작 공지는 카카오톡 채널 관리자센터에서 친구들에게 직접 보내 주세요. 사이트는 채널로 연결만 해요.</p>
         </section>
