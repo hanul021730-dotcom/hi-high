@@ -137,7 +137,8 @@ a.heroButton:hover {
 .info {
   width: min(1180px, calc(100% - 48px));
   margin: 0 auto;
-  padding: clamp(40px, 6vw, 64px) 0 0;
+  /* 마지막 날짜 아래 여백(그다음은 지원 단계나 연두색 푸터) */
+  padding: clamp(40px, 6vw, 64px) 0 36px;
 }
 .intro {
   max-width: 760px;
@@ -156,7 +157,7 @@ a.heroButton:hover {
   letter-spacing: 0.04em;
   color: var(--deep);
 }
-/* 데스크톱: 한 줄, 단계 사이 얇은 선 */
+/* 데스크톱: 같은 너비의 열, 위 · 아래 테두리 없이 단계 사이에만 짧고 옅은 세로선 */
 .stages {
   list-style: none;
   margin: 0;
@@ -164,19 +165,24 @@ a.heroButton:hover {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
 }
 .stages li {
   position: relative;
   display: grid;
   align-content: start;
   gap: 4px;
-  padding: 20px 18px 22px;
+  padding: 16px 18px;
+  border-radius: 12px;
   min-width: 0;
 }
-.stages li + li {
-  border-left: 1px solid var(--line);
+.stages li + li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 44px;
+  translate: 0 -50%;
+  border-left: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
 }
 .stageNo {
   font-size: 13px;
@@ -352,16 +358,14 @@ a.heroButton:hover {
   .stages {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-bottom: 0;
+    row-gap: 12px;
   }
-  .stages li {
-    border-bottom: 1px solid var(--line);
+  /* 두 열: 같은 줄의 두 칸 사이에만 세로선 */
+  .stages li + li::before {
+    display: none;
   }
-  .stages li + li {
-    border-left: 0;
-  }
-  .stages li:nth-child(2n) {
-    border-left: 1px solid var(--line);
+  .stages li:nth-child(2n)::before {
+    display: block;
   }
   .step {
     grid-template-columns: minmax(0, 1fr);
@@ -398,23 +402,19 @@ a.heroButton:hover {
   .heroButton {
     width: 100%;
   }
+  /* 세로 목록: 번호 옆에 일정명 + 날짜를 한 묶음으로, 묶음 사이 간격은 같게. 구분선 없음 */
   .stages {
     grid-template-columns: 1fr;
-    border-top: 0;
+    row-gap: 8px;
   }
-  /* 세로 목록: 왼쪽 번호 + 가는 세로선 */
-  .stages li,
-  .stages li:nth-child(2n) {
+  .stages li {
     grid-template-columns: 40px minmax(0, 1fr);
     column-gap: 12px;
     row-gap: 2px;
-    padding: 14px 12px;
-    border: 0;
-    border-left: 0;
-    border-bottom: 1px solid var(--line);
+    padding: 10px 12px;
   }
-  .stages li:first-child {
-    border-top: 1px solid var(--line);
+  .stages li:nth-child(2n)::before {
+    display: none;
   }
   .stageNo {
     grid-row: span 3;

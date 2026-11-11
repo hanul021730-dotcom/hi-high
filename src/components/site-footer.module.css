@@ -1,7 +1,7 @@
-/* FN-C01 공통 푸터: 연한 초록 바탕, 얇은 구분선 하나를 둔 두 단. 예전 .footer-* 규칙과 섞이지 않게 모듈 이름만 쓴다. 색은 토큰만 */
+/* FN-C01 공통 푸터: 연한 초록 바탕만으로 구분(테두리 · 가로선 없음), 두 단 사이는 24px 여백. 예전 .footer-* 규칙과 섞이지 않게 모듈 이름만 쓴다. 색은 토큰만 */
 footer.footer {
   padding: 40px 0 28px;
-  border-top: 1px solid var(--line);
+  border-top: 0; /* 예전 .site-footer 윗선 끄기: 바탕색만으로 구분 */
   background: color-mix(in srgb, var(--lavender) 65%, var(--paper));
   color: var(--deep);
   font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
@@ -17,8 +17,6 @@ footer.footer {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid color-mix(in srgb, var(--deep) 14%, transparent);
 }
 .contact {
   display: grid;
@@ -83,9 +81,9 @@ footer.footer {
   stroke-linejoin: round;
 }
 
-/* ② 구분선 아래: HI-HIGH · 개인정보 안내 한 줄, 그 아래 저작권 */
+/* ② 선 없이 24px 여백 아래: HI-HIGH · 개인정보 안내 한 줄, 그 아래 저작권 */
 .bottom {
-  padding-top: 18px;
+  padding-top: 24px;
 }
 .meta {
   display: flex;
@@ -134,17 +132,11 @@ footer.footer {
   .wrap {
     width: calc(100% - 32px);
   }
-  .top {
-    padding-bottom: 20px;
-  }
   .label {
     font-size: 11px;
   }
   .email {
     font-size: 15px;
-  }
-  .bottom {
-    padding-top: 14px;
   }
   .hand {
     display: none;
