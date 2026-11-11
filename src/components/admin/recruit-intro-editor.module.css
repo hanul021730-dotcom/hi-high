@@ -1,0 +1,38 @@
+/* SCR-A07 사이트 설정 › 모집 안내문 편집 + 미리보기. 미리보기는 공개 페이지처럼 아이보리 바탕(크기만 줄임). 색은 토큰만 */
+.editor {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.editor legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.editor p {
+  margin: 0;
+}
+.preview {
+  min-width: 0;
+  padding: 20px 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  /* 공개 페이지 글자 크기를 이 상자 폭에 맞게 줄인다 */
+  zoom: 0.72;
+}
+.previewLabel {
+  margin: 0 0 14px !important;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--sage-ink);
+}
+@media (max-width: 700px) {
+  .preview {
+    zoom: 0.62;
+  }
+}

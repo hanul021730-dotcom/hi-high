@@ -1,88 +1,105 @@
-/* SCR-P07 ② 모집 안내문: 아이보리 바탕 가운데, 작은 제목 + 큰 문장(첫머리에 초록 선 아이콘). 배지 · 카드 없음. 색은 토큰만 */
+/* SCR-P07 ② 모집 안내문 '주말 초대장': 왼쪽 정렬, 큰 짙은 초록 제목 + 첫 줄 아래 연두 손그림 밑줄 + 편한 본문. 색은 토큰만 */
 .intro {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: clamp(16px, 3vw, 32px) 0 clamp(56px, 7vw, 88px);
-  text-align: center;
+  padding: clamp(8px, 2vw, 24px) 0 clamp(56px, 7vw, 88px);
+}
+.view {
   color: var(--forest);
   font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
-}
-.eyebrow {
-  margin: 0 0 clamp(28px, 3.5vw, 44px);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--purple);
-}
-.list {
-  display: grid;
-  gap: 52px;
-  font-size: clamp(32px, 2.8vw, 40px);
-  font-weight: 600;
-  line-height: 1.45;
-  letter-spacing: -0.01em;
+  text-align: left;
   word-break: keep-all; /* 단어 중간에서 끊지 않는다 */
   overflow-wrap: break-word;
 }
-.list p {
+
+/* .view를 붙여 운영진 화면의 h2 공통 규칙보다 우선(설정 미리보기에서도 같은 모양) */
+.view .title {
   margin: 0;
-  text-wrap: balance;
+  font-size: clamp(40px, 4.4vw, 60px);
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.035em;
 }
-/* 의미 단위(운영진이 ` / `로 나눈 부분): 통째로 줄을 바꾼다 */
-.unit {
-  display: inline-block;
+.firstLine,
+.line {
+  display: block;
+  text-wrap: balance; /* 넘칠 때 한 단어만 남는 줄 없이 고르게 */
+}
+/* 첫 줄: 밑줄이 글자 너비를 따라가도록 안쪽 블록 */
+.firstLine {
+  position: relative;
+  width: fit-content;
   max-width: 100%;
-  text-wrap: balance;
+  padding-bottom: 0.18em;
+  margin-bottom: 0.06em;
 }
-/* 아이콘 + 첫 단어: 아이콘만 한 줄에 남지 않게 */
-.lead {
-  white-space: nowrap;
-}
-.icon {
-  width: 1em;
-  height: 1em;
-  margin-right: 11px;
-  vertical-align: -0.14em;
+.scribble {
+  position: absolute;
+  left: -0.04em;
+  bottom: -0.06em;
+  width: min(82%, 4.6em); /* 짧게: 첫 줄의 앞쪽 일부만 */
+  height: 0.3em;
+  overflow: visible;
   fill: none;
-  stroke: var(--deep);
-  stroke-width: 1.7;
+  stroke: color-mix(in srgb, var(--lime) 70%, var(--title-c));
+  stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.scribble path {
+  vector-effect: non-scaling-stroke;
+}
+.scribble path + path {
+  stroke-width: 3;
+  opacity: 0.75;
+}
+
+.body {
+  max-width: 36em;
+  margin-top: clamp(20px, 2.4vw, 32px);
+  font-size: clamp(18px, 1.5vw, 20px);
+  font-weight: 500;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.view .title + .body {
+  margin-top: clamp(24px, 2.6vw, 36px);
+}
+.view > .body:first-child {
+  margin-top: 0;
+}
+.body p {
+  margin: 0;
+  text-wrap: pretty; /* 마지막 줄에 단어 하나만 남지 않게 */
+}
+.body p + p {
+  margin-top: 1em;
 }
 
 /* 나타나기: JS가 data-reveal="hidden"을 붙였을 때만 숨긴다 */
-.intro[data-reveal="hidden"] .eyebrow,
-.intro[data-reveal="hidden"] .list p {
+.intro[data-reveal="hidden"] .view {
   opacity: 0;
   translate: 0 10px;
 }
-.intro[data-reveal="shown"] .eyebrow,
-.intro[data-reveal="shown"] .list p {
+.intro[data-reveal="shown"] .view {
   opacity: 1;
   translate: 0 0;
   transition:
     opacity 0.45s ease,
     translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.intro[data-reveal="shown"] .list p {
-  transition-delay: calc((var(--i, 0) + 1) * 70ms);
-}
 
-@media (max-width: 760px) {
-  .intro {
-    max-width: none;
+@media (max-width: 640px) {
+  .view .title {
+    font-size: clamp(30px, 8.6vw, 38px);
+    letter-spacing: -0.03em;
   }
-  .list {
-    gap: 36px;
-    font-size: clamp(21px, 6vw, 25px);
-  }
-  .icon {
-    margin-right: 10px;
+  .body {
+    font-size: 17px;
+    line-height: 1.7;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro[data-reveal] .eyebrow,
-  .intro[data-reveal] .list p {
+  .intro[data-reveal] .view {
     opacity: 1;
     translate: none;
     transition: none;

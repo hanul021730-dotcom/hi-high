@@ -4,7 +4,7 @@ import { toExcerpt } from "./format";
 import type { Applicant } from "./schemas/applicant";
 import type { AdminActivity } from "./schemas/activity";
 import type { FaqItem } from "./schemas/faq";
-import type { SiteConfig } from "./schemas/config";
+import { RECRUIT_BODY_DEFAULT, RECRUIT_TITLE_DEFAULT, type SiteConfig } from "./schemas/config";
 import type { Notice } from "./schemas/notice";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
 import type { ScheduleItem } from "./schemas/schedule";
@@ -41,7 +41,8 @@ export const seedConfig: SiteConfig = {
   recruit_on: false,
   recruit_term: "13",
   recruit_period: "",
-  recruit_text: "",
+  recruit_title: RECRUIT_TITLE_DEFAULT,
+  recruit_text: RECRUIT_BODY_DEFAULT,
   recruit_form_url: "",
   recruit_file_url: "",
   recruit_next_notice: "다음 지원서 접수: 2027년 3월 첫째 주 예정",

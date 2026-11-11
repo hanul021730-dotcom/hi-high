@@ -14,6 +14,7 @@ import { RecruitIntro } from "@/components/recruit/recruit-intro";
 import { ApplyStartButton, RecruitSteps } from "@/components/recruit/recruit-steps";
 import { toDownloadUrl } from "@/lib/download-url";
 import { todayKST } from "@/lib/format";
+import { bodyParagraphs, titleLines } from "@/lib/recruit-intro";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRecruitHeroSlides } from "@/lib/repo/recruit-hero";
 import { getTemplates } from "@/lib/repo/templates";
@@ -42,12 +43,8 @@ const FILE_RULE = `${ALLOWED_EXTENSIONS.join(" · ")} 파일, ${MAX_FILE_MB}MB �
 export default async function Recruit() {
   const [config, slides] = await Promise.all([getSiteConfig(), getRecruitHeroSlides().catch(() => [])]);
   const open = config.recruit_on;
-  // 안내문: 한 줄에 한 문장(빈 줄은 무시), 문장 안의 ` / `는 휴대폰 줄바꿈 자리. 컬러 이모지는 빼고 글자만
-  const sentences = config.recruit_text
-    .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "")
-    .split(/\r?\n/)
-    .map((line) => line.split(/\s+\/\s+/).map((s) => s.trim()).filter(Boolean))
-    .filter((segments) => segments.length > 0);
+  // 안내문(제목 · 본문): 둘 다 비면 영역을 접는다
+  const hasIntro = titleLines(config.recruit_title).length > 0 || bodyParagraphs(config.recruit_text).length > 0;
   const fileUrl = open ? await resolveFormFileUrl(config.recruit_file_url) : "";
   const term = config.recruit_term;
   const nextNotice = config.recruit_next_notice;
@@ -107,10 +104,10 @@ export default async function Recruit() {
       </section>
 
       {/* ② 안내 · 일정 */}
-      {(sentences.length > 0 || stages.length > 0) && (
+      {(hasIntro || stages.length > 0) && (
         <section className={styles.info} aria-label="모집 안내와 일정">
-          {sentences.length > 0 && (
-            <RecruitIntro sentences={sentences} />
+          {hasIntro && (
+            <RecruitIntro title={config.recruit_title} body={config.recruit_text} />
           )}
           {stages.length > 0 && (
             <div className={styles.schedule}>

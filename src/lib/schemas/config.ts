@@ -8,6 +8,11 @@ const int = (fallback: number) =>
     const n = Number(String(v ?? "").replace(/[,\s]/g, ""));
     return Number.isFinite(n) && String(v ?? "").trim() !== "" ? n : fallback;
   }, z.number().int());
+/** 모집 안내문 초깃값(운영진이 사이트 설정에서 바꾼다). */
+export const RECRUIT_TITLE_DEFAULT = "이번 주말,\n하이하이랑 뭐 해요?";
+export const RECRUIT_BODY_DEFAULT =
+  "다른 학교 친구들과 모여 봉사를 하고, 해보고 싶던 버킷리스트도 하나씩 실천해요.\n주로 금·토·일에 만나요. 자주 얼굴 볼 수 있는 분이면 반가워요.";
+
 const text = (max: number, fallback = "") =>
   z.preprocess((v) => (v == null ? fallback : String(v).trim()), z.string().max(max));
 const url = (fallback: string) =>
@@ -50,7 +55,9 @@ export const SiteConfigSchema = z.object({
   recruit_on: bool,
   recruit_term: text(10),
   recruit_period: text(60),
-  recruit_text: text(1000),
+  // 모집 안내문(SCR-P07 ②): 제목 · 본문. 시트에 칸이 아직 없을 때만 초깃값, 비워 저장하면 화면에서 접힌다
+  recruit_title: text(200, RECRUIT_TITLE_DEFAULT),
+  recruit_text: text(1000, RECRUIT_BODY_DEFAULT),
   recruit_form_url: url(""),
   recruit_file_url: url(""),
   recruit_next_notice: text(80),
@@ -91,7 +98,8 @@ export const SettingsInputSchema = z.object({
   recruit_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   recruit_term: z.string().trim().max(10),
   recruit_period: z.string().trim().max(60),
-  recruit_text: z.string().trim().max(1000),
+  recruit_title: z.string().trim().max(200, "안내문 제목은 200자까지예요"),
+  recruit_text: z.string().trim().max(1000, "안내문 본문은 1000자까지예요"),
   recruit_form_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_file_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_next_notice: z.string().trim().max(80),

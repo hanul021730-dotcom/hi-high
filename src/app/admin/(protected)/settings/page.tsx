@@ -1,6 +1,7 @@
 // SCR-A03 사이트 설정 (FN-A06, FN-A07)
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RecruitIntroEditor } from "@/components/admin/recruit-intro-editor";
 import { getSiteConfig } from "@/lib/repo/config";
 import { DEPTS } from "@/lib/schemas/common";
 import { revalidateAllAction } from "../activities/actions";
@@ -184,10 +185,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               <input name="recruit_next_notice" defaultValue={c.recruit_next_notice} placeholder="다음 지원서 접수: 2027년 3월 첫째 주 예정" maxLength={80} />
             </label>
           </div>
-          <label>
-            모집 안내문 (한 줄에 한 문장, ‘이런 분을 찾아요’ 아래에 크게 보여요. 문장 안의 “ / ”는 휴대폰에서 줄을 나눌 자리)
-            <textarea name="recruit_text" defaultValue={c.recruit_text} rows={5} maxLength={1000} />
-          </label>
+          <RecruitIntroEditor title={c.recruit_title} body={c.recruit_text} />
           <label>
             접수 일정 (한 줄에 하나, <code>단계|기간</code> — 예: 서류 접수|3/2(월)~3/13(금))
             <textarea name="recruit_schedule" defaultValue={c.recruit_schedule} rows={4} maxLength={600} placeholder={"서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)"} />
