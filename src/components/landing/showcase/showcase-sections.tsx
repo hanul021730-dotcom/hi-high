@@ -4,9 +4,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
+import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
+import type { RecruitStatus } from "@/lib/recruit-status";
 import type { Review, ReviewDept } from "@/lib/schemas/review";
 import { GrowthStory } from "./growth-story";
-import { JoinForm } from "./join-form";
 import styles from "./showcase.module.css";
 import { MarqueeTrack } from "./marquee-track";
 import { TeamChapters } from "./team-chapters";
@@ -133,8 +134,28 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
   );
 }
 
-/** 마지막 화면(grail-app.com 참고): 스크롤하면 진초록 판이 셔터처럼 아래에서 올라오고, 손 아이콘 · 소식 받기(영문) · 하단 정보가 나온다. */
-export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: string; email: string; instagram: string; year: string }) {
+/** 마지막 화면(grail-app.com 참고): 스크롤하면 진초록 판이 셔터처럼 아래에서 올라오고, 손 아이콘 · 다음 모집 소식 · 하단 정보가 나온다.
+ *  2026-11-11: 이메일 알림 신청 대신 카카오톡 채널 친구 추가 버튼(누르면 채널로 이동만, 사이트에 신청 기록은 남지 않는다).
+ *  모집 중이면 모집 페이지로, 채널 링크가 없으면 모집 상태 안내만. */
+export function ShowcaseJoin({
+  clubName,
+  email,
+  instagram,
+  year,
+  kakaoUrl,
+  status,
+  term,
+  nextNotice,
+}: {
+  clubName: string;
+  email: string;
+  instagram: string;
+  year: string;
+  kakaoUrl: string;
+  status: RecruitStatus;
+  term: string;
+  nextNotice: string;
+}) {
   const handle = instagram ? `@${instagram.replace(/\/+$/, "").split("/").pop()}` : "";
   return (
     <section id="join" className={styles.join} data-tone="paper" data-chapter="Join" data-snap="" data-reveal-stage aria-labelledby="join-title">
@@ -146,9 +167,28 @@ export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: s
               <span className={styles.appIcon}>
                 <Image src="/images/hihigh-original-hand.png" alt="" width={96} height={96} />
               </span>
-              <h2 id="join-title">새 활동 소식을 가장 먼저 받아 보세요</h2>
-              <p>모집이 열리면 메일로 바로 알려 드려요.</p>
-              <JoinForm />
+              {status === "open" ? (
+                <>
+                  <h2 id="join-title">{term ? `지금 ${term}기 신입 부원을 모집하고 있어요` : "지금 신입 부원을 모집하고 있어요"}</h2>
+                  <p>모집 안내와 지원 절차는 모집 페이지에서 확인해 주세요.</p>
+                  <Link className={styles.joinCta} href="/recruit">
+                    모집 안내 보기
+                  </Link>
+                </>
+              ) : kakaoUrl ? (
+                <>
+                  <h2 id="join-title">{KAKAO_CHANNEL_COPY.title}</h2>
+                  <p>{KAKAO_CHANNEL_COPY.description}</p>
+                  <a className={styles.joinCta} href={kakaoUrl} target="_blank" rel="noopener noreferrer">
+                    {KAKAO_CHANNEL_COPY.button}
+                  </a>
+                </>
+              ) : (
+                <>
+                  <h2 id="join-title">{status === "upcoming" ? "다음 모집을 준비하고 있어요" : "지금은 모집 기간이 아니에요"}</h2>
+                  <p>{nextNotice || "다음 모집 일정이 정해지면 인스타그램으로 알려드려요."}</p>
+                </>
+              )}
             </div>
             <footer className={styles.joinFoot}>
               <div>

@@ -4,22 +4,23 @@
 // ② 아이보리 바탕: 안내문 · 모집 일정(데스크톱 한 줄, 휴대폰 세로).
 // ③ 지원 단계(components/recruit/recruit-steps.tsx): '지원하기'를 누르면 일정 아래에 STEP 1 양식 내려받기가 열리고,
 //    내려받기를 시작하면 같은 자리에서 STEP 2 제출(로그인 없이 S3 직접 업로드, 운영진 알림 그대로)로 바뀐다. 한 번에 한 단계만.
-// 모집이 닫혀 있으면 첫 화면 버튼과 접수 영역이 같은 '마감' 상태를 보여 주고, 알림 신청만 받는다. recruit_form_url이 있으면 제출 폼 대신 구글폼 버튼(폴백).
-// 정적 페이지(ISR + config · templates 태그). 알림 결과(?alert=)는 components/recruit/alert-status.tsx가 브라우저에서 읽는다.
+// 모집이 닫혀 있으면 첫 화면 버튼과 아래 안내가 같은 상태('모집 예정' · '모집 마감')를 보여 주고, 카카오톡 채널 친구 추가로 다음 소식을 받게 한다
+// (2026-11-11 이메일 알림 신청 대체). recruit_form_url이 있으면 제출 폼 대신 구글폼 버튼(폴백). 정적 페이지(ISR + config · templates 태그).
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { RecruitAlertStatus } from "@/components/recruit/alert-status";
+import Link from "next/link";
 import { HeroSlides, JumpLink } from "@/components/recruit/recruit-hero";
 import { RecruitIntro } from "@/components/recruit/recruit-intro";
 import { ApplyStartButton, RecruitSteps } from "@/components/recruit/recruit-steps";
 import { toDownloadUrl } from "@/lib/download-url";
 import { todayKST } from "@/lib/format";
+import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
 import { bodyParagraphs, titleLines } from "@/lib/recruit-intro";
+import { RECRUIT_STATUS_LABEL, recruitStatus } from "@/lib/recruit-status";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRecruitHeroSlides } from "@/lib/repo/recruit-hero";
 import { getTemplates } from "@/lib/repo/templates";
 import { ALLOWED_EXTENSIONS, formatStageDates, MAX_FILE_MB, parseSchedule, periodMatchesFirstStage, scheduleStatus } from "@/lib/schemas/applicant";
-import { completeApplicationAction, prepareApplicationAction, subscribeRecruitAlertFormAction } from "./actions";
+import { completeApplicationAction, prepareApplicationAction } from "./actions";
 import styles from "./recruit.module.css";
 
 export const metadata: Metadata = { title: "모집 · 지원" };
@@ -48,6 +49,8 @@ export default async function Recruit() {
   const fileUrl = open ? await resolveFormFileUrl(config.recruit_file_url) : "";
   const term = config.recruit_term;
   const nextNotice = config.recruit_next_notice;
+  const kakaoUrl = config.kakao_channel_url;
+  const status = recruitStatus(config, todayKST());
   const today = todayKST();
   const stages = parseSchedule(config.recruit_schedule, today);
   const { currentIndex } = scheduleStatus(stages, today);
@@ -84,7 +87,7 @@ export default async function Recruit() {
               )}
             </p>
           ) : (
-            <p className={styles.heroPeriod}>{nextNotice || "다음 접수 일정은 인스타그램과 이메일로 먼저 알려드려요."}</p>
+            <p className={styles.heroPeriod}>{nextNotice || (kakaoUrl ? "다음 접수 일정은 카카오톡 채널로 먼저 알려드려요." : "다음 접수 일정은 인스타그램으로 먼저 알려드려요.")}</p>
           )}
           <div className={styles.heroActions}>
             {open ? (
@@ -92,11 +95,13 @@ export default async function Recruit() {
             ) : (
               <>
                 <span className={styles.heroButton} data-closed aria-disabled="true">
-                  모집 마감
+                  {RECRUIT_STATUS_LABEL[status]}
                 </span>
-                <JumpLink target="recruit-alert-title" className={styles.heroLink}>
-                  다음 모집 알림 받기
-                </JumpLink>
+                {kakaoUrl && (
+                  <JumpLink target="recruit-notify-title" className={styles.heroLink}>
+                    다음 모집 소식 받기
+                  </JumpLink>
+                )}
               </>
             )}
           </div>
@@ -139,54 +144,30 @@ export default async function Recruit() {
         />
       )}
 
-      {/* ③ 마감: 같은 '마감' 상태 + 알림 신청. 연락처는 공통 푸터에서 한 번만 */}
+      {/* ③ 비모집(모집 예정 · 마감): 카카오톡 채널 친구 추가 안내(메인 마지막 화면과 같은 문구). 버튼은 채널로 이동만 하고 사이트에 신청 기록을 남기지 않는다.
+          채널 링크가 없으면 모집 상태 안내만. 연락처는 공통 푸터에서 한 번만 */}
       {!open && (
-        <section className={styles.apply} aria-label="모집 마감 안내">
-          <>
-            <div className={styles.step}>
-              <div className={styles.stepHead}>
-                <p className={styles.stepNo}>CLOSED</p>
-                <h2 className={styles.stepTitle}>지금은 지원서를 받지 않아요</h2>
-              </div>
-              <div className={styles.stepBody}>
-                <p className={styles.stepText}>{nextNotice || "다음 모집 일정이 정해지면 아래 이메일 알림으로 먼저 알려드릴게요."}</p>
-                {config.instagram_url && (
-                  <a className={styles.textLink} href={config.instagram_url} target="_blank" rel="noopener noreferrer">
-                    인스타그램에서 소식 보기
-                  </a>
-                )}
-              </div>
-            </div>
-            <div id="recruit-alert" className={styles.step}>
-              <div className={styles.stepHead}>
-                <p className={styles.stepNo}>GET NOTIFIED</p>
-                <h2 id="recruit-alert-title" tabIndex={-1} className={styles.stepTitle}>
-                  접수 일정 미리 받기
-                </h2>
-              </div>
-              <div className={styles.stepBody}>
-                <p className={styles.stepText}>
-                  이메일을 남기면 지원서 접수가 열릴 때 일정과 지원 방법을 메일로 보내드려요. 모집 안내에만 쓰고, 그 모집이 끝나면 지워요.
-                </p>
-                <form action={subscribeRecruitAlertFormAction} className={styles.alertForm}>
-                  <label className="recruit-alert-hp" aria-hidden="true">
-                    웹사이트
-                    <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
-                  </label>
-                  <label className={styles.field}>
-                    <span>이메일</span>
-                    <input type="email" name="email" required maxLength={120} placeholder="you@example.com" autoComplete="email" inputMode="email" />
-                  </label>
-                  <button className={styles.submit} type="submit">
-                    알림 신청
-                  </button>
-                </form>
-                <Suspense fallback={null}>
-                  <RecruitAlertStatus />
-                </Suspense>
-              </div>
-            </div>
-          </>
+        <section id="recruit-notify" className={styles.notify} aria-labelledby="recruit-notify-title">
+          <p className={styles.notifyStatus}>{RECRUIT_STATUS_LABEL[status]}</p>
+          <h2 id="recruit-notify-title" tabIndex={-1} className={styles.notifyTitle}>
+            {kakaoUrl ? KAKAO_CHANNEL_COPY.title : status === "upcoming" ? "다음 모집을 준비하고 있어요" : "지금은 지원서를 받지 않아요"}
+          </h2>
+          {kakaoUrl ? (
+            <p className={styles.notifyText}>{KAKAO_CHANNEL_COPY.description}</p>
+          ) : (
+            !nextNotice && <p className={styles.notifyText}>다음 모집 일정이 정해지면 인스타그램으로 알려드려요.</p>
+          )}
+          {nextNotice && <p className={styles.notifyNext}>{nextNotice}</p>}
+          <div className={styles.notifyActions}>
+            {kakaoUrl && (
+              <a className={styles.notifyButton} href={kakaoUrl} target="_blank" rel="noopener noreferrer">
+                {KAKAO_CHANNEL_COPY.button}
+              </a>
+            )}
+            <Link className={styles.textLink} href="/activities">
+              지난 활동 둘러보기
+            </Link>
+          </div>
         </section>
       )}
     </main>

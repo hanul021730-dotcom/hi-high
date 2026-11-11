@@ -302,85 +302,41 @@
   font-size: clamp(22px, 2.2vw, 30px);
   letter-spacing: -0.03em;
   color: var(--paper);
+  word-break: keep-all;
+  text-wrap: balance;
 }
 .joinCenter > p {
   margin: 0;
+  word-break: keep-all;
+  text-wrap: balance;
   color: color-mix(in srgb, var(--paper) 72%, transparent);
 }
-.joinForm {
-  width: min(100%, 760px);
-  margin-top: 32px;
-}
-.joinField input {
-  width: 100%;
-  padding: 0 0 10px;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
-  background: transparent;
-  color: var(--paper);
-  font-family: var(--display);
-  font-size: clamp(30px, 4.6vw, 68px);
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  text-align: center;
-  outline: none;
-}
-.joinField input::placeholder {
-  color: color-mix(in srgb, var(--paper) 38%, transparent);
-}
-.joinField input:focus {
-  border-bottom-color: var(--paper);
-}
-.honey {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-}
-.joinRow {
-  display: flex;
-  flex-wrap: wrap;
+/* 카카오톡 채널 추가 · 모집 페이지 버튼: 진초록 판에서 가장 먼저 보이도록 밝은 연두 큰 버튼 */
+.joinCta {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 18px;
-  text-align: left;
-}
-.joinAgree {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  max-width: 640px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--paper) 78%, transparent);
-}
-.joinAgree input {
-  margin-top: 2px;
-  accent-color: var(--brand-soft);
-}
-.joinAgree a {
-  color: var(--paper);
-  text-decoration: underline;
-}
-.joinSubmit {
-  padding: 11px 22px;
-  border: 0;
+  justify-content: center;
+  min-height: 60px;
+  margin-top: 32px;
+  padding: 0 36px;
   border-radius: 999px;
-  background: var(--paper);
-  color: var(--deep);
-  font-size: 14px;
+  background: var(--lime);
+  color: var(--forest);
+  font-size: 18px;
   font-weight: 800;
-  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--lime) 30%, transparent);
+  transition:
+    background 0.15s ease,
+    translate 0.15s ease;
 }
-.joinSubmit:disabled {
-  opacity: 0.6;
-  cursor: default;
+.joinCta:hover {
+  background: var(--paper);
+  translate: 0 -1px;
 }
-.joinStatus {
-  margin: 16px 0 0;
-  font-size: 13px;
-  color: color-mix(in srgb, var(--paper) 70%, transparent);
+.joinCta:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 4px;
 }
 /* 아래 정보 띠: 폼과 구분되게 한 단계 진한 바탕을 화면 끝까지 */
 .joinFoot {
@@ -466,11 +422,10 @@
   .appIcon img {
     width: 46px;
   }
-  .joinForm {
-    margin-top: 20px;
-  }
-  .joinField input {
-    font-size: 28px;
+  .joinCta {
+    width: 100%;
+    max-width: 360px;
+    margin-top: 24px;
   }
   .joinFoot {
     grid-template-columns: 1fr;

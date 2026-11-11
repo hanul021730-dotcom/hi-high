@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       ],
     },
     { label: "임원진", href: "/executives" },
-    { label: "모집", href: "/recruit" }, // 마감 중에도 다음 일정 · 알림 신청을 볼 수 있게 항상 표시
+    { label: "모집", href: "/recruit" }, // 마감 중에도 다음 일정 · 카카오톡 채널 안내를 볼 수 있게 항상 표시
     // 커뮤니티 = 공지사항(notices_on일 때만) · 한마디(voice_on일 때만) · FAQ (BL-47)
     { label: "커뮤니티", children: [...(config.notices_on ? [{ label: "공지사항", href: "/notices" }] : []), ...(config.voice_on ? [{ label: "한마디", href: "/voice" }] : []), { label: "FAQ", href: "/faq" }] },
   ];

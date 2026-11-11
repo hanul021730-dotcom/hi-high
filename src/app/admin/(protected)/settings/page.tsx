@@ -184,6 +184,10 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
               다음 접수 일정 안내 (80자, 마감 상태와 알림 메일에 표시)
               <input name="recruit_next_notice" defaultValue={c.recruit_next_notice} placeholder="다음 지원서 접수: 2027년 3월 첫째 주 예정" maxLength={80} />
             </label>
+            <label>
+              카카오톡 채널 친구 추가 링크 (메인 하단 · 모집 페이지의 &lsquo;카카오톡 채널 추가하기&rsquo; 버튼, 비우면 모집 상태 안내만 보여요)
+              <input name="kakao_channel_url" type="url" defaultValue={c.kakao_channel_url} placeholder="https://pf.kakao.com/_xxxxxx/friend" maxLength={300} />
+            </label>
           </div>
           <RecruitIntroEditor title={c.recruit_title} body={c.recruit_text} />
           <label>
