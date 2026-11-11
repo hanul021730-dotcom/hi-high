@@ -185,7 +185,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
             </label>
           </div>
           <label>
-            모집 안내문 (줄바꿈은 화면에서도 줄바꿈, 빈 줄로 문단 구분)
+            모집 안내문 (한 줄에 한 문장, ‘이런 분을 찾아요’ 아래에 크게 보여요. 문장 안의 “ / ”는 휴대폰에서 줄을 나눌 자리)
             <textarea name="recruit_text" defaultValue={c.recruit_text} rows={5} maxLength={1000} />
           </label>
           <label>
