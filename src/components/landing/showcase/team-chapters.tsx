@@ -139,10 +139,10 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
                 <span className={styles.deptName}>{team.name}</span>
                 <span className={styles.deptEn}>{ENGLISH[team.tint]}</span>
               </p>
+              {/* 제목 자리에 부서 설명 문단 전체(예전 한 줄 제목은 뺐다) */}
               <h3 id={`team-${team.tint}`} className={styles.title}>
-                {team.description}
+                {team.story.role}
               </h3>
-              <p className={styles.body}>{team.story.role}</p>
               <p className={styles.sub}>주요 활동</p>
               <p className={styles.list}>
                 {team.story.highlights.map((item, k) => (
