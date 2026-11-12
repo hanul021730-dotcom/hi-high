@@ -80,44 +80,6 @@
 .track[data-side="right"] .words {
   translate: calc((var(--cardw) + 48px) / -2) 0;
 }
-/* 지금 부서의 활동 사진 석 장: 부서명 아래에 살짝 기울여 놓는다 */
-.strips {
-  display: grid;
-  justify-items: center;
-  margin-top: 0.42em;
-}
-.strip {
-  grid-area: 1 / 1;
-  display: flex;
-  gap: 14px;
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.strip[data-active] {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.15s;
-}
-.strip img {
-  display: block;
-  width: clamp(104px, 10vw, 156px);
-  aspect-ratio: 4 / 3;
-  border-radius: 14px;
-  object-fit: cover;
-  background: color-mix(in srgb, var(--lime) 16%, transparent);
-  box-shadow: 0 14px 30px color-mix(in srgb, var(--forest) 70%, transparent);
-  rotate: -3deg;
-}
-.strip img:nth-child(2) {
-  rotate: 2deg;
-  translate: 0 8px;
-}
-.strip img:nth-child(3) {
-  rotate: -1.5deg;
-}
 .word {
   display: grid;
   place-items: center;
@@ -218,30 +180,6 @@
   letter-spacing: 0.02em;
   color: var(--card-body);
 }
-/* 그 부서 활동으로 가는 버튼(카드 오른쪽 위) */
-.more {
-  align-self: center;
-  margin-left: auto;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--card-title) 9%, transparent);
-  color: var(--card-title);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.3;
-  white-space: nowrap;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-.more:hover {
-  background: var(--card-title);
-  color: var(--pistachio);
-}
-.more:focus-visible {
-  outline: 2px solid var(--card-title);
-  outline-offset: 2px;
-}
 .title {
   margin-top: 20px;
   font-size: 26px;
@@ -286,13 +224,6 @@
 @media (max-width: 900px) {
   .track[data-side] .words {
     translate: none;
-  }
-  .strips {
-    display: none;
-  }
-  /* 좁은 화면: 위 큰 영문과 겹치는 카드 속 영문명은 빼고 그 자리에 활동 버튼 */
-  .deptEn {
-    display: none;
   }
   .words {
     align-content: start;

@@ -5,11 +5,9 @@
 //      바탕이 포레스트 그린으로 바뀐 뒤 영어 부서명 세 줄과 첫 카드가 아래에서 24px 올라오며 나타난다.
 //   ② 끝: 마지막 카드 뒤 0.4화면 동안 내용이 흐려지며 바탕이 다음 구간(후기, sage) 색으로 바뀐다.
 //   ① 부서별: 해당 영어 부서명만 라임색 이탤릭 세리프(나머지는 세이지 산세리프, 시간 기반 교차 전환),
-//      영어 부서명은 카드가 없는 쪽 가운데에 서서 카드에 가려지지 않는다(2026-11-13). 그 아래에는 지금 부서의 활동 사진 석 장.
-//      카드 오른쪽 위에는 그 부서 활동으로 가는 버튼.
+//      영어 부서명은 카드가 없는 쪽 가운데에 서서 카드에 가려지지 않는다(2026-11-13).
 //      카드는 아래에서 기울어진 채 올라와 서고(봉사부 왼쪽 · 문화부 오른쪽 · 홍보부 왼쪽) 다음 부서로 가면 위로 빠진다.
 // 스크롤을 막지 않고 위치만 보간해서 따라간다(휠 단위로 끊기지 않음). 모션 줄이기 · 스크립트 실패 시에는 정적 화면.
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Team } from "@/components/landing/team-desk";
 import styles from "./team-chapters.module.css";
@@ -33,7 +31,6 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
     if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-card]"));
     const words = Array.from(track.querySelectorAll<HTMLElement>("[data-word]"));
-    const strips = Array.from(track.querySelectorAll<HTMLElement>("[data-strip]"));
     const n = cards.length;
     let target = 0;
     let shown = 0;
@@ -73,7 +70,6 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
       if (now !== active) {
         active = now;
         words.forEach((w, idx) => w.toggleAttribute("data-active", idx === now));
-        strips.forEach((el) => el.toggleAttribute("data-active", Number(el.dataset.strip) === now));
         if (now < 0) delete track.dataset.side;
         else track.dataset.side = now % 2 === 0 ? "left" : "right";
       }
@@ -136,19 +132,6 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
               <span className={styles.serif}>{ENGLISH[team.tint]}</span>
             </span>
           ))}
-          {/* 지금 부서의 활동 사진(데스크톱만, 장식). 사진이 없는 부서는 비워 둔다 */}
-          <div className={styles.strips}>
-            {teams.map((team, i) =>
-              team.photos.length > 0 ? (
-                <div key={team.name} className={styles.strip} data-strip={i}>
-                  {team.photos.slice(0, 3).map((photo) => (
-                    // eslint-disable-next-line @next/next/no-img-element -- /api/img 경로의 작은 장식 사진(크기 고정, 지연 로딩)
-                    <img key={photo.id} src={`/api/img/${photo.id}?w=400`} alt={photo.title} loading="lazy" draggable={false} />
-                  ))}
-                </div>
-              ) : null,
-            )}
-          </div>
         </div>
         <div className={styles.cards}>
           {teams.map((team, i) => (
@@ -156,16 +139,6 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
               <p className={styles.dept}>
                 <span className={styles.deptName}>{team.name}</span>
                 <span className={styles.deptEn}>{ENGLISH[team.tint]}</span>
-                {team.link &&
-                  (team.link.external ? (
-                    <a className={styles.more} href={team.link.href} target="_blank" rel="noopener noreferrer">
-                      {team.link.label}
-                    </a>
-                  ) : (
-                    <Link className={styles.more} href={team.link.href}>
-                      {team.link.label}
-                    </Link>
-                  ))}
               </p>
               {/* 제목 자리에 부서 설명 문단 전체(예전 한 줄 제목은 뺐다) */}
               <h3 id={`team-${team.tint}`} className={styles.title}>
