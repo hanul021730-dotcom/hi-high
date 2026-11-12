@@ -2,7 +2,7 @@
 // SCR-P03 활동 시네마 (FN-P09 · P10): 불이 꺼진 극장에서 휘어진 스크린처럼 늘어선 활동 화면을 드래그 · 휠 · 방향키로 넘긴다.
 // 화면엔 제목을 쓰지 않고, 가운데 화면을 누르면 그 화면이 커지며 자리 잡고 제목 · 글 · 사진이 열린다.
 // 구석의 "활동 나가기"로 첫 화면으로. 참고한 형식: mathiasadolfsson.dev(휘어진 스크린 캐러셀). 패키지 없이 CSS 3D + requestAnimationFrame.
-// 2026-11-12: 위 가운데 '봉사 · 버킷' 상영관 탭으로 나눠 보고, 상영관마다 스크린 아래 바닥 조명 색이 다르다(봉사 초록 · 버킷 살구).
+// 2026-11-12: 위 가운데 '봉사 · 버킷' 상영관 탭으로 나눠 본다(색 점: 봉사 초록 · 버킷 살구).
 //   분류: 활동 분류(type)에 '버킷' → 버킷, '봉사' → 봉사, 그 밖에는 문화부 → 버킷, 나머지 → 봉사.
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -389,8 +389,6 @@ export function ActivityCinema({ items: all, preview = false }: { items: CinemaI
 
   return (
     <div className={styles.cinema} data-ready={ready || undefined} data-leaving={leaving || undefined} data-kind={kind === "버킷" ? "bucket" : "volunteer"}>
-      {/* 스크린 아래 바닥 조명: 상영관마다 색이 다르다 */}
-      <div className={styles.glow} aria-hidden />
       <button type="button" className={styles.exit} onClick={leave}>
         활동 나가기
       </button>

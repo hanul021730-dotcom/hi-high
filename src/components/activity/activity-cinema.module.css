@@ -24,7 +24,7 @@
   box-shadow: inset 0 0 220px 40px black;
 }
 
-/* ── 상영관(봉사 · 버킷): 탭과 바닥 조명 색 ── */
+/* ── 상영관(봉사 · 버킷) 탭 ── */
 .cinema {
   --kind-volunteer: color-mix(in srgb, var(--dept-volunteer) 70%, var(--lime));
   --kind-bucket: color-mix(in srgb, var(--dept-culture) 72%, var(--lime));
@@ -32,35 +32,6 @@
 }
 .cinema[data-kind="bucket"] {
   --kind: var(--kind-bucket);
-}
-/* 스크린 아래 바닥에 번지는 빛. 상영관을 바꾸면 색이 천천히 바뀐다 */
-.glow {
-  position: absolute;
-  left: 50%;
-  bottom: -18vh;
-  z-index: 0;
-  width: min(1400px, 130vw);
-  height: 62vh;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--kind) 34%, transparent), color-mix(in srgb, var(--kind) 10%, transparent) 55%, transparent);
-  filter: blur(18px);
-  pointer-events: none;
-  opacity: 0;
-  transition:
-    background 0.8s ease,
-    opacity 1.2s ease;
-}
-.cinema[data-ready] .glow {
-  opacity: 1;
-}
-@property --kind {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-.cinema {
-  transition: --kind 0.8s ease;
 }
 .tabs {
   position: absolute;
@@ -477,10 +448,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .glow,
-  .cinema {
-    transition: none;
-  }
   .rail,
   .stage {
     transition: none;
