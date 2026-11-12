@@ -1,0 +1,61 @@
+/* BL-46 줄바꿈 · 휴대폰 넘침 정리 (2026-11-12). 모든 화면 공통, 가장 마지막에 불러온다.
+   - 한국어는 어절(띄어쓰기) 단위로만 줄을 바꾸고, 아주 긴 주소 · 영문만 칸 안에서 끊는다.
+   - 제목은 줄 길이를 고르게(balance), 본문은 마지막 줄에 한두 글자만 남지 않게(pretty). */
+body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+p,
+li,
+dd,
+dt,
+blockquote,
+figcaption {
+  text-wrap: pretty;
+}
+/* 줄 중간에서 끊기면 안 되는 이름(HI-HIGH 등) */
+.nowrap {
+  white-space: nowrap;
+}
+/* 짧은 버튼 · 태그는 한 줄로 */
+.gnav-apply,
+.button,
+.tag {
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  /* 회비 내역 수치 카드: 두 칸이 화면 안에 들어오게 숫자 크기를 폭에 맞추고, 빈 높이는 없앤다 */
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat-card,
+  .stat-card.violet,
+  .stat-card.peach,
+  .stat-card.mint {
+    min-width: 0;
+    min-height: 0;
+    padding: 18px;
+  }
+  .stat-card strong,
+  .stat-card .money-stat {
+    font-size: clamp(20px, 6.6vw, 30px);
+    white-space: nowrap;
+  }
+  /* 소개 페이지: 부서 카드 높이는 내용만큼, 마지막 '함께하고 싶은 마음' 줄은 제목 아래에 버튼 */
+  .department-card {
+    min-height: 0;
+  }
+  .about-contact {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+}

@@ -85,6 +85,7 @@
 }
 .heroNext {
   margin: 8px 0 0;
+  text-wrap: balance;
   font-size: clamp(15px, 1.4vw, 18px);
   font-weight: 700;
   color: var(--lime);
@@ -96,6 +97,7 @@
 }
 .heroPeriod {
   margin: 18px 0 0;
+  text-wrap: balance;
   font-size: clamp(17px, 1.7vw, 21px);
   font-weight: 500;
   line-height: 1.5;

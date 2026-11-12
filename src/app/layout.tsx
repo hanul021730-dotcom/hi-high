@@ -14,6 +14,7 @@ import "./landing.css";
 import "./pastel.css";
 import "./planning-redesign.css";
 import "./header.css";
+import "./mobile.css";
 
 // 밝은 화면만 쓴다고 알린다: 삼성 인터넷 · 크롬의 "강제 어둡게"가 바탕만 어둡게 바꿔
 // 그라데이션 글자(첫 화면 HI-HIGH)가 어두운 바탕에 묻혀 안 보이던 문제(2026-11-06).
