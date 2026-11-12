@@ -1,7 +1,8 @@
 "use client";
 // SCR-P01 About 다음 성장 이야기 (운영 기간 · 누적 회원). 화면에 붙은 무대 하나에서 스크롤 진행도(p)를 바로 따라간다(보간 없음, 휠 · 터치 가로채지 않음).
-// ① 연도 진행(p 0~0.68): 시작 연도 → 현재 연도가 아래에서 위로 올라오고(가운데 크고 진하게, 위아래 작고 흐리게),
-//    뒤에는 그 시점까지의 누적 회원 그래프가 왼쪽 아래 → 오른쪽 위로 그려진다. 오른쪽엔 그 연도의 누적 회원 · 운영 기간.
+// ① 연도 진행(p 0~0.68, 2026-11-13 다시 구성): 겹치지 않는 세 자리로 나눈다.
+//    왼쪽 위 = 연도(숫자판처럼 한 해씩 위로 넘어감), 오른쪽 위 = 그 연도의 누적 회원 · 운영 기간,
+//    아래 = 화면 폭 그래프(짙은 선 + 연두 그라데이션, 선 머리에서 연도 눈금까지 점선). 맨 아래 연도 눈금은 지금 연도만 진하게.
 // ② 대시보드 전환(p 0.7~0.92): 가운데 연도는 작아지며 오른쪽 위로, 같은 그래프는 줄어들어 아래로, 누적 회원 숫자는 숫자 칸으로 옮겨 가고
 //    둥근 테두리 하나 안에 운영 기간 · 누적 회원 · 현재 활동 회원 · 운영 기수가 여백으로 나뉘어 놓인다. 축 · 눈금이 선명해진다.
 // 모션 줄이기 · 스크립트 실패 시에는 최종 대시보드(--t: 1).
@@ -77,6 +78,8 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     let lastYear = -1;
 
     const marks = Array.from(track.querySelectorAll<HTMLElement>("[data-mark]"));
+    const guide = track.querySelector<HTMLElement>("[data-guide]");
+    const ticksEl = Array.from(track.querySelectorAll<HTMLElement>("[data-tick]"));
     const yAt = (frac: number) => {
       // frac: 0 ~ 1 (가로 위치) → 그래프 높이(0~1, 위가 0)
       const g = frac * (m - 1);
@@ -95,14 +98,11 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       track.style.setProperty("--ty", ease(clamp01(raw * 1.7)).toFixed(4));
       track.style.setProperty("--tt", ease(clamp01((raw - 0.25) / 0.75)).toFixed(4));
       track.style.setProperty("--f", f.toFixed(4));
-      // 연도 띠: 지금 위치와 가까울수록 크고 진하게
+      // 연도 숫자판: 한 칸짜리 창(.years의 clip-path) 안에서 한 해씩 위로 넘어간다. 이야기 동안은 왼쪽 정렬, 대시보드에서는 가운데 정렬
       reel.forEach((el, i) => {
         const d = Math.abs(i - f);
-        const near = clamp01(1 - d);
-        const scale = 0.42 + 0.58 * near;
-        const opacity = (0.16 + 0.84 * near) * (i === Math.round(f) ? 1 : 1 - t);
-        el.style.transform = `translate(-50%, calc(${(i - f).toFixed(4)} * var(--gap) - 50%)) scale(${scale.toFixed(4)})`;
-        el.style.opacity = d > 2.2 ? "0" : opacity.toFixed(3);
+        el.style.transform = `translate(calc(-50% * var(--ty)), calc(${(i - f).toFixed(4)} * var(--gap) - 50%))`;
+        el.style.opacity = d > 1.2 ? "0" : i === Math.round(f) ? "1" : (1 - t).toFixed(3);
       });
       const frac = n === 1 ? 1 : f / (n - 1);
       clip?.setAttribute("width", String(Math.max(0.001, frac * W)));
@@ -110,6 +110,13 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
         dot.style.left = `${(frac * 100).toFixed(3)}%`;
         dot.style.top = `${(yAt(frac) * 100).toFixed(3)}%`;
       }
+      // 선 머리에서 연도 눈금까지 내려오는 점선
+      if (guide) {
+        guide.style.left = `${(frac * 100).toFixed(3)}%`;
+        guide.style.top = `${(yAt(frac) * 100).toFixed(3)}%`;
+      }
+      const nowIndex = Math.round(f);
+      ticksEl.forEach((el, i) => el.toggleAttribute("data-on", i === nowIndex));
       // 기수 점: 선이 지나간 기수만 보인다
       marks.forEach((el, i) => el.toggleAttribute("data-on", m === 1 || i / (m - 1) <= frac + 0.0005));
       const i = Math.min(n - 1, Math.floor(f));
@@ -292,6 +299,10 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
                 <clipPath id="growth-clip">
                   <rect data-clip x="0" y="0" width={W} height={H} />
                 </clipPath>
+                <linearGradient id="growth-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" className={styles.fillTop} />
+                  <stop offset="1" className={styles.fillBottom} />
+                </linearGradient>
               </defs>
               <g clipPath="url(#growth-clip)">
                 <path className={styles.area} d={area} />
@@ -310,15 +321,15 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
                   <i>{i + 1}기</i>
                 </span>
               ))}
+            <span className={styles.guide} data-guide style={{ left: "100%", top: `${((pts[pts.length - 1]?.y ?? 0) / H) * 100}%` }} />
             <span className={styles.dot} data-dot style={{ left: "100%", top: `${((pts[pts.length - 1]?.y ?? 0) / H) * 100}%` }} />
           </div>
           <div className={styles.axis}>
-            {!byTerm &&
-              years.map((y, i) => (
-                <span key={y} style={{ "--x": n === 1 ? 1 : i / (n - 1) } as React.CSSProperties}>
-                  {y}
-                </span>
-              ))}
+            {years.map((y, i) => (
+              <span key={y} data-tick data-on={i === n - 1 ? "" : undefined} style={{ "--x": n === 1 ? 1 : i / (n - 1) } as React.CSSProperties}>
+                {y}
+              </span>
+            ))}
           </div>
         </div>
 

@@ -5,17 +5,18 @@
   --ty: 1;
   --tt: 1;
   /* 이야기 자리 */
-  --year-x0: 30%;
-  --year-y0: 50%;
-  --year-size0: clamp(110px, 14vw, 220px);
-  --total-x0: 60%;
-  --total-y0: 50%;
-  --total-ax0: 0;
+  /* 왼쪽 위 연도 · 오른쪽 위 누적 회원 · 아래 그래프(서로 겹치지 않는다) */
+  --year-x0: 7%;
+  --year-y0: 27%;
+  --year-size0: clamp(110px, min(15vw, 24svh), 230px);
+  --total-x0: 93%;
+  --total-y0: 27%;
+  --total-ax0: 1;
   --total-size0: clamp(56px, 6.4vw, 104px);
-  --graph-l0: 0%;
-  --graph-t0: 16%;
-  --graph-w0: 100%;
-  --graph-h0: 76%;
+  --graph-l0: 7%;
+  --graph-t0: 47%;
+  --graph-w0: 86%;
+  --graph-h0: 41%;
   /* 대시보드 자리 */
   --frame-x: 7%;
   --frame-y: 11%;
@@ -80,7 +81,6 @@
 }
 .plot {
   position: relative;
-  opacity: calc(0.45 + var(--t) * 0.55);
 }
 .plot svg {
   position: absolute;
@@ -91,13 +91,30 @@
 }
 .line {
   fill: none;
-  stroke: color-mix(in srgb, var(--brand) calc(40% + var(--t) * 60%), transparent);
-  stroke-width: calc(3px + var(--t) * 0.5px);
+  stroke: var(--deep);
+  stroke-width: calc(4px - var(--t) * 0.5px);
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
+/* 선 아래: 연두에서 투명으로 내려가는 그라데이션 */
 .area {
-  fill: color-mix(in srgb, var(--brand) calc(8% + var(--t) * 6%), transparent);
+  fill: url(#growth-fill);
+}
+.fillTop {
+  stop-color: var(--lime);
+  stop-opacity: 0.7;
+}
+.fillBottom {
+  stop-color: var(--lime);
+  stop-opacity: 0;
+}
+/* 선 머리에서 연도 눈금까지 내려오는 점선(이야기 동안만) */
+.guide {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed color-mix(in srgb, var(--deep) 45%, transparent);
+  opacity: calc(1 - var(--t) * 2);
 }
 /* 기수 점(1기 · 2기 …): 선이 지나가면 나타난다. 숫자 눈금 대신 기수만 */
 .mark {
@@ -172,7 +189,30 @@
   margin: -7px 0 0 -7px;
   border-radius: 50%;
   background: var(--deep);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 18%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 60%, transparent);
+}
+/* 선 머리: 천천히 퍼지는 고리(이야기 동안만) */
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--deep);
+  opacity: 0;
+  animation: growthPulse 1.8s ease-out infinite;
+}
+.track[data-done] .dot::after {
+  animation: none;
+}
+@keyframes growthPulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
 }
 /* 축 · 눈금: 대시보드에서 선명해진다 */
 .gridLine {
@@ -181,7 +221,7 @@
   right: 0;
   top: calc(var(--y) * 100%);
   border-top: 1px dashed color-mix(in srgb, var(--ink) 16%, transparent);
-  opacity: var(--t);
+  opacity: calc(0.55 + var(--t) * 0.45);
 }
 .gridLine i {
   position: absolute;
@@ -196,21 +236,33 @@
   position: relative;
   height: 28px;
   border-top: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
-  opacity: var(--t);
 }
 .axis span {
   position: absolute;
   top: 8px;
   left: calc(var(--x) * 100%);
   transform: translateX(-50%);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+/* 지금 연도 눈금 */
+.axis span[data-on] {
+  background: var(--deep);
+  color: var(--archive-ivory);
 }
 
 /* 연도 띠 */
 .years {
-  --gap: 0.95em;
+  --gap: 1.04em;
+  /* 한 해만 보이는 숫자판 창(위아래 연도는 창 밖으로 넘어가며 가려진다) */
+  clip-path: inset(-0.56em -5em);
   position: absolute;
   left: calc(var(--year-x0) * (1 - var(--t)) + var(--year-x1) * var(--t));
   top: calc(var(--year-y0) * (1 - var(--ty)) + var(--year-y1) * var(--ty));
@@ -321,15 +373,18 @@
     font-size: 13px;
   }
   .track {
-    --year-x0: 50%;
-    --year-y0: 30%;
-    --year-size0: clamp(84px, 24vw, 120px);
-    --total-x0: 50%;
-    --total-y0: 60%;
-    --total-ax0: 0.5;
-    --total-size0: clamp(48px, 13vw, 64px);
-    --graph-t0: 22%;
-    --graph-h0: 70%;
+    /* 휴대폰: 위에서부터 연도 → 누적 회원 → 그래프 */
+    --year-x0: 6%;
+    --year-y0: 21%;
+    --year-size0: clamp(70px, 22vw, 108px);
+    --total-x0: 6%;
+    --total-y0: 40%;
+    --total-ax0: 0;
+    --total-size0: clamp(44px, 12vw, 60px);
+    --graph-l0: 6%;
+    --graph-t0: 56%;
+    --graph-w0: 88%;
+    --graph-h0: 27%;
     --frame-x: 3%;
     --frame-y: 9%;
     --year-x1: 82%;
@@ -361,9 +416,9 @@
   }
   .run {
     font-size: 16px;
-    text-align: center;
   }
   .axis span {
+    padding: 1px 5px;
     font-size: 10px;
   }
   .gridLine i {
