@@ -153,47 +153,74 @@
 .card :where(p, h3) {
   margin: 0;
 }
-/* 짧은 포스터: 부서명(작게) → 핵심 문장(가장 크고 굵게) → 활동 예시(한 단계 작게, 아래에 붙음).
-   데스크톱은 세 장이 같은 높이(예전 평균보다 약 20% 낮게), 내용이 길면 높이가 늘어 잘리지 않는다 */
-.card {
+/* 부서 이름: 카드에서 가장 먼저 읽히게 크게, 영어 이름은 옆에 작게 */
+.dept {
   display: flex;
-  flex-direction: column;
-  min-height: 400px;
-  padding: 40px 36px 36px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  line-height: 1.3;
 }
 .deptName {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: var(--card-body);
-}
-.lead {
-  margin-top: 28px;
-  font-size: clamp(28px, 2.5vw, 36px);
+  font-size: 22px;
   font-weight: 800;
-  line-height: 1.32;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   color: var(--card-title);
 }
-/* 운영진이 넣은 줄바꿈 = 한 줄. 한 줄이 넓이보다 길면 그 안에서만 고르게 나뉜다 */
-.lead > span {
-  display: block;
-  text-wrap: balance;
-}
-.examples {
-  margin-top: auto;
-  padding-top: 28px;
-  font-size: 17px;
+.deptEn {
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.6;
-  letter-spacing: -0.015em;
+  letter-spacing: 0.02em;
+  color: var(--card-body);
+}
+.title {
+  margin-top: 20px;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  color: var(--card-title);
+  text-wrap: pretty;
+}
+.body {
+  margin-top: 14px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.85;
+  letter-spacing: -0.01em;
+  color: var(--card-body);
+  text-wrap: pretty;
+}
+.sub {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--card-title);
+}
+.body + .sub {
+  margin-top: 28px;
+}
+.rule + .sub {
+  margin-top: 20px;
+}
+.list,
+.perk {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.75;
   color: var(--card-body);
   text-wrap: pretty;
 }
 /* 활동 이름은 중간에서 끊지 않는다(가운데점 사이에서 줄바꿈) */
 .item {
   white-space: nowrap;
+}
+.rule {
+  height: 0;
+  margin: 24px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--card-title) 16%, transparent);
 }
 
 @media (max-width: 900px) {
@@ -212,19 +239,16 @@
     bottom: 3svh;
     width: auto;
     margin: 0;
-    min-height: 0;
-    padding: 24px 22px;
+    padding: 22px 22px 24px;
+  }
+  .title {
+    font-size: 22px;
+  }
+  .body {
+    font-size: 15px;
   }
   .deptName {
-    font-size: 15px;
-  }
-  .lead {
-    margin-top: 14px;
-    font-size: clamp(22px, 6.6vw, 28px);
-  }
-  .examples {
-    padding-top: 18px;
-    font-size: 15px;
+    font-size: 20px;
   }
 }
 /* 키가 작은 휴대폰: 부서명을 줄여 카드와 겹치지 않게 */
@@ -235,14 +259,23 @@
   }
   .card[data-side] {
     bottom: 2svh;
-    padding: 20px;
+    padding: 18px 20px 20px;
   }
-  .lead {
-    margin-top: 10px;
-    font-size: clamp(21px, 6vw, 24px);
+  .title {
+    margin-top: 14px;
+    font-size: 20px;
   }
-  .examples {
-    padding-top: 14px;
+  .body {
+    line-height: 1.7;
+  }
+  .body + .sub {
+    margin-top: 20px;
+  }
+  .rule {
+    margin-top: 16px;
+  }
+  .rule + .sub {
+    margin-top: 14px;
   }
 }
 /* 아주 작은 화면(iPhone SE 등): 지금 부서명 한 줄만 보여 주고 카드 글자를 한 단계 줄인다 */
@@ -260,18 +293,34 @@
     opacity: 1;
   }
   .card[data-side] {
-    padding: 16px 18px;
+    padding: 16px 18px 18px;
+  }
+  .title {
+    margin-top: 10px;
+    font-size: 18px;
   }
   .deptName {
-    font-size: 14px;
+    font-size: 18px;
   }
-  .lead {
-    margin-top: 8px;
-    font-size: 20px;
-  }
-  .examples {
-    padding-top: 12px;
+  .body {
+    margin-top: 10px;
     font-size: 14px;
+    line-height: 1.65;
+  }
+  .list,
+  .perk {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .body + .sub {
+    margin-top: 16px;
+  }
+  .rule {
+    margin-top: 14px;
+  }
+  .rule + .sub {
+    margin-top: 12px;
   }
 }
 

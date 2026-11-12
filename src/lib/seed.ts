@@ -4,7 +4,7 @@ import { toExcerpt } from "./format";
 import type { Applicant } from "./schemas/applicant";
 import type { AdminActivity } from "./schemas/activity";
 import type { FaqItem } from "./schemas/faq";
-import { DEPT_CARD_DEFAULTS, RECRUIT_BODY_DEFAULT, RECRUIT_TITLE_DEFAULT, type SiteConfig } from "./schemas/config";
+import { RECRUIT_BODY_DEFAULT, RECRUIT_TITLE_DEFAULT, type SiteConfig } from "./schemas/config";
 import type { Notice } from "./schemas/notice";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
 import type { ScheduleItem } from "./schemas/schedule";
@@ -38,15 +38,6 @@ export const seedConfig: SiteConfig = {
   dept_promo_desc: "카드뉴스 · SNS 운영으로 하이하이의 이야기를 전해요.",
   dept_culture_desc: "버킷 활동 · 행사 기획으로 함께하는 순간을 만들어요.",
   dept_volunteer_desc: "정기 · 외부 봉사로 우리 동네에 다정한 변화를 남겨요.",
-  dept_volunteer_lead: DEPT_CARD_DEFAULTS.volunteer.lead,
-  dept_volunteer_examples: DEPT_CARD_DEFAULTS.volunteer.examples,
-  dept_volunteer_perk: DEPT_CARD_DEFAULTS.volunteer.perk,
-  dept_culture_lead: DEPT_CARD_DEFAULTS.culture.lead,
-  dept_culture_examples: DEPT_CARD_DEFAULTS.culture.examples,
-  dept_culture_perk: DEPT_CARD_DEFAULTS.culture.perk,
-  dept_promo_lead: DEPT_CARD_DEFAULTS.promo.lead,
-  dept_promo_examples: DEPT_CARD_DEFAULTS.promo.examples,
-  dept_promo_perk: DEPT_CARD_DEFAULTS.promo.perk,
   recruit_on: false,
   recruit_term: "13",
   recruit_period: "",

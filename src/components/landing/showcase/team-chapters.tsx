@@ -5,7 +5,7 @@
 //      바탕이 포레스트 그린으로 바뀐 뒤 영어 부서명 세 줄과 첫 카드가 아래에서 24px 올라오며 나타난다.
 //   ② 끝: 마지막 카드 뒤 0.4화면 동안 내용이 흐려지며 바탕이 다음 구간(후기, sage) 색으로 바뀐다.
 //   ① 부서별: 해당 영어 부서명만 라임색 이탤릭 세리프(나머지는 세이지 산세리프, 시간 기반 교차 전환),
-//      카드(부서명 · 핵심 문장 · 활동 예시 한 줄, 세 장 같은 크기)는 아래에서 기울어진 채 올라와 서고(봉사부 왼쪽 · 문화부 오른쪽 · 홍보부 왼쪽) 다음 부서로 가면 위로 빠진다.
+//      카드는 아래에서 기울어진 채 올라와 서고(봉사부 왼쪽 · 문화부 오른쪽 · 홍보부 왼쪽) 다음 부서로 가면 위로 빠진다.
 // 스크롤을 막지 않고 위치만 보간해서 따라간다(휠 단위로 끊기지 않음). 모션 줄이기 · 스크립트 실패 시에는 정적 화면.
 import { useEffect, useRef } from "react";
 import type { Team } from "@/components/landing/team-desk";
@@ -135,27 +135,26 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
         <div className={styles.cards}>
           {teams.map((team, i) => (
             <article key={team.name} className={styles.card} data-card data-side={i % 2 === 0 ? "left" : "right"} aria-labelledby={`team-${team.tint}`}>
-              {/* 짧은 포스터: 부서명(작게) → 핵심 문장(가장 크게) → 활동 예시 한 줄. 문구는 사이트 설정에서 */}
-              <h3 id={`team-${team.tint}`} className={styles.deptName}>
-                {team.name}
+              <p className={styles.dept}>
+                <span className={styles.deptName}>{team.name}</span>
+                <span className={styles.deptEn}>{ENGLISH[team.tint]}</span>
+              </p>
+              <h3 id={`team-${team.tint}`} className={styles.title}>
+                {team.description}
               </h3>
-              {team.lead.length > 0 && (
-                <p className={styles.lead}>
-                  {team.lead.map((line) => (
-                    <span key={line}>{line}</span>
-                  ))}
-                </p>
-              )}
-              {team.examples.length > 0 && (
-                <p className={styles.examples}>
-                  {team.examples.map((item, k) => (
-                    <span key={item}>
-                      {k > 0 && <span aria-hidden> · </span>}
-                      <span className={styles.item}>{item}</span>
-                    </span>
-                  ))}
-                </p>
-              )}
+              <p className={styles.body}>{team.story.role}</p>
+              <p className={styles.sub}>주요 활동</p>
+              <p className={styles.list}>
+                {team.story.highlights.map((item, k) => (
+                  <span key={item}>
+                    {k > 0 && <span aria-hidden> · </span>}
+                    <span className={styles.item}>{item}</span>
+                  </span>
+                ))}
+              </p>
+              <hr className={styles.rule} />
+              <p className={styles.sub}>부서 혜택</p>
+              <p className={styles.perk}>{team.story.perk}</p>
             </article>
           ))}
         </div>

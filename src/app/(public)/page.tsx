@@ -9,7 +9,6 @@ import { ShowcaseMotion } from "@/components/landing/showcase/showcase-motion";
 import { ShowcaseAbout, ShowcaseJoin, ShowcaseReviews, ShowcaseTeams } from "@/components/landing/showcase/showcase-sections";
 import type { Team } from "@/components/landing/team-desk";
 import { DEPT_STORY } from "@/lib/copy";
-import { splitExamples, splitLines } from "@/lib/dept-card";
 import { todayKST, toParagraphs } from "@/lib/format";
 import { recruitStatus } from "@/lib/recruit-status";
 import { getPublishedActivities } from "@/lib/repo/activities";
@@ -41,8 +40,6 @@ export default async function Home() {
       name: "봉사부",
       tint: "volunteer",
       description: config.dept_volunteer_desc,
-      lead: splitLines(config.dept_volunteer_lead),
-      examples: splitExamples(config.dept_volunteer_examples),
       count: volunteer.total,
       photos: photosOf(volunteerCovers),
       story: DEPT_STORY.봉사부,
@@ -52,8 +49,6 @@ export default async function Home() {
       name: "문화부",
       tint: "culture",
       description: config.dept_culture_desc,
-      lead: splitLines(config.dept_culture_lead),
-      examples: splitExamples(config.dept_culture_examples),
       count: culture.total,
       photos: photosOf(cultureCovers),
       story: DEPT_STORY.문화부,
@@ -63,8 +58,6 @@ export default async function Home() {
       name: "홍보부",
       tint: "promo",
       description: config.dept_promo_desc,
-      lead: splitLines(config.dept_promo_lead),
-      examples: splitExamples(config.dept_promo_examples),
       count: null,
       // 활동 카드 표지는 홍보부가 만든 카드뉴스다
       photos: photosOf(recentWithCover.slice(0, 6)),
