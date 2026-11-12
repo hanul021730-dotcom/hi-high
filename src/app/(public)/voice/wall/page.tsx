@@ -29,7 +29,7 @@ export default async function VoiceWallPage() {
       <section className="container section compact">
         <p className="voice-wall-cta">
           <Link className="button button-dark" href="/voice">
-            한마디 남기기 <span aria-hidden>→</span>
+            한마디 남기기
           </Link>
         </p>
         <VoiceWall items={items} />

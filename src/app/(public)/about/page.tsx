@@ -1,12 +1,13 @@
 // SCR-P02 동아리 소개 (FN-P07 소개 · 부서, FN-P08 운영진 · 연혁)
 import type { Metadata } from "next";
+import { DEPT_STORY } from "@/lib/copy";
 import Link from "next/link";
 import { PageHeader } from "@/components/common";
 import { toParagraphs } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getHistory, getStaff } from "@/lib/repo/staff";
 
-export const metadata: Metadata = { title: "동아리 소개" };
+export const metadata: Metadata = { title: "동아리 소개", description: "대학생 연합 봉사 동아리 하이하이와 봉사부 · 문화부 · 홍보부를 소개해요." };
 
 export default async function About() {
   const [config, staff, history] = await Promise.all([getSiteConfig(), getStaff(), getHistory()]);
@@ -40,6 +41,9 @@ export default async function About() {
             <p className="eyebrow">OUR TEAMS</p>
             <h2>각자의 재능으로 함께해요</h2>
           </div>
+          <Link className="text-link" href="/executives">
+            {staff.currentTerm ? `${staff.currentTerm}기 운영진 보기` : "역대 임원진 보기"}
+          </Link>
         </div>
         <div className="department-grid">
           {depts.map((d, index) => (
@@ -47,15 +51,17 @@ export default async function About() {
               <span className="department-number">0{index + 1}</span>
               <h3>{d.name}</h3>
               <p>{d.desc}</p>
+              {/* 빈 카드 대신 부서가 실제로 하는 일을 보여준다(copy.ts DEPT_STORY) */}
+              {DEPT_STORY[d.name as keyof typeof DEPT_STORY] && (
+                <ul className="department-highlights" aria-label={`${d.name} 주요 활동`}>
+                  {DEPT_STORY[d.name as keyof typeof DEPT_STORY].highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              )}
             </article>
           ))}
         </div>
-      </section>
-
-      <section className="container section compact">
-        <Link className="text-link" href="/executives">
-          {staff.currentTerm ? `${staff.currentTerm}기 운영진과 역대 임원진 보기` : "역대 임원진 보기"} <span aria-hidden>→</span>
-        </Link>
       </section>
 
       {history.length > 0 && (

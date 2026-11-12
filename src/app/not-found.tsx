@@ -11,7 +11,7 @@ export default function NotFound() {
         <p>{COPY.notFoundHint}</p>
         <p>
           <Link href="/" className="text-link">
-            홈으로 →
+            홈으로
           </Link>
         </p>
       </div>

@@ -28,7 +28,7 @@ export default async function VoicePage() {
           <div className="voice-write-top">
             <p className="eyebrow">VOICE</p>
             <Link className="voice-wall-link" href="/voice/wall">
-              모두의 한마디 보기 <span aria-hidden>→</span>
+              모두의 한마디 보기
             </Link>
           </div>
           <h1>한마디</h1>

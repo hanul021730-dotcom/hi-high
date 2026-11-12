@@ -6,12 +6,12 @@ import { EmptyState, ErrorNotice, PageHeader } from "@/components/common";
 import { ScheduleCard } from "@/components/schedule/schedule-card";
 import { ScheduleTabs } from "@/components/schedule/schedule-tabs";
 import { COPY } from "@/lib/copy";
-import { shiftMonth, thisMonthKST } from "@/lib/format";
+import { shiftMonth, thisMonthKST, todayKST } from "@/lib/format";
 import { getSchedule } from "@/lib/hihigh";
 import { getSiteConfig } from "@/lib/repo/config";
 import type { ScheduleItem } from "@/lib/schemas/schedule";
 
-export const metadata: Metadata = { title: "일정" };
+export const metadata: Metadata = { title: "일정", description: "다가오는 하이하이 모임과 봉사 일정을 달력으로 확인해요." };
 
 export default async function Schedule({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const [config, params] = await Promise.all([getSiteConfig(), searchParams]);
@@ -19,6 +19,9 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
   const [year, monthNumber] = month.split("-").map(Number) as [number, number];
   const firstDay = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay();
   const days = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  // 마지막 주의 남는 칸도 그려 격자가 끊기지 않게 한다
+  const trailing = (7 - ((firstDay + days) % 7)) % 7;
+  const today = todayKST();
 
   let items: ScheduleItem[] | null = null;
   try {
@@ -67,8 +70,11 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
                 const date = `${month}-${String(day).padStart(2, "0")}`;
                 const events = items.filter((s) => s.date === date);
                 return (
-                  <div className="calendar-cell" key={date}>
-                    <strong>{day}</strong>
+                  <div className="calendar-cell" key={date} data-today={date === today || undefined} aria-current={date === today ? "date" : undefined}>
+                    <strong>
+                      {day}
+                      {date === today && <span className="sr-only"> (오늘)</span>}
+                    </strong>
                     {events.map((s) => (
                       <a key={s.id} href={config.apply_url} target="_blank" rel="noopener noreferrer" title={s.title}>
                         {s.title}
@@ -77,6 +83,9 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
                   </div>
                 );
               })}
+              {Array.from({ length: trailing }, (_, i) => (
+                <div className="calendar-cell blank" key={`tail-${i}`} />
+              ))}
             </div>
             <div className="section-head calendar-list-head">
               <h2>이달의 활동</h2>

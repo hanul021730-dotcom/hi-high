@@ -7,7 +7,7 @@ import { formatMonth, formatWon, toParagraphs } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getLedger, getPublishedLedgerMonths } from "@/lib/repo/ledger";
 
-export const metadata: Metadata = { title: "월별 회비 내역" };
+export const metadata: Metadata = { title: "월별 회비 내역", description: "총무가 확인한 달의 회비 수입 · 지출을 공개해요." };
 
 export default async function Finance({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
   const [config, params, months] = await Promise.all([getSiteConfig(), searchParams, getPublishedLedgerMonths()]);

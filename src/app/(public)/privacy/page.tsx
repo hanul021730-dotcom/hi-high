@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/common";
 import { getSiteConfig } from "@/lib/repo/config";
 
-export const metadata: Metadata = { title: "개인정보 · 사진 게시 안내" };
+export const metadata: Metadata = { title: "개인정보 · 사진 게시 안내", description: "하이하이 사이트가 다루는 개인정보와 사진 게시 기준을 안내해요." };
 
 export default async function Privacy() {
   const config = await getSiteConfig();

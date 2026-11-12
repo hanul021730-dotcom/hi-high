@@ -59,3 +59,91 @@ figcaption {
     gap: 20px;
   }
 }
+
+/* ── 공통 마무리 (2026-11-13) ── */
+/* 화면에는 숨기고 화면 낭독기에만 읽히는 글 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* SCR-P06 달력: 오늘 날짜는 짙은 초록 동그라미 */
+.calendar-cell[data-today] {
+  background: color-mix(in srgb, var(--lime) 14%, transparent);
+}
+.calendar-cell[data-today] strong {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--archive-ivory);
+}
+/* SCR-P02 소개: 부서 카드에 주요 활동 태그(빈 높이 대신 내용으로 채운다) */
+.department-card {
+  min-height: 0;
+}
+.department-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.department-highlights li {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pistachio) 70%, transparent);
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* SCR-P11 공지 목록: 머리 구분선과 같은 폭으로, 미리보기 글만 읽기 좋은 길이로 */
+.notice-list {
+  max-width: none;
+}
+/* 짧은 글 링크는 한 줄로. 좁은 화면에서는 제목 아래로 내려간다 */
+.text-link {
+  white-space: nowrap;
+}
+/* SCR-P06 달력: 일곱 칸을 같은 폭으로(행사 이름이 길어도 한 칸만 넓어지지 않게) */
+.calendar-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.calendar-grid {
+  border: 1px solid var(--line);
+}
+.calendar-cell {
+  min-width: 0;
+}
+/* 바깥 테두리와 겹치는 오른쪽 · 아래쪽 칸 선은 뺀다 */
+.calendar-grid > :nth-child(7n) {
+  border-right: 0;
+}
+.calendar-grid > .calendar-cell:nth-last-child(-n + 7) {
+  border-bottom: 0;
+}
+@media (max-width: 700px) {
+  .section-head {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  /* 좁은 칸에서는 행사 이름을 두 줄까지 보여준다 */
+  .calendar-cell a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    word-break: break-all;
+    line-height: 1.25;
+    padding: 2px 3px 0;
+    border-bottom: 2px solid transparent;
+  }
+}

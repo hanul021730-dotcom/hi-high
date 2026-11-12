@@ -9,7 +9,7 @@ import { COPY } from "@/lib/copy";
 import { getFaq } from "@/lib/repo/faq";
 import { groupFaq, isPlaceholderAnswer, parseAnswer } from "@/lib/schemas/faq";
 
-export const metadata: Metadata = { title: "자주 묻는 질문" };
+export const metadata: Metadata = { title: "자주 묻는 질문", description: "지원과 활동에 대해 자주 묻는 내용을 모았어요." };
 
 /** 상단 장식: 질문 말풍선 두 개 + 잎사귀 가지(배경 · 테두리 없이) */
 function FaqArt() {
