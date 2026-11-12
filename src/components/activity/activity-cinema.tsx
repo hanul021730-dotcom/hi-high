@@ -2,8 +2,10 @@
 // SCR-P03 활동 시네마 (FN-P09 · P10): 불이 꺼진 극장에서 휘어진 스크린처럼 늘어선 활동 화면을 드래그 · 휠 · 방향키로 넘긴다.
 // 화면엔 제목을 쓰지 않고, 가운데 화면을 누르면 그 화면이 커지며 자리 잡고 제목 · 글 · 사진이 열린다.
 // 구석의 "활동 나가기"로 첫 화면으로. 참고한 형식: mathiasadolfsson.dev(휘어진 스크린 캐러셀). 패키지 없이 CSS 3D + requestAnimationFrame.
+// 2026-11-12: 위 가운데 '봉사 · 버킷' 상영관 탭으로 나눠 보고, 상영관마다 스크린 아래 바닥 조명 색이 다르다(봉사 초록 · 버킷 살구).
+//   분류: 활동 분류(type)에 '버킷' → 버킷, '봉사' → 봉사, 그 밖에는 문화부 → 버킷, 나머지 → 봉사.
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { hasCurtain, liftCurtain, NAV_POP_KEY } from "@/lib/cinema-curtain";
 import { formatKoreanDate, toParagraphs } from "@/lib/format";
 import type { Dept } from "@/lib/schemas/common";
@@ -33,8 +35,15 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 // 돌아왔을 때 자리 복원: 보던 화면 번호 · 열린 활동을 이 탭 세션에 적어 두고,
 // 상세 글(/activities/[id])로 갔다 오거나 브라우저 뒤로 · 앞으로로 들어오면 그대로 되살린다(인트로 · 흘러 들어오기 없이).
 const STATE_KEY = "hihigh-cinema";
+export type CinemaKind = "봉사" | "버킷";
+const KINDS: CinemaKind[] = ["봉사", "버킷"];
+export function cinemaKind(item: Pick<CinemaItem, "type" | "dept">): CinemaKind {
+  if (item.type.includes("버킷")) return "버킷";
+  if (item.type.includes("봉사")) return "봉사";
+  return item.dept === "문화부" ? "버킷" : "봉사";
+}
 const RETURN_KEY = "hihigh-cinema-return";
-type Saved = { index: number; open: number | null };
+type Saved = { index: number; open: number | null; kind?: CinemaKind };
 function clearReturn() {
   try {
     window.sessionStorage.removeItem(RETURN_KEY);
@@ -43,22 +52,28 @@ function clearReturn() {
     /* 없음 */
   }
 }
-function readReturn(n: number): Saved | null {
+function readReturn(countOf: (kind: CinemaKind) => number): Saved | null {
   try {
     const store = window.sessionStorage;
     const back = store.getItem(RETURN_KEY) === "1" || Date.now() - Number(store.getItem(NAV_POP_KEY) ?? 0) < 3000;
     const saved = JSON.parse(store.getItem(STATE_KEY) ?? "null") as Saved | null;
     if (!back || !saved || !Number.isInteger(saved.index)) return null;
+    const kind: CinemaKind = saved.kind === "버킷" ? "버킷" : "봉사";
+    const n = countOf(kind);
     const index = clamp(saved.index, 0, Math.max(0, n - 1));
     const open = saved.open !== null && Number.isInteger(saved.open) && saved.open >= 0 && saved.open < n ? saved.open : null;
-    return { index, open };
+    return { index, open, kind };
   } catch {
     return null;
   }
 }
 
-export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]; preview?: boolean }) {
+export function ActivityCinema({ items: all, preview = false }: { items: CinemaItem[]; preview?: boolean }) {
   const router = useRouter();
+  const counts = useMemo(() => Object.fromEntries(KINDS.map((k) => [k, all.filter((it) => cinemaKind(it) === k).length])) as Record<CinemaKind, number>, [all]);
+  // 처음 상영관: 봉사(없으면 버킷)
+  const [kind, setKind] = useState<CinemaKind>(() => (counts["봉사"] > 0 || counts["버킷"] === 0 ? "봉사" : "버킷"));
+  const items = useMemo(() => all.filter((it) => cinemaKind(it) === kind), [all, kind]);
   const n = items.length;
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
@@ -92,11 +107,12 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
     const fast = reducedMotion();
     const m = motion.current;
     // ① 돌아온 경우: 보던 자리 · 열린 활동 그대로
-    const saved = readReturn(n);
+    const saved = readReturn((k) => counts[k]);
     if (saved) {
       m.pos = m.target = saved.index;
       const raf = requestAnimationFrame(() => {
         clearReturn();
+        if (saved.kind) setKind(saved.kind);
         setIndex(saved.index);
         setLoaded(100);
         setReady(true);
@@ -143,17 +159,19 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [n]);
+    // 첫 진입 연출은 한 번만(상영관을 바꿔도 다시 돌지 않게). counts는 활동 목록이 그대로인 동안 같다
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 첫 진입에만
+  }, []);
 
   // 지금 보는 자리를 적어 둔다(돌아왔을 때 복원)
   useEffect(() => {
     if (!ready) return;
     try {
-      window.sessionStorage.setItem(STATE_KEY, JSON.stringify({ index, open } satisfies Saved));
+      window.sessionStorage.setItem(STATE_KEY, JSON.stringify({ index, open, kind } satisfies Saved));
     } catch {
       /* 저장 못 해도 동작에는 문제없음 */
     }
-  }, [index, open, ready]);
+  }, [index, open, ready, kind]);
 
   /* ── 스크린 배치: 볼록한 원통 위에 화면을 감는다 ── */
   useEffect(() => {
@@ -275,6 +293,17 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
     anim.onfinish = done;
   }, [open]);
 
+  /* ── 상영관 바꾸기: 새 화면들이 오른쪽에서 흘러 들어온다 ── */
+  const switchKind = (next: CinemaKind) => {
+    if (next === kind || open !== null || counts[next] === 0) return;
+    const m = motion.current;
+    m.pos = reducedMotion() ? 0 : 2.5;
+    m.target = 0;
+    m.settleAt = 0;
+    setIndex(0);
+    setKind(next);
+  };
+
   /* ── 나가기: 화면이 왼쪽으로 흘러가며 꺼진 뒤 첫 화면으로 ── */
   const leave = () => {
     if (leaving) return;
@@ -359,21 +388,43 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
   const item = open === null ? null : items[open];
 
   return (
-    <div className={styles.cinema} data-ready={ready || undefined} data-leaving={leaving || undefined}>
+    <div className={styles.cinema} data-ready={ready || undefined} data-leaving={leaving || undefined} data-kind={kind === "버킷" ? "bucket" : "volunteer"}>
+      {/* 스크린 아래 바닥 조명: 상영관마다 색이 다르다 */}
+      <div className={styles.glow} aria-hidden />
       <button type="button" className={styles.exit} onClick={leave}>
         활동 나가기
       </button>
       <p className={styles.brand}>HI-HIGH ARCHIVE</p>
+      <div className={styles.tabs} role="tablist" aria-label="활동 종류">
+        {KINDS.map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            className={styles.tab}
+            data-kind={k === "버킷" ? "bucket" : "volunteer"}
+            aria-selected={kind === k}
+            aria-controls="cinema-stage"
+            disabled={counts[k] === 0}
+            onClick={() => switchKind(k)}
+          >
+            <i aria-hidden />
+            {k}
+            <small>{counts[k]}</small>
+          </button>
+        ))}
+      </div>
 
       {n === 0 ? (
         <p className={styles.empty}>아직 공개된 활동이 없어요.</p>
       ) : (
         <div
           ref={stage}
+          id="cinema-stage"
           className={styles.stage}
           role="region"
           aria-roledescription="캐러셀"
-          aria-label="하이하이 활동. 좌우 화살표 키나 드래그로 넘기고, 가운데 화면을 누르면 열려요."
+          aria-label={`하이하이 ${kind} 활동. 좌우 화살표 키나 드래그로 넘기고, 가운데 화면을 누르면 열려요.`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -421,6 +472,7 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
       {n > 0 && (
         <div className={styles.hud} aria-live="polite">
           <span className={styles.counter}>
+            {ready && <em className={styles.counterKind}>{kind}</em>}
             {ready ? two(index + 1) : String(loaded).padStart(3, "0")}
             {ready && <small>/ {two(n)}</small>}
           </span>
@@ -443,6 +495,10 @@ export function ActivityCinema({ items, preview = false }: { items: CinemaItem[]
             </div>
             <div ref={textRef} className={styles.text}>
               <p className={styles.meta}>
+                <span className={styles.kindMark} data-kind={cinemaKind(item) === "버킷" ? "bucket" : "volunteer"}>
+                  <i aria-hidden />
+                  {cinemaKind(item)}
+                </span>
                 <span>{item.dept}</span>
                 <span>{item.type}</span>
                 <span>{formatKoreanDate(item.date)}</span>
