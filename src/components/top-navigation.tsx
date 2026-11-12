@@ -30,7 +30,6 @@ const PAGE_NAMES: [string, string][] = [
   ["/faq", "FAQ"],
   ["/voice", "한마디"],
   ["/finance", "회비 내역"],
-  ["/about", "소개"],
   ["/apply", "활동 신청"],
   ["/privacy", "개인정보 처리방침"],
 ];

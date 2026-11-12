@@ -1,8 +1,8 @@
 /* SCR-P05 전체 활동 기록: 아이보리 바탕, 짙은 초록 글씨, 연한 세이지 가로선. 카드 박스 없음 */
 .records {
-  max-width: 1200px;
+  max-width: 1228px;
   margin: 0 auto;
-  padding: 24px clamp(16px, 4vw, 56px) 72px;
+  padding: 24px clamp(16px, 4vw, 24px) 72px;
   color: var(--ink);
   scroll-margin-top: 80px;
 }

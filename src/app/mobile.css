@@ -49,15 +49,6 @@ figcaption {
     font-size: clamp(20px, 6.6vw, 30px);
     white-space: nowrap;
   }
-  /* 소개 페이지: 부서 카드 높이는 내용만큼, 마지막 '함께하고 싶은 마음' 줄은 제목 아래에 버튼 */
-  .department-card {
-    min-height: 0;
-  }
-  .about-contact {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-  }
 }
 
 /* ── 공통 마무리 (2026-11-13) ── */
@@ -83,27 +74,6 @@ figcaption {
   border-radius: 999px;
   background: var(--forest);
   color: var(--archive-ivory);
-}
-/* SCR-P02 소개: 부서 카드에 주요 활동 태그(빈 높이 대신 내용으로 채운다) */
-.department-card {
-  min-height: 0;
-}
-.department-highlights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.department-highlights li {
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--pistachio) 70%, transparent);
-  color: var(--forest);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
 }
 /* SCR-P11 공지 목록: 머리 구분선과 같은 폭으로, 미리보기 글만 읽기 좋은 길이로 */
 .notice-list {
@@ -145,5 +115,54 @@ figcaption {
     line-height: 1.25;
     padding: 2px 3px 0;
     border-bottom: 2px solid transparent;
+  }
+}
+
+/* ── 화면 공통 규칙 맞추기 (2026-11-13) ──
+   ① 본문 폭: 상단 메뉴 · 푸터 · 모집 페이지와 같은 1180px 기준선
+   ② 카드: 글 카드는 흰 바탕 + 얇은 테두리(그림자 없음), 색 타일은 테두리 없이. 모서리는 모두 18px
+   ③ 버튼: 알약 모양 + 짙은 초록(--deep), 올리면 --forest. 떠오르는 효과는 뺀다 */
+.container,
+.topbar-inner {
+  width: min(1180px, calc(100% - 48px));
+}
+.panel,
+.activity-card,
+.voice-write-card,
+.voice-card,
+.stat-card,
+.stat-card.violet,
+.stat-card.peach,
+.stat-card.mint,
+.calendar-grid,
+.empty-state {
+  border-radius: 18px;
+  box-shadow: none;
+}
+.button {
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  transition: background 0.15s ease;
+}
+.button:hover {
+  transform: none;
+  box-shadow: none;
+}
+.button-dark,
+.button-white {
+  background: var(--deep);
+  color: var(--archive-ivory);
+}
+.button-dark:hover,
+.button-white:hover {
+  background: var(--forest);
+}
+@media (max-width: 700px) {
+  .container,
+  .topbar-inner {
+    width: calc(100% - 32px);
   }
 }

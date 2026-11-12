@@ -1,8 +1,9 @@
 /* SCR-P09 임원진 조직도: 아이보리 바탕, 짙은 초록 회장단 상자 → 가는 선 → 연한 연두 부서 상자 */
 .page {
-  max-width: 1200px;
+  /* 본문 폭 1180px(상단 메뉴 · 푸터와 같은 기준선) */
+  max-width: 1228px;
   margin: 0 auto;
-  padding: clamp(32px, 6vh, 64px) clamp(16px, 4vw, 48px) 96px;
+  padding: clamp(32px, 6vh, 64px) clamp(16px, 4vw, 24px) 96px;
   color: var(--ink);
 }
 .intro {
@@ -129,7 +130,7 @@
 /* 회장단: 짙은 초록 */
 .heads {
   padding: 22px 32px 30px;
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--deep);
   color: var(--paper);
 }
@@ -191,7 +192,7 @@
 /* 부서: 연한 연두 */
 .dept {
   padding: 24px 16px 28px;
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--pistachio);
   text-align: center;
 }
