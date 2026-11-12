@@ -28,6 +28,7 @@ const PAGE_NAMES: [string, string][] = [
   ["/executives", "임원진"],
   ["/recruit", "모집"],
   ["/faq", "FAQ"],
+  ["/notices", "공지사항"],
   ["/voice", "한마디"],
   ["/finance", "회비 내역"],
   ["/apply", "활동 신청"],

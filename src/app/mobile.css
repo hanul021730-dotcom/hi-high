@@ -166,3 +166,122 @@ figcaption {
     width: calc(100% - 32px);
   }
 }
+
+/* ── 안쪽 화면 공통 머리 띠 (2026-11-13) ──
+   첫 화면 '부서 소개' 무대와 같은 짙은 초록 · 점 무늬 · Playfair 이탤릭 영문. 움직임은 없다. */
+.page-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--forest);
+  color: var(--archive-ivory);
+}
+.page-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: radial-gradient(color-mix(in srgb, var(--lime) 16%, transparent) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(100deg, transparent 30%, #000 100%);
+}
+.page-band-inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(44px, 6vw, 76px) 0 clamp(36px, 4.6vw, 56px);
+}
+.page-band-en {
+  margin: 0 0 10px;
+  font-family: "Playfair Display", "Times New Roman", serif;
+  font-size: clamp(20px, 2vw, 26px);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--lime);
+}
+.page-band h1 {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+  color: var(--archive-ivory);
+}
+.page-band-lead {
+  max-width: 36em;
+  margin: 14px 0 0;
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.7;
+  color: var(--archive-sage);
+}
+/* 오른쪽 큰 영문: 첫 화면 부서 소개의 큰 글자처럼, 아주 흐리게 */
+.page-band-ghost {
+  position: absolute;
+  right: clamp(32px, 6vw, 96px);
+  bottom: -0.2em;
+  z-index: -1;
+  font-family: "Playfair Display", "Times New Roman", serif;
+  font-size: clamp(110px, 15vw, 220px);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+  color: color-mix(in srgb, var(--lime) 11%, transparent);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.page-band-art {
+  flex: none;
+  width: clamp(120px, 14vw, 180px);
+}
+.page-band-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  /* 짙은 바탕에서 보이게 선 그림을 밝게 */
+  filter: brightness(0) invert(1);
+  opacity: 0.72;
+}
+/* 띠 바로 아래 탭(일정 · 로드맵)과 본문 사이 간격 */
+.page-band + .section,
+.page-band + .section.compact {
+  padding-top: clamp(32px, 4vw, 48px);
+}
+/* 한마디 쓰기: 띠 아래 왼쪽 정렬 카드 */
+.voice-write-card {
+  max-width: 720px;
+  margin: 0;
+  padding: clamp(22px, 3vw, 32px);
+}
+.voice-write-card .voice-write-title {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--deep);
+}
+@media (max-width: 700px) {
+  .page-band-ghost {
+    display: none;
+  }
+  .page-band-art {
+    width: 96px;
+  }
+  .page-band::before {
+    mask-image: linear-gradient(180deg, transparent 10%, #000 100%);
+  }
+}
+
+/* 휴대폰: 떠 있는 캡슐 메뉴가 띠 위에 얹히게 띠를 메뉴 자리까지 끌어올린다 */
+@media (max-width: 760px) {
+  .page-band {
+    margin-top: -76px;
+  }
+  .page-band-inner {
+    padding-top: calc(76px + 28px);
+    padding-bottom: 32px;
+  }
+}

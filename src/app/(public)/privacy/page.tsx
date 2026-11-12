@@ -10,7 +10,7 @@ export default async function Privacy() {
   const contact = config.contact_email || "운영진";
   return (
     <main>
-      <PageHeader eyebrow="PRIVACY" title="HI-HIGH 사이트의 개인정보 · 사진 게시 안내" />
+      <PageHeader eyebrow="Privacy" title="개인정보 · 사진 게시 안내" />
       <section className="container section compact privacy">
         <ol>
           <li>

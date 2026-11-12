@@ -16,23 +16,22 @@ export default async function VoicePage() {
   if (!config.voice_on) {
     return (
       <main>
-        <PageHeader eyebrow="VOICE" title="한마디" description={COPY.voiceOff} />
+        <PageHeader eyebrow="Voices" title="한마디" description={COPY.voiceOff} />
       </main>
     );
   }
 
   return (
     <main>
-      <section className="container section voice-write">
+      <PageHeader eyebrow="Voices" title="한마디" description="이름은 받지 않아요. 편하게 남겨 주세요." />
+      <section className="container section compact voice-write">
         <div className="voice-write-card">
           <div className="voice-write-top">
-            <p className="eyebrow">VOICE</p>
+            <h2 className="voice-write-title">무슨 이야기든 좋아요</h2>
             <Link className="voice-wall-link" href="/voice/wall">
               모두의 한마디 보기
             </Link>
           </div>
-          <h1>한마디</h1>
-          <p className="lead">이름은 받지 않아요. 편하게 남겨 주세요.</p>
           <VoiceForm kinds={VOICE_GROUPS.map((g) => ({ label: g, value: VOICE_GROUP_KIND[g] }))} action={submitVoiceFormAction} />
         </div>
       </section>

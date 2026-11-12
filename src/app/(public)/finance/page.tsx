@@ -17,7 +17,7 @@ export default async function Finance({ searchParams }: { searchParams: Promise<
 
   return (
     <main>
-      <PageHeader eyebrow="OPEN LEDGER" title="월별 회비 내역" description="총무가 확인한 달만 공개돼요. 개인 이름이나 계좌는 적지 않아요." />
+      <PageHeader eyebrow="Ledger" title="월별 회비 내역" description="총무가 확인한 달만 공개돼요. 개인 이름이나 계좌는 적지 않아요." />
       <section className="container section compact">
         {!entry ? (
           <EmptyState title="아직 공개된 회비 내역이 없어요" description="총무가 월말 정산을 끝내면 여기서 볼 수 있어요." />

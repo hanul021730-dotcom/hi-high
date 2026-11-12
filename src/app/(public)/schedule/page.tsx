@@ -32,12 +32,11 @@ export default async function Schedule({ searchParams }: { searchParams: Promise
 
   return (
     <main>
-      <PageHeader eyebrow="CALENDAR" title="하이하이의 일정" description="다가오는 모임과 봉사 활동을 확인하고, 신청은 신청 사이트에서 해요." />
+      <PageHeader eyebrow="Calendar" title="하이하이의 일정" description="다가오는 모임과 봉사 활동을 확인하고, 신청은 신청 사이트에서 해요." />
       <ScheduleTabs current="calendar" />
       <section className="container section compact">
         <div className="section-head">
           <div>
-            <p className="eyebrow">MONTHLY VIEW</p>
             <h2>
               {year}년 {monthNumber}월
             </h2>
