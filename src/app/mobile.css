@@ -205,7 +205,7 @@ figcaption {
   margin: 0;
   font-size: clamp(32px, 4vw, 52px);
   font-weight: 800;
-  line-height: 1.22;
+  line-height: 1.36;
   letter-spacing: -0.035em;
   color: var(--archive-ivory);
 }
@@ -220,13 +220,14 @@ figcaption {
 .page-band-ghost {
   position: absolute;
   right: clamp(32px, 6vw, 96px);
-  bottom: -0.2em;
+  bottom: 0;
   z-index: -1;
   font-family: "Playfair Display", "Times New Roman", serif;
-  font-size: clamp(110px, 15vw, 220px);
+  font-size: clamp(96px, 11.5vw, 168px);
   font-style: italic;
   font-weight: 500;
-  line-height: 1;
+  /* 아래로 내려오는 획(p · y · g)까지 띠 안에 들어오게 줄 높이를 넉넉히 */
+  line-height: 1.36;
   color: color-mix(in srgb, var(--lime) 11%, transparent);
   white-space: nowrap;
   pointer-events: none;
