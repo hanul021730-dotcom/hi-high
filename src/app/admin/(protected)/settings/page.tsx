@@ -1,10 +1,16 @@
-// SCR-A03 사이트 설정 (FN-A06, FN-A07)
+// SCR-A03 사이트 설정 (FN-A06, FN-A07). 부서 소개 카드 문구(핵심 문장 · 활동 예시 · 혜택)도 여기서
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteConfig } from "@/lib/repo/config";
 import { DEPTS } from "@/lib/schemas/common";
 import { revalidateAllAction } from "../activities/actions";
 import { saveSettingsFormAction } from "./actions";
+
+const DEPT_CARD_FIELDS = [
+  { key: "volunteer", name: "봉사부" },
+  { key: "culture", name: "문화부" },
+  { key: "promo", name: "홍보부" },
+] as const;
 
 export const metadata: Metadata = { title: "사이트 설정", robots: { index: false, follow: false } };
 
@@ -144,6 +150,30 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           <label className="checkbox-label">
             <input type="checkbox" name="notices_on" defaultChecked={c.notices_on} /> 공지사항 게시판 열기 (커뮤니티 메뉴에 “공지사항” 표시 · 운영진 화면에서 글쓰기. 끄면 메뉴와 공개 화면에서 사라지고 글은 그대로 보관돼요)
           </label>
+        </section>
+
+        <section className="admin-panel">
+          <h2>부서 소개 카드</h2>
+          <p className="muted">홈 부서 소개 카드에는 핵심 문장과 활동 예시가, 모집 페이지 부서 안내에는 핵심 문장과 부서 혜택이 나와요. 핵심 문장은 줄을 바꾼 그대로 보여요. 활동 예시는 가운데점(·)으로 나눠 주세요.</p>
+          {DEPT_CARD_FIELDS.map((d) => (
+            <div key={d.key} className="editor-card">
+              <div className="editor-card-head">
+                <b>{d.name}</b>
+              </div>
+              <label>
+                핵심 문장
+                <textarea name={`dept_${d.key}_lead`} rows={2} maxLength={120} defaultValue={c[`dept_${d.key}_lead`]} />
+              </label>
+              <label>
+                활동 예시 한 줄
+                <input name={`dept_${d.key}_examples`} maxLength={120} defaultValue={c[`dept_${d.key}_examples`]} />
+              </label>
+              <label>
+                부서 혜택
+                <textarea name={`dept_${d.key}_perk`} rows={2} maxLength={200} defaultValue={c[`dept_${d.key}_perk`]} />
+              </label>
+            </div>
+          ))}
         </section>
 
         <p className="muted">

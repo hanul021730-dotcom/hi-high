@@ -1,7 +1,7 @@
 // SCR-P07 모집 · 지원 (FN-P15 · P15a, 2026-11-11 리디자인).
 // ① 첫 화면: 실제 활동 사진(운영진이 SCR-A13에서 관리, 6초 크로스페이드) + 왼쪽 짙은 초록 그라데이션 위에 기수 · 접수 기간 · '지원하기'.
 //    '지원하기'는 신입 부원 지원서 접수(같은 페이지 아래로 이동). 상단 메뉴의 외부 '활동 신청'과는 다른 버튼이다.
-// ② 아이보리 바탕: 안내문 · 모집 일정(데스크톱 한 줄, 휴대폰 세로).
+// ② 아이보리 바탕: 안내문 · 모집 일정(데스크톱 한 줄, 휴대폰 세로) · 부서 안내(부서별 핵심 문장 + 부서 혜택).
 // ③ 지원 단계(components/recruit/recruit-steps.tsx): '지원하기'를 누르면 일정 아래에 STEP 1 양식 내려받기가 열리고,
 //    내려받기를 시작하면 같은 자리에서 STEP 2 제출(로그인 없이 S3 직접 업로드, 운영진 알림 그대로)로 바뀐다. 한 번에 한 단계만.
 // 모집이 닫혀 있으면 첫 화면이 '다음 모집 소식, 카카오톡으로 받아보세요' + 채널 추가 버튼이 된다(작은 상태 표시 '모집 예정' · '모집 마감')
@@ -13,6 +13,7 @@ import { ApplyStartButton, RecruitSteps } from "@/components/recruit/recruit-ste
 import { toDownloadUrl } from "@/lib/download-url";
 import { todayKST } from "@/lib/format";
 import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
+import { splitLines } from "@/lib/dept-card";
 import { bodyParagraphs, titleLines } from "@/lib/recruit-intro";
 import { isRecruitOpen, RECRUIT_STATUS_LABEL, recruitStatus } from "@/lib/recruit-status";
 import { getSiteConfig } from "@/lib/repo/config";
@@ -54,6 +55,12 @@ export default async function Recruit() {
   const today = todayKST();
   const stages = parseSchedule(config.recruit_schedule, today);
   const { currentIndex } = scheduleStatus(stages, today);
+  // 부서 안내: 홈 부서 카드와 같은 핵심 문장 + 부서 혜택(사이트 설정에서 관리)
+  const depts = [
+    { name: "봉사부", lead: config.dept_volunteer_lead, perk: config.dept_volunteer_perk },
+    { name: "문화부", lead: config.dept_culture_lead, perk: config.dept_culture_perk },
+    { name: "홍보부", lead: config.dept_promo_lead, perk: config.dept_promo_perk },
+  ].filter((d) => d.lead || d.perk);
   // 첫 화면 접수 기간과 첫 일정 카드는 따로 적는 설정값이라, 날짜가 어긋나면 로그로 알린다
   if (open && !periodMatchesFirstStage(config.recruit_period, stages, today)) {
     console.warn("[recruit] recruit_period differs from first recruit_schedule stage", { period: config.recruit_period, stage: stages[0]?.period });
@@ -115,7 +122,7 @@ export default async function Recruit() {
       </section>
 
       {/* ② 안내 · 일정 */}
-      {(hasIntro || stages.length > 0) && (
+      {(hasIntro || stages.length > 0 || depts.length > 0) && (
         <section className={styles.info} aria-label="모집 안내와 일정">
           {hasIntro && (
             <RecruitIntro title={config.recruit_title} body={config.recruit_text} />
@@ -133,6 +140,27 @@ export default async function Recruit() {
                   </li>
                 ))}
               </ol>
+            </div>
+          )}
+          {depts.length > 0 && (
+            <div className={styles.depts}>
+              <h2 id="recruit-depts-title" className={styles.sectionLabel}>
+                부서 안내
+              </h2>
+              <ul className={styles.deptList} aria-labelledby="recruit-depts-title">
+                {depts.map((d) => (
+                  <li key={d.name}>
+                    <h3 className={styles.deptName}>{d.name}</h3>
+                    {d.lead && <p className={styles.deptLead}>{splitLines(d.lead).join(" ")}</p>}
+                    {d.perk && (
+                      <p className={styles.deptPerk}>
+                        <b>부서 혜택</b>
+                        {d.perk}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </section>

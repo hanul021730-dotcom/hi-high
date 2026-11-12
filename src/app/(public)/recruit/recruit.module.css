@@ -214,6 +214,60 @@ a.heroButton:hover {
   white-space: nowrap;
 }
 
+/* 부서 안내: 홈 부서 카드와 같은 연두 카드 세 장(데스크톱 한 줄, 900px 이하 세로) */
+.depts {
+  margin-top: clamp(40px, 6vw, 64px);
+}
+.deptList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.deptList li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 26px 24px;
+  border-radius: 18px;
+  background: var(--pistachio);
+  color: var(--card-body);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.deptName {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--card-body);
+}
+.deptLead {
+  margin: 0;
+  font-size: clamp(19px, 1.7vw, 22px);
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  color: var(--card-title);
+  text-wrap: balance;
+}
+.deptPerk {
+  margin: auto 0 0;
+  padding-top: 8px;
+  font-size: 15px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.deptPerk b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--card-title);
+}
+
 /* ── ③ 접수 영역: 한 덩어리, 단계는 여백과 얇은 선으로 ── */
 .apply {
   width: min(1180px, calc(100% - 48px));
@@ -323,6 +377,10 @@ a.heroButton:hover {
 }
 
 @media (max-width: 900px) {
+  .deptList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
   .step {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -369,6 +427,10 @@ a.heroButton:hover {
   }
   .stageName {
     font-size: 14px;
+  }
+  .deptList li {
+    padding: 22px 20px;
+    border-radius: 16px;
   }
   .stageDate {
     font-size: clamp(20px, 6.6vw, 28px);

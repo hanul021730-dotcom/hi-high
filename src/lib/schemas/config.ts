@@ -21,6 +21,25 @@ const url = (fallback: string) =>
     return /^https?:\/\//.test(s) ? s : fallback;
   }, z.string());
 
+/** 홈 부서 소개 카드(SCR-P01) · 모집 페이지 부서 안내(SCR-P07) 초깃값. 운영진이 사이트 설정에서 바꾼다. 핵심 문장은 줄바꿈 그대로 보인다. */
+export const DEPT_CARD_DEFAULTS = {
+  volunteer: {
+    lead: "부원들과 조를 짜서\n봉사를 기획해요.",
+    examples: "어린이집 산타 봉사 · 제과제빵 봉사 · 농활",
+    perk: "농활처럼 인기 있는 봉사에 선착순 없이 미리 이름을 올릴 수 있어요.",
+  },
+  culture: {
+    lead: "같이 해보고 싶은 버킷리스트를 모아\n모임을 기획해요.",
+    examples: "볼링 · 을지로 모임 · 월미도 당일치기 여행",
+    perk: "일일호프 · 할로윈 파티처럼 인기 있는 버킷에 선착순 없이 미리 이름을 올릴 수 있어요.",
+  },
+  promo: {
+    lead: "활동 현장을 취재하고\n카드뉴스로 전해요.",
+    examples: "카드뉴스 제작 · 활동 촬영 · 인스타그램 · 카페 관리",
+    perk: "활동을 기록하려고 봉사 · 버킷에 우선 참여해요. 선착순 없이 미리 이름을 올릴 수 있어요.",
+  },
+} as const;
+
 export const SiteConfigSchema = z.object({
   club_name: text(30, "HI-HIGH"),
   banner_title: text(60, "함께하면, 더 높이 닿을 수 있어요."),
@@ -52,6 +71,16 @@ export const SiteConfigSchema = z.object({
   dept_promo_desc: text(300, "카드뉴스 · SNS 운영"),
   dept_culture_desc: text(300, "버킷 활동 · 행사 기획"),
   dept_volunteer_desc: text(300, "정기 · 외부 봉사"),
+  // 부서 카드: 핵심 문장(줄바꿈 유지) · 활동 예시 한 줄(가운데점으로 구분) · 부서 혜택(모집 페이지 부서 안내)
+  dept_volunteer_lead: text(120, DEPT_CARD_DEFAULTS.volunteer.lead),
+  dept_volunteer_examples: text(120, DEPT_CARD_DEFAULTS.volunteer.examples),
+  dept_volunteer_perk: text(200, DEPT_CARD_DEFAULTS.volunteer.perk),
+  dept_culture_lead: text(120, DEPT_CARD_DEFAULTS.culture.lead),
+  dept_culture_examples: text(120, DEPT_CARD_DEFAULTS.culture.examples),
+  dept_culture_perk: text(200, DEPT_CARD_DEFAULTS.culture.perk),
+  dept_promo_lead: text(120, DEPT_CARD_DEFAULTS.promo.lead),
+  dept_promo_examples: text(120, DEPT_CARD_DEFAULTS.promo.examples),
+  dept_promo_perk: text(200, DEPT_CARD_DEFAULTS.promo.perk),
   recruit_on: bool,
   recruit_term: text(10),
   recruit_period: text(60),
@@ -122,6 +151,15 @@ export const SettingsInputSchema = z.object({
     .trim()
     .max(200)
     .transform((v) => extractDriveId(v)),
+  dept_volunteer_lead: z.string().trim().max(120, "핵심 문장은 120자까지예요"),
+  dept_volunteer_examples: z.string().trim().max(120, "활동 예시는 120자까지예요"),
+  dept_volunteer_perk: z.string().trim().max(200, "부서 혜택은 200자까지예요"),
+  dept_culture_lead: z.string().trim().max(120, "핵심 문장은 120자까지예요"),
+  dept_culture_examples: z.string().trim().max(120, "활동 예시는 120자까지예요"),
+  dept_culture_perk: z.string().trim().max(200, "부서 혜택은 200자까지예요"),
+  dept_promo_lead: z.string().trim().max(120, "핵심 문장은 120자까지예요"),
+  dept_promo_examples: z.string().trim().max(120, "활동 예시는 120자까지예요"),
+  dept_promo_perk: z.string().trim().max(200, "부서 혜택은 200자까지예요"),
   voice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   notices_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
 });

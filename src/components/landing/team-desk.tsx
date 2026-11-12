@@ -12,6 +12,9 @@ export type Team = {
   name: string;
   tint: "volunteer" | "culture" | "promo";
   description: string;
+  /** 부서 카드 핵심 문장(줄 단위) · 활동 예시(SCR-P01 부서 소개) */
+  lead: string[];
+  examples: string[];
   count: number | null;
   photos: { id: string; title: string }[];
   story: { english: string; role: string; highlights: readonly string[]; perk: string };
