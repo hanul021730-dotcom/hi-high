@@ -1,0 +1,147 @@
+/* FN-C01 공통 푸터: 연한 초록 바탕만으로 구분(테두리 · 가로선 없음), 두 단 사이는 24px 여백. 예전 .footer-* 규칙과 섞이지 않게 모듈 이름만 쓴다. 색은 토큰만 */
+footer.footer {
+  padding: 40px 0 28px;
+  border-top: 0; /* 예전 .site-footer 윗선 끄기: 바탕색만으로 구분 */
+  background: color-mix(in srgb, var(--lavender) 65%, var(--paper));
+  color: var(--deep);
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+}
+.wrap {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+/* ① 연락처 줄: 왼쪽 CONTACT + 이메일, 오른쪽 원형 버튼 두 개(세로 가운데) */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.contact {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.14em;
+  color: var(--purple);
+}
+.email {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--deep);
+  overflow-wrap: anywhere; /* 아주 좁은 화면에서만 @ 앞뒤로 줄바꿈 */
+  user-select: text;
+  -webkit-user-select: text;
+}
+.links {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.circle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--pistachio);
+  color: var(--deep);
+  transition: background 0.15s ease;
+}
+.circle:hover {
+  background: color-mix(in srgb, var(--pistachio) 80%, var(--deep));
+}
+.circle:focus-visible,
+.privacy:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 3px;
+}
+.circle svg {
+  width: 21px;
+  height: 21px;
+}
+.fill {
+  fill: currentColor;
+}
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ② 선 없이 24px 여백 아래: HI-HIGH · 개인정보 안내 한 줄, 그 아래 저작권 */
+.bottom {
+  padding-top: 24px;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--deep);
+}
+.hand {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.privacy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--deep);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.copyright {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* 휴대폰: 좌우 여백 16px, 손 로고 없이 글자만 */
+@media (max-width: 760px) {
+  footer.footer {
+    padding: 28px 0 22px;
+  }
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .label {
+    font-size: 11px;
+  }
+  .email {
+    font-size: 15px;
+  }
+  .hand {
+    display: none;
+  }
+  .name {
+    font-size: 14px;
+  }
+}

@@ -1,5 +1,6 @@
 // SCR-A03 사이트 설정 (FN-A06, FN-A07)
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getSiteConfig } from "@/lib/repo/config";
 import { DEPTS } from "@/lib/schemas/common";
 import { revalidateAllAction } from "../activities/actions";
@@ -145,52 +146,10 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           </label>
         </section>
 
-        <section className="admin-panel">
-          <h2>모집 · 지원</h2>
-          <label className="checkbox-label">
-            <input type="checkbox" name="recruit_on" defaultChecked={c.recruit_on} /> 모집 페이지 열기 (메뉴에 “모집” 표시)
-          </label>
-          <div className="field-grid">
-            <label>
-              모집 기수
-              <input name="recruit_term" defaultValue={c.recruit_term} placeholder="13" maxLength={10} />
-            </label>
-            <label>
-              모집 기간 (60자)
-              <input name="recruit_period" defaultValue={c.recruit_period} placeholder="3/2(월) ~ 3/13(금)" maxLength={60} />
-            </label>
-            <label>
-              지원서 양식 파일 링크
-              <input name="recruit_file_url" defaultValue={c.recruit_file_url} placeholder="https://drive.google.com/…" />
-            </label>
-            <label>
-              지원서 제출 구글폼 링크 (폴백 — 비워 두면 사이트 안 제출)
-              <input name="recruit_form_url" defaultValue={c.recruit_form_url} placeholder="https://forms.gle/…" />
-            </label>
-            <label>
-              접수 알림 메일 (지원서가 들어오면 이 주소로)
-              <input name="recruit_notify_email" type="email" defaultValue={c.recruit_notify_email} placeholder="hihigh0909@naver.com" maxLength={120} />
-            </label>
-            <label>
-              드라이브 지원서 폴더 (링크 또는 ID — 공용 계정 드라이브의 recruit 폴더)
-              <input name="recruit_folder_id" defaultValue={c.recruit_folder_id} placeholder="https://drive.google.com/drive/folders/…" />
-            </label>
-            <label>
-              다음 접수 일정 안내 (80자, 마감 상태와 알림 메일에 표시)
-              <input name="recruit_next_notice" defaultValue={c.recruit_next_notice} placeholder="다음 지원서 접수: 2027년 3월 첫째 주 예정" maxLength={80} />
-            </label>
-          </div>
-          <label>
-            모집 안내문 (빈 줄로 문단 구분)
-            <textarea name="recruit_text" defaultValue={c.recruit_text} rows={5} maxLength={1000} />
-          </label>
-          <label>
-            접수 일정 (한 줄에 하나, <code>단계|기간</code> — 예: 서류 접수|3/2(월)~3/13(금))
-            <textarea name="recruit_schedule" defaultValue={c.recruit_schedule} rows={4} maxLength={600} placeholder={"서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)"} />
-          </label>
-          <p className="muted">지원서는 사이트 안에서 바로 받아요(파일은 비공개 저장소 S3 + 시트 Applicants + 알림 메일). 파일은 운영진 화면 “지원자”에서 내려받을 수 있고, 드라이브 지원서 폴더를 넣어 두면 접수될 때마다 그 폴더의 “○○기” 폴더로 자동 복사돼요(1~2분 걸릴 수 있어요). 구글폼 링크를 넣으면 그동안은 폼으로만 받아요(업로드 장애 때 폴백).</p>
-          <p className="muted">모집 페이지의 “모집 소식 미리 받기”로 들어온 이메일은 시트 RecruitAlerts 탭에 쌓여요. 모집을 열 때 그 주소로 안내 메일을 보내고, 모집이 끝나면 탭을 비워 주세요.</p>
-        </section>
+        <p className="muted">
+          모집 관련 설정(모집 열기 · 기수 · 일정 · 안내문 · 지원서 · 카카오톡 채널)은 Recruiting 메뉴의 <Link href="/admin/recruit-settings">모집 설정</Link>으로 옮겼어요.
+        </p>
+
 
         <div className="admin-top-actions">
           <button className="button button-dark" type="submit">

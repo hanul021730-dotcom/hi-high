@@ -1,16 +1,26 @@
-// SCR-P07 모집 · 지원 (FN-P15 · P15a): 상태 뱃지 · 안내문 · 다음 접수 일정(오늘 단계 강조) · 양식 내려받기 · 사이트 안 제출 폼 · 알림 신청 · 문의.
-// recruit_on이 아니면 "지금은 모집 기간이 아니에요" + 접수 일정 + 알림 신청만. 알림 신청(접수 일정 미리 받기)은 마감 중에만 보인다. recruit_form_url이 있으면 제출 폼 대신 구글폼 버튼(폴백).
-// 정적 페이지(ISR + config · templates 태그). 알림 결과(?alert=)는 components/recruit/alert-status.tsx가 브라우저에서 읽는다.
+// SCR-P07 모집 · 지원 (FN-P15 · P15a, 2026-11-11 리디자인).
+// ① 첫 화면: 실제 활동 사진(운영진이 SCR-A13에서 관리, 6초 크로스페이드) + 왼쪽 짙은 초록 그라데이션 위에 기수 · 접수 기간 · '지원하기'.
+//    '지원하기'는 신입 부원 지원서 접수(같은 페이지 아래로 이동). 상단 메뉴의 외부 '활동 신청'과는 다른 버튼이다.
+// ② 아이보리 바탕: 안내문 · 모집 일정(데스크톱 한 줄, 휴대폰 세로).
+// ③ 지원 단계(components/recruit/recruit-steps.tsx): '지원하기'를 누르면 일정 아래에 STEP 1 양식 내려받기가 열리고,
+//    내려받기를 시작하면 같은 자리에서 STEP 2 제출(로그인 없이 S3 직접 업로드, 운영진 알림 그대로)로 바뀐다. 한 번에 한 단계만.
+// 모집이 닫혀 있으면 첫 화면이 '다음 모집 소식, 카카오톡으로 받아보세요' + 채널 추가 버튼이 된다(작은 상태 표시 '모집 예정' · '모집 마감')
+// (2026-11-11 이메일 알림 신청 대체). recruit_form_url이 있으면 제출 폼 대신 구글폼 버튼(폴백). 정적 페이지(ISR + config · templates 태그).
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageHeader } from "@/components/common";
-import { RecruitAlertStatus } from "@/components/recruit/alert-status";
-import { ApplicationForm } from "@/components/recruit/application-form";
-import { todayKST, toParagraphs } from "@/lib/format";
+import { HeroSlides } from "@/components/recruit/recruit-hero";
+import { RecruitIntro } from "@/components/recruit/recruit-intro";
+import { ApplyStartButton, RecruitSteps } from "@/components/recruit/recruit-steps";
+import { toDownloadUrl } from "@/lib/download-url";
+import { todayKST } from "@/lib/format";
+import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
+import { bodyParagraphs, titleLines } from "@/lib/recruit-intro";
+import { isRecruitOpen, RECRUIT_STATUS_LABEL, recruitStatus } from "@/lib/recruit-status";
 import { getSiteConfig } from "@/lib/repo/config";
+import { getRecruitHeroSlides } from "@/lib/repo/recruit-hero";
 import { getTemplates } from "@/lib/repo/templates";
-import { parseSchedule, scheduleStatus } from "@/lib/schemas/applicant";
-import { completeApplicationAction, prepareApplicationAction, subscribeRecruitAlertFormAction } from "./actions";
+import { ALLOWED_EXTENSIONS, formatStageDates, MAX_FILE_MB, parseSchedule, periodMatchesFirstStage, scheduleStatus } from "@/lib/schemas/applicant";
+import { completeApplicationAction, prepareApplicationAction } from "./actions";
+import styles from "./recruit.module.css";
 
 export const metadata: Metadata = { title: "모집 · 지원" };
 // 지원서 접수 뒤 드라이브 복사(after)가 끝날 시간을 준다
@@ -28,146 +38,118 @@ async function resolveFormFileUrl(configUrl: string): Promise<string> {
   }
 }
 
+const FILE_RULE = `${ALLOWED_EXTENSIONS.join(" · ")} 파일, ${MAX_FILE_MB}MB 이하`;
+
 export default async function Recruit() {
-  const config = await getSiteConfig();
-  const open = config.recruit_on;
-  const paragraphs = toParagraphs(config.recruit_text);
+  const [config, slides] = await Promise.all([getSiteConfig(), getRecruitHeroSlides().catch(() => [])]);
+  // 모집 중 = 스위치 + 서류 접수 기간 안(기간이 지나면 저절로 닫힌다)
+  const open = isRecruitOpen(config, todayKST());
+  // 안내문(제목 · 본문): 둘 다 비면 영역을 접는다
+  const hasIntro = titleLines(config.recruit_title).length > 0 || bodyParagraphs(config.recruit_text).length > 0;
   const fileUrl = open ? await resolveFormFileUrl(config.recruit_file_url) : "";
-  const termLabel = config.recruit_term ? `${config.recruit_term}기 ` : "";
+  const term = config.recruit_term;
   const nextNotice = config.recruit_next_notice;
+  const kakaoUrl = config.kakao_channel_url;
+  const status = recruitStatus(config, todayKST());
   const today = todayKST();
   const stages = parseSchedule(config.recruit_schedule, today);
   const { currentIndex } = scheduleStatus(stages, today);
-  const fallbackForm = Boolean(config.recruit_form_url);
+  // 첫 화면 접수 기간과 첫 일정 카드는 따로 적는 설정값이라, 날짜가 어긋나면 로그로 알린다
+  if (open && !periodMatchesFirstStage(config.recruit_period, stages, today)) {
+    console.warn("[recruit] recruit_period differs from first recruit_schedule stage", { period: config.recruit_period, stage: stages[0]?.period });
+  }
 
   return (
-    <main>
-      <PageHeader
-        eyebrow="RECRUIT"
-        title={open ? `${termLabel}신입 부원 모집` : "지금은 모집 기간이 아니에요"}
-        description={open ? (config.recruit_period ? `접수 기간: ${config.recruit_period}` : undefined) : nextNotice || "다음 접수 일정은 인스타그램과 이메일로 먼저 알려드려요."}
-      />
-      <section className="container section compact recruit">
-        <p className="tag-row">
-          <span className={open ? "tag tag-green" : "tag tag-gray"}>{open ? "모집 중" : "마감"}</span>
-          {open && config.recruit_period && <span className="tag tag-gray">{config.recruit_period}</span>}
-        </p>
-
-        {(open || paragraphs.length > 0) && (
-          <article className="panel">
-            {paragraphs.length ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : <p>모집 안내를 준비 중이에요.</p>}
-          </article>
-        )}
-
-        {stages.length > 0 && (
-          <section className="panel recruit-schedule" aria-labelledby="recruit-schedule-title">
-            <p className="eyebrow">SCHEDULE</p>
-            <h2 id="recruit-schedule-title">다음 접수 일정</h2>
-            <ol className="recruit-stages">
-              {stages.map((s, i) => (
-                <li key={`${s.stage}-${i}`} className={i === currentIndex ? "is-now" : undefined} aria-current={i === currentIndex ? "step" : undefined}>
-                  <b>{s.stage}</b>
-                  <span>{s.period}</span>
-                  {i === currentIndex && <em>진행 중</em>}
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {open && (
-          <section className="panel recruit-howto" aria-labelledby="recruit-download-title">
-            <p className="eyebrow">STEP 1</p>
-            <h2 id="recruit-download-title">지원서 양식 내려받기</h2>
-            {fileUrl ? (
-              <>
-                <p className="muted">양식을 받아 작성한 뒤 pdf · docx · hwp · hwpx 중 하나로 저장해 주세요(10MB 이하).</p>
-                <div className="recruit-actions">
-                  <a className="button button-dark" href={fileUrl} target="_blank" rel="noopener noreferrer">
-                    지원서 양식 내려받기 ↓
-                  </a>
-                </div>
-              </>
-            ) : (
-              <p className="muted">양식은 문의 이메일로 요청해 주세요.</p>
-            )}
-          </section>
-        )}
-
-        {open && (
-          <section className="panel recruit-apply" aria-labelledby="recruit-apply-title">
-            <p className="eyebrow">STEP 2</p>
-            <h2 id="recruit-apply-title">작성한 지원서 제출하기</h2>
-            {fallbackForm ? (
-              <>
-                <p className="muted">지금은 구글폼으로 제출을 받고 있어요. 파일 업로드를 위해 구글 로그인이 필요해요.</p>
-                <div className="recruit-actions">
-                  <a className="button button-dark" href={config.recruit_form_url} target="_blank" rel="noopener noreferrer">
-                    구글폼으로 제출하기 ↗
-                  </a>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="muted">구글 로그인 없이 바로 제출돼요. 제출하면 운영진에게 알림이 가요.</p>
-                <ApplicationForm prepare={prepareApplicationAction} complete={completeApplicationAction} contactEmail={config.contact_email} />
-              </>
-            )}
-          </section>
-        )}
-
-        {!open && (
-          <section className="panel recruit-next" aria-labelledby="recruit-next-title">
-            <p className="eyebrow">NEXT</p>
-            <h2 id="recruit-next-title">다음 모집</h2>
-            <p className="recruit-next-notice">{nextNotice || "아직 정해지지 않았어요. 정해지면 아래 이메일 알림으로 먼저 알려드릴게요."}</p>
-            {config.instagram_url && (
-              <a className="text-link" href={config.instagram_url} target="_blank" rel="noopener noreferrer">
-                인스타그램에서 소식 보기 ↗
-              </a>
-            )}
-          </section>
-        )}
-
-        {!open && (
-        <section id="recruit-alert" className="panel recruit-alert" aria-labelledby="recruit-alert-title">
-          <p className="eyebrow">GET NOTIFIED</p>
-          <h2 id="recruit-alert-title">접수 일정 미리 받기</h2>
-          <p className="muted">
-            이메일을 남기면 지원서 접수가 열릴 때 일정과 지원 방법을 메일로 보내드려요.
-            {nextNotice ? ` (${nextNotice})` : ""} 모집 안내에만 쓰고, 그 모집이 끝나면 지워요.
+    <main className={styles.page}>
+      {/* ① 첫 화면 */}
+      <section className={styles.hero} aria-labelledby="recruit-title" data-photos={slides.length > 0 || undefined}>
+        <HeroSlides slides={slides} className={styles.slides} imageClassName={styles.slide} />
+        <div className={styles.shade} aria-hidden />
+        <div className={styles.heroInner}>
+          <p className={styles.heroEyebrow}>
+            HI-HIGH RECRUIT
+            {!open && <span className={styles.heroStatus}>{RECRUIT_STATUS_LABEL[status]}</span>}
           </p>
-          <form action={subscribeRecruitAlertFormAction}>
-            <label className="recruit-alert-hp" aria-hidden="true">
-              웹사이트
-              <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
-            </label>
-            <label className="recruit-alert-email">
-              <span>이메일</span>
-              <input type="email" name="email" required maxLength={120} placeholder="you@example.com" autoComplete="email" inputMode="email" />
-            </label>
-            <button className="button button-dark" type="submit">
-              알림 신청
-            </button>
-          </form>
-          <Suspense fallback={null}>
-            <RecruitAlertStatus />
-          </Suspense>
-        </section>
-        )}
-
-        {(config.contact_email || config.instagram_url) && (
-          <p className="muted recruit-contact">
-            문의: {config.contact_email && <a href={`mailto:${config.contact_email}`}>{config.contact_email}</a>}
-            {config.contact_email && config.instagram_url && " · "}
-            {config.instagram_url && (
-              <a href={config.instagram_url} target="_blank" rel="noopener noreferrer">
-                인스타그램 ↗
-              </a>
-            )}
-          </p>
-        )}
+          {open ? (
+            <>
+              <h1 id="recruit-title" className={styles.heroTitle}>
+                {term && <span className={styles.heroTerm}>{term}기</span>} 신입 부원 모집
+              </h1>
+              <p className={styles.heroPeriod}>
+                {config.recruit_period ? (
+                  <>
+                    <span>접수 기간</span> {config.recruit_period}
+                  </>
+                ) : (
+                  "지원서를 받고 있어요"
+                )}
+              </p>
+              <div className={styles.heroActions}>
+                <ApplyStartButton className={styles.heroButton} />
+              </div>
+            </>
+          ) : kakaoUrl ? (
+            // 비모집: 첫 화면에서 바로 카카오톡 채널 친구 추가(누르면 채널로 이동만, 사이트에 신청 기록 없음)
+            <>
+              <h1 id="recruit-title" className={styles.heroTitle}>
+                {KAKAO_CHANNEL_COPY.title}
+              </h1>
+              <p className={styles.heroPeriod}>{KAKAO_CHANNEL_COPY.description}</p>
+              {nextNotice && <p className={styles.heroNext}>{nextNotice}</p>}
+              <div className={styles.heroActions}>
+                <a className={styles.heroButton} href={kakaoUrl} target="_blank" rel="noopener noreferrer">
+                  {KAKAO_CHANNEL_COPY.button}
+                </a>
+              </div>
+            </>
+          ) : (
+            // 채널 링크가 없으면 모집 상태 안내만
+            <>
+              <h1 id="recruit-title" className={styles.heroTitle}>
+                지금은 모집 기간이 아니에요
+              </h1>
+              <p className={styles.heroPeriod}>{nextNotice || "다음 접수 일정은 인스타그램으로 먼저 알려드려요."}</p>
+            </>
+          )}
+        </div>
       </section>
+
+      {/* ② 안내 · 일정 */}
+      {(hasIntro || stages.length > 0) && (
+        <section className={styles.info} aria-label="모집 안내와 일정">
+          {hasIntro && (
+            <RecruitIntro title={config.recruit_title} body={config.recruit_text} />
+          )}
+          {stages.length > 0 && (
+            <div className={styles.schedule}>
+              <h2 id="recruit-schedule-title" className={styles.sectionLabel}>
+                {open ? "모집 일정" : "다음 모집 일정"}
+              </h2>
+              <ol className={styles.stages} aria-labelledby="recruit-schedule-title">
+                {stages.map((s, i) => (
+                  <li key={`${s.stage}-${i}`} aria-current={i === currentIndex ? "step" : undefined}>
+                    <span className={styles.stageName}>{s.stage}</span>
+                    <span className={styles.stageDate}>{formatStageDates(s)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ③ 지원 단계(모집 중) — '지원하기'를 누르면 열린다 */}
+      {open && (
+        <RecruitSteps
+          fileUrl={fileUrl ? toDownloadUrl(fileUrl) : ""}
+          fileRule={FILE_RULE}
+          fallbackFormUrl={config.recruit_form_url}
+          contactEmail={config.contact_email}
+          prepare={prepareApplicationAction}
+          complete={completeApplicationAction}
+        />
+      )}
+
     </main>
   );
 }

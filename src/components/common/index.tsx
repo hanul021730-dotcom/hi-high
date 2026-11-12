@@ -1,10 +1,11 @@
 // 공통 조각: 페이지 머리 · 빈 상태 · 오류 안내 · 부서 뱃지 · 예시 데이터 띠 · 공지 띠
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { COPY } from "@/lib/copy";
 import { deptLabel, type Dept } from "@/lib/schemas/common";
 import type { SiteConfig } from "@/lib/schemas/config";
 
-export function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
+export function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: ReactNode; description?: string }) {
   return (
     <section className="page-heading container">
       <p className="eyebrow">{eyebrow}</p>

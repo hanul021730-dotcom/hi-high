@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, ApplicationInputSchema, applicantsToCsv, applicationFileName, applicationObjectKey, MAX_FILE_BYTES, normalizeContact, objectFileName, parseSchedule, scheduleEndDate, scheduleStatus, validateApplicationFile } from "./applicant";
+import { addDays, ApplicationInputSchema, applicantsToCsv, applicationFileName, applicationObjectKey, formatStageDates, MAX_FILE_BYTES, normalizeContact, objectFileName, parseSchedule, periodMatchesFirstStage, scheduleEndDate, scheduleStatus, validateApplicationFile } from "./applicant";
 
 describe("normalizeContact · ApplicationInputSchema", () => {
   it("숫자만 뽑아 010-0000-0000 으로", () => {
@@ -77,5 +77,21 @@ describe("applicantsToCsv", () => {
     const csv = applicantsToCsv([{ id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "12", name: '홍"길동', contact: "010-1234-5678", fileId: "x", fileUrl: "", driveUrl: "", status: "received", note: "", purged: false }]);
     expect(csv.startsWith("﻿")).toBe(true);
     expect(csv).toContain('"홍""길동","010-1234-5678","접수"');
+  });
+});
+
+describe("schedule cards", () => {
+  const today = "2026-11-11";
+  it("formats card dates short", () => {
+    const [a, b, c] = parseSchedule("서류 접수|1/7(수)~1/28(수)\n서류 합격 발표|1/31\n면접|추후 공지", today);
+    expect(formatStageDates(a!)).toBe("1.7 – 1.28");
+    expect(formatStageDates(b!)).toBe("1.31");
+    expect(formatStageDates(c!)).toBe("추후 공지");
+  });
+  it("checks the hero period against the first stage", () => {
+    const stages = parseSchedule("서류 접수|1/7~1/28\n면접|2/2~2/3", today);
+    expect(periodMatchesFirstStage("1/7(수) ~ 1/28(수)", stages, today)).toBe(true);
+    expect(periodMatchesFirstStage("1/7 ~ 1/30", stages, today)).toBe(false);
+    expect(periodMatchesFirstStage("", stages, today)).toBe(true);
   });
 });

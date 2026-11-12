@@ -99,6 +99,72 @@
 .area {
   fill: color-mix(in srgb, var(--brand) calc(8% + var(--t) * 6%), transparent);
 }
+/* 기수 점(1기 · 2기 …): 선이 지나가면 나타난다. 숫자 눈금 대신 기수만 */
+.mark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--deep);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.25s ease,
+    scale 0.25s ease;
+}
+.mark[data-on] {
+  opacity: 1;
+  scale: 1;
+}
+.mark i {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 0;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--deep);
+  white-space: nowrap;
+}
+
+/* '애니메이션 건너뛰기': 이야기 동안 오른쪽 아래, 대시보드에서는 숨김 */
+.skip {
+  position: absolute;
+  right: clamp(16px, 3vw, 40px);
+  bottom: clamp(20px, 4svh, 36px);
+  z-index: 3;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--deep) 30%, transparent);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--deep);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: calc(1 - var(--t) * 3);
+  transition: background 0.15s ease;
+}
+.skip:hover {
+  background: var(--pistachio);
+}
+.skip:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 3px;
+}
+.track[data-done] .skip,
+.track:not([data-ready]) .skip {
+  visibility: hidden;
+  pointer-events: none;
+}
+.totalBox:focus {
+  outline: none;
+}
+
 .dot {
   position: absolute;
   width: 14px;
@@ -242,6 +308,18 @@
 }
 
 @media (max-width: 760px) {
+  /* 좁은 화면: 기수 글자는 홀수 기수(와 마지막)만 */
+  .mark[data-even] i {
+    display: none;
+  }
+  .mark i {
+    font-size: 11px;
+  }
+  .skip {
+    right: 16px;
+    bottom: 16px;
+    font-size: 13px;
+  }
   .track {
     --year-x0: 50%;
     --year-y0: 30%;

@@ -5,7 +5,9 @@
 // ② 대시보드 전환(p 0.7~0.92): 가운데 연도는 작아지며 오른쪽 위로, 같은 그래프는 줄어들어 아래로, 누적 회원 숫자는 숫자 칸으로 옮겨 가고
 //    둥근 테두리 하나 안에 운영 기간 · 누적 회원 · 현재 활동 회원 · 운영 기수가 여백으로 나뉘어 놓인다. 축 · 눈금이 선명해진다.
 // 모션 줄이기 · 스크립트 실패 시에는 최종 대시보드(--t: 1).
-// 데이터: Config term_member_counts(기수별 인원, 한 해 두 기수로 나눔)를 연도별로 더한 누적값. 마지막 해는 누적 회원 합계와 맞춘다.
+// 데이터: Config term_member_counts(기수별 인원). 그래프는 기수마다 누적값 점(1기 · 2기 …)을 찍고 숫자 눈금 없이 기수만 표시한다(2026-11-12).
+//   오른쪽 누적 회원 숫자는 연도별 누적값(한 해 두 기수로 나눔, 마지막 해는 누적 회원 합계와 맞춤).
+// '애니메이션 건너뛰기'(오른쪽 아래): 누르면 바로 대시보드 자리로 가서 고정(다음 스크롤은 다음 섹션).
 import { useEffect, useMemo, useRef } from "react";
 import styles from "./growth-story.module.css";
 
@@ -39,8 +41,13 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
   const root = useRef<HTMLDivElement>(null);
   const { years, values } = useMemo(() => yearlyTotals(foundedYear, currentYear, termCounts, total), [foundedYear, currentYear, termCounts, total]);
   const n = years.length;
-  const max = Math.max(1, ...values);
-  const pts = values.map((v, i) => ({ x: n === 1 ? W : (i / (n - 1)) * W, y: H - PAD - (v / max) * (H - PAD * 2) }));
+  // 그래프 점: 기수별 누적(실제 기수 인원). 기수 기록이 없으면 연도별 값으로
+  const termTotals = useMemo(() => termCounts.reduce<number[]>((out, c) => [...out, (out.at(-1) ?? 0) + c], []), [termCounts]);
+  const series = termTotals.length >= 2 ? termTotals : values;
+  const m = series.length;
+  const max = Math.max(1, ...series);
+  const pts = series.map((v, i) => ({ x: m === 1 ? W : (i / (m - 1)) * W, y: H - PAD - (v / max) * (H - PAD * 2) }));
+  const byTerm = termTotals.length >= 2;
   // 부드러운 곡선(이웃 점 기울기로 만든 3차 곡선)
   const line = pts
     .map((pt, i) => {
@@ -69,10 +76,12 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     let frame = 0;
     let lastYear = -1;
 
-    const yAt = (f: number) => {
-      // f: 0 ~ n-1 (연도 위치) → 그래프 높이(0~1, 위가 0)
-      const i = Math.min(n - 1, Math.floor(f));
-      const k = f - i;
+    const marks = Array.from(track.querySelectorAll<HTMLElement>("[data-mark]"));
+    const yAt = (frac: number) => {
+      // frac: 0 ~ 1 (가로 위치) → 그래프 높이(0~1, 위가 0)
+      const g = frac * (m - 1);
+      const i = Math.min(m - 1, Math.floor(g));
+      const k = g - i;
       const a = pts[i]!;
       const b = pts[i + 1] ?? a;
       return (a.y + (b.y - a.y) * k) / H;
@@ -99,8 +108,10 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       clip?.setAttribute("width", String(Math.max(0.001, frac * W)));
       if (dot) {
         dot.style.left = `${(frac * 100).toFixed(3)}%`;
-        dot.style.top = `${(yAt(f) * 100).toFixed(3)}%`;
+        dot.style.top = `${(yAt(frac) * 100).toFixed(3)}%`;
       }
+      // 기수 점: 선이 지나간 기수만 보인다
+      marks.forEach((el, i) => el.toggleAttribute("data-on", m === 1 || i / (m - 1) <= frac + 0.0005));
       const i = Math.min(n - 1, Math.floor(f));
       const v = Math.round(values[i]! + ((values[i + 1] ?? values[i]!) - values[i]!) * (f - i));
       if (totalEl) totalEl.textContent = fmt(v);
@@ -141,6 +152,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     };
     const lock = () => {
       done = true;
+      track.setAttribute("data-done", "");
       paint(1);
       remember();
       // 고정된 뒤에는 같은 대시보드 화면에서 여러 번 멈추지 않게 앞쪽 멈춤 자리를 뺀다
@@ -206,6 +218,19 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       else last = 0;
     };
     let finishing = false;
+    // '애니메이션 건너뛰기': 대시보드 자리(진행도 1)로 바로 가서 고정
+    const skipBtn = track.querySelector<HTMLButtonElement>("[data-skip]");
+    const skip = () => {
+      if (done) return;
+      const end = track.querySelector<HTMLElement>('[data-p="1"]');
+      if (end) window.scrollTo({ top: end.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+      cancelAnimationFrame(frame);
+      frame = 0;
+      shown = target = 1;
+      lock();
+      track.querySelector<HTMLElement>("[data-board]")?.focus({ preventScroll: true });
+    };
+    skipBtn?.addEventListener("click", skip);
     const request = () => {
       if (done) return;
       // 대시보드 자리까지 한 번 내려왔으면 바로 위로 올려도 끝까지 마저 그리고 고정 · 자르기(중간에 멈춰 긴 구간이 남지 않게)
@@ -219,6 +244,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
       // 이미 지나온 자리에서 열었으면(새로고침 등) 바로 대시보드
       if (reduce || shown >= 0.92 || seen()) {
         done = true;
+        track.setAttribute("data-done", "");
         paint(1);
       } else paint(shown);
       track.setAttribute("data-ready", "");
@@ -238,16 +264,17 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
     window.addEventListener("resize", request);
     return () => {
       cancelAnimationFrame(frame);
+      skipBtn?.removeEventListener("click", skip);
       stopIdle();
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
     };
     // pts · values는 props에서만 바뀐다
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n, max]);
+  }, [n, m, max]);
 
   const last = values[values.length - 1] ?? 0;
-  const ticks = [0, 0.5, 1].map((k) => Math.round(max * k));
+  const ticks = [0, 0.5, 1].map((k) => Math.round(max * k)); // 숫자 없이 옅은 안내선만
 
   return (
     <div ref={root} className={styles.track} style={{ "--n": n } as React.CSSProperties}>
@@ -258,9 +285,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
         <div className={styles.graph} aria-hidden>
           <div className={styles.plot}>
             {ticks.map((v, i) => (
-              <span key={i} className={styles.gridLine} style={{ "--y": 1 - (PAD + (v / max) * (H - PAD * 2)) / H } as React.CSSProperties}>
-                <i>{fmt(v)}</i>
-              </span>
+              <span key={i} className={styles.gridLine} style={{ "--y": 1 - (PAD + (v / max) * (H - PAD * 2)) / H } as React.CSSProperties} />
             ))}
             <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
               <defs>
@@ -273,14 +298,27 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
                 <path className={styles.line} d={line} />
               </g>
             </svg>
+            {byTerm &&
+              pts.map((pt, i) => (
+                <span
+                  key={i}
+                  className={styles.mark}
+                  data-mark
+                  data-even={(i + 1) % 2 === 0 && i !== m - 1 ? "" : undefined}
+                  style={{ left: `${(pt.x / W) * 100}%`, top: `${(pt.y / H) * 100}%` } as React.CSSProperties}
+                >
+                  <i>{i + 1}기</i>
+                </span>
+              ))}
             <span className={styles.dot} data-dot style={{ left: "100%", top: `${((pts[pts.length - 1]?.y ?? 0) / H) * 100}%` }} />
           </div>
           <div className={styles.axis}>
-            {years.map((y, i) => (
-              <span key={y} style={{ "--x": n === 1 ? 1 : i / (n - 1) } as React.CSSProperties}>
-                {y}
-              </span>
-            ))}
+            {!byTerm &&
+              years.map((y, i) => (
+                <span key={y} style={{ "--x": n === 1 ? 1 : i / (n - 1) } as React.CSSProperties}>
+                  {y}
+                </span>
+              ))}
           </div>
         </div>
 
@@ -294,7 +332,7 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
         </div>
 
         {/* 오른쪽 수치 → 대시보드 누적 회원 칸 */}
-        <div className={styles.totalBox}>
+        <div className={styles.totalBox} data-board tabIndex={-1}>
           <p className={styles.label}>누적 회원</p>
           <p className={styles.totalValue}>
             <b data-total>{fmt(last)}</b>
@@ -329,6 +367,9 @@ export function GrowthStory({ foundedYear, currentYear, termCounts, total, membe
             </dd>
           </div>
         </dl>
+        <button type="button" className={styles.skip} data-skip>
+          애니메이션 건너뛰기
+        </button>
         <p className={styles.srOnly}>
           {years[0]}년부터 {currentYear}년까지 누적 회원 {fmt(last)}명, 운영 기간 {finalYears}년, 현재 활동 회원 {fmt(members)}명, 운영 기수 {term}기.
         </p>

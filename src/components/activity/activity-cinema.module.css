@@ -24,6 +24,96 @@
   box-shadow: inset 0 0 220px 40px black;
 }
 
+/* ── 상영관(봉사 · 버킷) 탭 ── */
+.cinema {
+  --kind-volunteer: color-mix(in srgb, var(--dept-volunteer) 70%, var(--lime));
+  --kind-bucket: color-mix(in srgb, var(--dept-culture) 72%, var(--lime));
+  --kind: var(--kind-volunteer);
+}
+.cinema[data-kind="bucket"] {
+  --kind: var(--kind-bucket);
+}
+.tabs {
+  position: absolute;
+  z-index: 5;
+  top: 18px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--archive-ivory) 16%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, black 35%, transparent);
+  backdrop-filter: blur(10px);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: color-mix(in srgb, var(--archive-ivory) 65%, transparent);
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.tab i,
+.kindMark i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kind-volunteer);
+}
+.tab[data-kind="bucket"] i,
+.kindMark[data-kind="bucket"] i {
+  background: var(--kind-bucket);
+}
+.tab small {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.tab:hover:not(:disabled):not([aria-selected="true"]) {
+  color: var(--archive-ivory);
+}
+.tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--archive-ivory) 92%, transparent);
+  color: var(--forest);
+}
+.tab:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tab:focus-visible {
+  outline: 1px solid var(--archive-ivory);
+  outline-offset: 3px;
+}
+.counterKind {
+  margin-right: 8px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--kind);
+}
+.kindMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--archive-ivory);
+  font-weight: 700;
+}
+
 /* ── 무대 ───────────────────── */
 .stage {
   position: absolute;
@@ -331,6 +421,10 @@
 }
 
 @media (max-width: 760px) {
+  /* 탭은 위 글자줄(활동 나가기 · 워드마크) 아래로 */
+  .tabs {
+    top: 60px;
+  }
   .screen {
     height: min(56vh, 105vw);
   }

@@ -19,7 +19,11 @@ export default async function About() {
 
   return (
     <main>
-      <PageHeader eyebrow="ABOUT US" title={`안녕하세요, ${config.club_name}입니다.`} description={paragraphs[0]} />
+      <PageHeader eyebrow="ABOUT US" title={
+          <>
+            안녕하세요, <span className="nowrap">{config.club_name}</span>입니다.
+          </>
+        } description={paragraphs[0]} />
       {paragraphs.length > 1 && (
         <section className="container section compact about-text">
           {paragraphs.slice(1).map((p, i) => (
@@ -86,7 +90,7 @@ export default async function About() {
           <h2>함께하고 싶은 마음이 있나요?</h2>
         </div>
         <a className="button button-dark" href={config.apply_url} target="_blank" rel="noopener noreferrer">
-          활동 신청하기 ↗
+          활동 신청하기
         </a>
       </section>
     </main>

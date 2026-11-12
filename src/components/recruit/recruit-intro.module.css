@@ -1,0 +1,107 @@
+/* SCR-P07 ② 모집 안내문 '주말 초대장': 왼쪽 정렬, 큰 짙은 초록 제목 + 첫 줄 아래 연두 손그림 밑줄 + 편한 본문. 색은 토큰만 */
+.intro {
+  padding: clamp(8px, 2vw, 24px) 0 clamp(56px, 7vw, 88px);
+}
+.view {
+  color: var(--forest);
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  text-align: left;
+  word-break: keep-all; /* 단어 중간에서 끊지 않는다 */
+  overflow-wrap: break-word;
+}
+
+/* .view를 붙여 운영진 화면의 h2 공통 규칙보다 우선(설정 미리보기에서도 같은 모양) */
+.view .title {
+  margin: 0;
+  font-size: clamp(40px, 4.4vw, 60px);
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+}
+.firstLine,
+.line {
+  display: block;
+  text-wrap: balance; /* 넘칠 때 한 단어만 남는 줄 없이 고르게 */
+}
+/* 첫 줄: 밑줄이 글자 너비를 따라가도록 안쪽 블록 */
+.firstLine {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding-bottom: 0.18em;
+  margin-bottom: 0.06em;
+}
+.scribble {
+  position: absolute;
+  left: -0.04em;
+  bottom: -0.06em;
+  width: min(82%, 4.6em); /* 짧게: 첫 줄의 앞쪽 일부만 */
+  height: 0.3em;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--lime) 70%, var(--title-c));
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.scribble path {
+  vector-effect: non-scaling-stroke;
+}
+.scribble path + path {
+  stroke-width: 3;
+  opacity: 0.75;
+}
+
+.body {
+  max-width: 36em;
+  margin-top: clamp(20px, 2.4vw, 32px);
+  font-size: clamp(18px, 1.5vw, 20px);
+  font-weight: 500;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.view .title + .body {
+  margin-top: clamp(24px, 2.6vw, 36px);
+}
+.view > .body:first-child {
+  margin-top: 0;
+}
+.body p {
+  margin: 0;
+  text-wrap: pretty; /* 마지막 줄에 단어 하나만 남지 않게 */
+}
+.body p + p {
+  margin-top: 1em;
+}
+
+/* 나타나기: JS가 data-reveal="hidden"을 붙였을 때만 숨긴다 */
+.intro[data-reveal="hidden"] .view {
+  opacity: 0;
+  translate: 0 10px;
+}
+.intro[data-reveal="shown"] .view {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 640px) {
+  .view .title {
+    font-size: clamp(30px, 8.6vw, 38px);
+    letter-spacing: -0.03em;
+  }
+  .body {
+    font-size: 17px;
+    line-height: 1.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro[data-reveal] .view {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+}

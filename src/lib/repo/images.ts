@@ -5,6 +5,7 @@ import { cacheOptions, TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
 import { googleFetch } from "@/lib/google/auth";
 import { listFolderImages, type DrivePhoto } from "@/lib/google/drive";
+import { parseHero } from "@/lib/schemas/recruit-hero";
 import { getPublishedFolderIds } from "./activities";
 import { getSiteConfig } from "./config";
 import { getStaff } from "./staff";
@@ -33,11 +34,12 @@ export async function withCovers<T extends { folderId: string; coverFileName: st
 
 const FILE_ID_RE = /^[A-Za-z0-9_-]{20,80}$/;
 
-/** 이 파일을 중계해도 되는가: 배너 · 운영진 사진이거나, 공개 활동 폴더 안의 파일. */
+/** 이 파일을 중계해도 되는가: 배너 · 모집 첫 화면 · 운영진 사진이거나, 공개 활동 폴더 안의 파일. */
 export async function isAllowedImage(fileId: string): Promise<boolean> {
   if (!FILE_ID_RE.test(fileId) || !isSheetsConfigured()) return false;
   const [config, staff] = await Promise.all([getSiteConfig(), getStaff()]);
   if (config.banner_file_id === fileId) return true;
+  if (parseHero(config.recruit_hero).some((p) => p.fileId === fileId)) return true;
   if ([...staff.current, ...Object.values(staff.past).flat()].some((s) => s.photoFileId === fileId)) return true;
   const parents = await getParents(fileId);
   if (!parents.length) return false;

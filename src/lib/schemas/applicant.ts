@@ -121,6 +121,22 @@ export function parseSchedule(text: string, today: string): ScheduleStage[] {
     });
 }
 
+/** SCR-P07 일정 카드 날짜: `1.7 – 1.28` · `1.31`(요일 · 연도 없이 짧게). 날짜를 못 읽으면 적힌 그대로. */
+export function formatStageDates(stage: Pick<ScheduleStage, "period" | "start" | "end">): string {
+  if (!stage.start || !stage.end) return stage.period;
+  const md = (iso: string) => `${Number(iso.slice(5, 7))}.${Number(iso.slice(8, 10))}`;
+  return stage.start === stage.end ? md(stage.start) : `${md(stage.start)} – ${md(stage.end)}`;
+}
+
+/** 첫 화면의 접수 기간(recruit_period)과 첫 일정 단계가 같은 날짜인가. 어느 한쪽 날짜를 못 읽으면 판단하지 않는다(true). */
+export function periodMatchesFirstStage(period: string, stages: ScheduleStage[], today: string): boolean {
+  const first = stages[0];
+  if (!period || !first?.start) return true;
+  const own = periodDates(period, today);
+  if (!own.start) return true;
+  return own.start === first.start && own.end === first.end;
+}
+
 /** 오늘이 속한 단계(없으면 -1)와 오늘 이후 첫 단계(없으면 null). */
 export function scheduleStatus(stages: ScheduleStage[], today: string): { currentIndex: number; next: ScheduleStage | null } {
   const currentIndex = stages.findIndex((s) => s.start && s.end && s.start <= today && today <= s.end);
