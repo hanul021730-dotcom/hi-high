@@ -118,13 +118,6 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
           <p className="muted">모집 시작 공지는 카카오톡 채널 관리자센터에서 친구들에게 직접 보내 주세요. 사이트는 채널로 연결만 해요.</p>
         </section>
 
-        <section className="admin-panel">
-          <h2>첫 화면 사진</h2>
-          <p className="muted">
-            모집 페이지 첫 화면의 배경 사진(순서 · 중심점)은 <Link href="/admin/recruit-photos">모집 첫 화면 사진</Link>에서 관리해요.
-          </p>
-        </section>
-
         <div className="admin-top-actions">
           <button className="button button-dark" type="submit">
             모집 설정 저장
