@@ -97,10 +97,11 @@
 .rows li + li {
   border-top: 1px solid var(--line);
 }
-/* 한 행: 날짜 / 활동명 / 분류 */
+/* 한 행: 날짜 / 활동명 / 분류(이름 바로 옆에 붙여 한눈에 읽힌다) */
 .row {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) 96px;
+  grid-template-columns: 96px minmax(0, max-content) auto;
+  justify-content: start;
   gap: 16px;
   align-items: baseline;
   width: 100%;

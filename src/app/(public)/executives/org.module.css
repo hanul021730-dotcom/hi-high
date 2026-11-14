@@ -105,10 +105,11 @@
   height: 100%;
   object-fit: cover;
 }
+/* 사진이 없는 자리: 실루엣을 옅게 해서 회색 덩어리로 보이지 않게 */
 .portrait svg {
   width: 100%;
   height: 100%;
-  fill: var(--archive-sage);
+  fill: color-mix(in srgb, var(--archive-sage) 42%, var(--paper));
 }
 .role {
   margin: 12px 0 0;

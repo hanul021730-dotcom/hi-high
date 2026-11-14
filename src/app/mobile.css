@@ -286,3 +286,129 @@ figcaption {
     padding-bottom: 32px;
   }
 }
+
+/* ── 화면별 마무리 (2026-11-14) ── */
+/* 활동 상영관: 검은 무대 아래로 밝은 푸터가 한 줄 삐져나오지 않게 숨긴다 */
+body:has([data-cinema-page]) .site-footer {
+  display: none;
+}
+/* 테두리만 있는 보조 버튼 */
+.button-line {
+  background: transparent;
+  color: var(--deep);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--deep) 45%, transparent);
+}
+.button-line:hover {
+  background: var(--pistachio);
+}
+/* 404: 띠 아래 버튼 둘 */
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 96px;
+}
+/* 공지 상세: 띠 아래 본문은 왼쪽 기준선에 맞춰 읽기 좋은 폭으로 */
+.notice-detail {
+  max-width: none;
+}
+.notice-detail .tag-row {
+  margin-bottom: 14px;
+}
+.notice-detail .notice-body {
+  max-width: 720px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.85;
+}
+.notice-detail-foot {
+  display: flex;
+  justify-content: flex-start;
+  padding-bottom: 96px;
+}
+/* 작은 본문 글씨 키우기 */
+.notice-row-excerpt {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.privacy li {
+  font-size: 16px;
+  line-height: 1.8;
+}
+/* 달력 행사 칩: 옅은 민트 대신 짙은 초록 바탕에 밝은 글자 */
+.calendar-cell a {
+  background: var(--deep);
+  color: var(--archive-ivory);
+  font-weight: 600;
+}
+.calendar-cell a:hover {
+  background: var(--forest);
+}
+/* 한마디 쓰기: 왼쪽 작성 카드 + 오른쪽 최근 한마디 */
+.voice-write[data-recent] {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+.voice-recent h2 {
+  margin: 6px 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.voice-recent ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.voice-recent li {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--pistachio) 55%, transparent);
+}
+.voice-recent-meta {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--deep);
+}
+.voice-recent-meta time {
+  font-weight: 500;
+  color: var(--muted);
+}
+.voice-recent-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .voice-write[data-recent] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  /* 좁은 달력 칸: 행사 이름 대신 짙은 막대 하나(이름은 아래 '이달의 활동' 목록에서) */
+  .calendar-cell a {
+    display: block;
+    height: 6px;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+    white-space: nowrap;
+  }
+}

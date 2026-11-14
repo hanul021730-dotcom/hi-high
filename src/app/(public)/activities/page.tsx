@@ -35,7 +35,7 @@ export default async function Activities() {
       );
 
   return (
-    <main aria-label="하이하이 활동">
+    <main aria-label="하이하이 활동" data-cinema-page>
       {/* 상영관은 그림 위주라 화면 낭독기용 제목을 둔다 */}
       <h1 className="sr-only">하이하이 활동</h1>
       <ActivityCinema items={items} preview={preview} />
