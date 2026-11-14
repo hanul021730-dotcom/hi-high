@@ -133,7 +133,8 @@ export function LeadershipDirectory({ generations }: { generations: Generation[]
                     <section key={dept} className={styles.dept} aria-label={dept}>
                       <h2>{dept}</h2>
                       {DEPT_INTRO[dept] && <p className={styles.deptIntro}>{DEPT_INTRO[dept]}</p>}
-                      <ul className={styles.people}>
+                      {/* 세 명인 부서(12기 홍보부)는 한 줄에 셋을 조금 작게 놓아 옆 부서와 높이를 맞춘다 */}
+                      <ul className={styles.people} data-count={members.length}>
                         {members.map((seat) => (
                           <Person key={seat.key} seat={seat} />
                         ))}

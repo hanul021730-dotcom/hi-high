@@ -218,6 +218,18 @@
 .dept .role {
   font-size: 18px;
 }
+/* 세 명인 부서: 둘째 줄로 넘기지 않고 한 줄에 셋(사진 · 글자를 한 단계 작게). 옆 부서 카드와 높이가 같아진다 */
+.dept .people[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 4px;
+}
+.dept .people[data-count="3"] .portrait {
+  width: 84px;
+  height: 84px;
+}
+.dept .people[data-count="3"] .role {
+  font-size: 16px;
+}
 
 @keyframes enter {
   from {
@@ -234,6 +246,16 @@
   }
   .dept .role {
     font-size: 16px;
+  }
+  .dept .people[data-count="3"] .portrait {
+    width: 60px;
+    height: 60px;
+  }
+  .dept .people[data-count="3"] .role {
+    font-size: 14px;
+  }
+  .dept .people[data-count="3"] .name {
+    font-size: 14px;
   }
 }
 
