@@ -9,7 +9,7 @@ import styles from "./site-footer.module.css";
 type Props = { clubName: string; cafeUrl: string; instagramUrl: string; email: string; year: string };
 
 /** 찻잔 실루엣(채움). 일반 찻잔 모양이며 네이버 카페 로고를 따라 그리지 않는다. */
-function CafeIcon() {
+export function CafeIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden focusable="false">
       <path className={styles.fill} d="M3 8.2h13.6v4.3c0 3.6-2.9 6.5-6.5 6.5h-.6C5.9 19 3 16.1 3 12.5V8.2Z" />
@@ -21,7 +21,7 @@ function CafeIcon() {
 }
 
 /** 카메라 윤곽(일반 카메라 선 그림). */
-function CameraIcon() {
+export function CameraIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden focusable="false">
       <path className={styles.line} d="M3 8.6c0-1.2.9-2.1 2.1-2.1h2.4L9.1 4.4h5.8l1.6 2.1h2.4c1.2 0 2.1.9 2.1 2.1v9c0 1.2-.9 2.1-2.1 2.1H5.1C3.9 19.7 3 18.8 3 17.6v-9Z" />
