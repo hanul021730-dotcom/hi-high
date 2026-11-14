@@ -1,6 +1,5 @@
 // Config 탭 (DSGN-02 §2.1) → SiteConfig. 없는 키는 기본값, 모르는 키는 무시.
 import { z } from "zod";
-import { Dept } from "./common";
 
 const bool = z.preprocess((v) => String(v ?? "").trim().toUpperCase() === "TRUE", z.boolean());
 const int = (fallback: number) =>
@@ -33,10 +32,6 @@ export const SiteConfigSchema = z.object({
   notice_on: bool,
   notice_text: text(80),
   notice_url: url(""),
-  mvp_month: text(7),
-  mvp_name: text(20),
-  mvp_dept: z.preprocess((v) => String(v ?? "").trim(), Dept.or(z.literal(""))),
-  mvp_reason: text(80),
   apply_url: url("https://dqdah6kfngwp0.cloudfront.net/"),
   instagram_url: url(""),
   contact_email: text(120),
@@ -88,10 +83,6 @@ export const SettingsInputSchema = z.object({
   notice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   notice_text: z.string().trim().max(60),
   notice_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
-  mvp_month: z.string().trim().refine((v) => v === "" || /^\d{4}-\d{2}$/.test(v), "YYYY-MM 형식으로 적어 주세요"),
-  mvp_name: z.string().trim().max(20),
-  mvp_dept: Dept.or(z.literal("")),
-  mvp_reason: z.string().trim().max(60),
   apply_url: z.string().trim().url().startsWith("https://"),
   instagram_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   cafe_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
