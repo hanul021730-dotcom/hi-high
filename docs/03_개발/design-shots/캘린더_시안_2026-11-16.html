@@ -1,0 +1,298 @@
+<title>하이하이 캘린더 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lora:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap">
+<style>
+/* 레이아웃: 시안 판 네 장을 세로로 쌓고, 판 안은 실제 사이트 색 · 글꼴로 2026년 11월 달력을 그린다(오늘 = 16일).
+   하이하이 사이트의 밝은 화면 하나만 쓴다(사이트가 밝은 화면 전용). */
+:root {
+  --paper: #f7f9f4; --ivory: #f0f2e9; --pistachio: #dce8c5; --lime: #d5eda6;
+  --deep: #315640; --forest: #182c25; --ink: #24392b; --muted: #5d7363; --line: #dfe8d9; --sage: #9db3a1;
+  --f-body: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-logo: Fredoka, "Trebuchet MS", var(--f-body);
+  --f-serif: "Playfair Display", Lora, Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--ivory); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 140px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-family: var(--f-logo); font-weight: 600; font-size: clamp(34px, 6vw, 54px); line-height: 1.05; margin: 0; color: var(--deep); letter-spacing: -0.02em; }
+.top p { margin: 14px 0 0; max-width: 66ch; color: var(--muted); }
+.top b { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 700; }
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.opt { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: grid; }
+.opt[data-on] { border-color: var(--deep); box-shadow: 0 0 0 2px var(--deep); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.bar .id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; flex: 1 1 260px; }
+.bar .letter { font-family: var(--f-logo); font-size: 22px; font-weight: 600; color: var(--deep); }
+.bar .name { font-weight: 800; }
+.bar .why { color: var(--muted); font-size: 14px; }
+.pick { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--deep); background: var(--paper); color: var(--deep); cursor: pointer; }
+.pick:hover { background: var(--pistachio); }
+.pick:focus-visible, .copy:focus-visible, button.day:focus-visible, button.tile:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.opt[data-on] .pick { background: var(--deep); color: var(--ivory); }
+.stage { padding: clamp(18px, 4vw, 40px); min-width: 0; display: grid; gap: 18px; }
+.note { margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+.note b { color: var(--ink); }
+.num { font-family: var(--f-logo); font-weight: 600; font-variant-numeric: tabular-nums; }
+.k { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--deep); }
+.k[data-k="봉사"] { background: var(--deep); }
+.k[data-k="버킷"] { background: var(--lime); }
+.k[data-k="행사"] { background: transparent; }
+.open { padding: 1px 8px; border-radius: 999px; background: var(--lime); color: var(--forest); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+.cta { display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 999px; background: var(--deep); color: var(--ivory); font-weight: 800; font-size: 14px; }
+
+/* 공통: 달 제목 + 넘기기 */
+.mh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mh h3 { margin: 0; font-size: clamp(24px, 3.4vw, 36px); letter-spacing: -0.04em; line-height: 1.1; }
+.mh .nav { display: flex; gap: 6px; }
+.mh .nav i { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-style: normal; color: var(--deep); font-weight: 700; }
+.dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 12.5px; font-weight: 700; color: var(--muted); text-align: center; }
+.dow span:first-child { color: var(--deep); }
+
+/* ── A 넓은 달력 ── */
+.calA { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.calA .c { min-height: 92px; padding: 8px; border-radius: 12px; background: var(--ivory); display: grid; gap: 4px; align-content: start; min-width: 0; }
+.calA .c[data-off] { background: transparent; }
+.calA .c[data-has] { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.calA .n { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.calA .c[data-today] .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--deep); color: var(--ivory); }
+.calA .ev { display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 5px; align-items: center; font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.calA .ev b { font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.calA .c[data-soon] { background: var(--lime); box-shadow: none; }
+.popA { justify-self: end; width: min(340px, 100%); padding: 16px 18px; border-radius: 16px; background: var(--forest); color: var(--ivory); display: grid; gap: 6px; }
+.popA small { color: var(--sage); font-weight: 700; }
+.popA b { font-size: 18px; letter-spacing: -0.02em; }
+.popA p { margin: 0; color: var(--sage); font-size: 14px; }
+.popA .cta { justify-self: start; margin-top: 8px; background: var(--lime); color: var(--forest); }
+
+/* ── B 달력 + 날짜 판 ── */
+.split { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(16px, 3vw, 36px); align-items: start; }
+.calB { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+button.day { font: inherit; aspect-ratio: 1; border: 0; border-radius: 14px; background: transparent; color: var(--ink); display: grid; place-items: center; align-content: center; gap: 3px; cursor: pointer; padding: 0; min-width: 0; }
+button.day .n { font-size: clamp(14px, 1.6vw, 17px); font-weight: 600; font-variant-numeric: tabular-nums; }
+button.day .dots { display: flex; gap: 3px; height: 9px; }
+button.day[data-has] { background: var(--ivory); }
+button.day[data-has] .n { font-weight: 800; }
+button.day[data-today] { box-shadow: inset 0 0 0 2px var(--deep); }
+button.day[aria-pressed="true"] { background: var(--deep); color: var(--ivory); }
+button.day[aria-pressed="true"] .k { border-color: var(--lime); }
+button.day[aria-pressed="true"] .k[data-k="봉사"] { background: var(--lime); }
+button.day:disabled { cursor: default; color: var(--sage); }
+.panel { background: var(--forest); color: var(--ivory); border-radius: 20px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 14px; }
+.panel .d { margin: 0; font-size: clamp(64px, 9vw, 104px); line-height: 0.9; color: var(--lime); }
+.panel .d small { font-family: var(--f-body); font-size: 17px; font-weight: 800; color: var(--ivory); margin-left: 8px; }
+.panel ul { margin: 0; padding: 0; list-style: none; display: grid; }
+.panel li { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent); }
+.panel li b { font-size: 17px; letter-spacing: -0.02em; }
+.panel li p { margin: 0; color: var(--sage); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.panel .cta { justify-self: start; background: var(--lime); color: var(--forest); }
+.panel .none { margin: 0; color: var(--sage); }
+
+/* ── C 한 줄 달력 + 날짜 타일 ── */
+.strip { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; align-items: end; }
+.strip .s { display: grid; justify-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--sage); font-variant-numeric: tabular-nums; }
+.strip .s i { display: block; width: 100%; max-width: 18px; height: 8px; border-radius: 99px; background: var(--ivory); }
+.strip .s[data-has] i { height: 26px; background: var(--deep); }
+.strip .s[data-soon] i { background: var(--lime); box-shadow: inset 0 0 0 2px var(--deep); }
+.strip .s[data-has] { color: var(--ink); }
+.strip .s[data-today] span { color: var(--paper); background: var(--deep); border-radius: 99px; padding: 0 4px; }
+.strip .s[data-sun] { color: var(--deep); }
+.tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; }
+button.tile { font: inherit; text-align: left; border: 0; border-radius: 18px; padding: 16px 16px 14px; background: var(--ivory); color: var(--ink); display: grid; gap: 8px; align-content: start; scroll-snap-align: start; cursor: pointer; min-width: 0; }
+button.tile .d { font-size: 54px; line-height: 0.95; color: var(--deep); }
+button.tile .d small { font-family: var(--f-body); font-size: 15px; font-weight: 800; color: var(--ink); margin-left: 5px; }
+button.tile b { font-size: 15.5px; line-height: 1.4; }
+button.tile p { margin: 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+button.tile[data-past] { opacity: 0.55; }
+button.tile[data-soon] { background: var(--lime); }
+
+/* ── D 짙은 포스터 달력 ── */
+.poster { background: var(--forest); color: var(--ivory); border-radius: 22px; padding: clamp(18px, 4vw, 36px); display: grid; gap: 18px; background-image: radial-gradient(color-mix(in srgb, var(--lime) 12%, transparent) 1px, transparent 1.4px); background-size: 20px 20px; }
+.poster .ph { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 24px; }
+.poster .mo { margin: 0; font-size: clamp(72px, 13vw, 148px); line-height: 0.85; color: var(--lime); }
+.poster .mo small { font-family: var(--f-serif); font-style: italic; font-size: clamp(20px, 2.6vw, 30px); font-weight: 500; color: var(--ivory); margin-left: 12px; }
+.poster .cnt { margin: 0; font-size: 15px; color: var(--sage); font-weight: 700; }
+.poster .cnt b { color: var(--ivory); }
+.poster .dow { color: var(--sage); }
+.poster .dow span:first-child { color: var(--lime); }
+.calD { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calD .c { min-height: 78px; padding: 8px 6px; border-radius: 12px; display: grid; gap: 3px; align-content: start; justify-items: start; min-width: 0; }
+.calD .n { font-size: clamp(15px, 1.8vw, 20px); font-weight: 500; color: var(--sage); font-variant-numeric: tabular-nums; }
+.calD .c[data-has] { background: color-mix(in srgb, var(--ivory) 9%, transparent); }
+.calD .c[data-has] .n { color: var(--ivory); font-weight: 800; }
+.calD .c[data-soon] { background: var(--lime); color: var(--forest); }
+.calD .c[data-soon] .n { color: var(--forest); }
+.calD .c[data-today] .n { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; color: var(--ivory); }
+.calD .ev { font-size: 11.5px; font-weight: 700; line-height: 1.3; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ── 고른 것 ── */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--forest); color: var(--ivory); padding-block: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tray .in { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.tray p { margin: 0; font-size: 14px; min-width: 0; }
+.tray p b { color: var(--lime); }
+.copy { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--lime); color: var(--forest); cursor: pointer; }
+
+@media (max-width: 760px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .calA .c { min-height: 58px; padding: 5px 3px; justify-items: center; }
+  .calA .ev { grid-template-columns: 9px; justify-content: center; }
+  .calA .ev b { display: none; }
+  .calD .c { min-height: 52px; justify-items: center; }
+  .calD .ev { display: none; }
+  .strip .s span { display: none; }
+  .strip .s[data-has] span, .strip .s[data-today] span { display: inline; }
+  .tiles { grid-auto-columns: 72%; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>HI-HIGH 캘린더 시안</h1>
+    <p><b>지금:</b> 표 모양 달력의 칸마다 짙은 초록 막대가 들어가고, 아래에 같은 활동을 다시 늘어놓은 "이달의 활동" 목록이 길게 이어져요. 네 시안 모두 <b>"이달의 활동" 목록을 없앴어요.</b> 그 목록이 맡던 시간 · 장소 · 모집 상태 · 신청 링크는 날짜를 눌렀을 때 보이게 옮겼습니다. 머리 띠와 로드맵 · 캘린더 탭, 달 넘기기는 그대로예요. 예시는 2026년 11월, 오늘은 16일이에요.</p>
+    <ul class="legend"><li><span class="k" data-k="봉사"></span>봉사</li><li><span class="k" data-k="버킷"></span>버킷</li><li><span class="k" data-k="행사"></span>행사</li><li><span class="open">모집 중</span>지금 신청할 수 있는 활동</li></ul>
+  </header>
+
+  <article class="opt" data-opt="A">
+    <div class="bar"><div class="id"><span class="letter">A</span><span class="name">넓은 칸 달력</span><span class="why">표 선을 없애고 칸을 둥근 조각으로, 누르면 말풍선</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="mh"><h3>2026년 11월</h3><div class="nav"><i>‹</i><i>›</i></div></div>
+      <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="calA" id="calA"></div>
+      <div class="popA"><small>11월 21일 토요일 · 16:00</small><b>광장시장 털기 버킷</b><p>광장시장 · <span class="open">모집 중</span></p><span class="cta">신청 사이트에서 보기</span></div>
+    </div>
+    <p class="note"><b>참고:</b> 지금 달력에 가장 가까워요. 표 테두리 대신 칸마다 둥근 조각, 활동은 짙은 막대 대신 종류 점 + 이름, 다가오는 날은 연두 칸이에요. 날짜를 누르면 그 자리에 말풍선(아래 짙은 상자)이 떠요. 휴대폰에서는 칸에 점만 보이고 이름은 말풍선에서 봐요.</p>
+  </article>
+
+  <article class="opt" data-opt="B">
+    <div class="bar"><div class="id"><span class="letter">B</span><span class="name">달력 + 날짜 판</span><span class="why">왼쪽 작은 달력, 오른쪽에 고른 날의 활동을 크게</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="split">
+        <div style="display:grid;gap:12px;min-width:0">
+          <div class="mh"><h3>2026년 11월</h3><div class="nav"><i>‹</i><i>›</i></div></div>
+          <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="calB" id="calB"></div>
+        </div>
+        <div class="panel" id="panelB" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="note"><b>참고:</b> 날짜를 눌러 보세요. 달력은 점만 찍힌 깔끔한 숫자판이고, 오른쪽 짙은 판에 그날의 활동 · 시간 · 장소 · 신청 버튼이 나와요. 처음에는 가장 가까운 다가오는 날이 골라져 있어요. 로드맵 시안의 큰 날짜와 같은 모양이라 일정 화면 둘이 한 벌처럼 보여요. 휴대폰은 달력 아래에 판이 붙어요.</p>
+  </article>
+
+  <article class="opt" data-opt="C">
+    <div class="bar"><div class="id"><span class="letter">C</span><span class="name">한 줄 달력 + 날짜 타일</span><span class="why">달력 표를 버리고, 활동 있는 날만 큰 숫자 타일로</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="mh"><h3>2026년 11월</h3><div class="nav"><i>‹</i><i>›</i></div></div>
+      <div class="strip" id="stripC" aria-label="한 달을 한 줄로: 막대가 선 날에 활동이 있어요"></div>
+      <div class="tiles" id="tilesC" tabindex="0" aria-label="활동 있는 날, 옆으로 넘겨 보세요"></div>
+    </div>
+    <p class="note"><b>참고:</b> 활동이 한 달에 여덟 번쯤이라 빈 칸이 대부분인 달력 표 대신, 한 달을 한 줄(막대가 선 날이 활동일)로 줄이고 활동 있는 날만 타일로 크게 보여 줘요. 타일은 로드맵처럼 옆으로 넘겨요. 가장 새롭지만 "달력"처럼 보이지는 않아요. 요일 감각(주말에 몰려 있다 등)은 약해져요.</p>
+  </article>
+
+  <article class="opt" data-opt="D">
+    <div class="bar"><div class="id"><span class="letter">D</span><span class="name">짙은 포스터 달력</span><span class="why">짙은 초록 판에 큰 달 숫자, 활동일만 밝게</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="poster">
+        <div class="ph"><p class="mo num">11<small>November</small></p><p class="cnt">이번 달 활동 <b>8개</b> · 앞으로 <b>4개</b></p></div>
+        <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div class="calD" id="calD"></div>
+      </div>
+    </div>
+    <p class="note"><b>참고:</b> 홈 부서 소개와 같은 짙은 초록 + 점 무늬 판이에요. 활동 없는 날은 옅게 물러나고, 활동일은 밝게, 다가오는 날은 연두로 떠요. 한 장의 포스터처럼 가장 눈에 띄어요. 누르면 A처럼 말풍선이 떠요. 화면 대부분이 짙어져서 밝은 머리 띠와 대비가 커요.</p>
+  </article>
+</div>
+
+<div class="tray" role="status" aria-live="polite">
+  <div class="in"><p id="summary">아직 고른 시안이 없어요.</p><button class="copy" type="button" id="copy">고른 것 복사</button></div>
+</div>
+
+<script>
+(function () {
+  // 2026년 11월: 1일 = 일요일, 30일까지. 오늘 = 16일
+  var TODAY = 16, DAYS = 30, WD = ["일", "월", "화", "수", "목", "금", "토"];
+  var EV = {
+    7: [{ t: "제과제빵 봉사 오전", k: "봉사", time: "10:00", place: "제과제빵 봉사장" }, { t: "제과제빵 봉사 오후", k: "봉사", time: "14:00", place: "제과제빵 봉사장" }],
+    8: [{ t: "하이하이 일일호프", k: "행사", time: "17:00", place: "" }],
+    10: [{ t: "단풍구경 & 복소사 버킷", k: "버킷", time: "13:00", place: "" }],
+    21: [{ t: "청년정책페스타 행사 봉사", k: "봉사", time: "15:30", place: "", open: 1 }, { t: "광장시장 털기 버킷", k: "버킷", time: "16:00", place: "광장시장", open: 1 }],
+    22: [{ t: "사랑의 연탄 나눔 봉사", k: "봉사", time: "10:00", place: "", open: 1 }],
+    28: [{ t: "노량진 제철 대방어 버킷", k: "버킷", time: "17:30", place: "노량진", open: 1 }]
+  };
+  var esc = function (s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+  var days = []; for (var d = 1; d <= DAYS; d++) days.push(d);
+  var wd = function (d) { return WD[(d - 1) % 7]; };
+  var pad = Array.from({ length: 35 - DAYS });
+
+  // A
+  document.getElementById("calA").innerHTML = days.map(function (d) {
+    var e = EV[d] || [];
+    return "<div class=\"c\"" + (e.length ? " data-has" : "") + (e.length && d > TODAY ? " data-soon" : "") + (d === TODAY ? " data-today" : "") + "><span class=\"n\">" + d + "</span>" +
+      e.map(function (x) { return "<span class=\"ev\"><span class=\"k\" data-k=\"" + x.k + "\"></span><b>" + esc(x.t) + "</b></span>"; }).join("") + "</div>";
+  }).join("") + pad.map(function () { return "<div class=\"c\" data-off></div>"; }).join("");
+
+  // B
+  var sel = 21;
+  function paintB() {
+    document.getElementById("calB").innerHTML = days.map(function (d) {
+      var e = EV[d] || [];
+      return "<button type=\"button\" class=\"day\" data-d=\"" + d + "\"" + (e.length ? " data-has" : " disabled") + (d === TODAY ? " data-today" : "") + " aria-pressed=\"" + (d === sel) + "\" aria-label=\"11월 " + d + "일" + (e.length ? ", 활동 " + e.length + "개" : "") + "\"><span class=\"n\">" + d + "</span><span class=\"dots\">" +
+        e.map(function (x) { return "<span class=\"k\" data-k=\"" + x.k + "\"></span>"; }).join("") + "</span></button>";
+    }).join("");
+    var e = EV[sel] || [];
+    document.getElementById("panelB").innerHTML = "<p class=\"d num\">11." + sel + "<small>" + wd(sel) + "</small></p><ul>" +
+      e.map(function (x) { return "<li><b>" + esc(x.t) + "</b><p><span>" + x.time + "</span>" + (x.place ? "<span>" + esc(x.place) + "</span>" : "") + (x.open ? "<span class=\"open\">모집 중</span>" : "<span>지난 활동</span>") + "</p></li>"; }).join("") + "</ul>" +
+      (e.some(function (x) { return x.open; }) ? "<span class=\"cta\">신청 사이트에서 보기</span>" : "");
+  }
+  document.getElementById("calB").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button.day");
+    if (!b || b.disabled) return;
+    sel = Number(b.dataset.d); paintB();
+    var again = document.querySelector("#calB [data-d=\"" + sel + "\"]"); if (again) again.focus();
+  });
+  paintB();
+
+  // C
+  document.getElementById("stripC").innerHTML = days.map(function (d) {
+    var e = EV[d] || [];
+    return "<div class=\"s\"" + (e.length ? " data-has" : "") + (e.length && d > TODAY ? " data-soon" : "") + (d === TODAY ? " data-today" : "") + ((d - 1) % 7 === 0 ? " data-sun" : "") + "><i></i><span>" + d + "</span></div>";
+  }).join("");
+  document.getElementById("tilesC").innerHTML = Object.keys(EV).map(Number).map(function (d) {
+    return EV[d].map(function (x) {
+      return "<button type=\"button\" class=\"tile\"" + (d < TODAY ? " data-past" : " data-soon") + "><span class=\"d num\">" + d + "<small>" + wd(d) + "</small></span><b>" + esc(x.t) + "</b><p><span class=\"k\" data-k=\"" + x.k + "\"></span><span>" + x.time + "</span>" + (x.place ? "<span>" + esc(x.place) + "</span>" : "") + (x.open ? "<span class=\"open\">모집 중</span>" : "") + "</p></button>";
+    }).join("");
+  }).join("");
+  var tiles = document.getElementById("tilesC"), firstSoon = tiles.querySelector("[data-soon]");
+  if (firstSoon) tiles.scrollLeft = firstSoon.offsetLeft - tiles.offsetLeft;
+
+  // D
+  document.getElementById("calD").innerHTML = days.map(function (d) {
+    var e = EV[d] || [];
+    return "<div class=\"c\"" + (e.length ? " data-has" : "") + (e.length && d > TODAY ? " data-soon" : "") + (d === TODAY ? " data-today" : "") + "><span class=\"n\">" + d + "</span>" +
+      e.map(function (x) { return "<span class=\"ev\">" + esc(x.t) + "</span>"; }).join("") + "</div>";
+  }).join("");
+
+  // 고르기
+  var KEY = "hihigh-calendar-drafts", picked = "";
+  try { picked = localStorage.getItem(KEY) || ""; } catch (e) { picked = ""; }
+  var opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+  var label = function () { var o = opts.find(function (x) { return x.dataset.opt === picked; }); return o ? "캘린더 " + picked + " (" + o.querySelector(".name").textContent + ")" : ""; };
+  function paint() {
+    opts.forEach(function (o) {
+      var on = o.dataset.opt === picked;
+      o.toggleAttribute("data-on", on);
+      var b = o.querySelector(".pick");
+      b.textContent = on ? "고름" : "이걸로";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.getElementById("summary").innerHTML = picked ? "고른 시안: <b>" + label() + "</b>" : "아직 고른 시안이 없어요.";
+    try { localStorage.setItem(KEY, picked); } catch (e) {}
+  }
+  opts.forEach(function (o) { o.querySelector(".pick").addEventListener("click", function () { picked = picked === o.dataset.opt ? "" : o.dataset.opt; paint(); }); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this, t = label() || "고른 시안 없음";
+    var done = function (ok) { btn.textContent = ok ? "복사했어요" : t; setTimeout(function () { btn.textContent = "고른 것 복사"; }, ok ? 1600 : 6000); };
+    try { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+  paint();
+})();
+</script>
