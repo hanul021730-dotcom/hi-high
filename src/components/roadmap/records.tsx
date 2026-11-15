@@ -1,6 +1,6 @@
 "use client";
 // SCR-P05 전체 활동 기록 (FN-P12, 2026-11-10): 기수 탭 → 월별로 묶은 세로 목록(날짜 / 활동명 / 분류).
-// 카드 박스 없이 여백과 얇은 가로선. 주요 행사는 굵게 + 작은 '주요 행사' 표시. 사진은 쓰지 않는다.
+// 카드 박스 없이 여백과 얇은 가로선. 주요 행사는 굵게(2026-11-15: 반복되는 '주요 행사' · 이름과 같은 분류 표시는 뺌). 사진은 쓰지 않는다.
 // 행을 고르면 데스크톱은 오른쪽, 휴대폰은 아래 정보 영역에 활동명 · 전체 날짜 · 분류 · 설명(있을 때만) · 연결된 링크(있을 때만).
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -21,6 +21,11 @@ export type RecordItem = {
   archiveHref: string | null;
   applyHref: string | null;
 };
+
+/** 목록 표시용: 장식 이모지를 뺀 이름(원본 데이터는 그대로, 오른쪽 정보 영역에는 원래 이름). */
+const plainTitle = (title: string) => title.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/\s{2,}/g, " ").trim() || title;
+/** 이름이 이미 분류를 말하면(예: 이름 '면접' · 분류 '면접') 분류를 한 번 더 적지 않는다. */
+const showKind = (it: RecordItem) => !it.title.replace(/\s/g, "").includes(it.kind.replace(/\s/g, ""));
 
 const fullDate = (it: RecordItem) => `${it.start.slice(0, 4)}. ${formatRoadmapRange(it.start, it.end)}`;
 
@@ -63,8 +68,9 @@ export function RoadmapRecords({ items, defaultTerm, scheduleFailed }: { items: 
   return (
     <section id="records" className={styles.records} aria-labelledby="records-title" data-open={current ? "" : undefined}>
       <header className={styles.head}>
-        <h2 id="records-title" className={styles.title}>
-          전체 활동 기록
+        {/* 제목은 위 머리 띠('하이하이 로드맵')와 겹쳐서 화면 낭독기에만 */}
+        <h2 id="records-title" className={styles.srOnly}>
+          기수별 활동 기록
         </h2>
         <div className={styles.tabs} role="tablist" aria-label="기수">
           {terms.map((t) => (
@@ -111,12 +117,10 @@ export function RoadmapRecords({ items, defaultTerm, scheduleFailed }: { items: 
                       onClick={() => setSelected((v) => (v === it.id ? null : it.id))}
                     >
                       <span className={styles.date}>{formatRoadmapRange(it.start, it.end)}</span>
-                      <span className={styles.name}>
-                        {it.title}
-                        {it.major && <em className={styles.badge}>주요 행사</em>}
-                      </span>
+                      {/* 주요 행사는 굵은 글씨로만 구분(글자 표시는 오른쪽 정보 영역에) */}
+                      <span className={styles.name}>{plainTitle(it.title)}</span>
                       <span className={styles.kind}>
-                        {it.kind}
+                        {showKind(it) && it.kind}
                         {it.status === "upcoming" && <span className={styles.upcoming}>예정</span>}
                       </span>
                     </button>

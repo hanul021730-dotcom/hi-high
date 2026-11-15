@@ -2,7 +2,7 @@
 .records {
   max-width: 1228px;
   margin: 0 auto;
-  padding: 24px clamp(16px, 4vw, 24px) 72px;
+  padding: 16px clamp(16px, 4vw, 24px) 72px;
   color: var(--ink);
   scroll-margin-top: 80px;
 }
@@ -12,10 +12,14 @@
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
-.title {
-  margin: 0;
-  font-size: clamp(24px, 2.4vw, 32px);
-  font-weight: 700;
+/* 화면에는 숨기고 화면 낭독기에만 읽히는 제목 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .tabs {
   display: flex;
@@ -121,7 +125,7 @@
   background: var(--mint);
 }
 .date {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -150,7 +154,7 @@
   white-space: nowrap;
 }
 .kind {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
