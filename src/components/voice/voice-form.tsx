@@ -1,5 +1,6 @@
 "use client";
 // SCR-P08 ①~③ 3단계 채팅형 폼 (FN-P16). 단계 전환만 클라이언트, 제출은 Server Action 1개.
+// D-09(2026-11-16) 대화방: 묻는 말풍선 옆에 작은 손 마크 프로필(스타일), 선택 버튼은 말풍선에서 한 칸 띄워, 내용은 메신저처럼 입력칸 + 둥근 보내기 버튼.
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import type { ActionResult } from "@/lib/types";
@@ -39,7 +40,7 @@ export function VoiceForm({ kinds, action }: Props) {
         <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
       </label>
 
-      <div className="voice-bubble them">💬 어떤 얘기예요?</div>
+      <div className="voice-bubble them">어떤 얘기예요?</div>
       {kind === null ? (
         <div className="voice-options" role="group" aria-label="종류 선택">
           {kinds.map((k) => (
@@ -64,7 +65,7 @@ export function VoiceForm({ kinds, action }: Props) {
 
       {kind !== null && (
         <>
-          <div className="voice-bubble them">💬 누가 볼 수 있게 할까요?</div>
+          <div className="voice-bubble them">누가 볼 수 있게 할까요?</div>
           {scope === null ? (
             <div className="voice-options" role="group" aria-label="공개 범위 선택">
               <button type="button" onClick={() => setScope("staff")}>
@@ -85,7 +86,7 @@ export function VoiceForm({ kinds, action }: Props) {
 
       {kind !== null && scope !== null && (
         <>
-          <div className="voice-bubble them">💬 내용을 적어 주세요 (10~{BODY_MAX}자)</div>
+          <div className="voice-bubble them">내용을 적어 주세요 (10~{BODY_MAX}자)</div>
           <div className="voice-compose">
             <textarea name="body" value={body} onChange={(e) => setBody(e.target.value.slice(0, BODY_MAX))} rows={5} required minLength={10} maxLength={BODY_MAX} placeholder="편하게 적어 주세요. 이름은 받지 않아요." aria-label="내용" />
             <div className="voice-compose-foot">
@@ -100,8 +101,10 @@ export function VoiceForm({ kinds, action }: Props) {
               </p>
             )}
             <div className="voice-send">
-              <button className="button button-dark" type="submit" disabled={pending || body.trim().length < 10}>
-                {pending ? "보내는 중…" : "보내기"}
+              <button className="voice-send-btn" type="submit" disabled={pending || body.trim().length < 10} aria-label={pending ? "보내는 중" : "보내기"}>
+                <svg viewBox="0 0 20 20" aria-hidden>
+                  <path d="M10 15.5v-11M5 9l5-5 5 5" />
+                </svg>
               </button>
             </div>
           </div>
