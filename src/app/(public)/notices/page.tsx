@@ -1,4 +1,5 @@
 // SCR-P11 공지사항 목록 (FN-P20): 시트 Notices 탭의 글을 고정 먼저 · 최신순으로. 설정 notices_on이 꺼져 있으면 한 줄 안내만.
+// D-08(2026-11-16): 고정 글은 옅은 회색 바탕으로 구분한다.
 // 정적 페이지(config · notices 태그). 글은 운영진 화면(SCR-A10)에서 쓴다.
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -23,7 +24,8 @@ export default async function NoticesPage() {
 
   return (
     <main>
-      <PageHeader eyebrow="Notice" title="공지사항" description="하이하이의 새 소식을 알려 드려요." />
+      {/* D-08(2026-11-16): 제목 아래 설명 한 줄은 뺐다 */}
+      <PageHeader eyebrow="Notice" title="공지사항" />
       <section className="container section compact">
         {notices.length === 0 ? (
           <EmptyState title={COPY.emptyNotices} description={COPY.emptyNoticesHint} />
@@ -31,7 +33,7 @@ export default async function NoticesPage() {
           <ul className="notice-list">
             {notices.map((n) => (
               <li key={n.id}>
-                <Link href={`/notices/${n.id}`} className="notice-row">
+                <Link href={`/notices/${n.id}`} className="notice-row" data-pinned={n.pinned || undefined}>
                   <span className="notice-row-head">
                     {n.pinned && <span className="tag tag-green">고정</span>}
                     <strong>{n.title}</strong>

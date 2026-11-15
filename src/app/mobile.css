@@ -392,3 +392,11 @@ body:has([data-cinema-page]) .site-footer {
 .privacy ol {
   max-width: 760px;
 }
+/* D-08(2026-11-16) 공지사항 고정 글: 옅은 회색 바탕으로 다른 글과 구분(좌우 여백을 줘 글자가 가장자리에 붙지 않게) */
+.notice-row[data-pinned] {
+  padding-inline: 16px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+.notice-row[data-pinned]:hover {
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+}
