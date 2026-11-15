@@ -120,7 +120,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         </p>
 
 
-        <div className="admin-top-actions">
+        <div className="admin-top-actions admin-savebar">
           <button className="button button-dark" type="submit">
             변경사항 저장
           </button>

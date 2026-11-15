@@ -1,0 +1,118 @@
+/* 운영진 화면 다듬기 (2026-11-15). 공개 화면 버튼 규칙(알약)이 운영진 화면까지 번지지 않게 여기서 다시 정한다.
+   운영진 화면은 도구라서: 버튼은 모서리 10px 사각형, 높이 두 가지(기본 40px · 목록 안 36px), 글씨는 14px 이상. */
+.admin-shell .button,
+.admin-shell .review-btn,
+.admin-shell .review-actions a.review-btn,
+.admin-shell .review-actions button.review-btn,
+.admin-shell .resource-add-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  filter: none;
+}
+/* 주 버튼: 짙은 초록 */
+.admin-shell .button-dark,
+.admin-shell .review-btn,
+.admin-shell .review-actions a.review-btn,
+.admin-shell .review-actions button.review-btn {
+  background: var(--deep);
+  color: var(--archive-ivory);
+}
+.admin-shell .button-dark:hover,
+.admin-shell .review-btn:hover {
+  background: var(--forest);
+}
+/* 보조 버튼: 흰 바탕 + 테두리 */
+.admin-shell .button-white,
+.admin-shell .resource-add-btn {
+  background: var(--paper);
+  color: var(--deep);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--deep) 32%, transparent);
+}
+.admin-shell .button-white:hover,
+.admin-shell .resource-add-btn:hover,
+.admin-shell .resource-add-btn.is-on {
+  background: var(--pistachio);
+  color: var(--deep);
+}
+/* 지우기 · 내리기: 흰 바탕에 붉은 글자(짙은 바탕 위 붉은 글자가 되지 않게) */
+.admin-shell .button.danger-link,
+.admin-shell .review-btn.danger,
+.admin-shell .review-btn[data-danger] {
+  background: var(--paper);
+  color: var(--danger);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 40%, transparent);
+}
+/* 화면 오른쪽 위: 링크(공개 화면 보기 · 시트 열기)는 모두 같은 높이의 보조 버튼, 상태 표시(span)만 알약 */
+.admin-shell .admin-top-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-shell .admin-top-actions a.status-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--deep);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--deep) 32%, transparent);
+}
+.admin-shell .admin-top-actions a.status-pill:hover {
+  background: var(--pistachio);
+}
+.admin-shell .admin-top-actions span.status-pill {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+/* 목록 안 작은 버튼(수정 · 숨기기 · 삭제): 누르기 쉬운 36px */
+.admin-shell .resource-pill {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.admin-shell .resource-actions .button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+/* 설명 글 · 목록 글씨: 12px대 옅은 회색을 14px · 더 진하게 */
+.admin-shell .muted {
+  font-size: 14px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
+}
+.admin-shell .admin-panel label,
+.admin-shell .field-grid label {
+  font-size: 14px;
+}
+.admin-shell .resource-item,
+.admin-shell .resource-item p {
+  font-size: 14px;
+}
+/* 긴 설정 화면: 저장 버튼이 화면 아래에 붙어 따라온다 */
+.admin-shell .admin-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  justify-content: flex-end;
+  margin: 0 -16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+@media (max-width: 700px) {
+  .admin-shell .admin-savebar .button {
+    flex: 1;
+  }
+}

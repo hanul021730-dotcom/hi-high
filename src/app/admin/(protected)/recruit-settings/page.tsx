@@ -118,7 +118,7 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
           <p className="muted">모집 시작 공지는 카카오톡 채널 관리자센터에서 친구들에게 직접 보내 주세요. 사이트는 채널로 연결만 해요.</p>
         </section>
 
-        <div className="admin-top-actions">
+        <div className="admin-top-actions admin-savebar">
           <button className="button button-dark" type="submit">
             모집 설정 저장
           </button>
