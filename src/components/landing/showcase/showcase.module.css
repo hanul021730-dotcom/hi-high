@@ -193,23 +193,51 @@
 .aboutIntro {
   position: relative;
   min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  max-width: 1000px;
+  /* D-01(2026-11-16) 선언문: 왼쪽 작은 이름표 + 오른쪽 큰 글(왼쪽 정렬). 작은따옴표로 감싼 영문만 이탤릭으로 강조 */
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 4fr);
+  gap: 24px clamp(24px, 4vw, 56px);
+  align-content: center;
+  align-items: start;
   margin: 0 auto;
   padding: 140px 0;
-  text-align: center;
+  text-align: left;
+}
+.aboutIntro .eyebrow {
+  margin: 0;
+  padding-top: 0.5em;
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 .fillText {
   margin: 0;
-  font-size: clamp(26px, 3.3vw, 48px);
+  max-width: 21em;
+  font-size: clamp(26px, 3.6vw, 52px);
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.38;
   letter-spacing: -0.04em;
   color: var(--ink);
   word-break: keep-all;
+  text-wrap: pretty;
+}
+.fillEm {
+  font-family: "Playfair Display", Lora, Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.14em;
+  letter-spacing: -0.01em;
+  color: var(--deep);
+}
+@media (max-width: 760px) {
+  .aboutIntro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 110px 0;
+  }
+  .aboutIntro .eyebrow {
+    padding-top: 0;
+  }
 }
 .fillText span {
   opacity: clamp(0.16, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1);

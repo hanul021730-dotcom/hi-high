@@ -35,7 +35,14 @@ export function ShowcaseAbout({
   total: number;
   termCounts: number[];
 }) {
-  const words = intro.split(/\s+/).filter(Boolean);
+  // D-01(2026-11-16): 작은따옴표로 감싼 영문('Hi' · 'High')은 따옴표를 빼고 이탤릭으로 강조한다. 나머지 글자는 그대로.
+  const words = intro
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      const m = word.match(/^(.*?)['‘’]([A-Za-z][A-Za-z-]*)['‘’](.*)$/);
+      return m ? { pre: m[1], em: m[2], post: m[3] } : { pre: word, em: "", post: "" };
+    });
   return (
     <section id="about" className={styles.about} data-tone="paper" data-chapter="About" aria-labelledby="about-title">
       <div className={styles.aboutIntro}>
@@ -47,7 +54,9 @@ export function ShowcaseAbout({
         <p className={styles.fillText} data-fill style={{ "--n": words.length } as React.CSSProperties}>
           {words.map((word, i) => (
             <span key={i} style={{ "--i": i } as React.CSSProperties}>
-              {word}{" "}
+              {word.pre}
+              {word.em && <em className={styles.fillEm}>{word.em}</em>}
+              {word.post}{" "}
             </span>
           ))}
         </p>
