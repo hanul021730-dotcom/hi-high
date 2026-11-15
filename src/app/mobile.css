@@ -168,7 +168,7 @@ figcaption {
 }
 
 /* ── 안쪽 화면 공통 머리 띠 (2026-11-13) ──
-   첫 화면 부서 카드와 같은 연두 바탕 · 점 무늬 · Playfair 이탤릭 영문. 움직임은 없다. */
+   첫 화면 부서 카드와 같은 연두 바탕 · 점 무늬 · Lora 이탤릭 영문(Playfair는 대문자 Q 꼬리가 과해서 바꿈). 움직임은 없다. */
 .page-band {
   position: relative;
   isolation: isolate;
@@ -195,7 +195,7 @@ figcaption {
 }
 .page-band-en {
   margin: 0 0 10px;
-  font-family: "Playfair Display", "Times New Roman", serif;
+  font-family: Lora, Georgia, "Times New Roman", serif;
   font-size: clamp(20px, 2vw, 26px);
   font-style: italic;
   font-weight: 500;
@@ -223,7 +223,7 @@ figcaption {
   right: clamp(32px, 6vw, 96px);
   bottom: 0;
   z-index: -1;
-  font-family: "Playfair Display", "Times New Roman", serif;
+  font-family: Lora, Georgia, "Times New Roman", serif;
   font-size: clamp(96px, 11.5vw, 168px);
   font-style: italic;
   font-weight: 500;
