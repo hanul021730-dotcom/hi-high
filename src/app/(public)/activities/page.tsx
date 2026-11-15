@@ -7,7 +7,7 @@ import { isSheetsConfigured } from "@/lib/env";
 import { getAllPublishedActivities, getPublishedActivity } from "@/lib/repo/activities";
 import { getActivityPhotos } from "@/lib/repo/images";
 
-export const metadata: Metadata = { title: "활동" };
+export const metadata: Metadata = { title: "활동", description: "하이하이가 해 온 봉사와 버킷 활동을 사진으로 둘러봐요." };
 
 export default async function Activities() {
   const preview = !isSheetsConfigured();
@@ -35,7 +35,9 @@ export default async function Activities() {
       );
 
   return (
-    <main aria-label="하이하이 활동">
+    <main aria-label="하이하이 활동" data-cinema-page>
+      {/* 상영관은 그림 위주라 화면 낭독기용 제목을 둔다 */}
+      <h1 className="sr-only">하이하이 활동</h1>
       <ActivityCinema items={items} preview={preview} />
     </main>
   );

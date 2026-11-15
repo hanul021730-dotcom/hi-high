@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/common";
 import { LinkedText } from "@/components/common/linked-text";
 import { formatKoreanDate, toExcerpt } from "@/lib/format";
 import { getSiteConfig } from "@/lib/repo/config";
@@ -32,29 +33,18 @@ export default async function NoticeDetail({ params }: Params) {
 
   return (
     <main>
-      <section className="page-heading container detail-heading">
-        <div className="detail-topbar">
-          <Link href="/notices" className="text-link">
-            ← 공지사항
-          </Link>
-        </div>
+      {/* 목록과 같은 초록 띠: 영문 자리에 날짜 대신 'Notice', 제목 아래 날짜 */}
+      <PageHeader eyebrow="Notice" title={n.title} description={n.date ? formatKoreanDate(n.date) : undefined} />
+      <section className="container section compact notice-detail">
         {n.pinned && (
           <div className="tag-row">
             <span className="tag tag-green">고정</span>
           </div>
         )}
-        <h1 className="notice-title">{n.title}</h1>
-        {n.date && (
-          <p className="lead">
-            <time dateTime={n.date}>{formatKoreanDate(n.date)}</time>
-          </p>
-        )}
-      </section>
-      <section className="container section compact">
         <LinkedText text={n.body} className="activity-body notice-body" />
       </section>
-      <section className="container section compact detail-footer">
-        <Link href="/notices" className="button button-white">
+      <section className="container section compact notice-detail notice-detail-foot">
+        <Link href="/notices" className="button button-line">
           목록으로
         </Link>
       </section>

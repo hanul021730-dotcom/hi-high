@@ -80,7 +80,6 @@ export default async function ActivityDetail({ params }: Params) {
         <section className="container section compact detail-related" aria-labelledby="related-title">
           <div className="section-head">
             <div>
-              <p className="eyebrow">MORE</p>
               <h2 id="related-title">{a.dept}의 다른 활동</h2>
             </div>
           </div>

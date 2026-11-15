@@ -1,38 +1,42 @@
 "use client";
-// 운영진 메뉴 (BL-54): 묶음(콘텐츠 · 사람 · 운영 · 설정) + 같은 굵기의 단색 선 아이콘 + 지금 보는 메뉴 표시(aria-current).
-// 예전에는 이모지(📢 💬 📄)와 기호(◫ ⚙ ▤)가 섞여 공지사항만 빨갛게 튀었다. 아이콘은 currentColor로 그려 글자색을 따른다.
+// 운영진 영역 왼쪽 메뉴: Contents · Recruiting · Tools · Settings 네 묶음. 지금 화면은 aria-current로 표시.
+// 맨 위는 홈페이지 로고 대신 '관리자 모드'임을 바로 알 수 있는 표시(공개 사이트와 헷갈리지 않게).
+// 메뉴마다 같은 굵기의 단색 선 아이콘(BL-54, currentColor로 그려 글자색을 따른다). 휴대폰 가로 메뉴에서는 아이콘을 뺀다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import styles from "./admin-nav.module.css";
 
-type IconName = "check" | "pen" | "megaphone" | "question" | "bubble" | "doc" | "people" | "folder" | "wallet" | "sliders";
+type IconName = "check" | "pen" | "megaphone" | "question" | "bubble" | "doc" | "people" | "folder" | "wallet" | "sliders" | "calendar" | "image";
 
-const GROUPS: { title: string; items: [href: string, label: string, icon: IconName][] }[] = [
+const GROUPS: { title: string; links: [href: string, label: string, icon: IconName][] }[] = [
   {
-    title: "콘텐츠",
-    items: [
+    title: "Contents",
+    links: [
       ["/admin/activities", "활동 검수", "check"],
-      ["/admin/reviews", "후기 관리", "pen"],
       ["/admin/notices", "공지사항", "megaphone"],
-      ["/admin/faq", "FAQ 관리", "question"],
       ["/admin/voice", "한마디", "bubble"],
+      ["/admin/reviews", "후기 관리", "pen"],
+      ["/admin/faq", "FAQ 관리", "question"],
+      ["/admin/staff", "임원진 관리", "people"],
     ],
   },
   {
-    title: "사람",
-    items: [
-      ["/admin/applicants", "지원자", "doc"],
-      ["/admin/staff", "임원진", "people"],
+    title: "Recruiting",
+    links: [
+      ["/admin/recruit-settings", "모집 설정", "calendar"],
+      ["/admin/recruit-photos", "모집 첫 화면 사진", "image"],
+      ["/admin/applicants", "지원자 관리", "doc"],
     ],
   },
   {
-    title: "운영",
-    items: [
+    title: "Tools",
+    links: [
       ["/admin/resources", "자료함", "folder"],
       ["/admin/ledger", "정산 장부", "wallet"],
     ],
   },
-  { title: "설정", items: [["/admin/settings", "사이트 설정", "sliders"]] },
+  { title: "Settings", links: [["/admin/settings", "사이트 설정", "sliders"]] },
 ];
 
 const PATHS: Record<IconName, React.ReactNode> = {
@@ -85,44 +89,80 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <circle cx="9" cy="16.5" r="2" />
     </>
   ),
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="m5 17.5 5-4.5 3.5 3 2.5-2 3.5 3.2" />
+    </>
+  ),
 };
 
 function Icon({ name }: { name: IconName }) {
   return (
-    <svg className="admin-nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg className={styles.icon} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {PATHS[name]}
     </svg>
   );
 }
 
-export function AdminNav() {
-  const pathname = usePathname();
-  const nav = useRef<HTMLElement>(null);
-  // 휴대폰에서는 메뉴가 가로 한 줄이라, 지금 메뉴가 화면 밖이면 그 자리로 가로 스크롤한다(세로 사이드바에서는 움직임 없음)
+export function AdminNav({ logout }: { logout: () => Promise<void> }) {
+  const path = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+  // 좁은 화면(가로 스크롤 메뉴): 지금 화면 메뉴가 보이게 옆으로 맞춘다
   useEffect(() => {
-    const root = nav.current;
-    const current = root?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!root || !current || root.scrollWidth <= root.clientWidth) return;
-    root.scrollTo({ left: current.offsetLeft - (root.clientWidth - current.offsetWidth) / 2 });
-  }, [pathname]);
+    const nav = navRef.current;
+    const cur = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !cur || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+  }, [path]);
   return (
-    <nav ref={nav} aria-label="운영진 메뉴" className="admin-nav">
-      {GROUPS.map((group) => (
-        <div key={group.title} className="admin-nav-group" role="group" aria-labelledby={`admin-nav-${group.title}`}>
-          <p id={`admin-nav-${group.title}`} className="admin-nav-title">
-            {group.title}
-          </p>
-          {group.items.map(([href, label, icon]) => {
-            const current = pathname === href || pathname.startsWith(`${href}/`);
-            return (
-              <Link key={href} href={href} aria-current={current ? "page" : undefined}>
-                <Icon name={icon} />
-                {label}
-              </Link>
-            );
-          })}
-        </div>
-      ))}
-    </nav>
+    <aside className={styles.sidebar}>
+      <Link href="/admin/activities" className={styles.mode} aria-label="관리자 모드 첫 화면">
+        <span className={styles.badge}>
+          <svg viewBox="0 0 20 20" aria-hidden>
+            <rect x="4" y="9" width="12" height="8" rx="2" />
+            <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+          </svg>
+          ADMIN
+        </span>
+        <b>관리자 모드</b>
+        <small>운영진만 볼 수 있어요</small>
+      </Link>
+      <nav ref={navRef} aria-label="운영진 메뉴" className={styles.nav}>
+        {GROUPS.map((g) => (
+          <section key={g.title} className={styles.group} aria-labelledby={`nav-${g.title}`}>
+            <h2 id={`nav-${g.title}`}>{g.title}</h2>
+            <ul>
+              {g.links.map(([href, label, icon]) => {
+                const on = path === href || path.startsWith(`${href}/`);
+                return (
+                  <li key={href}>
+                    <Link href={href} aria-current={on ? "page" : undefined}>
+                      <Icon name={icon} />
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </nav>
+      <div className={styles.bottom}>
+        <a href="/" target="_blank" rel="noopener noreferrer">
+          공개 사이트 보기
+        </a>
+        <form action={logout}>
+          <button type="submit">로그아웃</button>
+        </form>
+      </div>
+    </aside>
   );
 }

@@ -16,7 +16,8 @@ import { isMajorActivity, type RoadmapKind } from "@/lib/schemas/roadmap";
 
 export const metadata: Metadata = { title: "로드맵" };
 
-const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
+// 같은 활동인지 비교할 때는 글자 · 숫자만 본다 — 신청 사이트 제목에는 이모지가 붙고(🥘🍻광장시장 털기 버킷🛒🍤) 시트에는 없다
+const norm = (s: string) => s.normalize("NFKC").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
 
 export default async function ScheduleRoadmap() {
   const today = todayKST();
@@ -56,10 +57,17 @@ export default async function ScheduleRoadmap() {
   // 신청 사이트 일정: 현재 기수 시작일 이후 전부. Roadmap에 같은 날 같은 이름이 이미 있으면 하나로
   if (fromApply && currentTerm > 0) {
     const termStart = past.filter((p) => p.term === currentTerm).reduce<string | null>((min, p) => (min === null || p.start < min ? p.start : min), null);
-    const known = new Set(items.map((s) => `${s.start}|${norm(s.title)}`));
+    const known = new Map(items.map((s) => [`${s.start}|${norm(s.title)}`, s]));
     for (const s of fromApply) {
       if (termStart && s.date < termStart) continue;
-      if (known.has(`${s.date}|${norm(s.title)}`)) continue;
+      // 신청 링크는 앞으로의 공개 활동만(숨김 활동은 신청 사이트에 아직 안 보임)
+      const applyHref = s.date >= today && !("unlisted" in s && s.unlisted) ? config.apply_url || null : null;
+      // Roadmap 탭에 이미 적어 둔 활동이면 줄은 하나로 두고 신청 링크만 붙인다(2026-11-16: 시트에 미리 적은 활동은 링크가 안 뜨던 문제)
+      const same = known.get(`${s.date}|${norm(s.title)}`);
+      if (same) {
+        if (applyHref && !same.applyHref) same.applyHref = applyHref;
+        continue;
+      }
       const kind: RoadmapKind = s.kind === "봉사" ? "봉사" : s.kind === "버킷" ? "버킷" : "기타";
       items.push({
         id: `S-${s.id}`,
@@ -72,15 +80,14 @@ export default async function ScheduleRoadmap() {
         status: s.date < today ? "past" : "upcoming",
         summary: s.place ? `장소 · ${s.place}` : "",
         archiveHref: null,
-        // 신청 링크는 앞으로의 공개 활동만(숨김 활동은 신청 사이트에 아직 안 보임)
-        applyHref: s.date >= today && !("unlisted" in s && s.unlisted) ? config.apply_url || null : null,
+        applyHref,
       });
     }
   }
 
   return (
     <main>
-      <PageHeader eyebrow="SCHEDULE" title="HI-HIGH ROADMAP" description="기수마다 해 온 활동을 달별로 볼 수 있어요." />
+      <PageHeader eyebrow="Roadmap" title="하이하이 로드맵" description="기수마다 해 온 활동을 달별로 볼 수 있어요." />
       <ScheduleTabs current="roadmap" />
       <RoadmapRecords items={items} defaultTerm={currentTerm} scheduleFailed={fromApply === null} />
     </main>

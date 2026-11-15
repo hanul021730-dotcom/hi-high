@@ -1,74 +1,59 @@
-// SCR-P10 자주 묻는 질문 (FN-P19): 문항은 시트 Faq 탭에서 읽는다(published · order · category). 아코디언 UI는 기존 그대로.
-// 카테고리(지원 · 활동 · 부서 · 기타)별로 묶어 보여 주고, 둘 이상이면 위에 바로가기 칩을 둔다(클라이언트 JS 없이 앵커 링크).
+// SCR-P10 자주 묻는 질문 (FN-P19): 문항은 시트 Faq 탭에서 읽는다(published · order · category).
+// 2026-11-10 리디자인: 상단 제목 + 작은 일러스트, 검색(질문 · 답변), 카테고리 탭(실제 개수), 얇은 구분선 아코디언(faq-browser.tsx).
 // 답변은 일반 텍스트 — 빈 줄은 문단, https 주소 · 사이트 경로(/apply 등)만 링크로 바꾼다. HTML은 렌더링하지 않는다.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/common";
+import { FaqBrowser, type FaqEntry } from "@/components/faq/faq-browser";
+import styles from "@/components/faq/faq.module.css";
 import { COPY } from "@/lib/copy";
 import { getFaq } from "@/lib/repo/faq";
-import { faqCategoryId, groupFaq, isPlaceholderAnswer, parseAnswer, type AnswerSegment } from "@/lib/schemas/faq";
+import { groupFaq, isPlaceholderAnswer, parseAnswer } from "@/lib/schemas/faq";
 
-export const metadata: Metadata = { title: "자주 묻는 질문" };
+export const metadata: Metadata = { title: "자주 묻는 질문", description: "지원과 활동에 대해 자주 묻는 내용을 모았어요." };
 
-function Segment({ seg }: { seg: AnswerSegment }) {
-  if (seg.kind === "text") return <>{seg.text}</>;
-  if (seg.external) {
-    return (
-      <a href={seg.href} target="_blank" rel="noopener noreferrer">
-        {seg.text}
-      </a>
-    );
-  }
-  return <Link href={seg.href}>{seg.text}</Link>;
+/** 상단 장식: 질문 말풍선 두 개 + 잎사귀 가지(배경 · 테두리 없이) */
+function FaqArt() {
+  return (
+    <svg className={styles.art} viewBox="0 0 200 150" aria-hidden>
+      <path className={styles.spark} d="M14 34l12 6M20 18l9 12M10 54h13" />
+      <path className={styles.bubble} d="M78 22c-24 0-42 13-42 31 0 10 6 19 15 25l-8 16 21-10c4 1 9 1 14 1 24 0 42-13 42-31S102 22 78 22z" />
+      <path className={styles.mark} d="M70 44c0-6 4-10 9-10s9 4 9 9c0 6-8 7-8 14" />
+      <circle className={styles.dot} cx="80" cy="66" r="2.6" />
+      <path className={styles.bubble2} d="M126 62c-19 0-33 10-33 23 0 13 14 23 33 23 3 0 6 0 9-1l15 9-4-14c8-4 13-10 13-17 0-13-14-23-33-23z" />
+      <path className={styles.mark} d="M119 78c0-4 3-7 7-7s7 3 7 7c0 5-6 5-6 10" />
+      <circle className={styles.dot} cx="127" cy="96" r="2.2" />
+      <path className={styles.stem} d="M134 140c18-4 32-16 40-34 6-14 10-30 18-46" />
+      <path className={styles.leaf} d="M176 100c8-10 18-12 22-10-4 9-12 14-22 10z" />
+      <path className={styles.leafLight} d="M168 116c10-6 20-4 24-1-6 7-15 8-24 1z" />
+      <path className={styles.leaf} d="M181 82c-3-11 1-21 5-24 4 9 2 18-5 24z" />
+      <path className={styles.leafLight} d="M188 66c2-10 8-16 12-17 0 9-5 15-12 17z" />
+      <path className={styles.leaf} d="M163 108c-10-3-15-11-15-15 9 1 14 7 15 15z" />
+      <path className={styles.leafLight} d="M150 126c-10 1-17-4-19-8 9-2 15 2 19 8z" />
+    </svg>
+  );
 }
 
 export default async function FaqPage() {
   const questions = await getFaq();
   const groups = groupFaq(questions);
-  const showGroups = groups.length > 1; // 카테고리가 하나뿐(예: 기존 시트)이면 제목 없이 목록만
+  const entries: FaqEntry[] = groups.flatMap((g) =>
+    g.items.map(({ id, category, question, answer }) => {
+      // 답변을 아직 못 받은 문항(시트 값 ".")은 안내 문구로 보여 준다
+      const body = isPlaceholderAnswer(answer) ? COPY.faqAnswerPending : answer;
+      return { id, category, question, paragraphs: parseAnswer(body), text: isPlaceholderAnswer(answer) ? "" : answer };
+    }),
+  );
 
   return (
     <main>
-      <PageHeader eyebrow="FAQ" title="자주 묻는 질문" description="지원과 활동에 대해 자주 묻는 내용이에요." />
-      <section className="container section compact">
-        {questions.length ? (
-          <>
-            {showGroups && (
-              <nav className="faq-chips" aria-label="질문 분류">
-                {groups.map((g) => (
-                  <a key={g.category} className="chip" href={`#${faqCategoryId(g.category)}`}>
-                    {g.category} <span className="muted">{g.items.length}</span>
-                  </a>
-                ))}
-              </nav>
-            )}
-            {groups.map((g) => (
-              <div key={g.category} className="faq-group" id={faqCategoryId(g.category)}>
-                {showGroups && <h2 className="faq-group-title">{g.category}</h2>}
-                <div className="faq-list">
-                  {g.items.map(({ id, question, answer }) => (
-                    <details className="faq-item" key={id}>
-                      <summary>{question}</summary>
-                      <div className="faq-answer">
-                        {/* 답변을 아직 못 받은 문항(시트 값 ".")은 안내 문구로 보여 준다 */}
-                        {parseAnswer(isPlaceholderAnswer(answer) ? COPY.faqAnswerPending : answer).map((segments, p) => (
-                          <p key={p}>
-                            {segments.map((seg, s) => (
-                              <Segment key={s} seg={seg} />
-                            ))}
-                          </p>
-                        ))}
-                      </div>
-                    </details>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </>
-        ) : (
-          <EmptyState title="준비 중이에요" description="자주 묻는 질문을 정리하고 있어요. 궁금한 점은 문의 이메일로 알려 주세요." />
-        )}
-      </section>
+      <PageHeader eyebrow="FAQ" title="자주 묻는 질문" description="지원과 활동에 대해 자주 묻는 내용이에요." art={<FaqArt />} />
+      <div className={styles.page}>
+      {entries.length ? (
+        <FaqBrowser entries={entries} categories={groups.map((g) => g.category)} />
+      ) : (
+        <EmptyState title="준비 중이에요" description="자주 묻는 질문을 정리하고 있어요. 궁금한 점은 문의 이메일로 알려 주세요." />
+      )}
+      </div>
     </main>
   );
 }

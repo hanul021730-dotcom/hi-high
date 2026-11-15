@@ -1,0 +1,141 @@
+/* SCR-A13 모집 첫 화면 사진: 올리기 버튼 · 중심점 고르기 · 휴대폰/데스크톱 미리보기. 색은 토큰만 */
+.uploader {
+  display: grid;
+  gap: 10px;
+}
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick:has(input:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.pick:focus-within {
+  outline: 3px solid var(--lime);
+  outline-offset: 2px;
+}
+.status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--deep);
+}
+.status[data-tone="error"] {
+  color: var(--ink);
+}
+
+.focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.source {
+  display: grid;
+  gap: 6px;
+}
+.source p {
+  margin: 0;
+  font-size: 13px;
+}
+.sourceBtn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.sourceBtn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+}
+.dot {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 2px var(--forest);
+  pointer-events: none;
+}
+.previews {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+.previews figure {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.previews img {
+  display: block;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--forest);
+}
+.previews figcaption {
+  font-size: 12px;
+  color: var(--muted);
+}
+.phone img {
+  width: 96px;
+  aspect-ratio: 9 / 17;
+}
+.desktop {
+  flex: 1;
+  min-width: 0;
+}
+.desktop img {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+}
+.numbers {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+}
+.numbers label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.numbers input {
+  width: 88px;
+}
+
+@media (max-width: 700px) {
+  .focus {
+    grid-template-columns: 1fr;
+  }
+}

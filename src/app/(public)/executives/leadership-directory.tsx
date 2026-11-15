@@ -2,6 +2,7 @@
 // SCR-P09 임원진 (FN-P08, 2026-11-10): 기수 탭 → 2단 조직도. 위 회장단(회장 · 부회장 · 총무, 같은 너비) → 가는 선 → 봉사부 · 문화부 · 홍보부(부장 · 차장).
 // 9개 직책 자리는 늘 같은 구조로 두고, 사람은 직책 이름으로 자리에 넣는다(부서 칸이 달라도 '봉사차장'이면 봉사부 차장 자리).
 // 등록되지 않은 자리는 기본 프로필 + '미정'(이름을 지어 넣지 않음). 9자리 밖의 직책은 그 부서(없으면 회장단) 끝에 덧붙인다.
+import { PageHeader } from "@/components/common";
 import { useMemo, useState } from "react";
 import styles from "./org.module.css";
 
@@ -87,11 +88,9 @@ export function LeadershipDirectory({ generations }: { generations: Generation[]
   }, [generation]);
 
   return (
-    <main className={styles.page}>
-      <header className={styles.intro}>
-        <h1>하이하이를 이끄는 사람들</h1>
-        <p>함께 만들고, 함께 움직이는 운영진</p>
-      </header>
+    <main>
+      <PageHeader eyebrow="People" title="하이하이를 이끄는 사람들" description="함께 만들고, 함께 움직이는 운영진이에요." />
+      <div className={styles.page}>
 
       {!generation ? (
         <p className={styles.empty}>임원진 정보를 준비 중이에요.</p>
@@ -134,7 +133,8 @@ export function LeadershipDirectory({ generations }: { generations: Generation[]
                     <section key={dept} className={styles.dept} aria-label={dept}>
                       <h2>{dept}</h2>
                       {DEPT_INTRO[dept] && <p className={styles.deptIntro}>{DEPT_INTRO[dept]}</p>}
-                      <ul className={styles.people}>
+                      {/* 세 명인 부서(12기 홍보부)는 한 줄에 셋을 조금 작게 놓아 옆 부서와 높이를 맞춘다 */}
+                      <ul className={styles.people} data-count={members.length}>
                         {members.map((seat) => (
                           <Person key={seat.key} seat={seat} />
                         ))}
@@ -147,6 +147,7 @@ export function LeadershipDirectory({ generations }: { generations: Generation[]
           </div>
         </>
       )}
+      </div>
     </main>
   );
 }

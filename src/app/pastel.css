@@ -9,7 +9,7 @@
   --mint: #e4f1e4;
   --lavender: #e7efdb;
   /* 홈 부서 소개(포레스트 무대) */
-  --forest: #182c25;
+  --danger: #b94b53; --forest: #182c25;
   --lime: #d5eda6;
   --sage-ink: #83988b;
   --pistachio: #dce8c5;
@@ -33,6 +33,11 @@
   --title-a: #205244;
   --title-b: #3e8061;
   --title-c: #729544;
+  /* SCR-P07 모집 일정 카드: 첫 카드 강조 + 나머지 옅은 세이지 · 연두 */
+  --schedule-lead: #29533d;
+  --schedule-2: #e4ecd9;
+  --schedule-3: #d4e5d1;
+  --schedule-4: #e2e8df;
 }
 
 body { background: var(--paper); color: var(--ink); }

@@ -44,6 +44,13 @@ export async function setConfigValue(key: string, value: string): Promise<void> 
   else await appendRow(TAB, tab.header, { key, value, description: `사이트에서 추가됨 ${nowKST()}` });
 }
 
+/** 키 하나를 캐시 없이 읽는다(운영진 쓰기 직전 확인용). 없으면 "". */
+export async function getConfigValueFresh(key: string): Promise<string> {
+  if (!isSheetsConfigured()) return "";
+  const tab = (await readTabs([TAB]))[TAB];
+  return (tab?.rows.find((r) => (r.cells["key"] ?? "").trim() === key)?.cells["value"] ?? "").trim();
+}
+
 /** 사이트 설정. 같은 요청 안에서는 한 번만 읽는다. */
 export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
   if (!isSheetsConfigured()) return seedConfig;
@@ -52,7 +59,8 @@ export const getSiteConfig = cache(async (): Promise<SiteConfig> => {
 });
 
 /** 운영진 설정 저장: 바뀐 키만 셀 갱신, 없는 키는 행 추가. 호출자는 requireAdmin 이후여야 한다. */
-export async function saveSettings(input: SettingsInput): Promise<{ changed: string[] }> {
+/** keys: 이번에 저장할 키(화면마다 다르다). 생략하면 전부. */
+export async function saveSettings(input: Partial<SettingsInput>, keys: readonly (keyof SettingsInput)[] = SETTINGS_KEYS): Promise<{ changed: string[] }> {
   if (!isSheetsConfigured()) throw new Error("시트가 연결되지 않아 저장할 수 없어요");
   const tabs = await readTabs([TAB]);
   const tab = tabs[TAB];
@@ -61,7 +69,7 @@ export async function saveSettings(input: SettingsInput): Promise<{ changed: str
   const updates: Parameters<typeof updateCells>[1] = [];
   const appends: Record<string, string>[] = [];
   const changed: string[] = [];
-  for (const key of SETTINGS_KEYS) {
+  for (const key of keys) {
     const raw = input[key];
     const value = typeof raw === "boolean" ? (raw ? "TRUE" : "FALSE") : String(raw ?? "");
     const row = byKey.get(key);

@@ -4,6 +4,8 @@
   --i: 1;
   --k: 1;
   --x: 0;
+  /* 카드 폭(영어 부서명이 비켜 설 거리 계산에도 쓴다) */
+  --cardw: min(460px, 36vw);
   position: relative;
   width: 100vw;
   /* 붙기 전 한 화면 + 도입(--intro) + 부서마다 --step 화면 + 끝 전환. 값은 team-chapters.tsx의 INTRO · STEP */
@@ -64,17 +66,19 @@
   align-content: center;
   justify-items: center;
   gap: 0.08em;
-  font-size: clamp(52px, 7.2vw, 120px);
+  /* 가장 긴 'Public Relations'도 카드 옆 빈 칸에 다 들어오는 크기 */
+  font-size: clamp(48px, 5.9vw, 92px);
   opacity: calc(var(--k) * (1 - var(--x)));
   transform: translateY(calc((1 - var(--k)) * 24px - var(--x) * 24px));
   /* 카드 반대쪽으로 살짝 비켜서 지금 부서명이 덜 가려진다 */
   transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* 카드가 없는 쪽 빈 칸의 가운데로: 카드 폭 + 사이 간격의 절반만큼 */
 .track[data-side="left"] .words {
-  translate: 9vw 0;
+  translate: calc((var(--cardw) + 48px) / 2) 0;
 }
 .track[data-side="right"] .words {
-  translate: -9vw 0;
+  translate: calc((var(--cardw) + 48px) / -2) 0;
 }
 .word {
   display: grid;
@@ -141,6 +145,9 @@
   opacity: 0;
   will-change: transform, opacity;
 }
+.card {
+  width: var(--cardw);
+}
 .card[data-side="left"] {
   left: max(24px, calc(50% - min(42vw, 620px)));
 }
@@ -182,22 +189,13 @@
   color: var(--card-title);
   text-wrap: pretty;
 }
-.body {
-  margin-top: 14px;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.85;
-  letter-spacing: -0.01em;
-  color: var(--card-body);
-  text-wrap: pretty;
-}
 .sub {
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
   color: var(--card-title);
 }
-.body + .sub {
+.title + .sub {
   margin-top: 28px;
 }
 .rule + .sub {
@@ -245,9 +243,6 @@
   .title {
     font-size: 22px;
   }
-  .body {
-    font-size: 15px;
-  }
   .deptName {
     font-size: 20px;
   }
@@ -266,10 +261,7 @@
     margin-top: 14px;
     font-size: 20px;
   }
-  .body {
-    line-height: 1.7;
-  }
-  .body + .sub {
+  .title + .sub {
     margin-top: 20px;
   }
   .rule {
@@ -303,18 +295,13 @@
   .deptName {
     font-size: 18px;
   }
-  .body {
-    margin-top: 10px;
-    font-size: 14px;
-    line-height: 1.65;
-  }
   .list,
   .perk {
     margin-top: 6px;
     font-size: 13px;
     line-height: 1.6;
   }
-  .body + .sub {
+  .title + .sub {
     margin-top: 16px;
   }
   .rule {

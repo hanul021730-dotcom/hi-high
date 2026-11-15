@@ -47,3 +47,10 @@ export const DEPT_STORY = {
     perk: "활동을 기록하려고 봉사 · 버킷에 우선 참여해요. 선착순 없이 미리 이름을 올릴 수 있어요.",
   },
 } as const;
+
+/** 다음 모집 소식: 카카오톡 채널 친구 추가 안내(SCR-P01 마지막 화면 · SCR-P07 비모집 화면이 같이 쓴다). 공지 발송은 운영진이 채널 관리자센터에서. */
+export const KAKAO_CHANNEL_COPY = {
+  title: "다음 모집 소식, 카카오톡으로 받아보세요",
+  description: "하이하이 채널을 친구 추가해 두시면 모집이 시작될 때 카톡으로 알려드려요.",
+  button: "카카오톡 채널 추가하기",
+} as const;

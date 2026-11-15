@@ -5,6 +5,7 @@
 //      바탕이 포레스트 그린으로 바뀐 뒤 영어 부서명 세 줄과 첫 카드가 아래에서 24px 올라오며 나타난다.
 //   ② 끝: 마지막 카드 뒤 0.4화면 동안 내용이 흐려지며 바탕이 다음 구간(후기, sage) 색으로 바뀐다.
 //   ① 부서별: 해당 영어 부서명만 라임색 이탤릭 세리프(나머지는 세이지 산세리프, 시간 기반 교차 전환),
+//      영어 부서명은 카드가 없는 쪽 가운데에 서서 카드에 가려지지 않는다(2026-11-13).
 //      카드는 아래에서 기울어진 채 올라와 서고(봉사부 왼쪽 · 문화부 오른쪽 · 홍보부 왼쪽) 다음 부서로 가면 위로 빠진다.
 // 스크롤을 막지 않고 위치만 보간해서 따라간다(휠 단위로 끊기지 않음). 모션 줄이기 · 스크립트 실패 시에는 정적 화면.
 import { useEffect, useRef } from "react";
@@ -140,10 +141,10 @@ export function TeamChapters({ teams, intro }: { teams: Team[]; intro: React.Rea
                 <span className={styles.deptName}>{team.name}</span>
                 <span className={styles.deptEn}>{ENGLISH[team.tint]}</span>
               </p>
+              {/* 제목 자리에 부서 설명 문단 전체(예전 한 줄 제목은 뺐다) */}
               <h3 id={`team-${team.tint}`} className={styles.title}>
-                {team.description}
+                {team.story.role}
               </h3>
-              <p className={styles.body}>{team.story.role}</p>
               <p className={styles.sub}>주요 활동</p>
               <p className={styles.list}>
                 {team.story.highlights.map((item, k) => (

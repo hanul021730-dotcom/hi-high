@@ -1,11 +1,11 @@
 # HI-HIGH 사이트 — Claude Code 프로젝트 지침
 
 ## 프로젝트 한 줄
-HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사이트. **공개 8화면 + 운영진 5화면 + 구글폼 자동화 1개**가 전부다(범위: `docs/01_기획/01_서비스기획서.md` 4장). 활동 **신청**은 이 레포가 아니라 기존 HI-HIGH 신청 사이트(AWS)가 맡는다.
+HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사이트. **공개 8화면 + 운영진 5화면 + 구글폼 자동화 1개**가 전부다(범위: `docs/01_기획/01_서비스기획서.md` 4장). 동아리 소개 화면(`/about`)은 2026-11-13에 없앴고 첫 화면으로 보낸다(지금 화면 목록: `docs/01_기획/04_화면설계서.md` 2장). 활동 **신청**은 이 레포가 아니라 기존 HI-HIGH 신청 사이트(AWS)가 맡는다.
 
 - 데이터: 구글 스프레드시트 `club-data`(Sheets API v4) · 구글 드라이브(활동 사진) · AWS S3 비공개 버킷(지원서 파일, 브라우저 직접 업로드 — ADR-17) · HI-HIGH 신청 사이트 `GET /activities`(일정, 읽기만. 2026-11-10부터 복제본 `d1uxffzku5enxk.cloudfront.net`, 임원진 로그인은 하이하이 웹 운영진 비밀번호를 `/api/apply-login`이 확인 — ADR-18)
 - 스택: Next.js **16.4.3** App Router · React 19 · TypeScript strict · 일반 CSS + `globals.css` 토큰(Tailwind · shadcn 없음, ADR-14) · zod · google-auth-library + fetch · bcryptjs · jose · Vitest · **npm**
-- 배포: Vercel Hobby (PR = Preview, `main` = Production, 지금 주소 hihigh.vercel.app)
+- 배포: Vercel Hobby (PR = Preview, `main` = Production, 지금 주소 hihigh-99qa.vercel.app — Vercel 프로젝트 `hihigh-99qa`. `hihigh.vercel.app`은 친구 프로젝트라 미리보기에 Vercel 로그인 벽이 있다)
 - 환경변수가 없으면 `src/lib/seed.ts`의 예시 데이터로 동작한다(CI · 첫 배포용). 운영 값은 시트에만 있다.
 
 ## 명령
