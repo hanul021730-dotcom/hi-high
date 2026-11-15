@@ -120,7 +120,9 @@ Resources:
         AdminAttendance: { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT,    Path: "/admin/applications/attendance" } }
         AdminRename:     { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT,    Path: "/admin/applications/name" } }
         AdminReplace:    { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST,   Path: "/admin/applications/replacement" } }
-        AdminActs:       { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET,    Path: "/admin/activities" } }
+        AdminCancelApp:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST,   Path: "/admin/applications/cancel" } }
+        AdminCancelAct:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT,    Path: "/admin/activities/{id}/cancellation" } }
+        AdminActs:      { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: GET,    Path: "/admin/activities" } }
         AdminCreateAct:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: POST,   Path: "/admin/activities" } }
         AdminUpdateAct:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: PUT,    Path: "/admin/activities/{id}" } }
         AdminDeleteAct:  { Type: HttpApi, Properties: { ApiId: !Ref HttpApi, Method: DELETE, Path: "/admin/activities/{id}" } }

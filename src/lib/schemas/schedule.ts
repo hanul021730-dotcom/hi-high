@@ -16,6 +16,8 @@ export const HihighActivitySchema = z
     category: z.string().optional(),
     status: z.string().optional(),
     publicStatus: z.string().optional(),
+    // 활동 취소(2026-11-16, 신청 사이트 activityStatus: ACTIVE | CANCELLED). 운영진 목록에만 실려 온다
+    activityStatus: z.string().optional(),
     memberRecruitmentStatus: z.string().optional(),
     memberCapacity: z.number().optional(),
     confirmedCount: z.number().optional(),
@@ -45,6 +47,8 @@ export function toScheduleItem(raw: unknown, { includeUnlisted = false }: { incl
   const parsed = HihighActivitySchema.safeParse(raw);
   if (!parsed.success) return null;
   const a = parsed.data;
+  // 취소된 활동은 열리지 않은 활동이라 캘린더 · 로드맵 어디에도 올리지 않는다(신청 기록은 신청 사이트에 남아 있음)
+  if (a.activityStatus?.toUpperCase() === "CANCELLED") return null;
   // 공개가 아닌 활동(비공개 · 임시 등)은 일정에 올리지 않는다. 필드가 없으면 공개로 본다.
   const unlisted = Boolean(a.publicStatus && a.publicStatus.toUpperCase() !== "PUBLIC");
   if (unlisted && !includeUnlisted) return null;
