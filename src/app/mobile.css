@@ -192,7 +192,8 @@ figcaption {
   justify-content: space-between;
   gap: 32px;
   /* 2026-11-15: 띠 높이를 약 30% 줄여 본문이 더 빨리 보이게 */
-  padding: clamp(22px, 2.6vw, 32px) 0 clamp(18px, 2.1vw, 26px);
+  /* 위아래 같은 여백으로 글 묶음이 세로 가운데에(1440px에서 띠 약 204px). 높이는 고정하지 않아 제목이 두 줄이면 그만큼 늘어난다 */
+  padding: clamp(30px, 3.2vw, 46px) 0 clamp(28px, 3vw, 42px);
 }
 .page-band-en {
   margin: 0 0 6px;
@@ -265,8 +266,9 @@ figcaption {
     margin-top: -76px;
   }
   .page-band-inner {
-    padding-top: calc(76px + 18px);
-    padding-bottom: 22px;
+    /* 휴대폰은 따로: 메뉴 아래 숨 쉴 틈만 두고 본문이 밀리지 않게 */
+    padding-top: calc(76px + 22px);
+    padding-bottom: 28px;
   }
 }
 

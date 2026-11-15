@@ -34,7 +34,8 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 24px 0 28px;
+  /* 띠 → 기수 버튼 → 회장단이 한 묶음으로 보이게 간격을 줄였다(띠 아래 60 → 42px, 버튼 아래 28 → 20px) */
+  margin: 6px 0 20px;
 }
 .term {
   min-width: 96px;
