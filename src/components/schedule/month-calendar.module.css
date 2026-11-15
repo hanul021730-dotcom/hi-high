@@ -53,29 +53,36 @@ button.cell:focus-visible,
   outline-offset: 2px;
 }
 
+/* 2차(2026-11-16): 달력 전체를 머리 띠와 같은 연한 초록 판 하나에 올린다 — 흰 바탕 위 회색 칸이 주변과 따로 놀아서.
+   빈 날은 칸 없이 숫자만, 활동 있는 날만 조각으로 떠오른다 */
 .wrap {
   position: relative;
   display: grid;
   gap: 8px;
+  padding: clamp(10px, 1.6vw, 18px);
+  border-radius: 22px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pistachio) 52%, var(--paper)), color-mix(in srgb, var(--pistachio) 34%, var(--paper)));
 }
 .weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
+  padding: 2px 0 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--deep) 14%, transparent);
   font-size: 13px;
   font-weight: 700;
-  color: var(--muted);
-  text-align: center;
-}
-.weekdays span:first-child {
   color: var(--deep);
+  text-align: left;
+}
+.weekdays span {
+  padding-left: 9px;
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
 }
-/* 칸: 둥근 조각. 빈 날은 옅은 아이보리, 활동 있는 날은 종이색 + 가는 테두리, 다가오는 활동일은 연두 */
+/* 칸: 빈 날은 숫자만(칸 없음), 활동 있는 날은 종이색 조각, 다가오는 활동일은 연두 조각 + 짙은 테두리 */
 .cell {
   display: grid;
   gap: 5px;
@@ -86,7 +93,7 @@ button.cell:focus-visible,
   padding: 9px;
   border: 0;
   border-radius: 12px;
-  background: var(--archive-ivory);
+  background: transparent;
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -97,7 +104,7 @@ button.cell:focus-visible,
 button.cell {
   cursor: pointer;
   background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--deep) 10%, transparent);
   transition: box-shadow 0.15s ease;
 }
 button.cell:hover {
@@ -105,7 +112,7 @@ button.cell:hover {
 }
 button.cell[data-soon] {
   background: var(--lime);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--deep) 45%, transparent);
 }
 button.cell[data-soon]:hover,
 button.cell[aria-expanded="true"] {
@@ -115,7 +122,7 @@ button.cell[aria-expanded="true"] {
   font-size: 13.5px;
   font-weight: 700;
   line-height: 24px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--deep) 62%, transparent);
   font-variant-numeric: tabular-nums;
 }
 button.cell .number {
@@ -348,6 +355,16 @@ button.cell[data-soon] .dot[data-group="버킷"] {
     padding: 6px 2px;
     border-radius: 10px;
   }
+  .wrap {
+    padding: 8px 6px;
+    border-radius: 16px;
+  }
+  .weekdays {
+    text-align: center;
+  }
+  .weekdays span {
+    padding-left: 0;
+  }
   .events {
     display: flex;
     flex-wrap: wrap;
@@ -406,7 +423,7 @@ button.cell[data-soon] .dot[data-group="버킷"] {
   margin: 0;
   padding: 14px 16px;
   border-radius: 12px;
-  background: var(--archive-ivory);
+  background: color-mix(in srgb, var(--pistachio) 34%, var(--paper));
   color: var(--muted);
   font-size: 15px;
   word-break: keep-all;
