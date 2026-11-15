@@ -1,8 +1,6 @@
-// SCR-P08 한마디 작성 (FN-P16) — D-09(2026-11-16) 대화방: 연한 초록 판 하나가 메신저 화면(머리 줄 + 말풍선 + 아래 입력 줄). 벽은 /voice/wall(SCR-P08-1).
-// 묻는 순서(어떤 얘기 → 누가 볼지 → 내용)와 익명 원칙은 그대로다.
+// SCR-P08 한마디 작성 (FN-P16): 작성 전용 화면 — 가운데 카드(최대 560px)에 3단계 말풍선 폼만 있다. 벽은 /voice/wall(SCR-P08-1).
 // voice_on이 아니면 한 줄 안내만. 정적 페이지(config 태그).
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/common";
 import { VoiceForm } from "@/components/voice/voice-form";
@@ -26,19 +24,15 @@ export default async function VoicePage() {
   return (
     <main>
       <section className="container section voice-write">
-        <div className="voice-room">
-          <header className="voice-room-head">
-            <span className="voice-room-avatar" aria-hidden>
-              <Image src="/images/hihigh-original-hand.png" alt="" width={28} height={26} />
-            </span>
-            <div className="voice-room-title">
-              <h1>한마디</h1>
-              <p>이름은 받지 않아요. 편하게 남겨 주세요.</p>
-            </div>
+        <div className="voice-write-card">
+          <div className="voice-write-top">
+            <p className="eyebrow">VOICE</p>
             <Link className="voice-wall-link" href="/voice/wall">
               모두의 한마디 보기 <span aria-hidden>→</span>
             </Link>
-          </header>
+          </div>
+          <h1>한마디</h1>
+          <p className="lead">이름은 받지 않아요. 편하게 남겨 주세요.</p>
           <VoiceForm kinds={VOICE_GROUPS.map((g) => ({ label: g, value: VOICE_GROUP_KIND[g] }))} action={submitVoiceFormAction} />
         </div>
       </section>
