@@ -6,7 +6,7 @@
 // 4) [data-chapter]: 오른쪽 진행 바(구간마다 한 칸, 지금 구간 이름 표시).
 // 아래는 스크롤 위치를 목표로 삼아 진행도를 부드럽게 따라간다(보간 — 휠 단위로 끊기지 않고, 스크롤이 멈춰도 끝까지 이어서 움직임).
 // 5) [data-reveal-stage]: 마지막 화면이 셔터처럼 아래에서 올라온다(--r). 레퍼런스: grail-app.com.
-// 6) 건너뛰기(BL-49): 긴 스크롤 구간(About의 성장 이야기 · Teams의 부서 카드) 동안 오른쪽 아래에 "부서 소개로 ↓" · "후기로 ↓" 버튼.
+// 6) 건너뛰기(BL-49): 긴 스크롤 구간(Teams의 부서 카드) 동안 오른쪽 아래에 "후기로 ↓" 버튼(About은 D-02부터 짧아져 뺌).
 //    누르면 다음 구간 맨 위로 바로 이동한다. 진행 바의 칸도 버튼이라 눌러서 원하는 구간으로 갈 수 있다.
 // 모션 줄이기 · 스크립트 실패 시에는 최종 상태(숨김은 [data-ready]일 때만).
 import { useEffect, useRef } from "react";
@@ -18,7 +18,8 @@ const CHAPTERS = ["About", "Teams", "Moments", "Join"] as const;
 /** 진행 바 · 건너뛰기 버튼에 읽어 주는 이름 */
 const KOREAN: Record<string, string> = { About: "소개", Teams: "부서 소개", Moments: "후기", Join: "함께하기" };
 /** 이 구간에 있는 동안 건너뛰기 버튼을 띄운다(긴 스크롤 구간만) */
-const SKIPPABLE = new Set(["About", "Teams"]);
+// D-02(2026-11-16): About의 긴 성장 이야기가 한 화면짜리 기수 막대로 바뀌어 About에서는 건너뛰기를 띄우지 않는다
+const SKIPPABLE = new Set(["Teams"]);
 
 /** 구간 맨 위로 바로 이동(부드럽게 지나가면 중간 장면이 전부 재생되므로 한 번에). 키보드 사용자를 위해 제목에 초점을 옮긴다. */
 function jumpTo(section: HTMLElement) {

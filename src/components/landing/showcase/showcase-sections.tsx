@@ -8,16 +8,14 @@ import type { Team } from "@/components/landing/team-desk";
 import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
 import type { RecruitStatus } from "@/lib/recruit-status";
 import type { Review, ReviewDept } from "@/lib/schemas/review";
-import { GrowthStory } from "./growth-story";
+import { TermBars } from "./term-bars";
 import styles from "./showcase.module.css";
 import { MarqueeTrack } from "./marquee-track";
 import { TeamChapters } from "./team-chapters";
 
 const up = (d = 0) => ({ "data-up": "", style: { "--d": d } as React.CSSProperties });
 
-/** About: 스크롤과 함께 채워지는 소개 → 시계 장면(운영 기간 · 운영 기수) → 사람 장면(누적 · 현재 활동 회원).
- *  시계: 기수가 시계의 시(時)처럼 둘레에 놓이고, 스크롤하면 바늘이 돌며 기수가 하나씩 켜지고 연도가 흐른다.
- *  사람: 스크롤할수록 사람 아이콘이 뿅뿅 튀어나오며 누적 인원이 늘어난다(아이콘 하나 = 여러 명). 현재 활동 회원은 따로 적는다. */
+/** About: 스크롤과 함께 채워지는 소개(D-01 선언문) → 기수 막대 지표(D-02, term-bars.tsx). */
 export function ShowcaseAbout({
   intro,
   foundedYear,
@@ -62,7 +60,7 @@ export function ShowcaseAbout({
         </p>
       </div>
 
-      <GrowthStory foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
+      <TermBars foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
     </section>
   );
 }
