@@ -214,7 +214,7 @@
 .list {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(232px, 1fr);
+  grid-auto-columns: minmax(204px, 1fr);
   gap: 10px;
   align-items: start;
   overflow-x: auto;
@@ -239,7 +239,7 @@
   justify-content: space-between;
   gap: 8px;
   margin: 0;
-  padding: 0 6px 4px;
+  padding: 0 6px 2px;
 }
 .monthName b {
   font-size: 26px;
@@ -256,29 +256,28 @@
 }
 .rows {
   display: grid;
-  gap: 6px;
+  gap: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+/* 한 줄 조각: 점 · 날짜 · 이름(…) · 예정. 활동이 많은 달도 한 화면에 들어오게 촘촘히 */
 .row {
   display: grid;
-  grid-template-columns: 10px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
+  grid-template-columns: 10px auto minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
   width: 100%;
-  padding: 9px 10px;
+  min-height: 30px;
+  padding: 4px 9px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--paper);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition: opacity 0.15s ease, box-shadow 0.15s ease;
-}
-.row .dot {
-  margin-top: 5px;
 }
 .row:hover {
   box-shadow: inset 0 0 0 1px var(--sage-ink);
@@ -292,15 +291,11 @@
 .row[data-dim] {
   opacity: 0.22;
 }
-.cell {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
 .date {
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.4;
+  white-space: nowrap;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -308,17 +303,18 @@
   color: var(--deep);
 }
 .name {
-  font-size: 14.5px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.45;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .row[data-major] .name {
   font-weight: 800;
 }
 .upcoming {
-  margin-left: 6px;
   padding: 0 7px;
   border-radius: 999px;
   background: var(--deep);
@@ -441,6 +437,10 @@
   }
   .month {
     padding: 12px 8px 8px;
+  }
+  /* 휴대폰은 누르기 쉽게 조각을 조금 더 높게 */
+  .row {
+    min-height: 36px;
   }
   .info {
     position: fixed;

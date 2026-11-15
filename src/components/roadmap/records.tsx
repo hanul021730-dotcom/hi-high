@@ -1,6 +1,7 @@
 "use client";
 // SCR-P05 전체 활동 기록 (FN-P12) — D-05(2026-11-16) 한 기수 한눈에: 기수 탭 → 요약 한 줄 + 종류 고르기(봉사 · 버킷 · 행사) → 달 칸을 옆으로 나란히.
 // 달 칸은 좌우로 넘긴다(손가락 · 트랙패드 · 가로 스크롤바 · 화살표 버튼). 지금 기수는 가장 최근 달이 보이게 오른쪽 끝에서 시작한다.
+// 한눈에 들어오게 조각은 한 줄(종류 점 · 날짜 · 이름, 길면 …) — 활동이 많은 달도 한 화면 안에 들어온다(2차).
 // 달 칸 안에 활동 조각(종류 점 · 날짜 · 이름). 다가오는 활동은 연두 조각 + '예정', 주요 행사는 굵게. 종류를 고르면 나머지가 옅어진다(지우지 않음). 사진은 쓰지 않는다.
 // 조각을 고르면 데스크톱은 오른쪽, 휴대폰은 아래 정보 영역에 활동명 · 전체 날짜 · 분류 · 설명(있을 때만) · 연결된 링크(있을 때만).
 import Link from "next/link";
@@ -205,19 +206,19 @@ export function RoadmapRecords({ items, defaultTerm, scheduleFailed }: { items: 
                           data-dim={(group !== null && group !== g) || undefined}
                           aria-pressed={selected === it.id}
                           aria-controls="record-info"
+                          title={plainTitle(it.title)}
                           onClick={() => setSelected((v) => (v === it.id ? null : it.id))}
                         >
+                          {/* 한 줄 조각(D-05 2차): 종류 점 · 날짜 · 이름(길면 …, 전체 이름은 누르면 정보 영역에) · 예정 */}
                           <span className={styles.dot} data-group={g} aria-hidden />
-                          <span className={styles.cell}>
-                            <span className={styles.date}>
-                              {formatRoadmapRange(it.start, it.end)}
-                              {/* 이름이 이미 분류를 말하면 분류를 한 번 더 적지 않는다 */}
-                              {showKind(it) && ` · ${it.kind}`}
-                              {it.status === "upcoming" && <span className={styles.upcoming}>예정</span>}
-                            </span>
-                            {/* 주요 행사는 굵은 글씨로만 구분(글자 표시는 정보 영역에) */}
-                            <span className={styles.name}>{plainTitle(it.title)}</span>
+                          <span className={styles.date}>{formatRoadmapRange(it.start, it.end)}</span>
+                          {/* 주요 행사는 굵은 글씨로만 구분(글자 표시는 정보 영역에) */}
+                          <span className={styles.name}>
+                            {plainTitle(it.title)}
+                            {/* 이름이 이미 분류를 말하면 분류를 한 번 더 읽지 않는다(화면에는 점으로만) */}
+                            {showKind(it) && <span className={styles.srOnly}> ({it.kind})</span>}
                           </span>
+                          {it.status === "upcoming" && <span className={styles.upcoming}>예정</span>}
                         </button>
                       </li>
                     );
