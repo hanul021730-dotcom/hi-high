@@ -1,0 +1,291 @@
+<title>하이하이 로드맵 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lora:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap">
+<style>
+/* 레이아웃: 시안 판 네 장을 세로로 쌓고, 판 안은 실제 사이트 색 · 글꼴로 12기 로드맵(8 ~ 11월)을 그린다.
+   하이하이 사이트의 밝은 화면 하나만 쓴다(사이트가 밝은 화면 전용). */
+:root {
+  --paper: #f7f9f4; --ivory: #f0f2e9; --pistachio: #dce8c5; --lime: #d5eda6;
+  --deep: #315640; --forest: #182c25; --ink: #24392b; --muted: #5d7363; --line: #dfe8d9; --sage: #9db3a1;
+  --f-body: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-logo: Fredoka, "Trebuchet MS", var(--f-body);
+  --f-serif: "Playfair Display", Lora, Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--ivory); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 140px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-family: var(--f-logo); font-weight: 600; font-size: clamp(34px, 6vw, 54px); line-height: 1.05; margin: 0; color: var(--deep); letter-spacing: -0.02em; }
+.top p { margin: 14px 0 0; max-width: 64ch; color: var(--muted); }
+.top b { color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 700; }
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.opt { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: grid; }
+.opt[data-on] { border-color: var(--deep); box-shadow: 0 0 0 2px var(--deep); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.bar .id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; flex: 1 1 260px; }
+.bar .letter { font-family: var(--f-logo); font-size: 22px; font-weight: 600; color: var(--deep); }
+.bar .name { font-weight: 800; }
+.bar .why { color: var(--muted); font-size: 14px; }
+.pick { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--deep); background: var(--paper); color: var(--deep); cursor: pointer; }
+.pick:hover { background: var(--pistachio); }
+.pick:focus-visible, .copy:focus-visible, .fchip:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.opt[data-on] .pick { background: var(--deep); color: var(--ivory); }
+.stage { padding: clamp(20px, 4vw, 44px); min-width: 0; display: grid; gap: 22px; }
+.note { margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+.note b { color: var(--ink); }
+.serif { font-family: var(--f-serif); font-style: italic; font-weight: 600; }
+.num { font-family: var(--f-logo); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 공통 머리: 기수 탭(지금 것과 같음) */
+.terms { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.terms li { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--muted); background: var(--paper); }
+.terms li[data-cur] { background: var(--deep); border-color: var(--deep); color: var(--ivory); }
+/* 종류 표식: 봉사 = 짙은 점, 버킷 = 연두 점(테두리), 행사 = 빈 고리 */
+.k { flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--deep); }
+.k[data-k="봉사"] { background: var(--deep); }
+.k[data-k="버킷"] { background: var(--lime); }
+.k[data-k="행사"] { background: transparent; }
+.soon { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--lime); color: var(--forest); font-size: 11.5px; font-weight: 800; }
+
+/* ── A 달 포스터 ── */
+.posters { display: flex; gap: 14px; overflow-x: auto; padding: 14px 6px 22px; margin: -14px -6px -8px; scroll-snap-type: x proximity; }
+.poster { flex: 0 0 min(260px, 78vw); scroll-snap-align: start; border-radius: 22px; padding: 22px 20px 20px; display: grid; gap: 14px; align-content: start; background: var(--pistachio); color: var(--ink); transform: rotate(var(--r, 0deg)); }
+.poster:nth-child(4n + 2) { background: var(--lime); }
+.poster:nth-child(4n + 3) { background: var(--deep); color: var(--ivory); }
+.poster:nth-child(4n + 4) { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.poster .yr { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.1em; opacity: 0.75; }
+.poster .mo { margin: -6px 0 0; font-size: 76px; line-height: 0.95; }
+.poster .mo small { font-family: var(--f-body); font-size: 22px; font-weight: 800; margin-left: 2px; }
+.poster .cnt { margin: 0; font-size: 13px; font-weight: 700; opacity: 0.8; }
+.poster ul { margin: 0; padding: 12px 0 0; list-style: none; display: grid; gap: 9px; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); font-size: 14px; }
+.poster li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.poster li span:first-child { font-variant-numeric: tabular-nums; font-weight: 700; opacity: 0.75; font-size: 12.5px; }
+.poster li b { font-weight: 600; }
+.poster:nth-child(4n + 3) .soon { background: var(--lime); }
+
+/* ── B 큰 날짜 ── */
+.next { background: var(--forest); color: var(--ivory); border-radius: 22px; padding: clamp(20px, 4vw, 40px); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 48px; align-items: end; }
+.next .lab { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--lime); }
+.next .date { margin: 6px 0 0; font-size: clamp(84px, 15vw, 168px); line-height: 0.9; color: var(--lime); letter-spacing: -0.03em; }
+.next .date small { font-family: var(--f-body); font-size: 18px; font-weight: 800; color: var(--ivory); margin-left: 8px; letter-spacing: 0; }
+.next h3 { margin: 14px 0 0; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.03em; line-height: 1.3; }
+.next .meta { margin: 6px 0 0; color: var(--sage); font-size: 15px; }
+.cta { display: inline-flex; align-items: center; min-height: 46px; margin-top: 18px; padding: 0 22px; border-radius: 999px; background: var(--lime); color: var(--forest); font-weight: 800; font-size: 15px; }
+.then { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.then .t { margin: 0 0 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--sage); }
+.then li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--ivory) 16%, transparent); font-size: 15px; }
+.then li span { color: var(--lime); font-weight: 600; font-size: 17px; }
+.rows { display: grid; }
+.rows .mh { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; }
+.rows .mh b { font-size: 34px; color: var(--deep); line-height: 1; }
+.rows .mh span { font-size: 13px; color: var(--muted); font-weight: 700; }
+.row { display: grid; grid-template-columns: 14px 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 4px; border-top: 1px solid var(--line); font-size: 15.5px; }
+.row .d { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; font-size: 14px; }
+.row b { font-weight: 600; }
+.row .kk { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.row[data-past] b { color: var(--muted); font-weight: 500; }
+
+/* ── C 길 ── */
+.road { position: relative; display: grid; gap: 10px; padding: 6px 0; }
+.road::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 3px; background: linear-gradient(var(--deep) 0 62%, var(--pistachio) 62% 100%); }
+.road .mark { position: relative; justify-self: center; margin: 10px 0 4px; padding: 5px 16px; border-radius: 999px; background: var(--deep); color: var(--ivory); font-size: 14px; font-weight: 800; }
+.road .stop { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); align-items: center; }
+.road .stop i { grid-column: 2; justify-self: center; width: 14px; height: 14px; border-radius: 50%; background: var(--deep); border: 3px solid var(--paper); box-shadow: 0 0 0 2px var(--deep); }
+.road .stop[data-soon] i { background: var(--lime); }
+.road .box { grid-row: 1; padding: 12px 16px; border-radius: 14px; background: var(--ivory); display: grid; gap: 2px; }
+.road .stop:nth-of-type(odd) .box { grid-column: 1; justify-self: end; text-align: right; }
+.road .stop:nth-of-type(even) .box { grid-column: 3; justify-self: start; }
+.road .box .d { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; display: inline-flex; gap: 7px; align-items: center; }
+.road .stop:nth-of-type(odd) .box .d { justify-content: flex-end; }
+.road .box b { font-size: 15.5px; font-weight: 700; }
+.road .stop[data-soon] .box { background: var(--lime); }
+.road .stop[data-past] .box b { font-weight: 600; }
+
+/* ── D 한눈에 ── */
+.sum { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: end; justify-content: space-between; }
+.sum .big { margin: 0; font-size: clamp(24px, 3.2vw, 36px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.2; }
+.sum .big em { font-style: normal; background: linear-gradient(transparent 64%, var(--lime) 64%); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.fchip { font: inherit; display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
+.fchip[aria-pressed="true"] { border-color: var(--deep); background: var(--pistachio); }
+.fchip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.col { background: var(--ivory); border-radius: 16px; padding: 14px 12px 12px; display: grid; gap: 8px; align-content: start; }
+.col .h { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 4px; }
+.col .h b { font-size: 26px; color: var(--deep); line-height: 1; }
+.col .h span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.cell { display: grid; grid-template-columns: 10px minmax(0, 1fr); gap: 8px; align-items: start; padding: 8px 10px; border-radius: 10px; background: var(--paper); font-size: 13.5px; line-height: 1.4; transition: opacity 0.15s; }
+.cell .k { margin-top: 4px; }
+.cell small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cell b { font-weight: 600; }
+.cell[data-soon] { background: var(--lime); }
+.cell[data-dim] { opacity: 0.22; }
+
+/* ── 고른 것 ── */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--forest); color: var(--ivory); padding-block: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tray .in { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.tray p { margin: 0; font-size: 14px; min-width: 0; }
+.tray p b { color: var(--lime); }
+.copy { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--lime); color: var(--forest); cursor: pointer; }
+
+@media (max-width: 760px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .road::before { left: 14px; }
+  .road .mark { justify-self: start; margin-left: 34px; }
+  .road .stop { grid-template-columns: 30px minmax(0, 1fr); }
+  .road .stop i { grid-column: 1; }
+  .road .stop:nth-of-type(odd) .box, .road .stop:nth-of-type(even) .box { grid-column: 2; justify-self: stretch; text-align: left; }
+  .road .stop:nth-of-type(odd) .box .d { justify-content: flex-start; }
+  .row { grid-template-columns: 14px 46px minmax(0, 1fr); }
+  .row .kk { display: none; }
+}
+@media (max-width: 420px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>HI-HIGH 로드맵 시안</h1>
+    <p><b>지금:</b> 초록 머리 띠 아래 기수 탭, 그 아래 "8월 · 9월 …" 큰 글자와 날짜 · 활동 이름이 줄줄이 이어지는 목록이에요. 정리는 잘 돼 있지만 표처럼 보여서 "우리가 이만큼 했다"는 느낌이 약해요. 아래 네 시안은 색 · 글꼴은 그대로 두고 <b>보여 주는 방식</b>만 바꿨어요. 머리 띠, 로드맵 · 캘린더 탭, 기수 탭, 활동을 누르면 뜨는 설명과 [신청 사이트에서 보기]는 네 시안 모두 그대로예요. 내용은 12기 실제 활동 이름이에요.</p>
+    <ul class="legend"><li><span class="k" data-k="봉사"></span>봉사</li><li><span class="k" data-k="버킷"></span>버킷</li><li><span class="k" data-k="행사"></span>행사</li><li><span class="soon">예정</span>다가오는 활동</li></ul>
+  </header>
+
+  <article class="opt" data-opt="A">
+    <div class="bar"><div class="id"><span class="letter">A</span><span class="name">달 포스터</span><span class="why">한 달이 포스터 한 장, 옆으로 넘겨 보기</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <ul class="terms"><li data-cur>12기</li><li>11기</li><li>10기</li></ul>
+      <div class="posters" id="posters" tabindex="0" aria-label="달 포스터, 옆으로 넘겨 보세요"></div>
+    </div>
+    <p class="note"><b>참고:</b> One Page Love › timeline의 Kelvin(날마다 포스터 한 장을 겹쳐 놓은 일정표). 한 달에 뭘 했는지가 덩어리로 보이고, 살짝 기울어진 종이 느낌이 홈 부서 카드와 이어져요. 데스크톱은 네 장이 한 줄에, 휴대폰은 옆으로 넘겨요. 활동이 많은 달은 포스터가 길어져요.</p>
+  </article>
+
+  <article class="opt" data-opt="B">
+    <div class="bar"><div class="id"><span class="letter">B</span><span class="name">다음 활동 큰 날짜 + 목록</span><span class="why">맨 위에 다가오는 활동을 크게, 아래는 다듬은 목록</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="next">
+        <div>
+          <p class="lab">다음 활동</p>
+          <p class="date num">11.21<small>토</small></p>
+          <h3>광장시장 털기 버킷</h3>
+          <p class="meta">장소 · 광장시장</p>
+          <span class="cta">신청 사이트에서 보기</span>
+        </div>
+        <ul class="then">
+          <p class="t">그다음</p>
+          <li><span class="num">11.21</span><b>2026 청년정책페스타 행사 봉사</b></li>
+          <li><span class="num">11.22</span><b>2026 사랑의 연탄 나눔 봉사자 모집</b></li>
+          <li><span class="num">11.28</span><b>노량진 제철 대방어 버킷</b></li>
+        </ul>
+      </div>
+      <ul class="terms"><li data-cur>12기</li><li>11기</li><li>10기</li></ul>
+      <div class="rows" id="rowsB"></div>
+    </div>
+    <p class="note"><b>참고:</b> One Page Love › timeline의 "Project roadmap"(짙은 바탕에 연두색 큰 날짜). 들어오자마자 "다음에 뭐 하지?"에 답하고 바로 신청으로 이어져요. 다가오는 활동이 없을 때는 큰 판이 사라지고 목록만 남아요. 아래 목록은 지금 것에 종류 점을 붙이고 지난 활동을 옅게 한 정도예요(예시로 11월만).</p>
+  </article>
+
+  <article class="opt" data-opt="C">
+    <div class="bar"><div class="id"><span class="letter">C</span><span class="name">길</span><span class="why">가운데 길을 따라 활동이 좌우로, 지나온 만큼 길이 짙어짐</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <ul class="terms"><li data-cur>12기</li><li>11기</li><li>10기</li></ul>
+      <div class="road" id="road"></div>
+    </div>
+    <p class="note"><b>참고:</b> "로드맵"이라는 이름 그대로 길을 그린 모양이에요. 지나온 구간은 짙은 초록, 앞으로 갈 구간은 연한 색이고, 스크롤하면 길이 따라 그려지게 할 수 있어요. 가장 이야기처럼 읽히지만 활동이 많아서(12기만 29개) 화면이 길어져요. 휴대폰에서는 길이 왼쪽으로 붙어요(예시로 10 ~ 11월만).</p>
+  </article>
+
+  <article class="opt" data-opt="D">
+    <div class="bar"><div class="id"><span class="letter">D</span><span class="name">한 기수 한눈에</span><span class="why">달을 칸으로 나란히, 위에 요약과 종류 고르기</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <ul class="terms"><li data-cur>12기</li><li>11기</li><li>10기</li></ul>
+      <div class="sum">
+        <p class="big" id="sumD"></p>
+        <div class="filters" id="filtersD" role="group" aria-label="종류 고르기"></div>
+      </div>
+      <div class="grid" id="gridD"></div>
+    </div>
+    <p class="note"><b>참고:</b> 스크롤 없이 한 기수가 한 화면에 들어와요. 종류 버튼을 누르면 그 종류만 진하게 남아요(눌러 보세요). "우리가 이만큼 했다"가 가장 잘 보이지만, 날짜순으로 읽는 맛은 줄어요. 휴대폰에서는 두 칸씩 쌓여요.</p>
+  </article>
+</div>
+
+<div class="tray" role="status" aria-live="polite">
+  <div class="in"><p id="summary">아직 고른 시안이 없어요.</p><button class="copy" type="button" id="copy">고른 것 복사</button></div>
+</div>
+
+<script>
+(function () {
+  // 12기 실제 활동 이름(2026년). soon = 다가오는 활동
+  var DATA = [
+    [8, "8/1", "보드게임카페 + 맛집 버킷"], [8, "8/8", "면접"], [8, "8/15", "OT"], [8, "8/18", "부서부원 모집"], [8, "8/29", "레이저건 서바이벌 버킷"], [8, "8/31", "반포 한강 공원 버킷"],
+    [9, "9/5", "강북 백맥축제 행사 봉사"], [9, "9/5", "엔믹스 5조 개강 첫주 버킷"], [9, "9/11", "서울숲 정원여행 퀴즈 봉사"], [9, "9/11", "리트라이 반포 한강 버킷"], [9, "9/12", "부서부원 전체 회식"], [9, "9/19", "하이하이 12기 MT"], [9, "9/23", "혜화 연극 & 맛집 버킷"], [9, "9/30", "한국점자도서관 비대면 입력 봉사"], [9, "9/30", "동국대 축제 버킷"],
+    [10, "10/2", "등촌마을 플로깅 봉사"], [10, "10/3", "농민학생교류활동(농활) 봉사"], [10, "10/5", "롯데월드 교복 나들이 버킷"], [10, "10/10", "중랑용마폭포 축제 봉사"], [10, "10/31", "할로윈 파티 버킷"],
+    [11, "11/7", "제과제빵 봉사 오전"], [11, "11/7", "제과제빵 봉사 오후"], [11, "11/8", "하이하이 일일호프"], [11, "11/10", "단풍구경 & 복소사 버킷"],
+    [11, "11/21", "광장시장 털기 버킷", 1], [11, "11/21", "2026 청년정책페스타 행사 봉사", 1], [11, "11/22", "2026 사랑의 연탄 나눔 봉사", 1], [11, "11/28", "노량진 제철 대방어 버킷", 1]
+  ].map(function (r) { return { m: r[0], d: r[1], t: r[2], soon: !!r[3], k: /버킷/.test(r[2]) ? "버킷" : /봉사/.test(r[2]) ? "봉사" : "행사" }; });
+  var months = [8, 9, 10, 11];
+  var esc = function (s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
+  var of = function (m) { return DATA.filter(function (x) { return x.m === m; }); };
+
+  // A 달 포스터
+  var tilt = ["-1.6deg", "1.1deg", "-0.7deg", "1.4deg"];
+  document.getElementById("posters").innerHTML = months.map(function (m, i) {
+    var list = of(m);
+    return "<section class=\"poster\" style=\"--r:" + tilt[i % 4] + "\"><p class=\"yr\">2026</p><p class=\"mo num\">" + m + "<small>월</small></p><p class=\"cnt\">활동 " + list.length + "개</p><ul>" +
+      list.map(function (x) { return "<li><span>" + x.d + "</span><b>" + esc(x.t) + (x.soon ? " <span class=\"soon\">예정</span>" : "") + "</b></li>"; }).join("") + "</ul></section>";
+  }).join("");
+
+  // B 목록(11월)
+  document.getElementById("rowsB").innerHTML = "<p class=\"mh\"><b class=\"num\">11월</b><span>2026 · 활동 " + of(11).length + "개</span></p>" +
+    of(11).map(function (x) { return "<div class=\"row\"" + (x.soon ? "" : " data-past") + "><span class=\"k\" data-k=\"" + x.k + "\"></span><span class=\"d\">" + x.d + "</span><b>" + esc(x.t) + (x.soon ? " <span class=\"soon\">예정</span>" : "") + "</b><span class=\"kk\">" + x.k + "</span></div>"; }).join("");
+
+  // C 길(10 ~ 11월)
+  document.getElementById("road").innerHTML = [10, 11].map(function (m) {
+    return "<p class=\"mark\">" + m + "월</p>" + of(m).map(function (x) {
+      return "<div class=\"stop\"" + (x.soon ? " data-soon" : " data-past") + "><div class=\"box\"><span class=\"d\"><span class=\"k\" data-k=\"" + x.k + "\"></span>" + x.d + (x.soon ? " <span class=\"soon\">예정</span>" : "") + "</span><b>" + esc(x.t) + "</b></div><i></i></div>";
+    }).join("");
+  }).join("");
+
+  // D 한눈에
+  var kinds = ["봉사", "버킷", "행사"];
+  var n = function (k) { return DATA.filter(function (x) { return x.k === k; }).length; };
+  document.getElementById("sumD").innerHTML = "12기는 지금까지 <em>활동 " + DATA.length + "개</em>를 함께했어요";
+  document.getElementById("filtersD").innerHTML = kinds.map(function (k) { return "<button class=\"fchip\" type=\"button\" aria-pressed=\"false\" data-k=\"" + k + "\"><span class=\"k\" data-k=\"" + k + "\"></span>" + k + " <span class=\"n\">" + n(k) + "</span></button>"; }).join("");
+  document.getElementById("gridD").innerHTML = months.map(function (m) {
+    var list = of(m);
+    return "<section class=\"col\"><p class=\"h\" style=\"margin:0\"><b class=\"num\">" + m + "월</b><span>" + list.length + "개</span></p>" +
+      list.map(function (x) { return "<div class=\"cell\" data-kind=\"" + x.k + "\"" + (x.soon ? " data-soon" : "") + "><span class=\"k\" data-k=\"" + x.k + "\"></span><span><small>" + x.d + (x.soon ? " · 예정" : "") + "</small><b>" + esc(x.t) + "</b></span></div>"; }).join("") + "</section>";
+  }).join("");
+  var active = null;
+  document.getElementById("filtersD").addEventListener("click", function (e) {
+    var btn = e.target.closest(".fchip");
+    if (!btn) return;
+    active = active === btn.dataset.k ? null : btn.dataset.k;
+    this.querySelectorAll(".fchip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.k === active ? "true" : "false"); });
+    document.querySelectorAll("#gridD .cell").forEach(function (c) { c.toggleAttribute("data-dim", !!active && c.dataset.kind !== active); });
+  });
+
+  // 고르기
+  var KEY = "hihigh-roadmap-drafts", picked = "";
+  try { picked = localStorage.getItem(KEY) || ""; } catch (e) { picked = ""; }
+  var opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+  var label = function () { var o = opts.find(function (x) { return x.dataset.opt === picked; }); return o ? "로드맵 " + picked + " (" + o.querySelector(".name").textContent + ")" : ""; };
+  function paint() {
+    opts.forEach(function (o) {
+      var on = o.dataset.opt === picked;
+      o.toggleAttribute("data-on", on);
+      var b = o.querySelector(".pick");
+      b.textContent = on ? "고름" : "이걸로";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.getElementById("summary").innerHTML = picked ? "고른 시안: <b>" + label() + "</b>" : "아직 고른 시안이 없어요.";
+    try { localStorage.setItem(KEY, picked); } catch (e) {}
+  }
+  opts.forEach(function (o) { o.querySelector(".pick").addEventListener("click", function () { picked = picked === o.dataset.opt ? "" : o.dataset.opt; paint(); }); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this, t = label() || "고른 시안 없음";
+    var done = function (ok) { btn.textContent = ok ? "복사했어요" : t; setTimeout(function () { btn.textContent = "고른 것 복사"; }, ok ? 1600 : 6000); };
+    try { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+  paint();
+})();
+</script>
