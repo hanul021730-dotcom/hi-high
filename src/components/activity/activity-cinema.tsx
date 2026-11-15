@@ -470,7 +470,6 @@ export function ActivityCinema({ items: all, preview = false }: { items: CinemaI
       {n > 0 && (
         <div className={styles.hud} aria-live="polite">
           <span className={styles.counter}>
-            {ready && <em className={styles.counterKind}>{kind}</em>}
             {ready ? two(index + 1) : String(loaded).padStart(3, "0")}
             {ready && <small>/ {two(n)}</small>}
           </span>
@@ -497,8 +496,7 @@ export function ActivityCinema({ items: all, preview = false }: { items: CinemaI
                   <i aria-hidden />
                   {cinemaKind(item)}
                 </span>
-                <span>{item.dept}</span>
-                <span>{item.type}</span>
+                {/* 부서 · 활동 종류는 앞의 '봉사/버킷' 표시와 겹쳐서 뺐다(2026-11-15) */}
                 <span>{formatKoreanDate(item.date)}</span>
                 {item.participants ? <span>{item.participants}명 참여</span> : null}
               </p>
