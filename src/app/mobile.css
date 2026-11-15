@@ -128,8 +128,6 @@ figcaption {
 }
 .panel,
 .activity-card,
-.voice-write-card,
-.voice-card,
 .stat-card,
 .stat-card.violet,
 .stat-card.peach,
@@ -235,19 +233,6 @@ figcaption {
 .page-band + .section.compact {
   padding-top: clamp(24px, 3vw, 36px);
 }
-/* 한마디 쓰기: 띠 아래 왼쪽 정렬 카드 */
-.voice-write-card {
-  max-width: 720px;
-  margin: 0;
-  padding: clamp(22px, 3vw, 32px);
-}
-.voice-write-card .voice-write-title {
-  margin: 0;
-  font-size: clamp(20px, 2vw, 24px);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--deep);
-}
 @media (max-width: 700px) {
   .page-band-inner {
     gap: 12px;
@@ -328,59 +313,6 @@ body:has([data-cinema-page]) .site-footer {
 }
 .calendar-cell a:hover {
   background: var(--forest);
-}
-/* 한마디 쓰기: 왼쪽 작성 카드 + 오른쪽 최근 한마디 */
-.voice-write[data-recent] {
-  display: grid;
-  grid-template-columns: minmax(0, 720px) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: start;
-}
-.voice-recent h2 {
-  margin: 6px 0 14px;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--muted);
-}
-.voice-recent ul {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.voice-recent li {
-  padding: 16px 18px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--pistachio) 55%, transparent);
-}
-.voice-recent-meta {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--deep);
-}
-.voice-recent-meta time {
-  font-weight: 500;
-  color: var(--muted);
-}
-.voice-recent-body {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.65;
-  color: var(--ink);
-}
-@media (max-width: 900px) {
-  .voice-write[data-recent] {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (max-width: 700px) {
   /* 좁은 달력 칸: 행사 이름 대신 짙은 막대 하나(이름은 아래 '이달의 활동' 목록에서) */
