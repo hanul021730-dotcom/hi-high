@@ -1,4 +1,4 @@
-/* SCR-P05 전체 활동 기록: 아이보리 바탕, 짙은 초록 글씨, 연한 세이지 가로선. 카드 박스 없음 */
+/* SCR-P05 전체 활동 기록 — D-05 한 기수 한눈에: 요약 + 종류 고르기 + 좌우로 넘기는 달 칸. 색은 토큰만 */
 .records {
   max-width: 1228px;
   margin: 0 auto;
@@ -68,70 +68,247 @@
 .records[data-open] .body {
   grid-template-columns: minmax(0, 1fr) 320px;
 }
+/* D-05 한 기수 한눈에: 요약 한 줄 + 종류 고르기 + 좌우 화살표 */
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 28px;
+  padding-top: 10px;
+}
+.sumText {
+  margin: 0;
+  font-size: clamp(22px, 2.8vw, 34px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.sumText em {
+  font-style: normal;
+  background: linear-gradient(transparent 64%, var(--lime) 64%);
+  white-space: nowrap;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.filter:hover {
+  background: var(--mint);
+}
+.filter[aria-pressed="true"] {
+  border-color: var(--deep);
+  background: var(--pistachio);
+}
+.filter:focus-visible,
+.arrow:focus-visible,
+.list:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 2px;
+}
+.filterCount {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.arrows {
+  display: flex;
+  gap: 6px;
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--deep);
+  cursor: pointer;
+}
+.arrow:hover:not(:disabled) {
+  background: var(--mint);
+}
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.arrow svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 종류 표식: 봉사 = 짙은 점, 버킷 = 연두 점(테두리), 행사 = 빈 고리 — 색만으로 구분하지 않는다 */
+.dot {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--deep);
+  border-radius: 50%;
+}
+.dot[data-group="봉사"] {
+  background: var(--deep);
+}
+.dot[data-group="버킷"] {
+  background: var(--lime);
+}
+
+/* 달 칸: 옆으로 나란히 놓고 좌우로 넘긴다. 더 있는 쪽 가장자리는 흐리게 */
+.scroller {
+  position: relative;
+  min-width: 0;
+  margin-top: 22px;
+}
+.scroller::before,
+.scroller::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 14px;
+  z-index: 1;
+  width: 40px;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.scroller::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--paper), transparent);
+}
+.scroller::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--paper), transparent);
+}
+.scroller[data-start]::before,
+.scroller[data-end]::after {
+  opacity: 0;
+}
+.list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(232px, 1fr);
+  gap: 10px;
+  align-items: start;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding-bottom: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sage-ink) transparent;
+}
 .month {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 16px;
-  padding: 22px 0 10px;
-  border-bottom: 1px solid var(--line);
+  gap: 8px;
+  align-content: start;
+  padding: 14px 10px 10px;
+  border-radius: 16px;
+  background: var(--archive-ivory);
+  scroll-snap-align: start;
 }
 .monthName {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
   margin: 0;
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding-top: 6px;
+  padding: 0 6px 4px;
 }
 .monthName b {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--deep);
 }
 .monthName span {
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 700;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .rows {
-  list-style: none;
+  display: grid;
+  gap: 6px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
-.rows li + li {
-  border-top: 1px solid var(--line);
-}
-/* 한 행: 날짜 / 활동명 / 분류(이름 바로 옆에 붙여 한눈에 읽힌다) */
 .row {
   display: grid;
-  grid-template-columns: 96px minmax(0, max-content) auto;
-  justify-content: start;
-  gap: 16px;
-  align-items: baseline;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
   width: 100%;
-  padding: 13px 12px;
+  padding: 9px 10px;
   border: 0;
-  border-radius: 8px;
-  background: none;
-  color: inherit;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: opacity 0.15s ease, box-shadow 0.15s ease;
 }
-.row:hover,
-.row:focus-visible,
+.row .dot {
+  margin-top: 5px;
+}
+.row:hover {
+  box-shadow: inset 0 0 0 1px var(--sage-ink);
+}
 .row[aria-pressed="true"] {
-  background: var(--mint);
+  box-shadow: inset 0 0 0 2px var(--deep);
+}
+.row[data-upcoming] {
+  background: var(--lime);
+}
+.row[data-dim] {
+  opacity: 0.22;
+}
+.cell {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
 }
 .date {
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+.row[data-upcoming] .date {
+  color: var(--deep);
 }
 .name {
-  font-size: 17px;
+  font-size: 14.5px;
   font-weight: 500;
   line-height: 1.45;
   word-break: keep-all;
@@ -140,30 +317,14 @@
 .row[data-major] .name {
   font-weight: 800;
 }
-.badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--lime);
-  color: var(--deep);
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 700;
-  vertical-align: 2px;
-  white-space: nowrap;
-}
-.kind {
-  font-size: 13px;
-  color: var(--muted);
-  white-space: nowrap;
-}
 .upcoming {
   margin-left: 6px;
-  padding: 1px 6px;
-  border: 1px solid var(--sage-ink);
+  padding: 0 7px;
   border-radius: 999px;
-  font-size: 12px;
+  background: var(--deep);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 800;
 }
 
 /* 정보 영역(사진 없음): 스크롤해도 화면 안에 */
@@ -252,15 +413,6 @@
     grid-template-columns: minmax(0, 1fr) 280px;
     gap: 24px;
   }
-  .month {
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-  .row {
-    grid-template-columns: 84px minmax(0, 1fr);
-  }
-  .kind {
-    grid-column: 2;
-  }
 }
 
 /* ── 휴대폰: 날짜 · 활동명 중심, 분류는 제목 아래 작게. 정보는 아래 패널 ── */
@@ -271,36 +423,24 @@
   .records[data-open] .body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .month {
-    grid-template-columns: 1fr;
-    gap: 4px;
-    padding: 18px 0 6px;
-  }
-  .monthName {
-    display: flex;
-    align-items: baseline;
+  /* 휴대폰: 달 칸 하나가 화면의 약 78% — 다음 달이 살짝 보여 옆으로 넘길 수 있음을 알린다. 화살표는 숨김(손가락으로 넘김) */
+  .list {
+    grid-auto-columns: 78%;
     gap: 8px;
-    padding: 0;
+    scroll-snap-type: x mandatory;
   }
-  .monthName b {
-    font-size: 24px;
+  .scroller {
+    margin-top: 16px;
   }
-  .row {
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 4px 12px;
-    padding: 12px 8px;
+  .scroller::before,
+  .scroller::after {
+    width: 24px;
   }
-  .date {
-    grid-row: span 2;
-    font-size: 14px;
-    white-space: normal;
+  .arrows {
+    display: none;
   }
-  .name {
-    font-size: 16px;
-  }
-  .kind {
-    grid-column: 2;
-    font-size: 13px;
+  .month {
+    padding: 12px 8px 8px;
   }
   .info {
     position: fixed;
