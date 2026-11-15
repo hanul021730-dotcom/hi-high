@@ -83,28 +83,11 @@ footer.footer {
 
 /* ② 선 없이 24px 여백 아래: HI-HIGH · 개인정보 안내 한 줄, 그 아래 저작권 */
 .bottom {
-  padding-top: 24px;
-}
-.meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-.name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--deep);
-}
-.hand {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
+  padding-top: 24px;
 }
 .privacy {
   display: inline-flex;
@@ -118,13 +101,13 @@ footer.footer {
   text-underline-offset: 3px;
 }
 .copyright {
-  margin: 6px 0 0;
-  font-size: 12px;
+  margin: 0;
+  font-size: 13px;
   letter-spacing: 0.02em;
   color: var(--muted);
 }
 
-/* 휴대폰: 좌우 여백 16px, 손 로고 없이 글자만 */
+/* 휴대폰: 좌우 여백 16px */
 @media (max-width: 760px) {
   footer.footer {
     padding: 28px 0 22px;
@@ -138,10 +121,14 @@ footer.footer {
   .email {
     font-size: 15px;
   }
-  .hand {
-    display: none;
+  /* 좁은 화면에서도 한 줄: 저작권 글씨를 살짝 줄인다 */
+  .copyright {
+    font-size: 12px;
   }
-  .name {
-    font-size: 14px;
+}
+/* 아주 좁은 화면: 한 줄에 들어오게 뒤 문구만 뺀다 */
+@media (max-width: 360px) {
+  .rights {
+    display: none;
   }
 }

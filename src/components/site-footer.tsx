@@ -2,7 +2,6 @@
 // ① 왼쪽 CONTACT + 이메일(링크 없는 글자, 선택 · 복사 가능) 두 줄, 오른쪽 네이버 카페 · 인스타그램 원형 버튼(지름 44px, 사이 8px, 연락처와 세로 가운데)
 // ② 24px 아래 왼쪽 작은 HI-HIGH(데스크톱은 작은 손 로고 함께), 오른쪽 개인정보 · 사진 안내, 그 아래 왼쪽 저작권.
 // 버튼은 딥그린 단색 아이콘(카페 = 찻잔 실루엣, 인스타 = 카메라 윤곽)만, 영문 라벨 · 화살표 · 테두리 · 그림자 없음. 접근성 이름은 aria-label.
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./site-footer.module.css";
 
@@ -62,19 +61,14 @@ export function SiteFooter({ clubName, cafeUrl, instagramUrl, email, year }: Pro
           )}
         </div>
 
+        {/* 아랫단: 왼쪽 저작권 · 오른쪽 개인정보 안내를 같은 줄 · 같은 높이로(손 마크 · 로고는 뺐다, 2026-11-15) */}
         <div className={styles.bottom}>
-          <div className={styles.meta}>
-            <p className={styles.name}>
-              <Image className={styles.hand} src="/images/hihigh-original-hand.png" alt="" width={24} height={24} />
-              {clubName}
-            </p>
-            <Link className={styles.privacy} href="/privacy">
-              개인정보 · 사진 안내
-            </Link>
-          </div>
           <p className={styles.copyright}>
-            © {year} {clubName}. All rights reserved.
+            © {year} {clubName}.<span className={styles.rights}> All rights reserved.</span>
           </p>
+          <Link className={styles.privacy} href="/privacy">
+            개인정보 · 사진 안내
+          </Link>
         </div>
       </div>
     </footer>
