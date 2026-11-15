@@ -168,20 +168,21 @@ figcaption {
 }
 
 /* ── 안쪽 화면 공통 머리 띠 (2026-11-13) ──
-   첫 화면 '부서 소개' 무대와 같은 짙은 초록 · 점 무늬 · Playfair 이탤릭 영문. 움직임은 없다. */
+   첫 화면 부서 카드와 같은 연두 바탕 · 점 무늬 · Playfair 이탤릭 영문. 움직임은 없다. */
 .page-band {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--forest);
-  color: var(--archive-ivory);
+  /* 2026-11-15: 짙은 초록이 무거워서 첫 화면 부서 카드와 같은 연두 계열의 밝은 띠로 */
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pistachio) 64%, var(--paper)), color-mix(in srgb, var(--pistachio) 40%, var(--paper)));
+  color: var(--card-title);
 }
 .page-band::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
-  background-image: radial-gradient(color-mix(in srgb, var(--lime) 16%, transparent) 1px, transparent 1.5px);
+  background-image: radial-gradient(color-mix(in srgb, var(--deep) 14%, transparent) 1px, transparent 1.5px);
   background-size: 22px 22px;
   mask-image: linear-gradient(100deg, transparent 30%, #000 100%);
 }
@@ -199,7 +200,7 @@ figcaption {
   font-style: italic;
   font-weight: 500;
   line-height: 1.2;
-  color: var(--lime);
+  color: var(--purple);
 }
 .page-band h1 {
   margin: 0;
@@ -207,14 +208,14 @@ figcaption {
   font-weight: 800;
   line-height: 1.22;
   letter-spacing: -0.035em;
-  color: var(--archive-ivory);
+  color: var(--card-title);
 }
 .page-band-lead {
   max-width: 36em;
   margin: 14px 0 0;
   font-size: clamp(15px, 1.4vw, 17px);
   line-height: 1.7;
-  color: var(--archive-sage);
+  color: var(--card-body);
 }
 /* 오른쪽 큰 영문: 첫 화면 부서 소개의 큰 글자처럼, 아주 흐리게 */
 .page-band-ghost {
@@ -228,7 +229,7 @@ figcaption {
   font-weight: 500;
   /* 아래로 내려오는 획(p · y · g)까지 띠 안에 들어오게 줄 높이를 넉넉히 */
   line-height: 1.36;
-  color: color-mix(in srgb, var(--lime) 11%, transparent);
+  color: color-mix(in srgb, var(--deep) 9%, transparent);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
@@ -242,9 +243,7 @@ figcaption {
   width: 100%;
   height: auto;
   margin: 0;
-  /* 짙은 바탕에서 보이게 선 그림을 밝게 */
-  filter: brightness(0) invert(1);
-  opacity: 0.72;
+  opacity: 0.9;
 }
 /* 띠 바로 아래 탭(일정 · 로드맵)과 본문 사이 간격 */
 .page-band + .section,
