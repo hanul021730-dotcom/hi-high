@@ -1,0 +1,240 @@
+<title>하이하이 임원진 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lora:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap">
+<style>
+/* 레이아웃: 시안 판 네 장을 세로로 쌓고, 판 안은 실제 사이트 색 · 글꼴로 12기 임원진 9자리를 그린다.
+   하이하이 사이트의 밝은 화면 하나만 쓴다(사이트가 밝은 화면 전용). */
+:root {
+  --paper: #f7f9f4; --ivory: #f0f2e9; --pistachio: #dce8c5; --lime: #d5eda6;
+  --deep: #315640; --forest: #182c25; --ink: #24392b; --muted: #5d7363; --line: #dfe8d9; --sage: #9db3a1;
+  --f-body: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-logo: Fredoka, "Trebuchet MS", var(--f-body);
+  --f-serif: "Playfair Display", Lora, Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--ivory); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 140px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-family: var(--f-logo); font-weight: 600; font-size: clamp(34px, 6vw, 54px); line-height: 1.05; margin: 0; color: var(--deep); letter-spacing: -0.02em; }
+.top p { margin: 14px 0 0; max-width: 66ch; color: var(--muted); }
+.top b { color: var(--ink); }
+.opt { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: grid; }
+.opt[data-on] { border-color: var(--deep); box-shadow: 0 0 0 2px var(--deep); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.bar .id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; flex: 1 1 260px; }
+.bar .letter { font-family: var(--f-logo); font-size: 22px; font-weight: 600; color: var(--deep); }
+.bar .name { font-weight: 800; }
+.bar .why { color: var(--muted); font-size: 14px; }
+.pick { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--deep); background: var(--paper); color: var(--deep); cursor: pointer; }
+.pick:hover { background: var(--pistachio); }
+.pick:focus-visible, .copy:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.opt[data-on] .pick { background: var(--deep); color: var(--ivory); }
+.stage { padding: clamp(18px, 4vw, 40px); min-width: 0; display: grid; gap: 18px; }
+.note { margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+.note b { color: var(--ink); }
+.serif { font-family: var(--f-serif); font-style: italic; font-weight: 500; }
+.term { justify-self: start; padding: 7px 16px; border-radius: 999px; background: var(--deep); color: var(--ivory); font-size: 14px; font-weight: 700; }
+/* 얼굴 자리: 사진이 없으면 이름 첫 글자 */
+.face { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--pistachio); color: var(--deep); font-weight: 800; }
+.tbd { color: var(--sage); font-weight: 600; }
+.hl { position: relative; z-index: 0; }
+.hl::before { content: ""; position: absolute; z-index: -1; left: -6px; right: -8px; top: 18%; bottom: 4%; background: var(--lime); border-radius: 7px 3px 8px 4px / 5px 8px 4px 7px; transform: rotate(-1.2deg); }
+
+/* ── A 이름표 조직도 ── */
+.aLead { background: var(--forest); color: var(--ivory); border-radius: 20px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 16px; }
+.aLead .lab, .aCol .lab { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+.aLead .lab .serif { color: var(--lime); font-size: 19px; }
+.aLead .ppl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tagc { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--ivory) 10%, transparent); }
+.tagc .face { width: 46px; height: 46px; font-size: 18px; background: var(--lime); color: var(--forest); }
+.tagc small { display: block; font-size: 12.5px; font-weight: 700; color: var(--lime); }
+.tagc b { font-size: 19px; letter-spacing: -0.03em; }
+.tagc p { margin: 2px 0 0; font-size: 13px; color: var(--sage); }
+.aCols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.aCol { background: var(--ivory); border-radius: 20px; padding: 18px; display: grid; gap: 12px; align-content: start; }
+.aCol .lab .serif { color: var(--deep); font-size: 18px; }
+.aCol .tagc { background: var(--paper); }
+.aCol .tagc .face { background: var(--pistachio); color: var(--deep); }
+.aCol .tagc small { color: var(--deep); }
+.aCol .tagc p { color: var(--muted); }
+.tagc[data-tbd] { border: 1.5px dashed var(--sage); background: transparent; }
+.tagc[data-tbd] .face { background: transparent; border: 1.5px dashed var(--sage); color: var(--sage); }
+
+/* ── B 명함 격자 ── */
+.bGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.card { position: relative; min-height: 168px; border-radius: 18px; padding: 16px; background: var(--ivory); display: grid; align-content: space-between; gap: 18px; min-width: 0; }
+.card .r { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.card .role { padding: 3px 10px; border-radius: 999px; background: var(--paper); font-size: 12.5px; font-weight: 800; color: var(--deep); white-space: nowrap; }
+.card .face { width: 44px; height: 44px; font-size: 17px; background: var(--paper); }
+.card b { display: block; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.04em; line-height: 1.15; }
+.card p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+.card[data-g="lead"] { background: var(--forest); color: var(--ivory); }
+.card[data-g="lead"] .role { background: var(--lime); color: var(--forest); }
+.card[data-g="lead"] .face { background: color-mix(in srgb, var(--ivory) 14%, transparent); color: var(--lime); }
+.card[data-g="lead"] p { color: var(--sage); }
+.card[data-g="b"] { background: var(--pistachio); }
+.card[data-g="c"] { background: var(--lime); }
+.card[data-tbd] { background: transparent; border: 1.5px dashed var(--sage); }
+.card[data-tbd] .face { background: transparent; border: 1.5px dashed var(--sage); color: var(--sage); }
+
+/* ── C 명단 ── */
+.roster { display: grid; }
+.rr { display: grid; grid-template-columns: minmax(150px, 2fr) minmax(0, 5fr); gap: 12px 28px; padding: 22px 0; border-top: 1px solid var(--line); align-items: start; }
+.rr:first-child { border-top: 2px solid var(--ink); }
+.rr .g { margin: 0; display: grid; gap: 2px; }
+.rr .g b { justify-self: start; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.04em; line-height: 1.2; }
+.rr .g .serif { color: var(--deep); font-size: 17px; }
+.rr ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 20px; }
+.rr li { display: grid; gap: 1px; }
+.rr li small { font-size: 12.5px; font-weight: 800; color: var(--deep); }
+.rr li b { font-size: 20px; letter-spacing: -0.03em; }
+.rr li p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+/* ── D 회장 크게 ── */
+.dTop { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 10px; }
+.hero { background: var(--forest); color: var(--ivory); border-radius: 22px; padding: clamp(20px, 3.4vw, 34px); display: grid; gap: 18px; align-content: space-between; min-height: 250px; background-image: radial-gradient(color-mix(in srgb, var(--lime) 12%, transparent) 1px, transparent 1.4px); background-size: 20px 20px; }
+.hero .q { margin: 0; font-size: clamp(22px, 2.8vw, 32px); line-height: 1.35; letter-spacing: -0.03em; font-weight: 700; }
+.hero .q em { font-family: var(--f-serif); font-style: italic; color: var(--lime); font-size: 1.5em; line-height: 0; vertical-align: -0.2em; margin-right: 4px; }
+.hero .who { display: flex; align-items: center; gap: 12px; }
+.hero .face { width: 52px; height: 52px; font-size: 20px; background: var(--lime); color: var(--forest); }
+.hero small { display: block; color: var(--lime); font-weight: 800; font-size: 13px; }
+.hero .who b { font-size: 22px; letter-spacing: -0.03em; }
+.duo { display: grid; gap: 10px; }
+.mini { border-radius: 18px; padding: 16px; background: var(--pistachio); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+.mini .face { width: 44px; height: 44px; font-size: 17px; background: var(--paper); }
+.mini small { display: block; font-size: 12.5px; font-weight: 800; color: var(--deep); }
+.mini b { font-size: 19px; letter-spacing: -0.03em; }
+.mini p { margin: 0; font-size: 13px; color: var(--muted); }
+.dDept { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.dBox { border-radius: 18px; padding: 16px; background: var(--ivory); display: grid; gap: 10px; align-content: start; }
+.dBox .lab { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
+.dBox .lab .serif { color: var(--deep); font-size: 16px; }
+.dBox .mini { background: var(--paper); padding: 12px; }
+.dBox .mini .face { background: var(--pistachio); }
+.mini[data-tbd] { background: transparent; border: 1.5px dashed var(--sage); }
+.mini[data-tbd] .face { background: transparent; border: 1.5px dashed var(--sage); color: var(--sage); }
+
+/* ── 고른 것 ── */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--forest); color: var(--ivory); padding-block: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tray .in { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.tray p { margin: 0; font-size: 14px; min-width: 0; }
+.tray p b { color: var(--lime); }
+.copy { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--lime); color: var(--forest); cursor: pointer; }
+
+@media (max-width: 760px) {
+  .bGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { min-height: 140px; padding: 13px; }
+  .rr { grid-template-columns: minmax(0, 1fr); }
+  .dTop { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>HI-HIGH 임원진 시안</h1>
+    <p><b>지금:</b> 짙은 초록 "회장단" 상자 → 가는 선 → 연두 부서 상자 세 개로 된 조직도예요. 사진이 없어서 아홉 자리 모두 회색 사람 그림이고, 아직 정해지지 않은 자리는 "미정"이라 <b>같은 회색 동그라미가 아홉 번 반복</b>돼 보여요. 그래서 네 시안 모두 사진이 없어도 괜찮게, <b>이름을 주인공으로</b> 하고 얼굴 자리에는 이름 첫 글자를 넣었어요(사진을 올리면 그 자리에 사진이 들어가요). 머리 띠와 기수 고르기는 그대로예요. 회장 · 부회장 외 이름과 한마디는 보여 주기용 예시예요.</p>
+  </header>
+
+  <article class="opt" data-opt="A">
+    <div class="bar"><div class="id"><span class="letter">A</span><span class="name">이름표 조직도</span><span class="why">지금 구조 그대로, 사람 그림 대신 이름표</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <span class="term">12기</span>
+      <div class="aLead"><p class="lab">회장단 <span class="serif">Leadership</span></p><div class="ppl" id="aLead"></div></div>
+      <div class="aCols" id="aCols"></div>
+    </div>
+    <p class="note"><b>참고:</b> 회장단은 짙은 판, 부서는 밝은 칸 세 개라는 지금 틀을 지켜서 가장 안전해요. 연결선은 뺐고, 부서 이름 옆에 홈과 같은 이탤릭 영문을 붙였어요. 정해지지 않은 자리는 점선 이름표로 조용히 물러나요.</p>
+  </article>
+
+  <article class="opt" data-opt="B">
+    <div class="bar"><div class="id"><span class="letter">B</span><span class="name">명함 격자</span><span class="why">아홉 자리를 같은 크기 명함 아홉 장으로</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <span class="term">12기</span>
+      <div class="bGrid" id="bGrid"></div>
+    </div>
+    <p class="note"><b>참고:</b> 상자 속 상자를 없애고 3 × 3 한 판으로 정리했어요. 첫 줄(회장단)은 짙은 초록, 아래 두 줄은 부장 · 차장이 연두 두 톤으로 나뉘어요. 이름이 가장 크게 보이고 요즘 사이트 느낌이 강해요. 대신 "어느 부서 소속인지"는 직책 이름표(봉사부장 등)로만 알 수 있어요. 휴대폰은 두 장씩 쌓여요.</p>
+  </article>
+
+  <article class="opt" data-opt="C">
+    <div class="bar"><div class="id"><span class="letter">C</span><span class="name">명단</span><span class="why">상자 없이 글자만, 왼쪽 부서 · 오른쪽 사람</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <span class="term">12기</span>
+      <div class="roster" id="roster"></div>
+    </div>
+    <p class="note"><b>참고:</b> 영화 끝 만든 사람들처럼 줄 맞춘 명단이에요. 홈 부서 카드(항목 표)와 같은 말투이고, 부서 이름에는 같은 형광펜을 그었어요. 얼굴 자리가 아예 없어서 사진이 없는 지금 상태에 가장 잘 맞고 "미정"도 눈에 안 거슬려요. 나중에 사진을 넣고 싶어지면 어울리지 않아요.</p>
+  </article>
+
+  <article class="opt" data-opt="D">
+    <div class="bar"><div class="id"><span class="letter">D</span><span class="name">회장 한마디 크게</span><span class="why">회장의 한마디를 큰 판으로, 나머지는 작은 조각</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <span class="term">12기</span>
+      <div class="dTop">
+        <div class="hero"><p class="q"><em>“</em>함께하면 더 높이 닿을 수 있어요.</p><div class="who"><span class="face">유</span><span><small>회장</small><b>유승연</b></span></div></div>
+        <div class="duo" id="dDuo"></div>
+      </div>
+      <div class="dDept" id="dDept"></div>
+    </div>
+    <p class="note"><b>참고:</b> 사람 사진 대신 회장의 한마디가 화면의 얼굴이 돼요. 가장 잡지 같고 눈에 띄지만, 회장 한마디가 비어 있으면 큰 판이 허전해져요(그때는 부회장 · 총무와 같은 크기로 줄어들게 만들 수 있어요). 예시 문장은 제가 넣은 거예요.</p>
+  </article>
+</div>
+
+<div class="tray" role="status" aria-live="polite">
+  <div class="in"><p id="summary">아직 고른 시안이 없어요.</p><button class="copy" type="button" id="copy">고른 것 복사</button></div>
+</div>
+
+<script>
+(function () {
+  // 12기 9자리. 회장 · 부회장은 지금 사이트에 올라 있는 이름, 나머지는 보여 주기용 예시(미정 2자리 포함)
+  var LEAD = [{ r: "회장", n: "유승연", i: "함께하면 더 높이 닿을 수 있어요" }, { r: "부회장", n: "김성현", i: "즐겁게 봉사해요" }, { r: "총무", n: "이도윤", i: "꼼꼼하게 챙길게요" }];
+  var DEPTS = [
+    { g: "봉사부", en: "Volunteer", p: [{ r: "봉사부장", n: "박서연", i: "주말마다 만나요" }, { r: "봉사차장", n: "최민준", i: "" }] },
+    { g: "문화부", en: "Culture", p: [{ r: "문화부장", n: "정하린", i: "버킷 같이 해요" }, { r: "문화차장", n: "", i: "" }] },
+    { g: "홍보부", en: "Public Relations", p: [{ r: "홍보부장", n: "김하늘", i: "예쁘게 남길게요" }, { r: "홍보차장", n: "", i: "" }] }
+  ];
+  var face = function (p) { return "<span class=\"face\">" + (p.n ? p.n[0] : "?") + "</span>"; };
+  var nm = function (p) { return p.n ? p.n : "<span class=\"tbd\">미정</span>"; };
+
+  // A
+  var tag = function (p) { return "<div class=\"tagc\"" + (p.n ? "" : " data-tbd") + ">" + face(p) + "<span><small>" + p.r + "</small><b>" + nm(p) + "</b>" + (p.i ? "<p>" + p.i + "</p>" : "") + "</span></div>"; };
+  document.getElementById("aLead").innerHTML = LEAD.map(tag).join("");
+  document.getElementById("aCols").innerHTML = DEPTS.map(function (d) { return "<section class=\"aCol\"><p class=\"lab\">" + d.g + " <span class=\"serif\">" + d.en + "</span></p>" + d.p.map(tag).join("") + "</section>"; }).join("");
+
+  // B: 회장단 3 → 부장 3 → 차장 3
+  var card = function (p, g) { return "<div class=\"card\" data-g=\"" + g + "\"" + (p.n ? "" : " data-tbd") + "><div class=\"r\"><span class=\"role\">" + p.r + "</span>" + face(p) + "</div><div><b>" + nm(p) + "</b>" + (p.i ? "<p>" + p.i + "</p>" : "") + "</div></div>"; };
+  document.getElementById("bGrid").innerHTML = LEAD.map(function (p) { return card(p, "lead"); }).join("") + DEPTS.map(function (d) { return card(d.p[0], "b"); }).join("") + DEPTS.map(function (d) { return card(d.p[1], "c"); }).join("");
+
+  // C
+  var li = function (p) { return "<li><small>" + p.r + "</small><b>" + nm(p) + "</b>" + (p.i ? "<p>" + p.i + "</p>" : "") + "</li>"; };
+  document.getElementById("roster").innerHTML = [{ g: "회장단", en: "Leadership", p: LEAD }].concat(DEPTS).map(function (d) {
+    return "<section class=\"rr\"><p class=\"g\"><b class=\"hl\">" + d.g + "</b><span class=\"serif\">" + d.en + "</span></p><ul>" + d.p.map(li).join("") + "</ul></section>";
+  }).join("");
+
+  // D
+  var mini = function (p) { return "<div class=\"mini\"" + (p.n ? "" : " data-tbd") + ">" + face(p) + "<span><small>" + p.r + "</small><b>" + nm(p) + "</b>" + (p.i ? "<p>" + p.i + "</p>" : "") + "</span></div>"; };
+  document.getElementById("dDuo").innerHTML = LEAD.slice(1).map(mini).join("");
+  document.getElementById("dDept").innerHTML = DEPTS.map(function (d) { return "<section class=\"dBox\"><p class=\"lab\">" + d.g + " <span class=\"serif\">" + d.en + "</span></p>" + d.p.map(mini).join("") + "</section>"; }).join("");
+
+  // 고르기
+  var KEY = "hihigh-executives-drafts", picked = "";
+  try { picked = localStorage.getItem(KEY) || ""; } catch (e) { picked = ""; }
+  var opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+  var label = function () { var o = opts.find(function (x) { return x.dataset.opt === picked; }); return o ? "임원진 " + picked + " (" + o.querySelector(".name").textContent + ")" : ""; };
+  function paint() {
+    opts.forEach(function (o) {
+      var on = o.dataset.opt === picked;
+      o.toggleAttribute("data-on", on);
+      var b = o.querySelector(".pick");
+      b.textContent = on ? "고름" : "이걸로";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.getElementById("summary").innerHTML = picked ? "고른 시안: <b>" + label() + "</b>" : "아직 고른 시안이 없어요.";
+    try { localStorage.setItem(KEY, picked); } catch (e) {}
+  }
+  opts.forEach(function (o) { o.querySelector(".pick").addEventListener("click", function () { picked = picked === o.dataset.opt ? "" : o.dataset.opt; paint(); }); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this, t = label() || "고른 시안 없음";
+    var done = function (ok) { btn.textContent = ok ? "복사했어요" : t; setTimeout(function () { btn.textContent = "고른 것 복사"; }, ok ? 1600 : 6000); };
+    try { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+  paint();
+})();
+</script>
