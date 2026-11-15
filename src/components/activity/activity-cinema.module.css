@@ -98,14 +98,6 @@
   outline: 1px solid var(--archive-ivory);
   outline-offset: 3px;
 }
-.counterKind {
-  margin-right: 8px;
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--kind);
-}
 .kindMark {
   display: inline-flex;
   align-items: center;

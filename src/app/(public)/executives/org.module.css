@@ -3,7 +3,7 @@
   /* 본문 폭 1180px(상단 메뉴 · 푸터와 같은 기준선) */
   max-width: 1228px;
   margin: 0 auto;
-  padding: clamp(32px, 4vw, 48px) clamp(16px, 4vw, 24px) 96px;
+  padding: clamp(24px, 3vw, 36px) clamp(16px, 4vw, 24px) 96px;
   color: var(--ink);
 }
 .intro {
@@ -34,7 +34,8 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 24px 0 28px;
+  /* 띠 → 기수 버튼 → 회장단이 한 묶음으로 보이게 간격을 줄였다(띠 아래 60 → 42px, 버튼 아래 28 → 20px) */
+  margin: 6px 0 20px;
 }
 .term {
   min-width: 96px;

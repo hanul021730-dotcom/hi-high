@@ -3,7 +3,7 @@
   /* 본문 폭 1180px(상단 메뉴 · 푸터와 같은 기준선) */
   max-width: 1228px;
   margin: 0 auto;
-  padding: clamp(32px, 4vw, 48px) clamp(16px, 4vw, 24px) 96px;
+  padding: clamp(24px, 3vw, 36px) clamp(16px, 4vw, 24px) 96px;
   color: var(--ink);
 }
 .head {
@@ -238,12 +238,12 @@
   justify-content: space-between;
   gap: 20px;
   width: 100%;
-  padding: 24px 8px;
+  padding: 20px 8px;
   border: 0;
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.45;
   text-align: left;
@@ -298,8 +298,8 @@
 }
 .aInner p {
   margin: 0 0 12px;
-  font-size: 16.5px;
-  line-height: 1.7;
+  font-size: 16px;
+  line-height: 1.75;
   color: var(--card-body, var(--ink));
   word-break: keep-all;
 }

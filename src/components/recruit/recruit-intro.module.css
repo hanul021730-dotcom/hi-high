@@ -13,9 +13,10 @@
 /* .view를 붙여 운영진 화면의 h2 공통 규칙보다 우선(설정 미리보기에서도 같은 모양) */
 .view .title {
   margin: 0;
-  font-size: clamp(40px, 4.4vw, 60px);
+  /* 2026-11-15: 제목과 본문 크기 차이를 줄였다(60px → 44px) */
+  font-size: clamp(32px, 3.2vw, 44px);
   font-weight: 800;
-  line-height: 1.28;
+  line-height: 1.32;
   letter-spacing: -0.035em;
 }
 .firstLine,
@@ -54,11 +55,11 @@
 }
 
 .body {
-  max-width: 36em;
+  max-width: 34em;
   margin-top: clamp(20px, 2.4vw, 32px);
-  font-size: clamp(18px, 1.5vw, 20px);
+  font-size: clamp(17px, 1.4vw, 19px);
   font-weight: 500;
-  line-height: 1.75;
+  line-height: 1.8;
   color: var(--ink);
 }
 .view .title + .body {
@@ -75,6 +76,18 @@
   margin-top: 1em;
 }
 
+/* 넓은 화면: 왼쪽 제목 · 오른쪽 본문 두 칸으로 나눠 한쪽에 몰리지 않게(모집 페이지에서만, 운영진 미리보기는 한 칸) */
+@media (min-width: 961px) {
+  .intro .view:has(.title):has(.body) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(40px, 6vw, 96px);
+    align-items: start;
+  }
+  .intro .view .title + .body {
+    margin-top: 0.5em;
+  }
+}
 /* 나타나기: JS가 data-reveal="hidden"을 붙였을 때만 숨긴다 */
 .intro[data-reveal="hidden"] .view {
   opacity: 0;

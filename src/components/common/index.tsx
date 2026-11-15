@@ -7,7 +7,7 @@ import type { SiteConfig } from "@/lib/schemas/config";
 
 /**
  * 안쪽 화면 공통 머리(2026-11-13): 첫 화면 '부서 소개'와 같은 짙은 초록 띠.
- * 영문 한 단어(Playfair 이탤릭 · 라임) → 한글 제목 → 설명. 오른쪽에는 같은 영문을 크게 흐리게 깔거나(`art`가 없을 때) 그림을 둔다.
+ * 영문 한 단어(Lora 이탤릭) → 한글 제목 → 설명. 오른쪽 그림(`art`)은 FAQ만. 큰 장식 영문은 2026-11-15에 뺐다.
  * 스크롤 연출 없이 색 · 글꼴만으로 첫 화면과 이어지게 한다.
  */
 export function PageHeader({ eyebrow, title, description, art }: { eyebrow: string; title: ReactNode; description?: string; art?: ReactNode }) {
@@ -23,11 +23,6 @@ export function PageHeader({ eyebrow, title, description, art }: { eyebrow: stri
         </div>
         {art && <div className="page-band-art">{art}</div>}
       </div>
-      {!art && (
-        <span className="page-band-ghost" lang="en" aria-hidden>
-          {eyebrow}
-        </span>
-      )}
     </header>
   );
 }
