@@ -15,7 +15,7 @@ export default async function NoticesPage() {
   if (!config.notices_on) {
     return (
       <main>
-        <PageHeader eyebrow="NOTICE" title="공지사항" description={COPY.noticesOff} />
+        <PageHeader eyebrow="Notice" title="공지사항" description={COPY.noticesOff} />
       </main>
     );
   }
@@ -23,7 +23,7 @@ export default async function NoticesPage() {
 
   return (
     <main>
-      <PageHeader eyebrow="NOTICE" title="공지사항" description="하이하이의 새 소식을 알려 드려요." />
+      <PageHeader eyebrow="Notice" title="공지사항" description="하이하이의 새 소식을 알려 드려요." />
       <section className="container section compact">
         {notices.length === 0 ? (
           <EmptyState title={COPY.emptyNotices} description={COPY.emptyNoticesHint} />

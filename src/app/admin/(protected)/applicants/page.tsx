@@ -55,12 +55,12 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
           )}
           {driveFolderLink && (
             <a className="status-pill" href={driveFolderLink} target="_blank" rel="noopener noreferrer">
-              드라이브 지원서 폴더 ↗
+              드라이브 지원서 폴더
             </a>
           )}
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
-              시트에서 열기 ↗
+              시트에서 열기
             </a>
           )}
         </div>
@@ -143,7 +143,7 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                 )}
                 {a.fileId && isDriveLink(a.driveUrl) && (
                   <a className="text-link" href={a.driveUrl} target="_blank" rel="noopener noreferrer">
-                    드라이브에서 열기 ↗
+                    드라이브에서 열기
                   </a>
                 )}
                 {a.fileId && !isDriveLink(a.driveUrl) && driveCopy && (

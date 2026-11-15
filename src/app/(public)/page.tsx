@@ -10,6 +10,7 @@ import { ShowcaseAbout, ShowcaseJoin, ShowcaseReviews, ShowcaseTeams } from "@/c
 import type { Team } from "@/components/landing/team-desk";
 import { DEPT_STORY } from "@/lib/copy";
 import { todayKST, toParagraphs } from "@/lib/format";
+import { recruitStatus } from "@/lib/recruit-status";
 import { getPublishedActivities } from "@/lib/repo/activities";
 import { getPublicReviews } from "@/lib/repo/reviews";
 import { getSiteConfig } from "@/lib/repo/config";
@@ -115,7 +116,17 @@ export default async function Home() {
             />
             <ShowcaseTeams teams={teams} />
             <ShowcaseReviews reviews={reviews} />
-            <ShowcaseJoin clubName={config.club_name} email={config.contact_email} instagram={config.instagram_url} year={String(thisYear)} />
+            <ShowcaseJoin
+              clubName={config.club_name}
+              email={config.contact_email}
+              instagram={config.instagram_url}
+              cafe={config.cafe_url}
+              year={String(thisYear)}
+              kakaoUrl={config.kakao_channel_url}
+              status={recruitStatus(config, todayKST())}
+              term={config.recruit_term}
+              nextNotice={config.recruit_next_notice}
+            />
           </ShowcaseMotion>
         </div>
       </section>

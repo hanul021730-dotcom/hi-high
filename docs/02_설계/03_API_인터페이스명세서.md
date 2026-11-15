@@ -99,7 +99,9 @@ type ActionResult<T = undefined> =
 | 성공 | `{ ok:true, data:{ id, scope } }` |
 | 실패 | 시트 오류 → `UPSTREAM` “잠시 후 다시 시도해 주세요” |
 
-### 2.5a `subscribeRecruitAlertAction(input)` — FN-P15 사전 알림 (인증 없음)
+### 2.5a `subscribeRecruitAlertAction(input)` — FN-P15 사전 알림 (인증 없음) — 2026-11-15 삭제
+
+> 모집 알림이 카카오톡 채널로 바뀌어 이 액션과 폼 어댑터를 코드에서 지웠다. 아래는 지난 기록.
 
 | 입력 | `email`(이메일 형식, ≤120자, 소문자 정규화) · `website`(honeypot, 비어 있어야 함) |
 | --- | --- |

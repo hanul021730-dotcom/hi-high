@@ -84,8 +84,8 @@
 .landing-records .section-head{margin:48px 0 20px}
 .landing-records .section-head h2{font-size:clamp(26px,2.6vw,36px)}
 /* FN-P15 모집 알림 신청 */
-.recruit .tag-row{margin:0 0 18px}.recruit-alert{margin-top:28px}.recruit-alert h2{margin:0 0 8px;font-size:24px;letter-spacing:-.03em}.recruit-alert form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}.recruit-alert-email{display:flex;flex-direction:column;gap:7px;flex:1;min-width:220px;font-size:13px;font-weight:700}.recruit-alert-email input{width:100%;border:1px solid #e2e3e7;border-radius:9px;background:#fff;padding:12px 13px;outline:none;color:var(--ink)}.recruit-alert-email input:focus{border-color:#315640;box-shadow:0 0 0 3px #3156401c}.recruit-alert-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0}.recruit-alert-status{margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:14px;font-weight:700}.recruit-alert-status.ok{background:#e4f8ed;color:#218454}.recruit-alert-status.error{background:#fdeaea;color:#b94b53}.recruit-contact{margin-top:24px}.recruit-contact a{font-weight:700}
-@media (max-width:600px){.recruit-alert form{flex-direction:column;align-items:stretch}}
+.recruit .tag-row{margin:0 0 18px}.recruit-alert-email{display:flex;flex-direction:column;gap:7px;flex:1;min-width:220px;font-size:13px;font-weight:700}.recruit-alert-email input{width:100%;border:1px solid #e2e3e7;border-radius:9px;background:#fff;padding:12px 13px;outline:none;color:var(--ink)}.recruit-alert-email input:focus{border-color:#315640;box-shadow:0 0 0 3px #3156401c}.recruit-alert-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0}.recruit-alert-status{margin:14px 0 0;padding:12px 14px;border-radius:10px;font-size:14px;font-weight:700}.recruit-alert-status.ok{background:#e4f8ed;color:#218454}.recruit-alert-status.error{background:#fdeaea;color:#b94b53}.recruit-contact{margin-top:24px}.recruit-contact a{font-weight:700}
+
 /* SCR-P08 한마디 · 대나무숲 */
 .voice-page{display:grid;gap:48px}.voice-chat{position:relative;display:flex;flex-direction:column;gap:12px;max-width:720px}.voice-bubble{max-width:85%;padding:13px 18px;border-radius:18px;font-size:15px;line-height:1.6;word-break:keep-all}.voice-bubble.them{align-self:flex-start;background:#f1f5ee;color:#294332;border-bottom-left-radius:6px}.voice-bubble.me{align-self:flex-end;background:#315640;color:#fff;border:0;border-bottom-right-radius:6px;font:inherit;font-weight:700;cursor:pointer}.voice-bubble.voice-success{background:#e4f8ed;color:#218454;font-weight:700}.voice-options{display:flex;flex-wrap:wrap;gap:8px;padding-left:4px}.voice-options button{border:1px solid #d6e3d2;background:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;color:#355f42;transition:background .15s}.voice-options button:hover{background:#edf4e7}.voice-compose{align-self:stretch;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}.voice-compose textarea{width:100%;min-height:120px;border:1px solid #e2e3e7;border-radius:12px;padding:12px;font:inherit;line-height:1.6;resize:vertical;outline:none;color:var(--ink)}.voice-compose textarea:focus{border-color:#315640;box-shadow:0 0 0 3px #3156401c}.voice-compose-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}.voice-error{color:#b94b53;font-weight:700;font-size:13px;margin:8px 0 0}.voice-send{display:flex;justify-content:flex-end;margin-top:10px}.voice-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;overflow:hidden}
 .voice-wall-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.voice-wall-head h2{margin:0;font-size:26px;letter-spacing:-.03em}.voice-wall-head .eyebrow{margin-bottom:6px}.voice-grid{display:grid;gap:12px}.voice-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}.voice-card-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-bottom:8px}.voice-card p{margin:0;white-space:pre-wrap;line-height:1.75;font-size:15px;word-break:keep-all}.voice-kind{display:inline-flex;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:800;white-space:nowrap}.voice-kind.suggest{background:#eeeaff;color:#463bc3}.voice-kind.praise{background:#e4f8ed;color:#218454}.voice-kind.concern{background:#fdeaea;color:#b94b53}.voice-kind.chat{background:#f1f1f3;color:#555b65}.voice-kind.review{background:#fff1e0;color:#9a5b14}.voice-more{display:table;margin:24px auto 0}
@@ -237,6 +237,11 @@
 .staff-terms{display:flex;flex-wrap:wrap;gap:8px}
 .staff-terms .resource-pill{font-size:13px;padding:6px 12px;text-decoration:none}
 .staff-terms .resource-pill[aria-current="page"]{background:var(--brand-deep);color:var(--paper)}
+/* SCR-A13 모집 첫 화면 사진 */
+.hero-admin-list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.hero-admin-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hero-admin-head h2{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.hero-admin-focus{display:grid;gap:12px}
 .resource-pill-quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .resource-pill-quiet:hover{background:#fdeaea;color:#b94b53;border-color:#f0c7c7}
 .resource-actions .resource-edit{margin:0}
@@ -306,24 +311,6 @@
 .notice-admin-list .resource-item>.tag{margin-left:6px}
 .notice-admin-list .resource-actions{flex-wrap:wrap;align-items:center}
 .notice-admin-list li:has(.resource-edit[open]) .resource-actions{display:contents}
-
-/* ---- BL-54 운영진 메뉴 묶음 · 아이콘 · 지금 메뉴 (components/admin/admin-nav.tsx) ---- */
-.admin-sidebar .admin-nav{gap:18px}
-.admin-nav-group{display:flex;flex-direction:column;gap:2px}
-.admin-nav-title{margin:0 0 4px;padding:0 14px;font-size:10px;font-weight:800;letter-spacing:.14em;color:color-mix(in srgb,var(--paper) 55%,transparent)}
-.admin-sidebar .admin-nav a{padding:9px 14px}
-.admin-sidebar .admin-nav a:hover{background:color-mix(in srgb,var(--paper) 14%,transparent);color:var(--paper)}
-.admin-sidebar .admin-nav a[aria-current="page"]{background:var(--paper);color:var(--brand-deep)}
-.admin-sidebar .admin-nav a:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
-.admin-nav-icon{flex:none;opacity:.9}
-@media(max-width:700px){
-  .admin-sidebar .admin-nav{flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none}
-  .admin-nav-group{flex-direction:row;gap:4px}
-  .admin-nav-group+.admin-nav-group{padding-left:8px;border-left:1px solid color-mix(in srgb,var(--paper) 25%,transparent)}
-  .admin-nav-title{display:none}
-  .admin-sidebar .admin-nav a{white-space:nowrap;width:auto;font-size:12px;padding:8px 11px}
-  .admin-nav-icon{display:none}
-}
 
 /* ---- BL-54 사이트 설정: 눌러서 여는 칸 · 구간 칩 · 저장 줄 (settings/page.tsx · components/admin/settings-guide.tsx) ---- */
 .admin-fold{padding:0}

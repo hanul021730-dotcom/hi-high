@@ -40,3 +40,28 @@ describe("cafe_url (BL-44 푸터 CONTACT)", () => {
     expect(f.safeParse("http://cafe.naver.com/x").success).toBe(false);
   });
 });
+
+describe("recruit intro settings", () => {
+  it("keeps line breaks and blank lines inside the title and body", () => {
+    const title = SettingsInputSchema.shape.recruit_title.parse("  이번 겨울,\n같이 뭐 해요?  ");
+    const body = SettingsInputSchema.shape.recruit_text.parse("첫 문단\n둘째 줄\n\n새 문단");
+    expect(title).toBe("이번 겨울,\n같이 뭐 해요?");
+    expect(body).toBe("첫 문단\n둘째 줄\n\n새 문단");
+  });
+  it("uses the example only when the sheet has no key yet; a saved empty value stays empty", () => {
+    expect(SiteConfigSchema.parse({}).recruit_title).toBe("이번 주말,\n하이하이랑 뭐 해요?");
+    expect(SiteConfigSchema.parse({ recruit_title: "", recruit_text: "" })).toMatchObject({ recruit_title: "", recruit_text: "" });
+  });
+});
+
+describe("kakao_channel_url", () => {
+  const parse = (v: string) => SettingsInputSchema.shape.kakao_channel_url.safeParse(v);
+  it("accepts the http link from the channel admin and saves it as https", () => {
+    expect(parse(" http://pf.kakao.com/_vbxhNX ")).toEqual({ success: true, data: "https://pf.kakao.com/_vbxhNX" });
+    expect(parse("https://pf.kakao.com/_vbxhNX/friend").success).toBe(true);
+    expect(parse("").success).toBe(true);
+  });
+  it("rejects other sites", () => {
+    expect(parse("https://example.com/_vbxhNX").success).toBe(false);
+  });
+});

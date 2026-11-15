@@ -80,7 +80,7 @@ export default async function ScheduleRoadmap() {
 
   return (
     <main>
-      <PageHeader eyebrow="SCHEDULE" title="HI-HIGH ROADMAP" description="기수마다 해 온 활동을 달별로 볼 수 있어요." />
+      <PageHeader eyebrow="Roadmap" title="하이하이 로드맵" description="기수마다 해 온 활동을 달별로 볼 수 있어요." />
       <ScheduleTabs current="roadmap" />
       <RoadmapRecords items={items} defaultTerm={currentTerm} scheduleFailed={fromApply === null} />
     </main>

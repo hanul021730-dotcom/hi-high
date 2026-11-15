@@ -1,16 +1,29 @@
 // 공통 조각: 페이지 머리 · 빈 상태 · 오류 안내 · 부서 뱃지 · 예시 데이터 띠 · 공지 띠
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { COPY } from "@/lib/copy";
 import { deptLabel, type Dept } from "@/lib/schemas/common";
 import type { SiteConfig } from "@/lib/schemas/config";
 
-export function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
+/**
+ * 안쪽 화면 공통 머리(2026-11-13): 첫 화면 '부서 소개'와 같은 짙은 초록 띠.
+ * 영문 한 단어(Lora 이탤릭) → 한글 제목 → 설명. 오른쪽 그림(`art`)은 FAQ만. 큰 장식 영문은 2026-11-15에 뺐다.
+ * 스크롤 연출 없이 색 · 글꼴만으로 첫 화면과 이어지게 한다.
+ */
+export function PageHeader({ eyebrow, title, description, art }: { eyebrow: string; title: ReactNode; description?: string; art?: ReactNode }) {
   return (
-    <section className="page-heading container">
-      <p className="eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
-      {description && <p className="lead">{description}</p>}
-    </section>
+    <header className="page-band">
+      <div className="container page-band-inner">
+        <div>
+          <p className="page-band-en" lang="en">
+            {eyebrow}
+          </p>
+          <h1>{title}</h1>
+          {description && <p className="page-band-lead">{description}</p>}
+        </div>
+        {art && <div className="page-band-art">{art}</div>}
+      </div>
+    </header>
   );
 }
 

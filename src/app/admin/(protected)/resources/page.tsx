@@ -263,7 +263,7 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           </Link>
           {faqSheetLink && (
             <a className="status-pill" href={faqSheetLink} target="_blank" rel="noopener noreferrer">
-              FAQ 시트에서 열기 ↗
+              FAQ 시트에서 열기
             </a>
           )}
           {sheetLink && (

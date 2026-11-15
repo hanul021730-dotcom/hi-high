@@ -1,12 +1,14 @@
 // SCR-P01 홈 쇼케이스 구간 (FN-P01, P02, P04). 레퍼런스: BOAZ(About · Our Tracks · 후기 띠), grail-app.com(마지막 화면), mandl.design(배경색 전환).
 // data-fill: 스크롤과 함께 단어가 채워지는 문단(--p, 되돌아감), data-count: 화면에 들어오며 올라가는 숫자, data-up: 한 번 올라오는 요소,
 // data-tone: 구간 배경색, data-chapter: 오른쪽 진행 바의 구간 이름. 움직임은 ShowcaseMotion이 붙인다.
+import { CafeIcon, CameraIcon } from "@/components/site-footer";
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
+import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
+import type { RecruitStatus } from "@/lib/recruit-status";
 import type { Review, ReviewDept } from "@/lib/schemas/review";
 import { GrowthStory } from "./growth-story";
-import { JoinForm } from "./join-form";
 import styles from "./showcase.module.css";
 import { MarqueeTrack } from "./marquee-track";
 import { TeamChapters } from "./team-chapters";
@@ -133,9 +135,30 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
   );
 }
 
-/** 마지막 화면(grail-app.com 참고): 스크롤하면 진초록 판이 셔터처럼 아래에서 올라오고, 손 아이콘 · 소식 받기(영문) · 하단 정보가 나온다. */
-export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: string; email: string; instagram: string; year: string }) {
-  const handle = instagram ? `@${instagram.replace(/\/+$/, "").split("/").pop()}` : "";
+/** 마지막 화면(grail-app.com 참고): 스크롤하면 진초록 판이 셔터처럼 아래에서 올라오고, 손 아이콘 · 다음 모집 소식 · 하단 정보가 나온다.
+ *  2026-11-11: 이메일 알림 신청 대신 카카오톡 채널 친구 추가 버튼(누르면 채널로 이동만, 사이트에 신청 기록은 남지 않는다).
+ *  모집 중이면 모집 페이지로, 채널 링크가 없으면 모집 상태 안내만. */
+export function ShowcaseJoin({
+  clubName,
+  email,
+  instagram,
+  cafe,
+  year,
+  kakaoUrl,
+  status,
+  term,
+  nextNotice,
+}: {
+  clubName: string;
+  email: string;
+  instagram: string;
+  cafe: string;
+  year: string;
+  kakaoUrl: string;
+  status: RecruitStatus;
+  term: string;
+  nextNotice: string;
+}) {
   return (
     <section id="join" className={styles.join} data-tone="paper" data-chapter="Join" data-snap="" data-reveal-stage aria-labelledby="join-title">
       <div className={styles.joinStage}>
@@ -146,9 +169,28 @@ export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: s
               <span className={styles.appIcon}>
                 <Image src="/images/hihigh-original-hand.png" alt="" width={96} height={96} />
               </span>
-              {/* 2026-11-10 BL-58: 문구는 이 한 줄만(요청) */}
-              <h2 id="join-title">다음 기수의 모집이 열리면 메일로 알려 드려요.</h2>
-              <JoinForm />
+              {status === "open" ? (
+                <>
+                  <h2 id="join-title">{term ? `지금 ${term}기 신입 부원을 모집하고 있어요` : "지금 신입 부원을 모집하고 있어요"}</h2>
+                  <p>모집 안내와 지원 절차는 모집 페이지에서 확인해 주세요.</p>
+                  <Link className={styles.joinCta} href="/recruit">
+                    모집 안내 보기
+                  </Link>
+                </>
+              ) : kakaoUrl ? (
+                <>
+                  <h2 id="join-title">{KAKAO_CHANNEL_COPY.title}</h2>
+                  <p>{KAKAO_CHANNEL_COPY.description}</p>
+                  <a className={styles.joinCta} href={kakaoUrl} target="_blank" rel="noopener noreferrer">
+                    {KAKAO_CHANNEL_COPY.button}
+                  </a>
+                </>
+              ) : (
+                <>
+                  <h2 id="join-title">{status === "upcoming" ? "다음 모집을 준비하고 있어요" : "지금은 모집 기간이 아니에요"}</h2>
+                  <p>{nextNotice || "다음 모집 일정이 정해지면 인스타그램으로 알려드려요."}</p>
+                </>
+              )}
             </div>
             <footer className={styles.joinFoot}>
               <div>
@@ -162,10 +204,24 @@ export function ShowcaseJoin({ clubName, email, instagram, year }: { clubName: s
                 <span>작은 실천이 모여 큰 변화를 만듭니다.</span>
               </div>
               <div>
-                {instagram && (
-                  <a href={instagram} target="_blank" rel="noopener noreferrer">
-                    {handle}
-                  </a>
+                {/* 공통 푸터와 같은 원형 아이콘 버튼(찻잔 = 네이버 카페, 카메라 = 인스타그램) */}
+                {(cafe || instagram) && (
+                  <ul className={styles.joinSocial}>
+                    {cafe && (
+                      <li>
+                        <a href={cafe} target="_blank" rel="noopener noreferrer" aria-label="하이하이 네이버 카페 열기">
+                          <CafeIcon />
+                        </a>
+                      </li>
+                    )}
+                    {instagram && (
+                      <li>
+                        <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="하이하이 인스타그램 열기">
+                          <CameraIcon />
+                        </a>
+                      </li>
+                    )}
+                  </ul>
                 )}
                 <span>
                   © {year} {clubName}
