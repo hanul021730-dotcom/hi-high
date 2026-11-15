@@ -1,0 +1,264 @@
+<title>하이하이 운영진 화면 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lora:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap">
+<style>
+/* 레이아웃: 시안 판 네 장을 세로로 쌓고, 판마다 운영진 화면 한 장("활동 검수")을 축소해서 실제 사이트 색 · 글꼴로 그린다.
+   하이하이 사이트의 밝은 화면 하나만 쓴다(사이트가 밝은 화면 전용). */
+:root {
+  --paper: #f7f9f4; --ivory: #f0f2e9; --pistachio: #dce8c5; --lime: #d5eda6;
+  --deep: #315640; --forest: #182c25; --ink: #24392b; --muted: #5d7363; --line: #dfe8d9; --sage: #9db3a1;
+  --warn-bg: #fdf1dc; --warn-ink: #7a4d0b; --danger: #b94b53;
+  --f-body: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-logo: Fredoka, "Trebuchet MS", var(--f-body);
+  --f-serif: "Playfair Display", Lora, Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--ivory); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 140px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-family: var(--f-logo); font-weight: 600; font-size: clamp(32px, 5.6vw, 52px); line-height: 1.05; margin: 0; color: var(--deep); letter-spacing: -0.02em; }
+.top p { margin: 14px 0 0; max-width: 70ch; color: var(--muted); }
+.top b { color: var(--ink); }
+.top ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); max-width: 70ch; display: grid; gap: 4px; font-size: 15px; }
+.opt { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: grid; }
+.opt[data-on] { border-color: var(--deep); box-shadow: 0 0 0 2px var(--deep); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.bar .id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; flex: 1 1 260px; }
+.bar .letter { font-family: var(--f-logo); font-size: 22px; font-weight: 600; color: var(--deep); }
+.bar .name { font-weight: 800; }
+.bar .why { color: var(--muted); font-size: 14px; }
+.pick { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--deep); background: var(--paper); color: var(--deep); cursor: pointer; }
+.pick:hover { background: var(--pistachio); }
+.pick:focus-visible, .copy:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.opt[data-on] .pick { background: var(--deep); color: var(--ivory); }
+.stage { padding: clamp(14px, 3vw, 28px); min-width: 0; overflow-x: auto; }
+.note { margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+.note b { color: var(--ink); }
+
+/* 축소한 운영진 화면 한 장 */
+.screen { min-width: 640px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); display: grid; font-size: 13px; line-height: 1.5; background: var(--paper); }
+.screen.side { grid-template-columns: 172px minmax(0, 1fr); }
+.sb { padding: 14px 10px; display: grid; gap: 12px; align-content: start; }
+.sb .mode { padding: 9px 10px; border-radius: 10px; display: grid; gap: 1px; font-size: 12px; }
+.sb .mode b { font-size: 14px; }
+.sb .grp { display: grid; gap: 2px; }
+.sb .grp small { padding: 0 8px 3px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; }
+.sb .grp span { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 8px; font-weight: 600; }
+.sb .grp span::before { content: ""; width: 12px; height: 12px; border-radius: 4px; border: 1.6px solid currentColor; opacity: 0.8; flex: none; }
+.mainc { min-width: 0; display: grid; align-content: start; }
+.pad { padding: 14px 16px; display: grid; gap: 12px; }
+.seed { padding: 7px 12px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-ink); font-size: 12px; }
+.ph { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ph h3 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
+.ph small { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: var(--deep); }
+.bt { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 8px; background: var(--deep); color: var(--ivory); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+.bt.line { background: var(--paper); color: var(--deep); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--deep) 32%, transparent); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs span { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); font-weight: 700; font-size: 12px; }
+.tabs span[data-on] { background: var(--deep); border-color: var(--deep); color: var(--ivory); }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--pistachio); color: var(--deep); }
+.item { display: grid; gap: 6px; }
+.item b { font-size: 15px; letter-spacing: -0.02em; }
+.item p { margin: 0; color: var(--muted); font-size: 12px; }
+.item .act { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* A 지금 틀 정돈: 짙은 사이드바 유지, 본문은 판 하나 + 가는 선 */
+.sA .sb { background: var(--forest); color: var(--ivory); }
+.sA .sb .mode { border: 1px dashed color-mix(in srgb, var(--lime) 45%, transparent); }
+.sA .sb .mode small { color: var(--sage); }
+.sA .sb .grp small { color: var(--sage); }
+.sA .sb .grp span[data-on] { background: var(--lime); color: var(--forest); }
+.sA .mainc { background: var(--paper); }
+.sA .topline { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+.sA .topline span:first-child::before { content: "●"; color: #c98a1b; margin-right: 6px; }
+.rows { display: grid; }
+.rows .item { padding: 12px 0; border-top: 1px solid var(--line); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; }
+.rows .item:first-child { border-top: 2px solid var(--ink); }
+.rows .item .act { grid-row: span 2; }
+
+/* B 밝은 운영진: 연한 초록 사이드바, 본문은 초록 판 위 흰 조각 */
+.sB .sb { background: linear-gradient(180deg, color-mix(in srgb, var(--pistachio) 60%, var(--paper)), color-mix(in srgb, var(--pistachio) 36%, var(--paper))); color: var(--ink); }
+.sB .sb .mode { background: var(--paper); }
+.sB .sb .mode small { color: var(--muted); }
+.sB .sb .grp small { color: var(--deep); }
+.sB .sb .grp span[data-on] { background: var(--deep); color: var(--ivory); }
+.sB .mainc { background: var(--paper); }
+.board { padding: 12px; border-radius: 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--pistachio) 46%, var(--paper)), color-mix(in srgb, var(--pistachio) 30%, var(--paper))); display: grid; gap: 8px; }
+.board .item { padding: 12px 14px; border-radius: 12px; background: var(--paper); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; }
+.board .item .act { grid-row: span 2; }
+
+/* C 위쪽 메뉴: 사이드바 없이 윗줄 메뉴 */
+.sC .nav { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--forest); color: var(--ivory); }
+.sC .nav b { font-family: var(--f-logo); font-size: 15px; color: var(--lime); margin-right: 6px; white-space: nowrap; }
+.sC .nav span { padding: 5px 10px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.sC .nav span[data-on] { background: var(--lime); color: var(--forest); }
+.sC .nav i { margin-left: auto; font-style: normal; color: var(--sage); white-space: nowrap; font-size: 12px; }
+.sC .sub { display: flex; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--ivory); overflow: hidden; }
+.sC .sub span { padding: 4px 10px; border-radius: 8px; font-weight: 700; white-space: nowrap; color: var(--muted); }
+.sC .sub span[data-on] { background: var(--paper); color: var(--deep); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* D 첫 화면: 할 일 모아 보기 */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tile { padding: 12px; border-radius: 12px; background: var(--ivory); display: grid; gap: 2px; }
+.tile small { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.tile b { font-family: var(--f-logo); font-size: 30px; line-height: 1; color: var(--deep); }
+.tile b span { font-family: var(--f-body); font-size: 12px; font-weight: 700; color: var(--ink); margin-left: 3px; }
+.tile[data-hot] { background: var(--lime); }
+.tile p { margin: 4px 0 0; font-size: 11.5px; color: var(--deep); font-weight: 700; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.box { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); display: grid; gap: 6px; }
+.box h4 { margin: 0; font-size: 13.5px; }
+.box p { margin: 0; display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
+.box p b { color: var(--ink); font-weight: 600; }
+
+/* ── 고른 것 ── */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--forest); color: var(--ivory); padding-block: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tray .in { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.tray p { margin: 0; font-size: 14px; min-width: 0; }
+.tray p b { color: var(--lime); }
+.copy { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--lime); color: var(--forest); cursor: pointer; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>HI-HIGH 운영진 화면 시안</h1>
+    <p><b>지금:</b> 짙은 초록 왼쪽 메뉴 + 흰 제목 띠 + 회색 바탕 위 흰 카드예요. 둘러보니 걸리는 점이 세 가지였어요.</p>
+    <ul>
+      <li>주황색 안내 줄이 화면마다 한두 번씩 크게 떠서 정작 할 일이 아래로 밀려요.</li>
+      <li>흰 제목 띠, 회색 바탕, 흰 카드, 카드 안 상자가 겹쳐서 "상자 속 상자"가 많아요.</li>
+      <li>알약 버튼 · 네모 버튼 · 작은 이름표의 모양이 화면마다 조금씩 달라요.</li>
+    </ul>
+    <p>운영진 화면은 열세 곳이 같은 틀(메뉴 · 제목 줄 · 목록 · 버튼)을 나눠 쓰니까, 시안은 <b>틀을 어떻게 잡을지</b>부터 골라요. 예시 화면은 "활동 검수"예요. A · B · C는 틀이 서로 다른 방향이고, D는 어느 틀에든 더할 수 있는 새 첫 화면이에요.</p>
+  </header>
+
+  <article class="opt" data-opt="A">
+    <div class="bar"><div class="id"><span class="letter">A</span><span class="name">지금 틀 정돈</span><span class="why">짙은 메뉴는 그대로, 본문의 상자를 걷어내고 가는 선으로</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="screen side sA">
+        <div class="sb"><div class="mode"><b>관리자 모드</b><small>운영진만 볼 수 있어요</small></div>
+          <div class="grp"><small>CONTENTS</small><span data-on>활동 검수</span><span>공지사항</span><span>한마디</span><span>후기 관리</span></div>
+          <div class="grp"><small>RECRUITING</small><span>모집 설정</span><span>지원자 관리</span></div>
+        </div>
+        <div class="mainc">
+          <div class="topline"><span>예시 데이터로 보는 중 — 저장되지 않아요</span><span>공개 사이트 보기 · 로그아웃</span></div>
+          <div class="pad">
+            <div class="ph"><h3>활동 검수</h3><span class="bt">활동 쓰기</span></div>
+            <div class="tabs"><span data-on>검수 대기 1</span><span>공개됨 7</span><span>삭제됨 0</span></div>
+            <div class="rows">
+              <div class="item"><b><span class="tag">문화부</span> 가을 소풍 버킷</b><div class="act"><span class="bt line">글 · 사진 수정</span><span class="bt">공개하기</span></div><p>09.05 (토) · 박OO · 20명 · 제출 2026-09-06</p></div>
+              <div class="item"><b><span class="tag">봉사부</span> 등촌마을 플로깅</b><div class="act"><span class="bt line">글 · 사진 수정</span><span class="bt">공개하기</span></div><p>10.02 (금) · 최OO · 4명 · 제출 2026-10-03</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>참고:</b> 가장 적게 바꿔요. 왼쪽 짙은 메뉴와 아이콘은 그대로 두고, 주황 안내는 맨 위 한 줄로 줄이고, 흰 제목 띠 · 회색 바탕 · 카드 테두리를 걷어내 목록을 가는 선으로만 나눠요. 화면이 넓어 보이고 할 일이 바로 위로 올라와요.</p>
+  </article>
+
+  <article class="opt" data-opt="B">
+    <div class="bar"><div class="id"><span class="letter">B</span><span class="name">밝은 운영진</span><span class="why">공개 화면과 같은 연한 초록 판, 메뉴도 밝게</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="screen side sB">
+        <div class="sb"><div class="mode"><b>관리자 모드</b><small>운영진만 볼 수 있어요</small></div>
+          <div class="grp"><small>CONTENTS</small><span data-on>활동 검수</span><span>공지사항</span><span>한마디</span><span>후기 관리</span></div>
+          <div class="grp"><small>RECRUITING</small><span>모집 설정</span><span>지원자 관리</span></div>
+        </div>
+        <div class="mainc">
+          <div class="pad">
+            <div class="seed">예시 데이터로 보는 중이에요. 저장되지 않아요.</div>
+            <div class="ph"><h3>활동 검수</h3><span class="bt">활동 쓰기</span></div>
+            <div class="tabs"><span data-on>검수 대기 1</span><span>공개됨 7</span><span>삭제됨 0</span></div>
+            <div class="board">
+              <div class="item"><b><span class="tag">문화부</span> 가을 소풍 버킷</b><div class="act"><span class="bt line">글 · 사진 수정</span><span class="bt">공개하기</span></div><p>09.05 (토) · 박OO · 20명 · 제출 2026-09-06</p></div>
+              <div class="item"><b><span class="tag">봉사부</span> 등촌마을 플로깅</b><div class="act"><span class="bt line">글 · 사진 수정</span><span class="bt">공개하기</span></div><p>10.02 (금) · 최OO · 4명 · 제출 2026-10-03</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>참고:</b> 이번에 바꾼 캘린더 · 한마디 벽과 같은 "연한 초록 판 위 흰 조각"을 운영진 화면에도 써서 사이트 전체가 한 벌이 돼요. 왼쪽 메뉴도 밝아져 덜 무거워요. 다만 공개 화면과 비슷해져서 "지금 관리자 화면에 있다"는 구분은 A보다 약해요(맨 위 관리자 모드 표시는 남아요).</p>
+  </article>
+
+  <article class="opt" data-opt="C">
+    <div class="bar"><div class="id"><span class="letter">C</span><span class="name">위쪽 메뉴</span><span class="why">왼쪽 메뉴를 없애고 윗줄 두 줄로, 본문을 넓게</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="screen sC">
+        <div class="nav"><b>ADMIN</b><span data-on>Contents</span><span>Recruiting</span><span>Tools</span><span>Settings</span><i>공개 사이트 보기 · 로그아웃</i></div>
+        <div class="sub"><span data-on>활동 검수</span><span>공지사항</span><span>한마디</span><span>후기 관리</span><span>FAQ 관리</span><span>임원진 관리</span></div>
+        <div class="mainc">
+          <div class="pad">
+            <div class="ph"><h3>활동 검수</h3><span class="bt">활동 쓰기</span></div>
+            <div class="tabs"><span data-on>검수 대기 1</span><span>공개됨 7</span><span>삭제됨 0</span></div>
+            <div class="rows">
+              <div class="item"><b><span class="tag">문화부</span> 가을 소풍 버킷</b><div class="act"><span class="bt line">글 · 사진 수정</span><span class="bt">공개하기</span></div><p>09.05 (토) · 박OO · 20명 · 제출 2026-09-06</p></div>
+              <div class="item"><b><span class="tag">봉사부</span> 등촌마을 플로깅</b><div class="act"><span class="bt line">글 · 사진 수정</span><span class="bt">공개하기</span></div><p>10.02 (금) · 최OO · 4명 · 제출 2026-10-03</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>참고:</b> 왼쪽 메뉴가 차지하던 폭(236px)을 본문에 돌려줘요. 윗줄은 묶음(Contents · Recruiting · Tools · Settings), 둘째 줄은 그 묶음의 화면이에요. 노트북에서 정산 장부 · 지원자 표처럼 넓은 화면이 편해져요. 대신 메뉴 열두 개가 한눈에 보이지 않고 묶음을 한 번 눌러야 해요. 휴대폰 메뉴는 지금처럼 가로로 넘겨요.</p>
+  </article>
+
+  <article class="opt" data-opt="D">
+    <div class="bar"><div class="id"><span class="letter">D</span><span class="name">첫 화면에 할 일 모아 보기</span><span class="why">(더하기) 로그인하면 지금 처리할 것부터</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <div class="screen side sA">
+        <div class="sb"><div class="mode"><b>관리자 모드</b><small>운영진만 볼 수 있어요</small></div>
+          <div class="grp"><small>HOME</small><span data-on>오늘 할 일</span></div>
+          <div class="grp"><small>CONTENTS</small><span>활동 검수</span><span>공지사항</span><span>한마디</span></div>
+        </div>
+        <div class="mainc">
+          <div class="pad">
+            <div class="ph"><h3>오늘 할 일</h3></div>
+            <div class="tiles">
+              <div class="tile" data-hot><small>검수 대기</small><b>1<span>건</span></b><p>활동 검수로 →</p></div>
+              <div class="tile"><small>새 지원서</small><b>0<span>건</span></b></div>
+              <div class="tile" data-hot><small>새 한마디</small><b>2<span>건</span></b><p>한마디로 →</p></div>
+              <div class="tile"><small>모집</small><b style="font-family:var(--f-body);font-size:17px;font-weight:800;line-height:30px">모집 예정</b></div>
+            </div>
+            <div class="two">
+              <div class="box"><h4>다가오는 활동</h4><p><b>광장시장 털기 버킷</b><span>11.21</span></p><p><b>사랑의 연탄 나눔 봉사</b><span>11.22</span></p></div>
+              <div class="box"><h4>고정 공지</h4><p><b>공지사항 게시판을 열었어요</b><span>11.01</span></p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note"><b>참고:</b> 지금은 로그인하면 바로 "활동 검수"로 가요. 이 시안은 그 앞에 첫 화면을 하나 두고, 검수 대기 · 새 지원서 · 새 한마디 개수와 다가오는 활동을 모아 보여 줘요. 처리할 게 있는 칸만 연두로 떠요. <b>새 화면이 하나 늘어나는 것</b>이라 디자인만이 아니라 기능 추가예요(서비스 기획서의 범위에 없던 것이라 친구와 따로 합의가 필요해요). A · B · C 중 하나와 같이 고를 수 있어요.</p>
+  </article>
+</div>
+
+<div class="tray" role="status" aria-live="polite">
+  <div class="in"><p id="summary">아직 고른 시안이 없어요.</p><button class="copy" type="button" id="copy">고른 것 복사</button></div>
+</div>
+
+<script>
+(function () {
+  // A · B · C는 하나만, D는 따로 켜고 끈다
+  var KEY = "hihigh-admin-drafts", st = { shell: "", home: false };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  var opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+  var nameOf = function (k) { var o = opts.find(function (x) { return x.dataset.opt === k; }); return o ? o.querySelector(".name").textContent : ""; };
+  var label = function () { var out = []; if (st.shell) out.push("운영진 " + st.shell + " (" + nameOf(st.shell) + ")"); if (st.home) out.push("운영진 D (" + nameOf("D") + ")"); return out.join(" + "); };
+  function paint() {
+    opts.forEach(function (o) {
+      var k = o.dataset.opt, on = k === "D" ? st.home : st.shell === k;
+      o.toggleAttribute("data-on", on);
+      var b = o.querySelector(".pick");
+      b.textContent = on ? "고름" : "이걸로";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var t = label();
+    document.getElementById("summary").innerHTML = t ? "고른 시안: <b>" + t + "</b>" : "아직 고른 시안이 없어요.";
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  opts.forEach(function (o) { o.querySelector(".pick").addEventListener("click", function () { var k = o.dataset.opt; if (k === "D") st.home = !st.home; else st.shell = st.shell === k ? "" : k; paint(); }); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this, t = label() || "고른 시안 없음";
+    var done = function (ok) { btn.textContent = ok ? "복사했어요" : t; setTimeout(function () { btn.textContent = "고른 것 복사"; }, ok ? 1600 : 6000); };
+    try { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+  paint();
+})();
+</script>
