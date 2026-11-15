@@ -109,12 +109,13 @@ footer.footer {
   padding: 0;
   border: 0;
   border-radius: 10px;
-  background: var(--pistachio);
+  /* 손 마크 바탕은 흰색(2026-11-16 승연): 연한 초록 푸터 위에서 마크가 또렷하게 */
+  background: white;
   cursor: pointer;
   transition: background 0.15s ease;
 }
 .hand:hover {
-  background: color-mix(in srgb, var(--pistachio) 80%, var(--deep));
+  background: var(--pistachio);
 }
 .hand:focus-visible {
   outline: 2px solid var(--deep);
