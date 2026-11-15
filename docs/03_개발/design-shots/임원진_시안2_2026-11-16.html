@@ -1,0 +1,278 @@
+<title>하이하이 임원진 시안 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lora:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap">
+<style>
+/* 레이아웃: 시안 판 네 장을 세로로 쌓고, 판 안은 실제 사이트 색 · 글꼴로 12기 임원진 9자리를 그린다.
+   사진은 실제 인물 사진 대신 초록 계열 그림으로 "사진이 있는 자리"를 나타낸다. 하이하이 사이트의 밝은 화면 하나만 쓴다. */
+:root {
+  --paper: #f7f9f4; --ivory: #f0f2e9; --pistachio: #dce8c5; --lime: #d5eda6;
+  --deep: #315640; --forest: #182c25; --ink: #24392b; --muted: #5d7363; --line: #dfe8d9; --sage: #9db3a1;
+  --f-body: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-logo: Fredoka, "Trebuchet MS", var(--f-body);
+  --f-serif: "Playfair Display", Lora, Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--ivory); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 140px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-family: var(--f-logo); font-weight: 600; font-size: clamp(34px, 6vw, 54px); line-height: 1.05; margin: 0; color: var(--deep); letter-spacing: -0.02em; }
+.top p { margin: 14px 0 0; max-width: 68ch; color: var(--muted); }
+.top b { color: var(--ink); }
+.refs { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14.5px; color: var(--muted); max-width: 72ch; }
+.refs b { color: var(--ink); }
+.key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 700; align-items: center; }
+.key li { display: inline-flex; align-items: center; gap: 8px; }
+.key .ph, .key .no { width: 30px; height: 38px; border-radius: 8px; }
+.opt { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: grid; }
+.opt[data-on] { border-color: var(--deep); box-shadow: 0 0 0 2px var(--deep); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.bar .id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; flex: 1 1 260px; }
+.bar .letter { font-family: var(--f-logo); font-size: 22px; font-weight: 600; color: var(--deep); }
+.bar .name { font-weight: 800; }
+.bar .why { color: var(--muted); font-size: 14px; }
+.pick { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--deep); background: var(--paper); color: var(--deep); cursor: pointer; }
+.pick:hover { background: var(--pistachio); }
+.pick:focus-visible, .copy:focus-visible, button.nm:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.opt[data-on] .pick { background: var(--deep); color: var(--ivory); }
+.stage { padding: clamp(18px, 4vw, 40px); min-width: 0; display: grid; gap: 20px; }
+.note { margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+.note b { color: var(--ink); }
+.serif { font-family: var(--f-serif); font-style: italic; font-weight: 500; }
+.term { justify-self: start; padding: 7px 16px; border-radius: 999px; background: var(--deep); color: var(--ivory); font-size: 14px; font-weight: 700; }
+.glab { margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+.glab .serif { color: var(--deep); font-size: 18px; }
+
+/* "사진이 있는 자리": 실제 사진 대신 초록 그림(머리 · 어깨 느낌의 둥근 면)으로 나타낸다 */
+.ph { display: block; background:
+    radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--paper) 82%, var(--deep)) 0 17%, transparent 17.5%),
+    radial-gradient(ellipse 46% 34% at 50% 96%, color-mix(in srgb, var(--paper) 82%, var(--deep)) 0 99%, transparent 100%),
+    linear-gradient(160deg, color-mix(in srgb, var(--deep) 70%, var(--lime)), var(--forest)); }
+.ph[data-v="2"] { background:
+    radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--forest) 70%, var(--lime)) 0 17%, transparent 17.5%),
+    radial-gradient(ellipse 46% 34% at 50% 96%, color-mix(in srgb, var(--forest) 70%, var(--lime)) 0 99%, transparent 100%),
+    linear-gradient(200deg, var(--lime), color-mix(in srgb, var(--pistachio) 60%, var(--deep))); }
+/* 사진이 없는 자리: 연두 바탕 + 점 무늬 + 손 마크(HI-HIGH 로고의 손을 단순하게) */
+.no { display: grid; place-items: center; background-color: color-mix(in srgb, var(--pistachio) 60%, var(--paper)); background-image: radial-gradient(color-mix(in srgb, var(--deep) 22%, transparent) 1px, transparent 1.5px); background-size: 12px 12px; color: color-mix(in srgb, var(--deep) 55%, transparent); }
+.no svg { width: 38%; max-width: 64px; height: auto; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ── A 세로 사진 카드 ── */
+.aRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pc { display: grid; border-radius: 18px; overflow: hidden; background: var(--lime); min-width: 0; }
+.pc .img { position: relative; aspect-ratio: 4 / 5; }
+.pc .img > .ph, .pc .img > .no { position: absolute; inset: 0; }
+.pc .rtag { position: absolute; top: 10px; left: 10px; padding: 3px 10px; border-radius: 999px; background: var(--paper); font-size: 12.5px; font-weight: 800; color: var(--deep); }
+.pc .cap { padding: 12px 14px 14px; display: grid; gap: 1px; }
+.pc .cap b { font-size: clamp(18px, 2.2vw, 24px); letter-spacing: -0.04em; line-height: 1.2; }
+.pc .cap p { margin: 0; font-size: 13.5px; color: var(--deep); }
+.pc[data-lead] { background: var(--forest); color: var(--ivory); }
+.pc[data-lead] .cap p { color: var(--lime); }
+.pc[data-tbd] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--sage); }
+.pc[data-tbd] .cap b { color: var(--sage); font-weight: 600; }
+.aDepts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 12px; }
+.aDepts section { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.aDepts .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.aDepts .pc .cap { padding: 9px 10px 11px; }
+.aDepts .pc .cap b { font-size: 17px; }
+.aDepts .pc .rtag { top: 7px; left: 7px; font-size: 11.5px; padding: 2px 8px; }
+
+/* ── B 큰 동그라미 ── */
+.bLead { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px clamp(14px, 4vw, 44px); padding: clamp(20px, 3vw, 34px) 16px; border-radius: 22px; background: var(--forest); color: var(--ivory); }
+.rd { display: grid; justify-items: center; gap: 10px; text-align: center; min-width: 0; }
+.rd .img { width: clamp(104px, 15vw, 168px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--lime); }
+.rd .img > * { width: 100%; height: 100%; }
+.rd small { display: block; font-size: 13px; font-weight: 800; color: var(--lime); }
+.rd b { font-size: clamp(18px, 2vw, 22px); letter-spacing: -0.03em; }
+.bDepts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.bDepts section { background: color-mix(in srgb, var(--pistachio) 42%, var(--paper)); border-radius: 22px; padding: 18px 12px 20px; display: grid; gap: 14px; justify-items: center; }
+.bDepts .pair { display: flex; justify-content: center; gap: clamp(8px, 2vw, 22px); }
+.bDepts .rd .img { width: clamp(76px, 9vw, 108px); box-shadow: 0 0 0 3px var(--paper); }
+.bDepts .rd small { color: var(--deep); }
+.bDepts .rd b { font-size: 17px; }
+.rd[data-tbd] .img { box-shadow: 0 0 0 2px var(--sage); }
+.rd[data-tbd] b { color: var(--sage); font-weight: 600; }
+
+/* ── C 이름 크게, 올리면 사진 ── */
+.cWrap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(16px, 4vw, 48px); align-items: start; }
+.cList { display: grid; }
+.cRow { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+.cRow:first-child { border-top: 2px solid var(--ink); }
+.cRow small { font-size: 13px; font-weight: 800; color: var(--deep); }
+button.nm { font: inherit; text-align: left; border: 0; background: none; padding: 0; cursor: pointer; color: var(--ink); font-size: clamp(26px, 4vw, 46px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.15; }
+button.nm[aria-pressed="true"] { color: var(--deep); background: linear-gradient(transparent 62%, var(--lime) 62%); }
+button.nm:disabled { color: var(--sage); font-weight: 600; cursor: default; }
+.cShow { position: sticky; top: 16px; border-radius: 20px; overflow: hidden; background: var(--forest); color: var(--ivory); display: grid; }
+.cShow .img { aspect-ratio: 4 / 5; position: relative; }
+.cShow .img > * { position: absolute; inset: 0; }
+.cShow .cap { padding: 14px 16px 16px; display: grid; gap: 2px; }
+.cShow .cap small { color: var(--lime); font-weight: 800; font-size: 13px; }
+.cShow .cap b { font-size: 22px; letter-spacing: -0.03em; }
+.cShow .cap p { margin: 0; color: var(--sage); font-size: 14px; }
+
+/* ── D 단체 사진 한 장 ── */
+.group { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 7; background: linear-gradient(170deg, color-mix(in srgb, var(--deep) 65%, var(--lime)), var(--forest)); }
+.group .people { position: absolute; left: 4%; right: 4%; bottom: 0; height: 74%; display: flex; align-items: flex-end; justify-content: center; gap: 1.2%; }
+.group .people i { flex: 1; max-width: 11%; border-radius: 999px 999px 0 0; background: color-mix(in srgb, var(--paper) 80%, var(--deep)); position: relative; }
+.group .people i::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 62%; aspect-ratio: 1; border-radius: 50%; background: inherit; transform: translate(-50%, -12%); }
+.group .people i:nth-child(odd) { height: 62%; }
+.group .people i:nth-child(even) { height: 78%; }
+.group .stamp { position: absolute; left: 16px; top: 14px; padding: 4px 12px; border-radius: 999px; background: var(--lime); color: var(--forest); font-size: 13px; font-weight: 800; }
+.dNames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; border-top: 2px solid var(--ink); }
+.dNames section { padding: 14px 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.dNames h4 { margin: 0; font-size: 15px; font-weight: 800; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.dNames h4 .serif { color: var(--deep); font-size: 14px; }
+.dNames p { margin: 0; display: grid; gap: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; }
+.dNames p small { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.dNames p[data-tbd] { color: var(--sage); font-weight: 600; }
+
+/* ── 고른 것 ── */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--forest); color: var(--ivory); padding-block: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tray .in { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.tray p { margin: 0; font-size: 14px; min-width: 0; }
+.tray p b { color: var(--lime); }
+.copy { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--lime); color: var(--forest); cursor: pointer; }
+
+@media (max-width: 760px) {
+  .aDepts, .bDepts { grid-template-columns: minmax(0, 1fr); }
+  .aRow { gap: 8px; }
+  .pc .cap { padding: 9px 9px 11px; }
+  .pc .rtag { top: 7px; left: 7px; font-size: 11.5px; padding: 2px 8px; }
+  .cWrap { grid-template-columns: minmax(0, 1fr); }
+  .cShow { position: static; order: -1; grid-template-columns: 110px minmax(0, 1fr); align-items: center; }
+  .cRow { grid-template-columns: 78px minmax(0, 1fr); }
+  .group { aspect-ratio: 4 / 3; }
+  .dNames { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>HI-HIGH 임원진 시안 2</h1>
+    <p>두 가지를 고쳤어요. <b>사진이 크게</b> 들어가고, 사진이 없는 자리는 이름 첫 글자 대신 <b>연두 바탕에 점 무늬와 손 마크</b>가 들어가요. 아래는 One Page Love의 팀 소개 모음에서 본 방식 네 가지를 우리 색 · 글꼴로 옮긴 거예요.</p>
+    <ul class="refs">
+      <li><b>세로 사진 카드</b> — Aspen Search, AlterG: 세로로 긴 큰 사진을 나란히, 이름은 사진 아래 색 띠에</li>
+      <li><b>큰 동그라미</b> — Deeo Studio, WaxyWeb: 얼굴을 큰 원으로, 옆이나 아래에 이름</li>
+      <li><b>이름 크게, 올리면 사진</b> — Experience.Lab, Spatial: 이름을 큰 글자로 쓰고 올린 이름의 사진만 띄움</li>
+      <li><b>단체 사진 한 장</b> — Hebbia: 한 장의 단체 사진 아래 이름을 줄 맞춰</li>
+    </ul>
+    <ul class="key"><li><span class="ph"></span>사진이 있는 자리(실제 사진 대신 그림)</li><li><span class="no"></span>사진이 없는 자리</li></ul>
+    <p>회장 · 부회장 외 이름과 한마디는 보여 주기용 예시예요. 정해지지 않은 자리(문화차장 · 홍보차장)도 같이 넣어 봤어요.</p>
+  </header>
+
+  <article class="opt" data-opt="A">
+    <div class="bar"><div class="id"><span class="letter">A</span><span class="name">세로 사진 카드</span><span class="why">사진이 주인공, 세로로 긴 큰 카드를 나란히</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <span class="term">12기</span>
+      <p class="glab">회장단 <span class="serif">Leadership</span></p>
+      <div class="aRow" id="aLead"></div>
+      <div class="aDepts" id="aDepts"></div>
+    </div>
+    <p class="note"><b>참고:</b> 사진이 가장 크게 들어가요(회장단은 가로 300px쯤, 부서는 그 절반). 직책은 사진 왼쪽 위 이름표, 이름은 아래 색 띠예요. 사진이 없어도 손 마크 무늬가 같은 크기로 들어가 카드 줄이 무너지지 않아요. 다만 사진이 하나도 없으면 무늬 카드 아홉 장이 돼요.</p>
+  </article>
+
+  <article class="opt" data-opt="B">
+    <div class="bar"><div class="id"><span class="letter">B</span><span class="name">큰 동그라미</span><span class="why">지금 구조에 사진만 크게, 얼굴을 큰 원으로</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <span class="term">12기</span>
+      <div class="bLead" id="bLead"></div>
+      <div class="bDepts" id="bDepts"></div>
+    </div>
+    <p class="note"><b>참고:</b> 짙은 회장단 판 + 부서 칸 세 개라는 지금 틀을 지키면서 사진 원을 크게 키웠어요(회장단 약 170px, 부서 약 110px). 원은 얼굴 위주로 잘라 주기 때문에 증명사진 · 셀카 어느 쪽이든 잘 맞아요. 가장 익숙한 모양이에요.</p>
+  </article>
+
+  <article class="opt" data-opt="C">
+    <div class="bar"><div class="id"><span class="letter">C</span><span class="name">이름 크게, 누르면 사진</span><span class="why">이름이 주인공, 고른 사람의 사진만 옆에 크게</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <span class="term">12기</span>
+      <div class="cWrap">
+        <div class="cList" id="cList"></div>
+        <div class="cShow" id="cShow" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="note"><b>참고:</b> 이름을 눌러 보세요. 이름을 큰 글자로 줄 세우고, 누르거나 올린 사람의 사진 · 한마디가 오른쪽 큰 판에 나와요. 사진이 없는 사람이 많아도 화면이 비어 보이지 않고, 사진이 생기면 가장 크게(가로 400px쯤) 보여 줄 수 있어요. 한 번에 한 사람만 보이는 건 감수해야 해요.</p>
+  </article>
+
+  <article class="opt" data-opt="D">
+    <div class="bar"><div class="id"><span class="letter">D</span><span class="name">단체 사진 한 장</span><span class="why">개인 사진 대신 임원진 단체 사진 한 장 + 이름</span></div><button class="pick" type="button">이걸로</button></div>
+    <div class="stage">
+      <span class="term">12기</span>
+      <div class="group" role="img" aria-label="임원진 단체 사진이 들어가는 자리"><span class="stamp">12기 임원진 단체 사진</span><div class="people"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div class="dNames" id="dNames"></div>
+    </div>
+    <p class="note"><b>참고:</b> 아홉 명에게 사진을 따로 받는 대신 <b>단체 사진 한 장</b>만 올리면 돼서 가장 현실적이에요. 사진이 화면 폭 전체로 들어가 제일 크고, 이름은 아래에 줄 맞춰요. 다만 <b>기수별 단체 사진을 올리는 칸을 운영진 화면에 새로 만들어야</b> 해요(지금은 사람마다 사진 링크를 넣는 칸만 있어요). 단체 사진이 없는 기수는 사진 자리가 접히고 이름만 나와요.</p>
+  </article>
+</div>
+
+<div class="tray" role="status" aria-live="polite">
+  <div class="in"><p id="summary">아직 고른 시안이 없어요.</p><button class="copy" type="button" id="copy">고른 것 복사</button></div>
+</div>
+
+<script>
+(function () {
+  // 12기 9자리. ph: 사진 있음(1 · 2는 그림 종류), 0: 사진 없음. 이름이 비면 미정
+  var LEAD = [{ r: "회장", n: "유승연", i: "함께하면 더 높이 닿을 수 있어요", ph: 1 }, { r: "부회장", n: "김성현", i: "즐겁게 봉사해요", ph: 2 }, { r: "총무", n: "이도윤", i: "꼼꼼하게 챙길게요", ph: 0 }];
+  var DEPTS = [
+    { g: "봉사부", en: "Volunteer", p: [{ r: "봉사부장", n: "박서연", i: "주말마다 만나요", ph: 2 }, { r: "봉사차장", n: "최민준", i: "", ph: 0 }] },
+    { g: "문화부", en: "Culture", p: [{ r: "문화부장", n: "정하린", i: "버킷 같이 해요", ph: 1 }, { r: "문화차장", n: "", i: "", ph: 0 }] },
+    { g: "홍보부", en: "Public Relations", p: [{ r: "홍보부장", n: "김하늘", i: "예쁘게 남길게요", ph: 0 }, { r: "홍보차장", n: "", i: "", ph: 0 }] }
+  ];
+  var HAND = "<svg viewBox=\"0 0 100 120\" aria-hidden=\"true\"><path d=\"M30 112V62l-12-26M42 60V16M54 58V10M66 60V18M78 66V34M30 62c0 0 4-6 12-2M78 66c6 16 2 34-8 46H30\"/></svg>";
+  var pic = function (p) { return p.ph ? "<span class=\"ph\" data-v=\"" + p.ph + "\"></span>" : "<span class=\"no\">" + HAND + "</span>"; };
+  var nm = function (p) { return p.n || "미정"; };
+  var tbd = function (p) { return p.n ? "" : " data-tbd"; };
+
+  // A
+  var pc = function (p, lead) { return "<div class=\"pc\"" + (lead ? " data-lead" : "") + tbd(p) + "><div class=\"img\">" + pic(p) + "<span class=\"rtag\">" + p.r + "</span></div><div class=\"cap\"><b>" + nm(p) + "</b>" + (p.i ? "<p>" + p.i + "</p>" : "") + "</div></div>"; };
+  document.getElementById("aLead").innerHTML = LEAD.map(function (p) { return pc(p, true); }).join("");
+  document.getElementById("aDepts").innerHTML = DEPTS.map(function (d) { return "<section><p class=\"glab\">" + d.g + " <span class=\"serif\">" + d.en + "</span></p><div class=\"pair\">" + d.p.map(function (p) { return pc(p, false); }).join("") + "</div></section>"; }).join("");
+
+  // B
+  var rd = function (p) { return "<div class=\"rd\"" + tbd(p) + "><div class=\"img\">" + pic(p) + "</div><span><small>" + p.r + "</small><b>" + nm(p) + "</b></span></div>"; };
+  document.getElementById("bLead").innerHTML = LEAD.map(rd).join("");
+  document.getElementById("bDepts").innerHTML = DEPTS.map(function (d) { return "<section><p class=\"glab\">" + d.g + " <span class=\"serif\">" + d.en + "</span></p><div class=\"pair\">" + d.p.map(rd).join("") + "</div></section>"; }).join("");
+
+  // C
+  var ALL = LEAD.concat(DEPTS.reduce(function (a, d) { return a.concat(d.p); }, []));
+  var sel = 0;
+  function paintC() {
+    document.getElementById("cList").innerHTML = ALL.map(function (p, i) {
+      return "<div class=\"cRow\"><small>" + p.r + "</small><button type=\"button\" class=\"nm\" data-i=\"" + i + "\" aria-pressed=\"" + (i === sel) + "\"" + (p.n ? "" : " disabled") + ">" + nm(p) + "</button></div>";
+    }).join("");
+    var p = ALL[sel];
+    document.getElementById("cShow").innerHTML = "<div class=\"img\">" + pic(p) + "</div><div class=\"cap\"><small>" + p.r + "</small><b>" + nm(p) + "</b>" + (p.i ? "<p>" + p.i + "</p>" : "") + "</div>";
+  }
+  var cl = document.getElementById("cList");
+  var choose = function (e) { var b = e.target.closest("button.nm"); if (!b || b.disabled) return; var i = Number(b.dataset.i); if (i === sel) return; sel = i; paintC(); if (e.type === "click") { var again = cl.querySelector("[data-i=\"" + sel + "\"]"); if (again) again.focus(); } };
+  cl.addEventListener("click", choose);
+  cl.addEventListener("mouseover", choose);
+  paintC();
+
+  // D
+  document.getElementById("dNames").innerHTML = [{ g: "회장단", en: "Leadership", p: LEAD }].concat(DEPTS).map(function (d) {
+    return "<section><h4>" + d.g + " <span class=\"serif\">" + d.en + "</span></h4>" + d.p.map(function (p) { return "<p" + tbd(p) + "><small>" + p.r + "</small>" + nm(p) + "</p>"; }).join("") + "</section>";
+  }).join("");
+
+  // 고르기
+  var KEY = "hihigh-executives-drafts-2", picked = "";
+  try { picked = localStorage.getItem(KEY) || ""; } catch (e) { picked = ""; }
+  var opts = Array.prototype.slice.call(document.querySelectorAll(".opt"));
+  var label = function () { var o = opts.find(function (x) { return x.dataset.opt === picked; }); return o ? "임원진 2-" + picked + " (" + o.querySelector(".name").textContent + ")" : ""; };
+  function paint() {
+    opts.forEach(function (o) {
+      var on = o.dataset.opt === picked;
+      o.toggleAttribute("data-on", on);
+      var b = o.querySelector(".pick");
+      b.textContent = on ? "고름" : "이걸로";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.getElementById("summary").innerHTML = picked ? "고른 시안: <b>" + label() + "</b>" : "아직 고른 시안이 없어요.";
+    try { localStorage.setItem(KEY, picked); } catch (e) {}
+  }
+  opts.forEach(function (o) { o.querySelector(".pick").addEventListener("click", function () { picked = picked === o.dataset.opt ? "" : o.dataset.opt; paint(); }); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this, t = label() || "고른 시안 없음";
+    var done = function (ok) { btn.textContent = ok ? "복사했어요" : t; setTimeout(function () { btn.textContent = "고른 것 복사"; }, ok ? 1600 : 6000); };
+    try { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+  paint();
+})();
+</script>
