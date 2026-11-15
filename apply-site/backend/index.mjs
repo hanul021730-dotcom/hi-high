@@ -94,6 +94,8 @@ const outAct = (a) => ({
   memberRecruitmentStatus: a.gOpen ? "OPEN" : "CLOSED", reporterRecruitmentStatus: a.rOpen ? "OPEN" : "CLOSED",
   confirmedCount: a.gTaken || 0, reporterCount: a.rTaken || 0,
   memberWaitlistCount: a.gWait || 0, reporterWaitlistCount: a.rWait || 0,
+  // 활동 취소(2026-11-10, 원본 사이트와 같음): 신청 기록은 그대로 두고 활동만 '취소'로 표시
+  activityStatus: a.cancelled ? "CANCELLED" : "ACTIVE",
   createdAt: a.createdAt, updatedAt: a.updatedAt
 });
 
@@ -273,7 +275,7 @@ async function publicActivities() {
   // 활동 날짜 순이 아니라, 신청이 가장 최근에 열린 활동부터 보여줍니다 (원본 사이트와 동일).
   const openKey = (a) => a.openAt || a.createdAt || "";
   return {
-    activities: items.filter((a) => a.isPublic)
+    activities: items.filter((a) => a.isPublic && !a.cancelled)
       .sort((a, b) => openKey(b).localeCompare(openKey(a)))
       .map(outAct)
   };
@@ -282,7 +284,7 @@ async function publicActivities() {
 async function publicRoster(id, q) {
   const cat = ROLE_IN[q.applicantRole] || "general";
   const { act, apps } = await loadActivity(id);
-  if (!act || !act.isPublic) throw new HttpError(404, "활동을 찾을 수 없습니다.");
+  if (!act || !act.isPublic || act.cancelled) throw new HttpError(404, "활동을 찾을 수 없습니다.");
   const mine = apps.filter((a) => a.category === cat);
   return {
     confirmed: mine.filter((a) => HOLDS_SEAT.has(a.status)).map((a) => ({ name: a.name, status: STATUS[a.status] })),
@@ -302,7 +304,7 @@ async function apply(b) {
 
   for (let attempt = 0; attempt < 12; attempt++) {
     const a = await getActivity(id);
-    if (!a || !a.isPublic) throw bad("신청할 수 없는 활동입니다. 목록을 새로고침해 주세요.");
+    if (!a || !a.isPublic || a.cancelled) throw bad("신청할 수 없는 활동입니다. 목록을 새로고침해 주세요.");
     if (a.date < kstToday()) throw bad("이미 지난 활동입니다.");
     if (!a[k.cap]) throw bad("이 활동은 해당 구분을 모집하지 않습니다.");
     if (!a[k.open]) throw bad("모집이 마감된 활동입니다.");
@@ -320,17 +322,17 @@ async function apply(b) {
     };
     const upd = confirmed
       ? { expr: "SET #t = if_not_exists(#t, :zero) + :one, #ver = #ver + :one",
-          cond: "(attribute_not_exists(#t) OR #t < #c) AND #o = :yes AND isPublic = :yes",
-          names: { "#t": k.taken, "#c": k.cap, "#o": k.open, "#ver": "ver" } }
+          cond: "(attribute_not_exists(#t) OR #t < #c) AND #o = :yes AND isPublic = :yes AND (attribute_not_exists(#x) OR #x = :no)",
+          names: { "#t": k.taken, "#c": k.cap, "#o": k.open, "#ver": "ver", "#x": "cancelled" } }
       : { expr: "SET #w = if_not_exists(#w, :zero) + :one, #ver = #ver + :one",
-          cond: "#t >= #c AND #o = :yes AND isPublic = :yes",
-          names: { "#t": k.taken, "#c": k.cap, "#o": k.open, "#w": k.wait, "#ver": "ver" } };
+          cond: "#t >= #c AND #o = :yes AND isPublic = :yes AND (attribute_not_exists(#x) OR #x = :no)",
+          names: { "#t": k.taken, "#c": k.cap, "#o": k.open, "#w": k.wait, "#ver": "ver", "#x": "cancelled" } };
 
     try {
       await db.send(new TransactWriteCommand({
         TransactItems: [
           { Update: { TableName: TABLE, Key: actKey(id), UpdateExpression: upd.expr, ConditionExpression: upd.cond,
-              ExpressionAttributeNames: upd.names, ExpressionAttributeValues: { ":one": 1, ":zero": 0, ":yes": true } } },
+              ExpressionAttributeNames: upd.names, ExpressionAttributeValues: { ":one": 1, ":zero": 0, ":yes": true, ":no": false } } },
           { Put: { TableName: TABLE, Item: app, ConditionExpression: "attribute_not_exists(SK)" } },
           { Put: { TableName: TABLE, Item: { PK: a.PK, SK: `NAME#${name}`, appId }, ConditionExpression: "attribute_not_exists(SK)" } }
         ]
@@ -366,7 +368,7 @@ async function cancel(b) {
 
   return mutate(id, (ctx) => {
     const { act } = ctx;
-    if (!act.isPublic) throw bad("취소할 수 없는 활동입니다.");
+    if (!act.isPublic || act.cancelled) throw bad("취소할 수 없는 활동입니다.");
     if (act.date < kstToday()) throw bad("이미 지난 활동은 취소할 수 없습니다.");
     const app = ctx.activeByName(name);
     if (!app) throw bad("이 이름으로 된 신청 내역이 없습니다. 이름을 다시 확인해 주세요.");
@@ -467,6 +469,38 @@ async function adminReplacement(b) {
   return { message: `${name} 님을 대타로 확정했습니다.` };
 }
 
+// 임원진 신청 취소(원본 사이트와 같음): 확정 → 대기자가 있으면 첫 대기자 자동 확정, 없으면 '대타 필요' / 대기 → 취소
+async function adminCancelApplication(b) {
+  return mutate(String(b.activityId || ""), (ctx) => {
+    if (ctx.act.cancelled) throw bad("취소된 활동의 신청은 바꿀 수 없습니다.");
+    const app = ctx.apps.find((a) => a.id === b.applicationId);
+    if (!app) throw new HttpError(404, "신청 내역을 찾을 수 없습니다.");
+    const now = new Date().toISOString();
+    if (app.status === "waiting") {
+      ctx.set(app, { status: "cancelled", cancelledAt: now, cancelledBy: "admin" });
+      return { message: `${app.name} 님의 대기 신청을 취소 처리했습니다.` };
+    }
+    if (app.status !== "confirmed") throw bad("확정 또는 대기 상태인 신청만 취소 처리할 수 있습니다.");
+    if (ctx.waiting(app.category).length > 0) {
+      ctx.set(app, { status: "cancelled", cancelledAt: now, cancelledBy: "admin" });
+      const promoted = ctx.promote(app.category);
+      return { message: `${app.name} 님의 신청을 취소 처리했습니다.${promoted.length ? ` 대기 1번 ${promoted[0]} 님이 확정되었습니다.` : ""}` };
+    }
+    ctx.set(app, { status: "need_sub", cancelledAt: now, replacementRequestedAt: now, cancelledBy: "admin" });
+    return { message: `${app.name} 님의 신청을 '대타 필요'로 바꿨습니다. 대타를 확정하면 취소가 완료됩니다.` };
+  });
+}
+
+// 활동 취소 · 취소 해제(원본 사이트와 같음): 신청 기록은 그대로, 공개 신청 화면과 월간 MVP 집계에서만 빠짐
+async function adminSetActivityCancelled(id, b) {
+  const cancelled = b.cancelled === true;
+  return mutate(id, (ctx) => {
+    if (Boolean(ctx.act.cancelled) === cancelled) return { message: cancelled ? "이미 취소된 활동입니다." : "취소된 활동이 아닙니다." };
+    ctx.setAct({ cancelled, cancelledAt: cancelled ? new Date().toISOString() : null });
+    return { message: cancelled ? `“${ctx.act.title}” 활동을 취소했습니다.` : `“${ctx.act.title}” 활동의 취소를 해제했습니다.` };
+  });
+}
+
 function readActivityInput(b) {
   const title = String(b.name ?? "").trim();
   if (!title || title.length > 100) throw bad("활동명을 1~100자로 입력해 주세요.");
@@ -547,7 +581,7 @@ async function adminDeleteActivity(id, b) {
 async function adminStats(month) {
   if (!/^\d{4}-\d{2}$/.test(month || "")) throw bad("조회할 월을 선택해 주세요.");
   const today = kstToday();
-  const acts = (await byType("ACT")).filter((a) => a.date.startsWith(month) && a.date <= today);
+  const acts = (await byType("ACT")).filter((a) => a.date.startsWith(month) && a.date <= today && !a.cancelled);
   const loaded = await Promise.all(acts.map((a) => loadActivity(a.id)));
   const counts = new Map();
   let attendedCount = 0, absentCount = 0;
@@ -585,6 +619,8 @@ const routes = {
   "PUT /admin/applications/attendance": (e, b) => adminAttendance(b),
   "PUT /admin/applications/name": (e, b) => adminRename(b),
   "POST /admin/applications/replacement": (e, b) => adminReplacement(b),
+  "POST /admin/applications/cancel": (e, b) => adminCancelApplication(b),
+  "PUT /admin/activities/{id}/cancellation": (e, b) => adminSetActivityCancelled(e.pathParameters.id, b),
   "GET /admin/activities": () => adminActivities(),
   "POST /admin/activities": (e, b) => adminCreateActivity(b),
   "PUT /admin/activities/{id}": (e, b) => adminUpdateActivity(e.pathParameters.id, b),

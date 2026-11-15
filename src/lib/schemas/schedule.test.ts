@@ -39,6 +39,12 @@ describe("toScheduleItem", () => {
     expect(toScheduleItem({ ...base, confirmedCount: 3, memberRecruitmentStatus: "CLOSED" })?.recruiting).toBe(false);
   });
 
+  it("취소된 활동은 운영진 목록으로 읽어도 뺀다", () => {
+    const base = { activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "PRIVATE" };
+    expect(toScheduleItem({ ...base, activityStatus: "CANCELLED" }, { includeUnlisted: true })).toBeNull();
+    expect(toScheduleItem({ ...base, activityStatus: "ACTIVE" }, { includeUnlisted: true })).not.toBeNull();
+  });
+
   it("공개가 아닌 활동은 일정에서 뺀다", () => {
     expect(toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "HIDDEN" })).toBeNull();
     expect(toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "public" })).not.toBeNull();

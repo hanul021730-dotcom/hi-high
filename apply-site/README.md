@@ -11,6 +11,7 @@ S3 + CloudFront 로 화면을, API Gateway + Lambda + DynamoDB 로 서버를 처
 임원진 로그인은 **하이하이 웹과 같은 운영진 비밀번호 하나**로 합니다 (2026-11-10부터. 그 전에는 Cognito). 비밀번호 확인은 하이하이 웹(hihigh-99qa.vercel.app `/api/apply-login`)이 합니다.
 
 > 2026-11-10 변경 기록: 지금 쓰는 원본 신청 사이트는 고칠 수 없어서, 이 복제본(https://d1uxffzku5enxk.cloudfront.net/)으로 옮겨 가기로 했습니다. 고치기 전 상태는 `하이하이 신청 사이트_백업_2026-11-10` 폴더에 있습니다. 결정 기록은 하이하이 웹 레포 `docs/02_설계/01_시스템아키텍처_ADR.md` ADR-18.
+> 2026-11-16 변경 기록: 원본 사이트에 생긴 **활동 취소 · 임원진 신청 취소**를 복제본에도 넣었습니다 — 서버에 경로 2개(`PUT /admin/activities/{id}/cancellation`, `POST /admin/applications/cancel`)를 만들고, 화면 번들을 원본 최신 것으로 바꿨습니다(`frontend/assets/`, 서버 주소 · Cognito ID 자리만 `__…__`로). 원본 화면이 또 바뀌면 같은 방법으로 번들만 다시 받으면 됩니다(HTML이 바뀌었는지는 `index.html`과 비교).
 AWS 리소스는 `template.yaml` 하나로 전부 자동 생성됩니다.
 
 ```
