@@ -1,7 +1,7 @@
 // SCR-P01 홈 쇼케이스 구간 (FN-P01, P02, P04). 레퍼런스: BOAZ(About · Our Tracks · 후기 띠), grail-app.com(마지막 화면), mandl.design(배경색 전환).
 // data-fill: 스크롤과 함께 단어가 채워지는 문단(--p, 되돌아감), data-count: 화면에 들어오며 올라가는 숫자, data-up: 한 번 올라오는 요소,
 // data-tone: 구간 배경색, data-chapter: 오른쪽 진행 바의 구간 이름. 움직임은 ShowcaseMotion이 붙인다.
-import { CafeIcon, CameraIcon } from "@/components/site-footer";
+import { CafeIcon, CameraIcon, MadeBy } from "@/components/site-footer";
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
@@ -206,7 +206,8 @@ export function ShowcaseJoin({
               </div>
               <div className={styles.joinBrand}>
                 <strong>
-                  <Image src="/images/hihigh-original-hand.png" alt="" width={28} height={28} /> {clubName}
+                  {/* D-04: 홈에서는 공통 푸터가 없어 이 손 마크에 만든 사람 말풍선을 단다 */}
+                  <MadeBy id="home-made-by" tone="dark" /> {clubName}
                 </strong>
                 <span>작은 실천이 모여 큰 변화를 만듭니다.</span>
               </div>

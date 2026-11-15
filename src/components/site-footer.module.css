@@ -89,6 +89,122 @@ footer.footer {
   gap: 12px;
   padding-top: 24px;
 }
+.left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+/* D-04 만든 사람: 작은 손 마크(누르는 영역 32px) + 위로 뜨는 말풍선 */
+.maker {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+.hand {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pistachio);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.hand:hover {
+  background: color-mix(in srgb, var(--pistachio) 80%, var(--deep));
+}
+.hand:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 3px;
+}
+.hand img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+.bubble {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 5;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--forest);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  word-break: keep-all;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  pointer-events: none;
+}
+.bubble b {
+  font-weight: 700;
+  color: var(--lime);
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 100%;
+  border: 6px solid transparent;
+  border-top-color: var(--forest);
+}
+/* 짙은 바탕(홈 마지막 화면): 손 마크는 바탕 없이, 말풍선은 밝게 */
+.maker[data-tone="dark"] .hand {
+  background: transparent;
+}
+.maker[data-tone="dark"] .hand:hover {
+  background: color-mix(in srgb, var(--paper) 14%, transparent);
+}
+.maker[data-tone="dark"] .hand:focus-visible {
+  outline-color: var(--lime);
+}
+.maker[data-tone="dark"] .hand img {
+  width: 28px;
+  height: 28px;
+}
+.maker[data-tone="dark"] .bubble {
+  background: var(--paper);
+  color: var(--forest);
+}
+.maker[data-tone="dark"] .bubble b {
+  color: var(--deep);
+}
+.maker[data-tone="dark"] .bubble::after {
+  left: calc(50% - 6px);
+  border-top-color: var(--paper);
+}
+/* 홈 마지막 화면의 손 마크는 가운데 칸에 있어 말풍선도 가운데로 띄운다(화면 밖으로 나가지 않게 폭을 줄임) */
+.maker[data-tone="dark"] .bubble {
+  left: 50%;
+  max-width: min(260px, calc(100vw - 48px));
+  transform: translate(-50%, 4px);
+  text-align: center;
+}
+.maker[data-tone="dark"]:hover .bubble,
+.maker[data-tone="dark"]:focus-within .bubble {
+  transform: translate(-50%, 0);
+}
+.maker:hover .bubble,
+.maker:focus-within .bubble {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    transition: none;
+  }
+}
 .privacy {
   display: inline-flex;
   align-items: center;
@@ -126,8 +242,8 @@ footer.footer {
     font-size: 12px;
   }
 }
-/* 아주 좁은 화면: 한 줄에 들어오게 뒤 문구만 뺀다 */
-@media (max-width: 360px) {
+/* 좁은 화면: 손 마크가 들어가도 저작권이 한 줄에 들어오게 뒤 문구만 뺀다(D-04부터 360 → 480px) */
+@media (max-width: 480px) {
   .rights {
     display: none;
   }
