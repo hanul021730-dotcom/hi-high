@@ -2,7 +2,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteConfig } from "@/lib/repo/config";
-import { DEPTS } from "@/lib/schemas/common";
 import { revalidateAllAction } from "../activities/actions";
 import { saveSettingsFormAction } from "./actions";
 
@@ -90,36 +89,6 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         </section>
 
         <section className="admin-panel">
-          <h2>이달의 활동왕</h2>
-          <p className="muted">공개 동의를 받은 이름만 적어요. 달 · 이름이 비면 홈에서 숨겨져요.</p>
-          <div className="field-grid">
-            <label>
-              달 (YYYY-MM)
-              <input name="mvp_month" defaultValue={c.mvp_month} placeholder="2026-10" />
-            </label>
-            <label>
-              이름
-              <input name="mvp_name" defaultValue={c.mvp_name} maxLength={20} />
-            </label>
-            <label>
-              부서
-              <select name="mvp_dept" defaultValue={c.mvp_dept}>
-                <option value="">선택</option>
-                {DEPTS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              이유 (60자)
-              <input name="mvp_reason" defaultValue={c.mvp_reason} maxLength={60} />
-            </label>
-          </div>
-        </section>
-
-        <section className="admin-panel">
           <h2>링크 · 공개 범위</h2>
           <div className="field-grid">
             <label>
@@ -151,7 +120,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         </p>
 
 
-        <div className="admin-top-actions">
+        <div className="admin-top-actions admin-savebar">
           <button className="button button-dark" type="submit">
             변경사항 저장
           </button>

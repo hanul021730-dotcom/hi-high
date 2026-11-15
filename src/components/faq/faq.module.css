@@ -1,8 +1,9 @@
 /* SCR-P10 자주 묻는 질문: 아이보리 바탕 · 짙은 초록 글씨. 장식은 상단 일러스트만, 목록은 얇은 구분선 아코디언 */
 .page {
-  max-width: 1120px;
+  /* 본문 폭 1180px(상단 메뉴 · 푸터와 같은 기준선) */
+  max-width: 1228px;
   margin: 0 auto;
-  padding: clamp(32px, 6vh, 64px) clamp(16px, 4vw, 48px) 96px;
+  padding: clamp(32px, 4vw, 48px) clamp(16px, 4vw, 24px) 96px;
   color: var(--ink);
 }
 .head {

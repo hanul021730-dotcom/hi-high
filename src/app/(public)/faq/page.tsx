@@ -2,14 +2,14 @@
 // 2026-11-10 리디자인: 상단 제목 + 작은 일러스트, 검색(질문 · 답변), 카테고리 탭(실제 개수), 얇은 구분선 아코디언(faq-browser.tsx).
 // 답변은 일반 텍스트 — 빈 줄은 문단, https 주소 · 사이트 경로(/apply 등)만 링크로 바꾼다. HTML은 렌더링하지 않는다.
 import type { Metadata } from "next";
-import { EmptyState } from "@/components/common";
+import { EmptyState, PageHeader } from "@/components/common";
 import { FaqBrowser, type FaqEntry } from "@/components/faq/faq-browser";
 import styles from "@/components/faq/faq.module.css";
 import { COPY } from "@/lib/copy";
 import { getFaq } from "@/lib/repo/faq";
 import { groupFaq, isPlaceholderAnswer, parseAnswer } from "@/lib/schemas/faq";
 
-export const metadata: Metadata = { title: "자주 묻는 질문" };
+export const metadata: Metadata = { title: "자주 묻는 질문", description: "지원과 활동에 대해 자주 묻는 내용을 모았어요." };
 
 /** 상단 장식: 질문 말풍선 두 개 + 잎사귀 가지(배경 · 테두리 없이) */
 function FaqArt() {
@@ -45,19 +45,15 @@ export default async function FaqPage() {
   );
 
   return (
-    <main className={styles.page}>
-      <header className={styles.head}>
-        <div>
-          <h1 className={styles.title}>자주 묻는 질문</h1>
-          <p className={styles.lead}>지원과 활동에 대해 자주 묻는 내용이에요.</p>
-        </div>
-        <FaqArt />
-      </header>
+    <main>
+      <PageHeader eyebrow="Questions" title="자주 묻는 질문" description="지원과 활동에 대해 자주 묻는 내용이에요." art={<FaqArt />} />
+      <div className={styles.page}>
       {entries.length ? (
         <FaqBrowser entries={entries} categories={groups.map((g) => g.category)} />
       ) : (
         <EmptyState title="준비 중이에요" description="자주 묻는 질문을 정리하고 있어요. 궁금한 점은 문의 이메일로 알려 주세요." />
       )}
+      </div>
     </main>
   );
 }

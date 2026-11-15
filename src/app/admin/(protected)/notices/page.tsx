@@ -55,7 +55,7 @@ export default async function AdminNotices({ searchParams }: { searchParams: Pro
         <div className="admin-top-actions">
           {on && (
             <a className="status-pill" href="/notices" target="_blank" rel="noopener noreferrer">
-              공개 화면 보기 ↗
+              공개 화면 보기
             </a>
           )}
           {sheetLink && (

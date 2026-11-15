@@ -120,6 +120,7 @@ export default async function Home() {
               clubName={config.club_name}
               email={config.contact_email}
               instagram={config.instagram_url}
+              cafe={config.cafe_url}
               year={String(thisYear)}
               kakaoUrl={config.kakao_channel_url}
               status={recruitStatus(config, todayKST())}

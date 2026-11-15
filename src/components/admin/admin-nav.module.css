@@ -162,6 +162,9 @@
     margin-top: 10px;
     overflow-x: auto;
     scrollbar-width: none;
+    /* 옆으로 더 있다는 표시: 양 끝을 흐리게 */
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+    padding-inline: 14px 28px;
   }
   .nav::-webkit-scrollbar {
     display: none;
@@ -172,18 +175,25 @@
     gap: 6px;
     flex: none;
   }
+  /* 휴대폰: 묶음 이름(CONTENTS 등)은 빼고 묶음 사이에 얇은 선만 */
   .group h2 {
-    padding: 0;
-    margin: 0;
-    font-size: 10px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .group + .group {
+    padding-left: 10px;
+    border-left: 1px solid color-mix(in srgb, var(--paper) 22%, transparent);
   }
   .group ul {
     display: flex;
     gap: 2px;
   }
   .nav a {
-    padding: 7px 10px;
-    font-size: 14px;
+    padding: 9px 12px;
+    font-size: 15px;
     white-space: nowrap;
   }
   .bottom {

@@ -1,6 +1,7 @@
 // SCR-P01 홈 쇼케이스 구간 (FN-P01, P02, P04). 레퍼런스: BOAZ(About · Our Tracks · 후기 띠), grail-app.com(마지막 화면), mandl.design(배경색 전환).
 // data-fill: 스크롤과 함께 단어가 채워지는 문단(--p, 되돌아감), data-count: 화면에 들어오며 올라가는 숫자, data-up: 한 번 올라오는 요소,
 // data-tone: 구간 배경색, data-chapter: 오른쪽 진행 바의 구간 이름. 움직임은 ShowcaseMotion이 붙인다.
+import { CafeIcon, CameraIcon } from "@/components/site-footer";
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
@@ -141,6 +142,7 @@ export function ShowcaseJoin({
   clubName,
   email,
   instagram,
+  cafe,
   year,
   kakaoUrl,
   status,
@@ -150,13 +152,13 @@ export function ShowcaseJoin({
   clubName: string;
   email: string;
   instagram: string;
+  cafe: string;
   year: string;
   kakaoUrl: string;
   status: RecruitStatus;
   term: string;
   nextNotice: string;
 }) {
-  const handle = instagram ? `@${instagram.replace(/\/+$/, "").split("/").pop()}` : "";
   return (
     <section id="join" className={styles.join} data-tone="paper" data-chapter="Join" data-snap="" data-reveal-stage aria-labelledby="join-title">
       <div className={styles.joinStage}>
@@ -202,10 +204,24 @@ export function ShowcaseJoin({
                 <span>작은 실천이 모여 큰 변화를 만듭니다.</span>
               </div>
               <div>
-                {instagram && (
-                  <a href={instagram} target="_blank" rel="noopener noreferrer">
-                    {handle}
-                  </a>
+                {/* 공통 푸터와 같은 원형 아이콘 버튼(찻잔 = 네이버 카페, 카메라 = 인스타그램) */}
+                {(cafe || instagram) && (
+                  <ul className={styles.joinSocial}>
+                    {cafe && (
+                      <li>
+                        <a href={cafe} target="_blank" rel="noopener noreferrer" aria-label="하이하이 네이버 카페 열기">
+                          <CafeIcon />
+                        </a>
+                      </li>
+                    )}
+                    {instagram && (
+                      <li>
+                        <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label="하이하이 인스타그램 열기">
+                          <CameraIcon />
+                        </a>
+                      </li>
+                    )}
+                  </ul>
                 )}
                 <span>
                   © {year} {clubName}

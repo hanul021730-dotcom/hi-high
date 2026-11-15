@@ -98,7 +98,7 @@
   padding: 0 28px;
   border: 0;
   border-radius: 999px;
-  background: var(--forest);
+  background: var(--deep);
   color: var(--archive-ivory);
   font: inherit;
   font-size: 17px;
@@ -107,7 +107,7 @@
   transition: background 0.15s ease;
 }
 .primary:hover {
-  background: var(--deep);
+  background: var(--forest);
 }
 .textLink {
   padding: 8px 0;

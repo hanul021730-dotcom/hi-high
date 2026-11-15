@@ -7,7 +7,7 @@ import { getPublicNotices } from "@/lib/repo/notices";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = publicEnv.siteUrl.replace(/\/$/, "");
   const config = await getSiteConfig();
-  const pages = ["", "/about", "/activities", "/schedule", "/privacy", ...(config.finance_on ? ["/finance"] : []), "/recruit", ...(config.voice_on ? ["/voice", "/voice/wall"] : [])];
+  const pages = ["", "/activities", "/schedule", "/privacy", ...(config.finance_on ? ["/finance"] : []), "/recruit", ...(config.voice_on ? ["/voice", "/voice/wall"] : [])];
   const { items } = await getPublishedActivities(); // 공개 활동 전체(상세 주소)
   const notices = config.notices_on ? await getPublicNotices() : []; // 공지사항이 켜져 있을 때만
   return [

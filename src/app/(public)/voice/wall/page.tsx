@@ -16,7 +16,7 @@ export default async function VoiceWallPage() {
   if (!config.voice_on) {
     return (
       <main>
-        <PageHeader eyebrow="VOICE" title="모두의 한마디" description={COPY.voiceOff} />
+        <PageHeader eyebrow="Voices" title="모두의 한마디" description={COPY.voiceOff} />
       </main>
     );
   }
@@ -25,11 +25,11 @@ export default async function VoiceWallPage() {
 
   return (
     <main>
-      <PageHeader eyebrow="VOICE" title="모두의 한마디" description="익명으로 공개해도 된다고 남겨 준 이야기만 모았어요." />
+      <PageHeader eyebrow="Voices" title="모두의 한마디" description="익명으로 공개해도 된다고 남겨 준 이야기만 모았어요." />
       <section className="container section compact">
         <p className="voice-wall-cta">
           <Link className="button button-dark" href="/voice">
-            한마디 남기기 <span aria-hidden>→</span>
+            한마디 남기기
           </Link>
         </p>
         <VoiceWall items={items} />

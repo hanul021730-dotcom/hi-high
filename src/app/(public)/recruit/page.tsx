@@ -22,7 +22,7 @@ import { ALLOWED_EXTENSIONS, formatStageDates, MAX_FILE_MB, parseSchedule, perio
 import { completeApplicationAction, prepareApplicationAction } from "./actions";
 import styles from "./recruit.module.css";
 
-export const metadata: Metadata = { title: "모집 · 지원" };
+export const metadata: Metadata = { title: "모집 · 지원", description: "하이하이 신입 부원 모집 일정과 지원 방법을 안내해요." };
 // 지원서 접수 뒤 드라이브 복사(after)가 끝날 시간을 준다
 export const maxDuration = 60;
 

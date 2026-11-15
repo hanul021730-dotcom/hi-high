@@ -12,7 +12,6 @@ export function PastRoadmap({ items }: { items: RoadmapItem[] }) {
       <section className="container section compact" aria-labelledby="past-title">
         <div className="section-head">
           <div>
-            <p className="eyebrow">PAST TERMS</p>
             <h2 id="past-title">지난 기수는 이렇게 보냈어요</h2>
             <p className="muted">기수를 눌러 달별 일정을 펼쳐 보세요. 다음 운영진이 “이맘때 무엇을 하지?”를 찾아볼 수 있어요.</p>
           </div>
@@ -51,7 +50,6 @@ export function PastRoadmap({ items }: { items: RoadmapItem[] }) {
       <section className="container section compact" aria-labelledby="compare-title">
         <div className="section-head">
           <div>
-            <p className="eyebrow">BY SEASON</p>
             <h2 id="compare-title">같은 달에는 무엇을 했나요?</h2>
             <p className="muted">모집 · 면접 · OT · 부서 · 행사는 일정으로, 봉사와 버킷은 횟수로 모아 기수를 나란히 보여 줘요.</p>
           </div>

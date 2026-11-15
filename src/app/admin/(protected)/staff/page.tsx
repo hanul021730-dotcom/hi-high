@@ -87,7 +87,7 @@ export default async function AdminStaff({ searchParams }: { searchParams: Promi
         </div>
         <div className="admin-top-actions">
           <a className="status-pill" href="/executives" target="_blank" rel="noopener noreferrer">
-            공개 화면 보기 ↗
+            공개 화면 보기
           </a>
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
