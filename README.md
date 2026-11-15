@@ -1,6 +1,6 @@
 # 하이하이 웹사이트 (hihigh)
 
-봉사 동아리 **HI-HIGH**의 공개 사이트와 운영진 화면. Next.js로 만들고 Vercel에 배포한다(지금: hihigh.vercel.app, 공개 시 `hihigh.kr`). 디자인 작업본은 `codex/green-brand` 브랜치에서 시작했다(미리보기는 Vercel 프로젝트에서 브랜치별로 만들어진다).
+봉사 동아리 **HI-HIGH**의 공개 사이트와 운영진 화면. Next.js로 만들고 Vercel에 배포한다(지금: hihigh-99qa.vercel.app, 공개 시 `hihigh.kr`). 디자인 작업본은 `codex/green-brand` 브랜치에서 시작했다(미리보기는 Vercel 프로젝트에서 브랜치별로 만들어진다).
 
 | 공개 사이트 | 운영진 `/admin` (공유 비밀번호) |
 | --- | --- |
