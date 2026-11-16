@@ -1,22 +1,19 @@
 import "server-only";
 // FN-C01a 앱 아이콘 · 웹앱(BL-59): 브라우저 탭 파비콘 · 홈 화면 아이콘 · 웹앱 아이콘을 한 그림으로 만든다.
-// 그림: 연두 그라데이션 바탕 + 가운데 손 로고(public/images/hihigh-original-hand.png, 상단 메뉴 · 푸터와 같은 로고).
+// 그림: 흰 바탕 + 가운데 손 로고(public/images/hihigh-original-hand.png, 상단 메뉴 · 푸터와 같은 로고).
+// 2026-11-16 승연: 연두 그라데이션 바탕 → 흰 바탕.
 // 빌드 때 한 번 그려 정적 파일이 된다(next/og ImageResponse — Next에 들어 있어 새 패키지 없음).
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-/** 아이콘 색: 그림 파일이라 CSS 변수를 못 써서 pastel.css 토큰 값을 그대로 옮긴다(토큰을 바꾸면 여기도 같이). */
+/** 아이콘 색: 그림 파일 · manifest라 CSS 변수를 못 써서 값을 그대로 적는다(pastel.css 토큰을 바꾸면 여기도 같이). */
 export const ICON_COLORS = {
-  /** --lime */
-  lime: "#d5eda6",
-  /** --pistachio */
-  pistachio: "#dce8c5",
-  /** --mint */
-  mint: "#e4f1e4",
-  /** --paper */
+  /** 아이콘 바탕(흰색) */
+  white: "#ffffff",
+  /** --paper (웹앱이 열릴 때 잠깐 보이는 바탕) */
   paper: "#fafbf7",
-  /** --cap-bg (상단 캡슐 메뉴 바탕) */
+  /** --cap-bg (상단 캡슐 메뉴 바탕, 웹앱 상태 표시줄 색) */
   capBg: "#e8eedf",
 } as const;
 
@@ -37,7 +34,6 @@ export async function renderAppIcon(size: number, { logo: ratio = 0.7, rounded =
   const src = await logoDataUrl();
   const w = Math.round(size * ratio);
   const h = Math.round((w * LOGO.height) / LOGO.width);
-  const { lime, pistachio, mint } = ICON_COLORS;
   return new ImageResponse(
     (
       <div
@@ -48,7 +44,7 @@ export async function renderAppIcon(size: number, { logo: ratio = 0.7, rounded =
           alignItems: "center",
           justifyContent: "center",
           borderRadius: rounded ? Math.round(size * 0.22) : 0,
-          background: `linear-gradient(145deg, ${mint} 0%, ${pistachio} 30%, ${lime} 75%)`,
+          background: ICON_COLORS.white,
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse 안에서는 next/image를 쓸 수 없다 */}

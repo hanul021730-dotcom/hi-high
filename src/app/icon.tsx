@@ -1,4 +1,4 @@
-// FN-C01a 파비콘 · 웹앱 아이콘 (BL-59). 연두 그라데이션 바탕 + 손 로고 — 그림은 lib/app-icon.tsx.
+// FN-C01a 파비콘 · 웹앱 아이콘 (BL-59). 흰 바탕 + 손 로고 — 그림은 lib/app-icon.tsx.
 // tab: 브라우저 탭 · 즐겨찾기(작아서 손을 크게, 모서리 둥글게). 192 · 512: 웹앱(manifest.ts)에서 쓰는 큰 아이콘.
 import { renderAppIcon } from "@/lib/app-icon";
 
