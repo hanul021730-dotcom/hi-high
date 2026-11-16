@@ -212,9 +212,12 @@
   opacity: 0;
 }
 .list {
+  /* 낭독기용 숨김 글자(.srOnly, 절대 위치)가 이 칸 안에서 같이 넘어가게 — 없으면 휴대폰에서 페이지 전체가 옆으로 밀린다 */
+  position: relative;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(204px, 1fr);
+  /* 2차 204px → 3차 280px: 활동명이 … 없이 보이게(운영 데이터 29개 중 12개 → 26개가 다 보임). 넓은 화면에서 달 네 칸 */
+  grid-auto-columns: minmax(280px, 1fr);
   gap: 10px;
   align-items: start;
   overflow-x: auto;
@@ -419,9 +422,9 @@
   .records[data-open] .body {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* 휴대폰: 달 칸 하나가 화면의 약 78% — 다음 달이 살짝 보여 옆으로 넘길 수 있음을 알린다. 화살표는 숨김(손가락으로 넘김) */
+  /* 휴대폰: 달 칸 하나가 화면의 약 86%(3차, 전 78%) — 다음 달이 살짝 보여 옆으로 넘길 수 있음을 알린다. 화살표는 숨김(손가락으로 넘김) */
   .list {
-    grid-auto-columns: 78%;
+    grid-auto-columns: 86%;
     gap: 8px;
     scroll-snap-type: x mandatory;
   }
