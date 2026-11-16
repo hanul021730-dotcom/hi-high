@@ -4,10 +4,16 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: clamp(32px, 5vw, 72px);
   align-items: end;
-  padding: 0 0 clamp(96px, 14vh, 160px);
+  position: relative;
+  --pb: clamp(96px, 14vh, 160px);
+  padding: 0 0 var(--pb);
   font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color: var(--ink);
   word-break: keep-all;
+}
+/* 스크롤이 멈추는 자리(D-02 2차): 글 + 막대(아래 여백 제외)가 화면 가운데 오게. 화면이 낮으면 위쪽 메뉴 바로 아래에서 시작 */
+.stop {
+  top: min(calc((100% - var(--pb)) / 2 - 50svh), -84px);
 }
 .kicker {
   margin: 0;
@@ -179,7 +185,7 @@
   .wrap {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
-    padding-bottom: 96px;
+    --pb: 96px;
   }
   .facts {
     margin-top: 22px;

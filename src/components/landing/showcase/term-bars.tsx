@@ -37,6 +37,8 @@ export function TermBars({ foundedYear, currentYear, termCounts, total, members,
 
   return (
     <div ref={root} className={styles.wrap}>
+      {/* D-02 2차: 스크롤이 멈추는 자리. 없으면 휴대폰(한 장씩 넘기는 스냅)에서 소개 문장 → 부서 소개로 바로 넘어가 막대를 건너뛴다 */}
+      <span className={`snap-point ${styles.stop}`} data-snap="" aria-hidden />
       <div className={styles.copy}>
         <p className={styles.kicker}>{foundedYear > 0 ? `Since ${foundedYear}` : "Members"}</p>
         <h3 className={styles.title}>
