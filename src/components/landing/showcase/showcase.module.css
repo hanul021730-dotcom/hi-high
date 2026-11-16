@@ -228,6 +228,8 @@
   font-size: 1.14em;
   letter-spacing: -0.01em;
   color: var(--deep);
+  /* D-01 2차: 기울어진 글자가 뒤에 붙는 한글(조사)에 닿아 보여 뒤를 조금 띄운다 */
+  margin-inline-end: 0.14em;
 }
 @media (max-width: 760px) {
   .aboutIntro {
