@@ -1,5 +1,10 @@
 // 공용 문구 (화면설계서 7장). 해요체 · 짧게.
 export const COPY = {
+  // D-04(2026-11-16): 푸터 손 마크에 숨긴 만든 사람 표시
+  madeByLabel: "이 사이트를 만든 사람 보기",
+  madeByLead: "이 사이트는",
+  madeByNames: "10기 유승연 · 11기 김성현",
+  madeByTail: "이 만들었어요",
   emptyActivities: "아직 공개된 활동이 없어요",
   emptyActivitiesHint: "부서장이 활동을 제출하고 운영진이 공개하면 여기에 나와요.",
   noMatchActivities: "조건에 맞는 활동이 없어요",

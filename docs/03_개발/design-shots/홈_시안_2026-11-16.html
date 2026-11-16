@@ -1,0 +1,515 @@
+<title>하이하이 홈 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lora:ital,wght@1,500;1,600&family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap">
+<style>
+/* 레이아웃: 구간(About · 그래프 · 부서 카드 · 만든 사람)마다 시안 판을 세로로 쌓고, 판 안은 실제 사이트 색 · 글꼴 그대로 그린다.
+   하이하이 사이트의 밝은 화면 하나만 쓴다(사이트가 밝은 화면 전용) — 어두운 테마는 일부러 만들지 않음. */
+:root {
+  --paper: #f7f9f4; --ivory: #f0f2e9; --pistachio: #dce8c5; --lime: #d5eda6;
+  --deep: #315640; --forest: #182c25; --ink: #24392b; --muted: #5d7363; --line: #dfe8d9; --sage: #9db3a1;
+  --f-body: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-logo: Fredoka, "Trebuchet MS", var(--f-body);
+  --f-serif: "Playfair Display", Lora, Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--ivory); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; word-break: keep-all; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 140px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+h1 { font-family: var(--f-logo); font-weight: 600; font-size: clamp(34px, 6vw, 54px); line-height: 1.05; margin: 0; color: var(--deep); letter-spacing: -0.02em; }
+.top p { margin: 14px 0 0; max-width: 62ch; color: var(--muted); }
+.top b { color: var(--ink); }
+.part { display: grid; gap: 18px; }
+.part > header { display: grid; gap: 6px; }
+.part h2 { margin: 0; font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.03em; text-wrap: balance; }
+.now { margin: 0; color: var(--muted); font-size: 15px; max-width: 70ch; }
+.now b { color: var(--ink); font-weight: 700; }
+.opt { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; display: grid; }
+.opt[data-on] { border-color: var(--deep); box-shadow: 0 0 0 2px var(--deep); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.bar .id { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex: 1 1 260px; }
+.bar .letter { font-family: var(--f-logo); font-size: 22px; font-weight: 600; color: var(--deep); }
+.bar .name { font-weight: 800; }
+.bar .why { color: var(--muted); font-size: 14px; }
+.pick { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--deep); background: var(--paper); color: var(--deep); cursor: pointer; }
+.pick:hover { background: var(--pistachio); }
+.pick:focus-visible, .replay:focus-visible, .copy:focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; }
+.opt[data-on] .pick { background: var(--deep); color: var(--ivory); }
+.stage { padding: clamp(24px, 5vw, 56px); min-width: 0; }
+.note { margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+.note b { color: var(--ink); }
+.eyebrow { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--deep); }
+.serif { font-family: var(--f-serif); font-style: italic; font-weight: 600; }
+.replay { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); cursor: pointer; }
+
+/* ── About ── */
+.aA { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 4fr); gap: 24px; align-items: start; }
+.aA .text { margin: 0; font-size: clamp(24px, 3.6vw, 44px); line-height: 1.38; font-weight: 700; letter-spacing: -0.035em; color: var(--sage); }
+.aA .text em { color: var(--deep); font-size: 1.12em; }
+.aA .text strong { color: var(--ink); font-weight: 700; }
+.aB { display: grid; gap: 28px; }
+.aB .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border-top: 1px solid var(--ink); }
+.aB .cell { padding: 22px 0 6px; display: grid; gap: 8px; align-content: start; }
+.aB .cell + .cell { padding-left: clamp(0px, 3vw, 32px); }
+.aB .word { font-size: clamp(64px, 11vw, 132px); line-height: 0.95; color: var(--deep); }
+.aB .mean { margin: 0; font-size: clamp(18px, 2vw, 22px); font-weight: 700; letter-spacing: -0.02em; }
+.aB .sub { margin: 0; color: var(--muted); font-size: 15px; }
+.aB .sum { margin: 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: clamp(17px, 1.9vw, 20px); font-weight: 600; }
+.aB .sum .logo { font-family: var(--f-logo); color: var(--deep); font-size: 1.25em; }
+.aC { display: grid; gap: clamp(28px, 5vw, 52px); }
+.aC .text { margin: 0; max-width: 24em; font-size: clamp(22px, 2.8vw, 34px); line-height: 1.45; font-weight: 700; letter-spacing: -0.03em; }
+.aC .text em { font-style: normal; background: linear-gradient(transparent 62%, var(--lime) 62%); }
+.aC dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border-top: 1px solid var(--ink); }
+.aC dl > div { padding: 16px 16px 0 0; }
+.aC dt { font-size: 13px; color: var(--muted); font-weight: 600; }
+.aC dd { margin: 4px 0 0; font-family: var(--f-logo); font-size: clamp(34px, 5vw, 56px); line-height: 1; color: var(--deep); font-variant-numeric: tabular-nums; }
+.aC dd small { font-family: var(--f-body); font-size: 15px; font-weight: 700; margin-left: 3px; color: var(--ink); }
+
+/* ── 그래프 ── */
+.gA { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: clamp(24px, 4vw, 56px); align-items: end; }
+.gA h3 { margin: 10px 0 0; font-size: clamp(28px, 4vw, 46px); line-height: 1.2; letter-spacing: -0.04em; text-wrap: balance; }
+.gA h3 em { font-style: normal; color: var(--deep); background: linear-gradient(transparent 66%, var(--lime) 66%); }
+.gA ul { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; font-size: 15px; }
+.gA li { display: flex; justify-content: space-between; gap: 12px; }
+.gA li span { color: var(--muted); }
+.gA li b { font-variant-numeric: tabular-nums; }
+.bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3px, 0.8vw, 8px); align-items: end; height: clamp(200px, 30vw, 280px); }
+.bars .b { display: grid; align-content: end; justify-items: center; gap: 6px; height: 100%; }
+.bars .b i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--pistachio); height: calc(var(--h) * 1%); transform-origin: bottom; }
+.bars .b:last-child i { background: var(--deep); }
+.bars .b span { font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bars .b em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.years { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; font-size: 11.5px; color: var(--muted); font-weight: 600; text-align: center; }
+.gB { background: var(--forest); color: var(--ivory); border-radius: 22px; padding: clamp(20px, 4vw, 40px); display: grid; gap: 20px; }
+.gB .head { display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; align-items: end; }
+.gB .lab { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--lime); }
+.gB .big { margin: 4px 0 0; font-family: var(--f-logo); font-size: clamp(56px, 10vw, 104px); line-height: 0.95; font-variant-numeric: tabular-nums; }
+.gB .big small { font-family: var(--f-body); font-size: 18px; font-weight: 700; margin-left: 6px; }
+.gB .side { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
+.gB .side div { display: grid; }
+.gB .side dt { font-size: 12.5px; color: var(--sage); }
+.gB .side dd { margin: 0; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gB svg { width: 100%; height: auto; display: block; overflow: visible; }
+.gB .ticks { display: grid; grid-template-columns: repeat(6, 1fr); font-size: 12px; color: var(--sage); font-weight: 600; }
+.gB .ticks span:last-child { color: var(--lime); }
+.gC { display: grid; gap: clamp(24px, 4vw, 44px); justify-items: center; text-align: center; }
+.gC .big { margin: 0; font-family: var(--f-logo); font-size: clamp(84px, 18vw, 200px); line-height: 0.9; color: var(--deep); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.gC .cap { margin: 0; font-size: clamp(17px, 2vw, 22px); font-weight: 700; }
+.gC .track { width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.gC .seg { display: grid; gap: 8px; }
+.gC .seg i { display: block; height: 8px; border-radius: 99px; background: var(--pistachio); transform-origin: left; }
+.gC .seg:last-child i { background: var(--deep); }
+.gC .seg b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.gC .seg span { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+/* ── 부서 카드 ── */
+.teamStage { background: var(--forest); background-image: radial-gradient(color-mix(in srgb, var(--ivory) 9%, transparent) 1px, transparent 1.4px); background-size: 18px 18px; padding: clamp(20px, 4vw, 44px); display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px 40px; align-items: center; }
+.teamStage .words { display: grid; gap: 2px; font-size: clamp(30px, 5vw, 64px); line-height: 1.12; font-weight: 800; color: var(--sage); text-align: center; letter-spacing: -0.03em; }
+.teamStage .words .serif { color: var(--lime); font-size: 1.12em; font-weight: 600; letter-spacing: 0; }
+.card { background: var(--pistachio); color: var(--ink); border-radius: 22px; max-width: 480px; width: 100%; justify-self: center; }
+.cA { padding: 26px 26px 0; display: grid; gap: 18px; overflow: hidden; }
+.cA .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cA .nm { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; }
+.cA .nm .serif { font-size: 18px; font-weight: 500; color: var(--deep); margin-left: 8px; letter-spacing: 0; }
+.cA .of { font-size: 13px; font-weight: 700; color: var(--deep); font-variant-numeric: tabular-nums; }
+.cA .lead { margin: 0; font-size: 17px; line-height: 1.6; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips li { padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--deep) 45%, transparent); font-size: 14px; font-weight: 700; color: var(--deep); }
+.cA .perk { margin: 4px -26px 0; padding: 16px 26px; background: var(--deep); color: var(--ivory); display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; font-size: 14.5px; line-height: 1.55; }
+.cA .perk svg { width: 20px; height: 20px; margin-top: 2px; fill: none; stroke: var(--lime); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cA .perk b { display: block; font-size: 12.5px; letter-spacing: 0.06em; color: var(--lime); }
+.cB { background: transparent; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cB .t { border-radius: 18px; padding: 20px; background: var(--pistachio); display: grid; gap: 10px; align-content: start; }
+.cB .t.wide { grid-column: 1 / -1; }
+.cB .t.lime { background: var(--lime); }
+.cB .t.dark { background: var(--deep); color: var(--ivory); }
+.cB .nm { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.04em; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cB .nm .serif { font-size: 20px; color: var(--lime); font-weight: 500; letter-spacing: 0; }
+.cB .lead { margin: 0; font-size: 16px; line-height: 1.6; font-weight: 500; }
+.cB .k { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; color: var(--deep); }
+.cB ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14.5px; font-weight: 700; }
+.cB li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; align-items: start; }
+.cB li svg { width: 16px; height: 16px; margin-top: 3px; fill: none; stroke: var(--deep); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cB .p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.cC { background: var(--paper); padding: 26px; display: grid; gap: 0; }
+.cC .nm { margin: 0 0 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 30px; font-weight: 800; letter-spacing: -0.04em; }
+.cC .nm .serif { font-size: 22px; color: var(--deep); font-weight: 500; letter-spacing: 0; }
+.cC dl { margin: 0; display: grid; }
+.cC dl > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.cC dt { font-size: 13px; font-weight: 800; color: var(--deep); padding-top: 2px; }
+.cC dd { margin: 0; font-size: 15.5px; line-height: 1.6; font-weight: 500; }
+.cC dd.strong { font-weight: 700; }
+
+/* ── 만든 사람 ── */
+.mk { display: grid; gap: 14px; }
+.foot { background: color-mix(in srgb, var(--pistachio) 55%, var(--paper)); border-radius: 16px; padding: 22px 24px; display: grid; gap: 18px; }
+.foot .r1 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+.foot .r1 small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--deep); }
+.foot .r1 b { font-size: 15px; }
+.foot .ic { display: flex; gap: 8px; }
+.foot .ic i { width: 40px; height: 40px; border-radius: 50%; background: var(--pistachio); display: block; }
+.foot .r2 { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.foot .made { color: var(--deep); font-weight: 600; }
+.foot .made .serif { font-size: 14.5px; margin-right: 4px; }
+.join { background: var(--deep); background-image: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--lime) 22%, transparent), transparent 60%); color: var(--ivory); border-radius: 16px; padding: 36px 24px 20px; display: grid; gap: 26px; justify-items: center; text-align: center; }
+.join h4 { margin: 0; font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -0.03em; }
+.join .sig { margin: 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--ivory) 20%, transparent); width: 100%; font-size: 13.5px; color: var(--sage); }
+.join .sig .serif { color: var(--lime); font-size: 15.5px; margin-right: 6px; }
+.join .sig b { color: var(--ivory); font-weight: 600; }
+.people { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; }
+.people p { margin: 0; font-size: 14px; color: var(--muted); }
+.people .who { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.people .who li { padding: 6px 14px; border-radius: 999px; background: var(--pistachio); font-size: 14px; font-weight: 700; }
+.people .who li span { color: var(--deep); font-weight: 800; margin-right: 6px; font-variant-numeric: tabular-nums; }
+.tip { background: color-mix(in srgb, var(--pistachio) 55%, var(--paper)); border-radius: 16px; padding: 26px 24px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.tip .hand { width: 44px; height: 44px; border-radius: 12px; background: var(--deep); display: grid; place-items: center; color: var(--lime); font-family: var(--f-logo); font-size: 20px; }
+.tip .bubble { position: relative; background: var(--forest); color: var(--ivory); padding: 10px 14px; border-radius: 12px; font-size: 13.5px; }
+.tip .bubble::before { content: ""; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; background: var(--forest); transform: translateY(-50%) rotate(45deg); }
+.tip .bubble b { color: var(--lime); font-weight: 600; }
+
+/* ── 고른 것 ── */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--forest); color: var(--ivory); padding-block: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.tray .in { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.tray p { margin: 0; font-size: 14px; min-width: 0; }
+.tray p b { color: var(--lime); }
+.copy { font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--lime); color: var(--forest); cursor: pointer; }
+
+@media (max-width: 640px) {
+  .aA { grid-template-columns: 1fr; gap: 12px; }
+  .aB .cell + .cell { padding-left: 0; border-top: 1px solid var(--line); }
+  .cB { grid-template-columns: 1fr; }
+  .bars .b em { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play .bars .b i { animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 55ms); }
+  .play .gC .seg i { animation: wide 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 140ms); }
+  .play .line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease-out forwards; }
+  .play .area { opacity: 0; animation: fade 0.8s 0.9s ease-out forwards; }
+  .play .dot { opacity: 0; animation: fade 0.3s ease-out forwards; animation-delay: calc(0.25s + var(--i) * 110ms); }
+}
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes wide { from { transform: scaleX(0); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fade { to { opacity: 1; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>HI-HIGH 홈 시안</h1>
+    <p>첫 화면의 HI-HIGH 글자는 그대로 두고, <b>About 소개 · 누적 회원 그래프 · 부서 카드 안쪽 · 만든 사람 표시</b> 네 곳의 시안이에요. 색과 글꼴은 지금 사이트 것만 썼어요. 구간마다 하나씩 <b>이걸로</b>를 누르면 아래 띠에 모이고, 복사해서 알려 주시면 그대로 만들게요. 숫자는 예시 데이터(기수별 인원 38 ~ 170명)예요.</p>
+  </header>
+
+  <section class="part" data-part="About">
+    <header>
+      <h2>1. About HI-HIGH 소개 문장</h2>
+      <p class="now"><b>지금:</b> 작은 "About HI-HIGH" 아래 한 문장이 가운데 정렬로 놓이고, 스크롤하면 글자가 진해져요. 문장 하나뿐이라 화면이 비어 보이고 강조점이 없어요. 세 시안 모두 스크롤하면 채워지는 움직임은 유지할 수 있어요.</p>
+    </header>
+
+    <article class="opt" data-opt="A">
+      <div class="bar"><div class="id"><span class="letter">A</span><span class="name">선언문</span><span class="why">왼쪽 정렬 큰 글, 핵심 단어만 이탤릭</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage">
+        <div class="aA">
+          <p class="eyebrow">About HI-HIGH</p>
+          <p class="text">하이하이는 새로운 만남의 <em class="serif">Hi</em><strong>와</strong> 봉사 · 버킷으로 역량과 시야를 높인다는 <em class="serif">High</em><strong>를 합친 이름입니다.</strong></p>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> One Page Love › manifesto의 Kern Society(옅은 글 속에 강조 단어만 이탤릭). 부서 소개의 이탤릭 영문과 같은 글꼴이라 홈 전체가 이어져 보여요. 스크롤하면 옅은 글자가 왼쪽부터 진해져요.</p>
+    </article>
+
+    <article class="opt" data-opt="B">
+      <div class="bar"><div class="id"><span class="letter">B</span><span class="name">뜻풀이</span><span class="why">Hi와 High를 두 칸으로 나눠 사전처럼</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage">
+        <div class="aB">
+          <p class="eyebrow">About HI-HIGH</p>
+          <div class="pair">
+            <div class="cell"><span class="word serif">Hi</span><p class="mean">새로운 만남</p><p class="sub">처음 만난 사람과 건네는 인사</p></div>
+            <div class="cell"><span class="word serif">High</span><p class="mean">더 높이는 역량과 시야</p><p class="sub">봉사 · 버킷 활동으로 함께 넓혀 가요</p></div>
+          </div>
+          <p class="sum">두 뜻을 합친 이름, <span class="logo">HI-HIGH</span></p>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> 문장을 읽지 않아도 이름의 뜻이 한눈에 들어와요. 작은 설명 두 줄("처음 만난 사람과 건네는 인사" 등)은 제가 붙인 예시 문구라 바꾸거나 뺄 수 있어요. 스크롤하면 Hi → High → 아래 줄 순서로 나타나요.</p>
+    </article>
+
+    <article class="opt" data-opt="C">
+      <div class="bar"><div class="id"><span class="letter">C</span><span class="name">문장 + 숫자 줄</span><span class="why">소개 바로 아래에 지표 네 개를 한 줄로</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage">
+        <div class="aC">
+          <p class="eyebrow">About HI-HIGH</p>
+          <p class="text">하이하이는 새로운 만남의 <em>'Hi'</em>와 봉사 · 버킷으로 역량과 시야를 높인다는 <em>'High'</em>를 합친 이름입니다.</p>
+          <dl>
+            <div><dt>운영 기간</dt><dd>6<small>년</small></dd></div>
+            <div><dt>운영 기수</dt><dd>12<small>기</small></dd></div>
+            <div><dt>누적 회원</dt><dd>1,351<small>명</small></dd></div>
+            <div><dt>현재 활동 회원</dt><dd>170<small>명</small></dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> One Page Love › metrics의 Kelvin(가는 선 아래 큰 숫자 한 줄). 숫자가 여기서 먼저 나오므로 아래 그래프 구간을 짧게 줄일 수 있어요. 그래프에서 C를 고르면 숫자가 겹치니 그래프는 A나 B가 어울려요.</p>
+    </article>
+  </section>
+
+  <section class="part" data-part="그래프">
+    <header>
+      <h2>2. 누적 회원 그래프</h2>
+      <p class="now"><b>지금:</b> 왼쪽에 큰 연도 숫자가 넘어가고 오른쪽에 누적 회원, 아래에 가는 선 그래프가 있어요. 화면 가운데가 비고 그래프가 바닥에 얇게 붙어 있어요. 시안은 한 화면 안에서 끝나게 했어요. <button class="replay" type="button" data-replay>움직임 다시 보기</button></p>
+    </header>
+
+    <article class="opt play" data-opt="A">
+      <div class="bar"><div class="id"><span class="letter">A</span><span class="name">기수 막대</span><span class="why">기수마다 막대 하나, 지금 기수만 짙게</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage">
+        <div class="gA">
+          <div>
+            <p class="eyebrow">Since 2021</p>
+            <h3>12기 동안 <em>1,351명</em>이 함께했어요</h3>
+            <ul>
+              <li><span>운영 기간</span><b>6년</b></li>
+              <li><span>현재 활동 회원</span><b>170명</b></li>
+              <li><span>지금 기수</span><b>12기</b></li>
+            </ul>
+          </div>
+          <div>
+            <div class="bars" id="barsA"></div>
+            <div class="years"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> One Page Love › metrics의 Solarix(제목 한 단어 강조 + 연두 막대, 우리와 색이 거의 같아요). 기수별 인원이 그대로 보여서 "점점 커졌다"가 바로 읽혀요. 스크롤하면 1기부터 차례로 올라와요.</p>
+    </article>
+
+    <article class="opt play" data-opt="B">
+      <div class="bar"><div class="id"><span class="letter">B</span><span class="name">짙은 카드 + 면 그래프</span><span class="why">부서 소개와 같은 짙은 초록 판 하나에 전부</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage">
+        <div class="gB">
+          <div class="head">
+            <div><p class="lab">누적 회원</p><p class="big"><span data-count="1351">1,351</span><small>명</small></p></div>
+            <dl class="side">
+              <div><dt>운영 기간</dt><dd>6년</dd></div>
+              <div><dt>운영 기수</dt><dd>12기</dd></div>
+              <div><dt>현재 활동 회원</dt><dd>170명</dd></div>
+            </dl>
+          </div>
+          <svg id="areaB" viewBox="0 0 600 190" role="img" aria-label="1기 38명에서 12기까지 누적 1,351명으로 늘어난 그래프"></svg>
+          <div class="ticks"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> 밝은 About 다음에 짙은 판이 나와 화면에 리듬이 생기고, 바로 아래 부서 소개(짙은 초록)로 자연스럽게 넘어가요. 선이 그려지며 숫자가 올라가요. 점 하나가 기수 하나예요.</p>
+    </article>
+
+    <article class="opt play" data-opt="C">
+      <div class="bar"><div class="id"><span class="letter">C</span><span class="name">큰 숫자 하나</span><span class="why">숫자를 주인공으로, 그래프는 해마다 늘어난 인원 띠</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage">
+        <div class="gC">
+          <p class="eyebrow">Since 2021</p>
+          <p class="big"><span data-count="1351">1,351</span></p>
+          <p class="cap">명이 하이하이와 함께했어요</p>
+          <div class="track" id="trackC"></div>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> 첫 화면의 HI-HIGH와 같은 둥근 글꼴 숫자라 첫 화면과 짝이 맞아요. 가장 단순하고 휴대폰에서 제일 잘 보여요. 띠 아래 숫자는 그해 새로 들어온 인원이에요.</p>
+    </article>
+  </section>
+
+  <section class="part" data-part="부서 카드">
+    <header>
+      <h2>3. 부서 소개 카드 안쪽</h2>
+      <p class="now"><b>지금:</b> 연두 메모지 안에 부서명(작게) → 설명 문단(크게) → "주요 활동" · "부서 혜택"(아주 작게) 순서예요. 부서 이름보다 문단이 크고, 아래 두 칸은 글씨가 작아 잘 안 읽혀요. 카드가 올라오는 움직임과 옆의 큰 영문은 그대로 두고 <b>안쪽 구성만</b> 바꾼 시안이에요(봉사부 예시).</p>
+    </header>
+
+    <article class="opt" data-opt="A">
+      <div class="bar"><div class="id"><span class="letter">A</span><span class="name">이름 크게 + 활동 칩 + 혜택 띠</span><span class="why">읽는 순서를 이름 → 하는 일 → 활동 → 혜택으로</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="teamStage">
+        <div class="card cA">
+          <div class="top"><p class="nm">봉사부<span class="serif">Volunteer</span></p><span class="of">1 / 3</span></div>
+          <p class="lead">부원들과 조를 짜서 봉사를 기획해요. 1365 · VMS에서 봉사를 골라 함께 가기도 하고, 직접 기획하고 주최하기도 해요.</p>
+          <ul class="chips"><li>어린이집 산타 봉사</li><li>제과 · 제빵 봉사</li><li>1365 · VMS 봉사</li></ul>
+          <p class="perk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span><b>부서 혜택</b>농활처럼 인기 있는 봉사에 선착순 없이 미리 이름을 올릴 수 있어요.</span></p>
+        </div>
+        <div class="words"><span class="serif">Volunteer</span><span>Culture</span><span>Public Relations</span></div>
+      </div>
+      <p class="note"><b>참고:</b> 지금 카드와 가장 가까워서 위험이 적어요. 활동은 알약 모양으로 끊어 읽히고, 혜택은 짙은 띠로 눈에 띄어요. "1 / 3"은 세 부서 중 몇 번째인지예요.</p>
+    </article>
+
+    <article class="opt" data-opt="B">
+      <div class="bar"><div class="id"><span class="letter">B</span><span class="name">조각 판</span><span class="why">카드 하나를 타일 세 장으로 나눔</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="teamStage">
+        <div class="card cB">
+          <div class="t dark wide"><p class="nm">봉사부<span class="serif">Volunteer</span></p><p class="lead">부원들과 조를 짜서 봉사를 기획해요. 1365 · VMS에서 봉사를 골라 함께 가기도 하고, 직접 기획하고 주최하기도 해요.</p></div>
+          <div class="t"><p class="k">주요 활동</p><ul>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>어린이집 산타 봉사</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>제과 · 제빵 봉사</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>1365 · VMS 봉사</li></ul></div>
+          <div class="t lime"><p class="k">부서 혜택</p><p class="p">인기 있는 봉사에 선착순 없이 미리 이름을 올려요.</p></div>
+        </div>
+        <div class="words"><span class="serif">Volunteer</span><span>Culture</span><span>Public Relations</span></div>
+      </div>
+      <p class="note"><b>참고:</b> One Page Love › bento-grid. 요즘 사이트 느낌이 가장 강해요. 다만 "메모지 한 장이 올라온다"는 지금 느낌은 약해지고, 타일 세 장이 함께 올라오는 모양이 돼요. 혜택 문장은 타일에 맞게 줄인 예시예요.</p>
+    </article>
+
+    <article class="opt" data-opt="C">
+      <div class="bar"><div class="id"><span class="letter">C</span><span class="name">항목 표</span><span class="why">밝은 카드에 이름표 · 내용 두 열, 가는 선으로 구분</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="teamStage">
+        <div class="card cC">
+          <p class="nm">봉사부<span class="serif">Volunteer</span></p>
+          <dl>
+            <div><dt>하는 일</dt><dd>부원들과 조를 짜서 봉사를 기획해요. 1365 · VMS에서 봉사를 골라 함께 가기도 하고, 직접 기획하고 주최하기도 해요.</dd></div>
+            <div><dt>주요 활동</dt><dd class="strong">어린이집 산타 봉사 · 제과 · 제빵 봉사 · 1365 · VMS 봉사</dd></div>
+            <div><dt>부서 혜택</dt><dd>농활처럼 인기 있는 봉사에 선착순 없이 미리 이름을 올릴 수 있어요.</dd></div>
+          </dl>
+        </div>
+        <div class="words"><span class="serif">Volunteer</span><span>Culture</span><span>Public Relations</span></div>
+      </div>
+      <p class="note"><b>참고:</b> 가장 차분하고 글이 제일 잘 읽혀요. 세 부서의 항목이 같은 자리에 있어 넘길 때 비교하기 쉬워요. 카드가 연두가 아니라 밝은 종이색이라 짙은 바탕 위에서 대비가 커져요.</p>
+    </article>
+  </section>
+
+  <section class="part" data-part="만든 사람">
+    <header>
+      <h2>4. Made by 10기 유승연 · 11기 김성현</h2>
+      <p class="now">동아리 사이트라 만든 사람이 내용보다 앞에 나오면 어색해요. 그래서 <b>화면 끝이나 한 번 더 들어가야 보이는 자리</b>에 두는 시안 네 가지예요. 여러 개를 같이 써도 돼요(예: A + C).</p>
+    </header>
+
+    <article class="opt" data-opt="A">
+      <div class="bar"><div class="id"><span class="letter">A</span><span class="name">푸터 한 줄</span><span class="why">모든 화면 맨 아래, 저작권 줄 오른쪽</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage mk">
+        <div class="foot">
+          <div class="r1"><div><small>CONTACT</small><b>hihigh0909@naver.com</b></div><div class="ic"><i></i><i></i></div></div>
+          <div class="r2"><span>© 2026 HI-HIGH · 개인정보 · 사진 안내</span><span class="made"><span class="serif">Made by</span>10기 유승연 · 11기 김성현</span></div>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> 가장 흔하고 무난한 자리예요. 모든 화면에서 보이지만 눈에 거슬리지 않아요. 휴대폰에서는 저작권 줄 아래로 한 줄 내려가요.</p>
+    </article>
+
+    <article class="opt" data-opt="B">
+      <div class="bar"><div class="id"><span class="letter">B</span><span class="name">홈 마지막 화면 서명</span><span class="why">홈을 끝까지 내린 사람에게만</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage mk">
+        <div class="join">
+          <h4>다음 모집 소식, 카카오톡으로 받아보세요</h4>
+          <p class="sig"><span class="serif">Designed &amp; built by</span><b>10기 유승연 · 11기 김성현</b></p>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> 영화 끝의 만든 사람들처럼 홈의 마지막 짙은 초록 화면 맨 아래에 한 줄. 홈에서만 보여서 가장 조용해요.</p>
+    </article>
+
+    <article class="opt" data-opt="C">
+      <div class="bar"><div class="id"><span class="letter">C</span><span class="name">임원진 화면 아래 '사이트를 만든 사람들'</span><span class="why">사람을 소개하는 화면에 사람으로</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage mk">
+        <div class="people">
+          <p>이 사이트를 만든 사람들</p>
+          <ul class="who"><li><span>10기</span>유승연</li><li><span>11기</span>김성현</li></ul>
+        </div>
+      </div>
+      <p class="note"><b>참고:</b> 임원진(/executives) 조직도 맨 아래 작은 칸. "기수 + 이름" 표기가 임원진 화면의 말투와 같아 가장 자연스러워요. 기수가 바뀌어도 기록으로 남아요.</p>
+    </article>
+
+    <article class="opt" data-opt="D">
+      <div class="bar"><div class="id"><span class="letter">D</span><span class="name">손 마크에 숨기기</span><span class="why">푸터 손 마크를 누르거나 올리면 말풍선</span></div><button class="pick" type="button">이걸로</button></div>
+      <div class="stage mk">
+        <div class="tip"><span class="hand" aria-hidden="true">Hi</span><span class="bubble">이 사이트는 <b>10기 유승연 · 11기 김성현</b>이 만들었어요</span></div>
+      </div>
+      <p class="note"><b>참고:</b> 찾는 사람만 발견하는 장난스러운 방식이에요. 다만 지금 푸터에는 손 마크가 없어서(2026-11-15에 뺌) 작은 마크를 다시 넣어야 하고, 휴대폰에서는 눌러야만 보여요.</p>
+    </article>
+  </section>
+</div>
+
+<div class="tray" role="status" aria-live="polite">
+  <div class="in"><p id="summary">아직 고른 시안이 없어요.</p><button class="copy" type="button" id="copy">고른 것 복사</button></div>
+</div>
+
+<script>
+(function () {
+  var counts = [38, 57, 97, 85, 95, 107, 131, 133, 138, 144, 156, 170];
+  var max = Math.max.apply(null, counts);
+  var barsA = document.getElementById("barsA");
+  counts.forEach(function (c, i) {
+    var b = document.createElement("div");
+    b.className = "b";
+    b.style.setProperty("--i", i);
+    b.innerHTML = "<em>" + c + "</em><i style=\"--h:" + ((c / max) * 78).toFixed(1) + "\"></i><span>" + (i + 1) + "기</span>";
+    barsA.appendChild(b);
+  });
+
+  // 면 그래프(누적): 기수 12개 점
+  var cum = [], sum = 0;
+  counts.forEach(function (c) { sum += c; cum.push(sum); });
+  var W = 600, H = 190, padT = 14, padB = 10;
+  var pts = cum.map(function (v, i) { return [10 + (i / (cum.length - 1)) * (W - 20), padT + (1 - v / sum) * (H - padT - padB)]; });
+  var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+  var svg = document.getElementById("areaB");
+  var css = getComputedStyle(document.documentElement);
+  var lime = css.getPropertyValue("--lime").trim(), forest = css.getPropertyValue("--forest").trim();
+  svg.innerHTML =
+    "<defs><linearGradient id=\"gB\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"" + lime + "\" stop-opacity=\"0.38\"/><stop offset=\"1\" stop-color=\"" + lime + "\" stop-opacity=\"0\"/></linearGradient></defs>" +
+    "<path class=\"area\" d=\"" + d + " L" + (W - 10) + " " + (H - padB) + " L10 " + (H - padB) + " Z\" fill=\"url(#gB)\"/>" +
+    "<path class=\"line\" pathLength=\"1\" d=\"" + d + "\" fill=\"none\" stroke=\"" + lime + "\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>" +
+    pts.map(function (p, i) { var last = i === pts.length - 1; return "<circle class=\"dot\" style=\"--i:" + i + "\" cx=\"" + p[0].toFixed(1) + "\" cy=\"" + p[1].toFixed(1) + "\" r=\"" + (last ? 6 : 3.5) + "\" fill=\"" + (last ? lime : forest) + "\" stroke=\"" + lime + "\" stroke-width=\"2\"/>"; }).join("");
+
+  // 해마다 새로 들어온 인원(한 해 두 기수)
+  var track = document.getElementById("trackC");
+  for (var y = 0; y < 6; y++) {
+    var add = counts[y * 2] + counts[y * 2 + 1];
+    var seg = document.createElement("div");
+    seg.className = "seg";
+    seg.innerHTML = "<i style=\"--i:" + y + "\"></i><b>+" + add + "</b><span>" + (2021 + y) + "</span>";
+    track.appendChild(seg);
+  }
+
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function countUp() {
+    document.querySelectorAll("[data-count]").forEach(function (el) {
+      var to = Number(el.dataset.count);
+      if (still) { el.textContent = to.toLocaleString("ko-KR"); return; }
+      var t0 = performance.now();
+      (function tick(now) {
+        var p = Math.min(1, (now - t0) / 1500), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(to * e).toLocaleString("ko-KR");
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  }
+  function replay() {
+    document.querySelectorAll(".play").forEach(function (el) { el.classList.remove("play"); void el.offsetWidth; el.classList.add("play"); });
+    countUp();
+  }
+  document.querySelector("[data-replay]").addEventListener("click", replay);
+  countUp();
+
+  // 고르기
+  var KEY = "hihigh-home-drafts";
+  var picked = {};
+  try { picked = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { picked = {}; }
+  var parts = Array.prototype.slice.call(document.querySelectorAll(".part"));
+  function text() {
+    var out = parts.map(function (p) { var k = p.dataset.part; return picked[k] ? k + " " + picked[k] : null; }).filter(Boolean);
+    return out.join(" · ");
+  }
+  function paint() {
+    parts.forEach(function (p) {
+      p.querySelectorAll(".opt").forEach(function (o) {
+        var on = picked[p.dataset.part] === o.dataset.opt;
+        o.toggleAttribute("data-on", on);
+        var btn = o.querySelector(".pick");
+        btn.textContent = on ? "고름" : "이걸로";
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    });
+    var t = text();
+    document.getElementById("summary").innerHTML = t ? "고른 시안: <b>" + t + "</b>" : "아직 고른 시안이 없어요.";
+    try { localStorage.setItem(KEY, JSON.stringify(picked)); } catch (e) {}
+  }
+  parts.forEach(function (p) {
+    p.querySelectorAll(".opt").forEach(function (o) {
+      o.querySelector(".pick").addEventListener("click", function () {
+        var k = p.dataset.part;
+        if (picked[k] === o.dataset.opt) delete picked[k]; else picked[k] = o.dataset.opt;
+        paint();
+      });
+    });
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var btn = this, t = text() || "고른 시안 없음";
+    var done = function (ok) { btn.textContent = ok ? "복사했어요" : t; setTimeout(function () { btn.textContent = "고른 것 복사"; }, ok ? 1600 : 6000); };
+    try { navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+  paint();
+})();
+</script>

@@ -1,0 +1,207 @@
+/* SCR-P01 홈 지표 — D-02 기수 막대. 색은 토큰만. 한 화면 안에서 끝난다(화면 고정 없음). */
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: end;
+  position: relative;
+  --pb: clamp(96px, 14vh, 160px);
+  padding: 0 0 var(--pb);
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  word-break: keep-all;
+}
+/* 스크롤이 멈추는 자리(D-02 2차): 글 + 막대(아래 여백 제외)가 화면 가운데 오게. 화면이 낮으면 위쪽 메뉴 바로 아래에서 시작 */
+.stop {
+  top: min(calc((100% - var(--pb)) / 2 - 50svh), -84px);
+}
+.kicker {
+  margin: 0;
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--deep);
+}
+.title {
+  margin: 12px 0 0;
+  font-size: clamp(30px, 3.6vw, 52px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.title em {
+  font-style: normal;
+  color: var(--deep);
+  background: linear-gradient(transparent 66%, var(--lime) 66%);
+  white-space: nowrap;
+}
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+}
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  min-width: 0;
+}
+.bars {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(3px, 0.7vw, 10px);
+  align-items: end;
+  height: clamp(220px, 34vh, 320px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bars li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  min-width: 0;
+}
+.bar {
+  display: block;
+  flex: none;
+  width: 100%;
+  /* 숫자 · 기수 글자 자리(약 46px)를 뺀 높이 안에서 비율대로 */
+  height: calc((100% - 46px) * var(--h) / 100);
+  min-height: 4px;
+  border-radius: 8px 8px 3px 3px;
+  background: var(--pistachio);
+  transform-origin: bottom;
+}
+.bars li[data-now] .bar {
+  background: var(--deep);
+}
+.count {
+  font-size: clamp(10px, 0.95vw, 13px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.bars li[data-now] .count {
+  color: var(--deep);
+  font-weight: 800;
+}
+.term {
+  font-size: clamp(10px, 0.9vw, 12px);
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.years {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(3px, 0.7vw, 10px);
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 움직임: 스크립트가 준비됐을 때만 숨겼다가(data-ready) 화면에 들어오면(data-on) 1기부터 차례로.
+   막대는 살짝 넘쳤다 제자리로, 숫자는 파도타기처럼 하나씩 튀어 올랐다 내려앉는다. */
+@media (prefers-reduced-motion: no-preference) {
+  .wrap[data-ready] .bar {
+    transform: scaleY(0);
+  }
+  .wrap[data-ready] .count {
+    opacity: 0;
+  }
+  .wrap[data-on] .bar {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 90ms);
+  }
+  .wrap[data-on] .count {
+    animation: wave 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+    animation-delay: calc(var(--i) * 90ms + 320ms);
+  }
+}
+@keyframes rise {
+  0% {
+    transform: scaleY(0);
+  }
+  62% {
+    transform: scaleY(1.07);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes wave {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-12px);
+  }
+  72% {
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    --pb: 96px;
+  }
+  .facts {
+    margin-top: 22px;
+    font-size: 15px;
+  }
+  .bars {
+    height: 220px;
+  }
+}
+/* 좁은 휴대폰: 기수 글자 '기'를 빼고 숫자만(칸이 좁아 겹치지 않게) */
+@media (max-width: 480px) {
+  .gi {
+    display: none;
+  }
+  .count {
+    font-size: 10px;
+    letter-spacing: -0.03em;
+  }
+}

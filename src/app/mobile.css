@@ -392,3 +392,86 @@ body:has([data-cinema-page]) .site-footer {
 .privacy ol {
   max-width: 760px;
 }
+/* D-08(2026-11-16) 공지사항 고정 글: 옅은 회색 바탕으로 다른 글과 구분(좌우 여백을 줘 글자가 가장자리에 붙지 않게) */
+.notice-row[data-pinned] {
+  padding-inline: 16px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+.notice-row[data-pinned]:hover {
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+}
+/* ── D-09(2026-11-16) 한마디 ──
+   쓰기(/voice): 원래 디자인(가운데 흰 카드) 그대로, 선택 버튼만 말풍선에서 한 칸 내려 간격을 준다(승연).
+   벽(/voice/wall): 연한 초록 판이 대화방 — 글이 좌우로 번갈아 놓이는 채팅 말풍선. 색은 토큰만.
+   레퍼런스: One Page Love 검색 chat › Smallchat(대화창), contact-form › New Material(말풍선 대화). */
+.voice-write-card .voice-options {
+  margin: 8px 0 4px;
+}
+
+/* 벽: 연한 초록 판이 대화방 — 글이 왼쪽 · 오른쪽으로 번갈아 놓이는 채팅 말풍선(왼쪽 흰색, 오른쪽 연두). 한 줄로 위에서 아래로 읽는다 */
+.voice-wall-room .voice-wall {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: clamp(16px, 2.4vw, 26px);
+  border-radius: 24px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pistachio) 52%, var(--paper)), color-mix(in srgb, var(--pistachio) 34%, var(--paper)));
+}
+.voice-wall-room .voice-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.voice-wall-room .voice-card {
+  align-self: flex-start;
+  max-width: min(76%, 560px);
+  padding: 12px 16px 14px;
+  border: 0;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--paper);
+  box-shadow: none;
+}
+.voice-wall-room .voice-card:nth-child(even) {
+  align-self: flex-end;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--lime);
+}
+.voice-wall-room .voice-card:nth-child(even) .voice-kind {
+  background: var(--paper);
+}
+.voice-wall-room .voice-card:nth-child(even) .voice-kind.suggest {
+  background: var(--forest);
+}
+.voice-wall-room .voice-card:nth-child(even) .voice-card-meta {
+  color: var(--deep);
+}
+.voice-wall-room .voice-kind {
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--pistachio);
+  color: var(--deep);
+}
+.voice-wall-room .voice-kind.suggest {
+  background: var(--forest);
+  color: var(--lime);
+}
+.voice-wall-room .filter-row {
+  margin-bottom: 0;
+}
+.voice-wall-room .chip.active {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: var(--paper);
+}
+.voice-wall-room .empty-state {
+  background: var(--paper);
+}
+
+@media (max-width: 700px) {
+  .voice-wall-room .voice-wall {
+    padding: 14px 12px;
+    border-radius: 20px;
+  }
+  .voice-wall-room .voice-card {
+    max-width: 88%;
+  }
+}

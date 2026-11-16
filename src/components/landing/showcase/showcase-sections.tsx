@@ -1,23 +1,21 @@
 // SCR-P01 홈 쇼케이스 구간 (FN-P01, P02, P04). 레퍼런스: BOAZ(About · Our Tracks · 후기 띠), grail-app.com(마지막 화면), mandl.design(배경색 전환).
 // data-fill: 스크롤과 함께 단어가 채워지는 문단(--p, 되돌아감), data-count: 화면에 들어오며 올라가는 숫자, data-up: 한 번 올라오는 요소,
 // data-tone: 구간 배경색, data-chapter: 오른쪽 진행 바의 구간 이름. 움직임은 ShowcaseMotion이 붙인다.
-import { CafeIcon, CameraIcon } from "@/components/site-footer";
+import { CafeIcon, CameraIcon, MadeBy } from "@/components/site-footer";
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
 import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
 import type { RecruitStatus } from "@/lib/recruit-status";
 import type { Review, ReviewDept } from "@/lib/schemas/review";
-import { GrowthStory } from "./growth-story";
+import { TermBars } from "./term-bars";
 import styles from "./showcase.module.css";
 import { MarqueeTrack } from "./marquee-track";
 import { TeamChapters } from "./team-chapters";
 
 const up = (d = 0) => ({ "data-up": "", style: { "--d": d } as React.CSSProperties });
 
-/** About: 스크롤과 함께 채워지는 소개 → 시계 장면(운영 기간 · 운영 기수) → 사람 장면(누적 · 현재 활동 회원).
- *  시계: 기수가 시계의 시(時)처럼 둘레에 놓이고, 스크롤하면 바늘이 돌며 기수가 하나씩 켜지고 연도가 흐른다.
- *  사람: 스크롤할수록 사람 아이콘이 뿅뿅 튀어나오며 누적 인원이 늘어난다(아이콘 하나 = 여러 명). 현재 활동 회원은 따로 적는다. */
+/** About: 스크롤과 함께 채워지는 소개(D-01 선언문) → 기수 막대 지표(D-02, term-bars.tsx). */
 export function ShowcaseAbout({
   intro,
   foundedYear,
@@ -35,7 +33,14 @@ export function ShowcaseAbout({
   total: number;
   termCounts: number[];
 }) {
-  const words = intro.split(/\s+/).filter(Boolean);
+  // D-01(2026-11-16): 작은따옴표로 감싼 영문('Hi' · 'High')은 따옴표를 빼고 이탤릭으로 강조한다. 나머지 글자는 그대로.
+  const words = intro
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      const m = word.match(/^(.*?)['‘’]([A-Za-z][A-Za-z-]*)['‘’](.*)$/);
+      return m ? { pre: m[1], em: m[2], post: m[3] } : { pre: word, em: "", post: "" };
+    });
   return (
     <section id="about" className={styles.about} data-tone="paper" data-chapter="About" aria-labelledby="about-title">
       <div className={styles.aboutIntro}>
@@ -47,13 +52,15 @@ export function ShowcaseAbout({
         <p className={styles.fillText} data-fill style={{ "--n": words.length } as React.CSSProperties}>
           {words.map((word, i) => (
             <span key={i} style={{ "--i": i } as React.CSSProperties}>
-              {word}{" "}
+              {word.pre}
+              {word.em && <em className={styles.fillEm}>{word.em}</em>}
+              {word.post}{" "}
             </span>
           ))}
         </p>
       </div>
 
-      <GrowthStory foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
+      <TermBars foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
     </section>
   );
 }
@@ -199,7 +206,8 @@ export function ShowcaseJoin({
               </div>
               <div className={styles.joinBrand}>
                 <strong>
-                  <Image src="/images/hihigh-original-hand.png" alt="" width={28} height={28} /> {clubName}
+                  {/* D-04: 홈에서는 공통 푸터가 없어 이 손 마크에 만든 사람 말풍선을 단다 */}
+                  <MadeBy id="home-made-by" tone="dark" /> {clubName}
                 </strong>
                 <span>작은 실천이 모여 큰 변화를 만듭니다.</span>
               </div>
