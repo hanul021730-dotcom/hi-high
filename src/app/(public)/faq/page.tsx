@@ -46,7 +46,7 @@ export default async function FaqPage() {
 
   return (
     <main>
-      <PageHeader eyebrow="FAQ" title="자주 묻는 질문" description="지원과 활동에 대해 자주 묻는 내용이에요." art={<FaqArt />} />
+      <PageHeader eyebrow="FAQ" title="자주 묻는 질문" art={<FaqArt />} />
       <div className={styles.page}>
       {entries.length ? (
         <FaqBrowser entries={entries} categories={groups.map((g) => g.category)} />
