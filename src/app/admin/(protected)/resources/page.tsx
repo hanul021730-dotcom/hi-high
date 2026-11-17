@@ -285,7 +285,7 @@ function Row({ t, tab, folders }: { t: TemplateItem; tab: "forms" | "resources";
 
 export default async function AdminResources({ searchParams }: { searchParams: Promise<{ tab?: string; msg?: string; error?: string; open?: string }> }) {
   const [board, allNotes, sp] = await Promise.all([getTemplateBoard(), getNotes(), searchParams]);
-  const tab: Tab = sp.tab === "resources" ? "resources" : sp.tab === "add" ? "add" : sp.tab === "note" ? "note" : "forms";
+  const tab: Tab = sp.tab === "forms" ? "forms" : sp.tab === "add" ? "add" : sp.tab === "note" ? "note" : "resources";
   const notes = groupNotes(allNotes);
   const isResourceFolder = (name: string) => (RESOURCE_TAB_CATEGORIES as readonly string[]).includes(name);
   const configured = isSheetsConfigured();
@@ -297,7 +297,8 @@ export default async function AdminResources({ searchParams }: { searchParams: P
     ...[...notes.byFolder.keys()].filter((name) => !isResourceFolder(name) && !board.folders.some((f) => f.name === name)).map((name) => ({ name, items: [] as TemplateItem[] })),
   ];
   const folderNames = folderViews.map((f) => f.name);
-  const total = board.folders.reduce((n, f) => n + f.items.length, 0);
+  // 탭 숫자는 파일(양식) + 메모를 함께 센다 — 폴더 머리글 숫자와 같은 기준
+  const total = folderViews.reduce((n, f) => n + f.items.length + (notes.byFolder.get(f.name)?.length ?? 0), 0);
   const resourceNoteCount = RESOURCE_TAB_CATEGORIES.reduce((n, c) => n + (notes.byFolder.get(c)?.length ?? 0), 0);
   // 추가 탭의 폴더 드롭다운: 양식함 폴더 + 자료 탭 분류(자료 · 인수인계 · 에이전트)
   const addFolders = [...folderNames, ...RESOURCE_TAB_CATEGORIES.filter((c) => !folderNames.includes(c))];
@@ -340,11 +341,11 @@ export default async function AdminResources({ searchParams }: { searchParams: P
       )}
       <div className="admin-content">
         <nav className="resource-tabs" aria-label="자료함 탭">
+          <Link href="/admin/resources?tab=resources" className={`chip ${tab === "resources" ? "active" : ""}`} aria-current={tab === "resources" ? "page" : undefined}>
+            자료 <span className="muted">{board.resources.length + resourceNoteCount}</span>
+          </Link>
           <Link href="/admin/resources?tab=forms" className={`chip ${tab === "forms" ? "active" : ""}`} aria-current={tab === "forms" ? "page" : undefined}>
             양식함 <span className="muted">{total}</span>
-          </Link>
-          <Link href="/admin/resources?tab=resources" className={`chip ${tab === "resources" ? "active" : ""}`} aria-current={tab === "resources" ? "page" : undefined}>
-            자료 <span className="muted">{board.resources.length}</span>
           </Link>
         </nav>
 
