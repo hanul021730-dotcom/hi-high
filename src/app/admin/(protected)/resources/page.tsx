@@ -1,5 +1,5 @@
 // SCR-A04 자료함 (FN-A08 · A08a · A08b): "양식함"(폴더 아코디언) · "자료" 탭. 양식을 화면에서 추가 · 수정 · 보관한다 — 저장은 Templates 시트 탭.
-// 폴더마다 메모도 쓴다(Notes 시트 탭). 운영진 전용. 파일 원본은 드라이브 templates/<폴더명>/ 에 있고 여기는 링크만 모은다(사이트 업로드 없음). 클라이언트 JS 없이 <form action>.
+// 폴더마다 메모(카드, 긴 메모는 접힘)를 쓰고, 폴더 안에서 바로 메모 · 양식을 추가한다(Notes · Templates 시트 탭). 운영진 전용. 파일 원본은 드라이브 templates/<폴더명>/ 에 있고 여기는 링크만 모은다(사이트 업로드 없음). 클라이언트 JS 없이 <form action>.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isSheetsConfigured } from "@/lib/env";
@@ -19,7 +19,7 @@ const KIND_LABEL: Record<string, string> = { doc: "문서", sheet: "시트", for
 type Tab = "forms" | "resources" | "add" | "note";
 
 /** 메모 입력칸. folder가 있으면 그 폴더에 쓰고, 없으면 폴더를 고르거나 새로 만든다. */
-function NoteFields({ note, folder, folders }: { note?: NoteItem; folder?: string; folders?: readonly string[] }) {
+function NoteFields({ note, folder, folders, allowNew = true }: { note?: NoteItem; folder?: string; folders?: readonly string[]; allowNew?: boolean }) {
   return (
     <>
       {folder ? (
@@ -28,8 +28,8 @@ function NoteFields({ note, folder, folders }: { note?: NoteItem; folder?: strin
         <div className="row">
           <label>
             폴더
-            <select name="categoryPick" defaultValue={note?.category ?? ""}>
-              <option value="">— 폴더 고르기 (또는 오른쪽에 새 이름) —</option>
+            <select name="categoryPick" defaultValue={note?.category ?? ""} required={!allowNew}>
+              <option value="">{allowNew ? "— 폴더 고르기 (또는 오른쪽에 새 이름) —" : "— 폴더 고르기 —"}</option>
               {(folders ?? []).map((f) => (
                 <option key={f} value={f}>
                   {f}
@@ -37,10 +37,14 @@ function NoteFields({ note, folder, folders }: { note?: NoteItem; folder?: strin
               ))}
             </select>
           </label>
-          <label>
-            새 폴더 이름 (선택)
-            <input name="categoryNew" maxLength={30} placeholder="목록에 없을 때만 적어요" autoComplete="off" />
-          </label>
+          {allowNew ? (
+            <label>
+              새 폴더 이름 (선택)
+              <input name="categoryNew" maxLength={30} placeholder="목록에 없을 때만 적어요" autoComplete="off" />
+            </label>
+          ) : (
+            <span />
+          )}
         </div>
       )}
       <label>
@@ -55,28 +59,50 @@ function NoteFields({ note, folder, folders }: { note?: NoteItem; folder?: strin
   );
 }
 
-function NoteList({ notes, folder }: { notes: NoteItem[]; folder: string }) {
+/** 긴 메모는 앞부분만 보이고 '더 보기'로 편다(체크박스 + CSS, 클라이언트 JS 없음). */
+function isLongNote(body: string): boolean {
+  return body.length > 150 || body.split("\n").length > 4;
+}
+
+/** 폴더 안 메모 카드. showFolder = 자료 탭처럼 여러 분류의 메모가 섞일 때 분류 이름을 같이 보여 준다. */
+function NoteCards({ notes, tab, showFolder = false }: { notes: NoteItem[]; tab: "forms" | "resources"; showFolder?: boolean }) {
+  if (notes.length === 0) return null;
   return (
-    <>
-      {notes.length > 0 && (
-        <ul className="resource-list note-list">
-          {notes.map((n) => (
-            <li key={n.id}>
-              <div className="resource-item">
-                <strong>{n.title}</strong> <span className="tag tag-gray">메모</span>
-                {toParagraphs(n.body).map((p, i) => (
-                  <p key={i} className="note-body">
-                    {p}
-                  </p>
-                ))}
-                {n.updatedAt && <small className="muted">고친 때: {n.updatedAt}</small>}
-              </div>
+    <ul className="note-cards">
+      {notes.map((n) => {
+        const long = isLongNote(n.body);
+        return (
+          <li key={n.id} className={`note-card ${long ? "is-long" : ""}`}>
+            {/* 제목 줄을 누르면 메모가 접히고(제목만) 다시 누르면 펴진다 — <details>, JS 없음 */}
+            <details className="note-fold">
+            <summary className="note-head">
+              <span aria-hidden>📝</span>
+              <strong>{n.title}</strong>
+              {showFolder && <span className="tag tag-gray">{n.category}</span>}
+            </summary>
+            <div className="note-text">
+              {toParagraphs(n.body).map((p, i) => (
+                <p key={i} className="note-body">
+                  {p}
+                </p>
+              ))}
+            </div>
+            {long && (
+              <label className="note-more">
+                <input type="checkbox" className="visually-hidden" />
+                <span className="note-more-open">▾ 더 보기</span>
+                <span className="note-more-close">▴ 접기</span>
+              </label>
+            )}
+            <div className="note-foot">
+              <small className="muted">{n.updatedAt ? `고친 때 ${n.updatedAt}` : ""}</small>
               <div className="resource-actions">
                 <details className="resource-edit">
                   <summary className="resource-pill">수정</summary>
                   <form action={saveNoteFormAction} className="resource-form">
                     <input type="hidden" name="id" value={n.id} />
-                    <NoteFields note={n} folder={folder} />
+                    <input type="hidden" name="tab" value={tab} />
+                    <NoteFields note={n} folder={n.category} />
                     <div className="resource-form-actions">
                       <button className="button button-dark" type="submit">
                         저장
@@ -86,20 +112,32 @@ function NoteList({ notes, folder }: { notes: NoteItem[]; folder: string }) {
                 </details>
                 <form action={archiveNoteFormAction}>
                   <input type="hidden" name="id" value={n.id} />
+                  <input type="hidden" name="tab" value={tab} />
+                  <input type="hidden" name="folder" value={n.category} />
                   <input type="hidden" name="archived" value="true" />
                   <button className="resource-pill resource-pill-quiet" type="submit" aria-label={`${n.title} 메모 보관`}>
                     보관
                   </button>
                 </form>
               </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      <details className="resource-edit note-add">
-        <summary>＋ 이 폴더에 메모 쓰기</summary>
+            </div>
+            </details>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** 폴더 안에서 바로 메모 · 양식을 넣는 버튼 두 개. folder가 있으면 그 폴더로 정해지고, 없으면(자료 탭) folders에서 고른다. */
+function FolderAdd({ folder, folders, tab }: { folder?: string; folders: readonly string[]; tab: "forms" | "resources" }) {
+  return (
+    <div className="folder-add">
+      <details className="resource-edit">
+        <summary className="resource-pill">＋ {folder ? "이 폴더에 " : ""}메모 쓰기</summary>
         <form action={saveNoteFormAction} className="resource-form">
-          <NoteFields folder={folder} />
+          <input type="hidden" name="tab" value={tab} />
+          <NoteFields folder={folder} folders={folders} allowNew={false} />
           <div className="resource-form-actions">
             <button className="button button-dark" type="submit">
               메모 저장
@@ -107,16 +145,32 @@ function NoteList({ notes, folder }: { notes: NoteItem[]; folder: string }) {
           </div>
         </form>
       </details>
-    </>
+      <details className="resource-edit">
+        <summary className="resource-pill">＋ {folder ? "이 폴더에 " : ""}양식 추가</summary>
+        <form action={saveTemplateFormAction} className="resource-form">
+          <input type="hidden" name="tab" value={tab} />
+          <SaveFields folder={folder} folders={folders} allowNew={false} />
+          <p className="muted">파일 원본은 드라이브의 같은 이름 폴더(templates/폴더명/)에 두고, 여기에는 링크를 적어요.</p>
+          <div className="resource-form-actions">
+            <button className="button button-dark" type="submit">
+              양식 저장
+            </button>
+          </div>
+        </form>
+      </details>
+    </div>
   );
 }
 
-/** 추가 · 수정 공통 입력칸. folders = 폴더 입력 자동완성 목록. */
-function SaveFields({ item, folders, allowNew = true }: { item?: TemplateItem; folders: readonly string[]; allowNew?: boolean }) {
+/** 추가 · 수정 공통 입력칸. folders = 폴더 드롭다운 목록. folder가 있으면 그 폴더로 정해지고 폴더 칸은 숨긴다. */
+function SaveFields({ item, folder, folders, allowNew = true }: { item?: TemplateItem; folder?: string; folders: readonly string[]; allowNew?: boolean }) {
   const current = item?.category ?? "";
   const options = current && !folders.includes(current) ? [...folders, current] : folders;
   return (
     <>
+      {folder ? (
+        <input type="hidden" name="categoryPick" value={folder} />
+      ) : (
       <div className="row">
         <label>
           폴더
@@ -138,6 +192,7 @@ function SaveFields({ item, folders, allowNew = true }: { item?: TemplateItem; f
           <span />
         )}
       </div>
+      )}
       <div className="row">
         <label>
           제목
@@ -228,7 +283,7 @@ function Row({ t, tab, folders }: { t: TemplateItem; tab: "forms" | "resources";
   );
 }
 
-export default async function AdminResources({ searchParams }: { searchParams: Promise<{ tab?: string; msg?: string; error?: string }> }) {
+export default async function AdminResources({ searchParams }: { searchParams: Promise<{ tab?: string; msg?: string; error?: string; open?: string }> }) {
   const [board, allNotes, sp] = await Promise.all([getTemplateBoard(), getNotes(), searchParams]);
   const tab: Tab = sp.tab === "resources" ? "resources" : sp.tab === "add" ? "add" : sp.tab === "note" ? "note" : "forms";
   const notes = groupNotes(allNotes);
@@ -332,11 +387,12 @@ export default async function AdminResources({ searchParams }: { searchParams: P
             </section>
           ) : (
             folderViews.map((f, i) => (
-              <details key={f.name} className="admin-panel resource-folder" open={i < 2}>
+              <details key={f.name} className="admin-panel resource-folder" open={i < 2 || f.name === sp.open}>
                 <summary>
                   <span aria-hidden>📁</span> {f.name} <span className="muted">{f.items.length + (notes.byFolder.get(f.name)?.length ?? 0)}</span>
                 </summary>
-                <NoteList notes={notes.byFolder.get(f.name) ?? []} folder={f.name} />
+                <NoteCards notes={notes.byFolder.get(f.name) ?? []} tab="forms" />
+                <FolderAdd folder={f.name} folders={folderNames} tab="forms" />
                 <ul className="resource-list">
                   {f.items.map((t) => (
                     <Row key={t.id} t={t} tab="forms" folders={folderNames} />
@@ -350,9 +406,8 @@ export default async function AdminResources({ searchParams }: { searchParams: P
             <summary>
               <span aria-hidden>📄</span> 자료 <span className="muted">{board.resources.length + resourceNoteCount}</span>
             </summary>
-            {RESOURCE_TAB_CATEGORIES.map((name) => (
-              <NoteList key={name} notes={notes.byFolder.get(name) ?? []} folder={name} />
-            ))}
+            <NoteCards notes={RESOURCE_TAB_CATEGORIES.flatMap((name) => notes.byFolder.get(name) ?? [])} tab="resources" showFolder />
+            <FolderAdd folders={RESOURCE_TAB_CATEGORIES} tab="resources" />
             {board.resources.length === 0 ? (
               <p className="muted resource-empty">아직 등록된 자료가 없어요.</p>
             ) : (
@@ -379,6 +434,7 @@ export default async function AdminResources({ searchParams }: { searchParams: P
                   <div className="resource-actions">
                     <form action={archiveNoteFormAction}>
                       <input type="hidden" name="id" value={n.id} />
+                      <input type="hidden" name="tab" value={tab} />
                       <input type="hidden" name="archived" value="false" />
                       <button className="resource-pill" type="submit">
                         되살리기
