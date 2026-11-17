@@ -37,9 +37,11 @@ export async function archiveTemplateAction(input: unknown): Promise<ActionResul
 
 // ── <form action>용 어댑터: 결과를 쿼리로 돌려보낸다(클라이언트 JS 없이 동작) ──
 
-function back(tab: string, result: ActionResult<unknown>, okMessage: string): never {
+/** open = 돌아갔을 때 펼쳐 둘 폴더 이름(방금 저장한 폴더가 접혀 있지 않게). */
+function back(tab: string, result: ActionResult<unknown>, okMessage: string, open = ""): never {
   const q = new URLSearchParams();
   q.set("tab", tab === "resources" ? "resources" : "forms");
+  if (open) q.set("open", open);
   if (result.ok) q.set("msg", okMessage);
   else q.set("error", result.message);
   redirect(`/admin/resources?${q.toString()}`);
@@ -68,7 +70,7 @@ export async function saveTemplateFormAction(formData: FormData): Promise<void> 
   // 추가 탭에서 저장하면 그 폴더가 보이는 탭(자료 분류면 자료, 아니면 양식함)으로 돌아간다
   const requested = String(formData.get("tab") ?? "forms");
   const tab = requested === "add" || !editing ? ((RESOURCE_TAB_CATEGORIES as readonly string[]).includes(input.category) && input.category !== "에이전트" ? "resources" : "forms") : requested;
-  back(tab, await saveTemplateAction(input), editing ? "수정했어요." : "저장했어요. 드라이브 templates/폴더명/ 에 파일이 있는지 확인해 주세요.");
+  back(tab, await saveTemplateAction(input), editing ? "수정했어요." : "저장했어요. 드라이브 templates/폴더명/ 에 파일이 있는지 확인해 주세요.", input.category);
 }
 
 export async function archiveTemplateFormAction(formData: FormData): Promise<void> {
@@ -103,16 +105,13 @@ export async function archiveNoteAction(input: unknown): Promise<ActionResult<{ 
 export async function saveNoteFormAction(formData: FormData): Promise<void> {
   const text = (name: string) => String(formData.get(name) ?? "");
   const id = text("id");
-  const result = await saveNoteAction({
-    ...(id ? { id } : {}),
-    category: text("categoryNew").trim() || text("categoryPick"),
-    title: text("title"),
-    body: text("body"),
-  });
-  back("forms", result, id ? "메모를 고쳤어요." : "메모를 저장했어요.");
+  const category = text("categoryNew").trim() || text("categoryPick");
+  const result = await saveNoteAction({ ...(id ? { id } : {}), category, title: text("title"), body: text("body") });
+  // 메모를 쓴 탭(양식함 · 자료)으로 돌아가고 그 폴더를 펼쳐 둔다
+  back(text("tab"), result, id ? "메모를 고쳤어요." : "메모를 저장했어요.", category);
 }
 
 export async function archiveNoteFormAction(formData: FormData): Promise<void> {
   const archived = String(formData.get("archived") ?? "true") === "true";
-  back("forms", await archiveNoteAction({ id: String(formData.get("id") ?? ""), archived }), archived ? "메모를 보관했어요. 아래 ‘보관함’에서 되살릴 수 있어요." : "메모를 되살렸어요.");
+  back(String(formData.get("tab") ?? "forms"), await archiveNoteAction({ id: String(formData.get("id") ?? ""), archived }), archived ? "메모를 보관했어요. 아래 ‘보관함’에서 되살릴 수 있어요." : "메모를 되살렸어요.", String(formData.get("folder") ?? ""));
 }

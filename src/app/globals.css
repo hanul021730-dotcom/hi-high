@@ -306,7 +306,34 @@
 .slider-arrow{width:auto;height:34px;padding:0 14px;border-radius:999px;font-size:12px;font-weight:700}
 @media(max-width:640px){.slider-item{height:min(68dvh,520px)}}
 /* 자료함 폴더 메모 (FN-A08b) */
-.note-list{margin-bottom:6px}.note-body{overflow-wrap:anywhere;word-break:keep-all}.note-add{margin:10px 0 4px}
+/* SCR-A04 폴더 메모 카드(BL-60): 양식 줄과 구분되는 카드, 긴 메모는 앞부분만 보이고 '더 보기'(체크박스 + :has, JS 없음) */
+.note-cards{list-style:none;margin:0;padding:12px 16px 0;display:grid;gap:10px;border-top:1px solid var(--line)}
+.note-card{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:12px 14px;min-width:0}
+.note-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.note-head strong{font-size:15px;font-weight:800;overflow-wrap:anywhere;word-break:keep-all}
+.note-body{margin:0 0 8px;font-size:14px;line-height:1.75;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;word-break:keep-all}
+.note-text>.note-body:last-child{margin-bottom:0}
+.note-card.is-long .note-text{max-height:7em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.note-card.is-long:has(.note-more input:checked) .note-text{max-height:none;-webkit-mask-image:none;mask-image:none}
+.note-more input{left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0}
+.note-more{position:relative;display:inline-flex;margin:6px 0 0;font-size:12px;font-weight:800;color:var(--brand-deep);cursor:pointer;border-radius:6px;padding:2px 4px}
+.note-more:hover{color:var(--brand)}
+.note-more:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.note-more-close,.note-more:has(input:checked) .note-more-open{display:none}
+.note-more:has(input:checked) .note-more-close{display:inline}
+.note-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.note-foot small{font-size:11px}
+.note-foot:has(.resource-edit[open]) .resource-actions{display:contents}
+.note-foot .resource-edit[open]{flex:1 1 100%;order:99}
+/* 폴더 안 추가 버튼 두 개(메모 쓰기 · 양식 추가): 열리면 폼이 한 줄을 다 쓴다 */
+.folder-add{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.note-cards+.folder-add{border-top:0}
+.folder-add .resource-edit{margin:0}
+.folder-add .resource-edit>summary.resource-pill{font-size:12px;padding:5px 11px;color:var(--brand-deep)}
+.folder-add .resource-edit>summary.resource-pill:hover{color:var(--paper)}
+.folder-add .resource-edit[open]{flex:1 1 100%}
+.folder-add .resource-edit[open]>summary{margin-bottom:4px}
+.folder-add .resource-form p{word-break:keep-all;overflow-wrap:anywhere}
 /* SCR-A10 공지사항 관리: 수정 폼을 펼치면 줄 전체 폭을 쓴다 (FN-A14) */
 .notice-admin-list .resource-item>.tag{margin-left:6px}
 .notice-admin-list .resource-actions{flex-wrap:wrap;align-items:center}
