@@ -74,7 +74,7 @@ function NoteCards({ notes, tab, showFolder = false }: { notes: NoteItem[]; tab:
         return (
           <li key={n.id} className={`note-card ${long ? "is-long" : ""}`}>
             {/* 제목 줄을 누르면 메모가 접히고(제목만) 다시 누르면 펴진다 — <details>, JS 없음 */}
-            <details className="note-fold" open>
+            <details className="note-fold">
             <summary className="note-head">
               <span aria-hidden>📝</span>
               <strong>{n.title}</strong>
