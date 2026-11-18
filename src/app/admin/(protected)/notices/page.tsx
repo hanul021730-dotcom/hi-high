@@ -1,8 +1,8 @@
 // SCR-A10 공지사항 관리 (FN-A14): 공지 글쓰기 · 수정 · 내리기. 저장은 Notices 시트 탭(지우지 않고 hidden).
+// BL-73: 게시판이 꺼지면 왼쪽 메뉴에서 이 화면이 사라지므로(BL-69) 꺼짐 안내는 두지 않는다.
 // BL-55: [목록 · 수정] · [글쓰기] 탭(?view=new). 게시판이 꺼져 있으면 글쓰기 탭 없이 보관 목록만
 // 설정 notices_on이 꺼져 있으면 글쓰기를 숨기고 지금까지의 글만 보여 준다(보관). 클라이언트 JS 없이 <form action>.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AdminViewTabs, pickView } from "@/components/admin/view-tabs";
 import { isSheetsConfigured } from "@/lib/env";
 import { formatDotDate, toExcerpt } from "@/lib/format";
@@ -79,12 +79,6 @@ export default async function AdminNotices({ searchParams }: { searchParams: Pro
         </div>
       )}
       <div className="admin-content">
-        {!on && (
-          <div className="admin-message" role="note">
-            공지사항이 꺼져 있어요. 메뉴와 공개 화면에는 보이지 않고, 지금까지 쓴 글은 아래에 그대로 보관돼 있어요. 다시 쓰려면{" "}
-            <Link href="/admin/settings">사이트 설정</Link>에서 ‘공지사항 게시판 열기’를 켜 주세요.
-          </div>
-        )}
         {!sheets && (
           <div className="admin-alert" role="note">
             지금은 예시 데이터라 글쓰기 · 수정이 저장되지 않아요. 시트를 연결하면 Notices 탭에 저장돼요.
