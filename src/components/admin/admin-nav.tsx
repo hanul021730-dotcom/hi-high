@@ -1,6 +1,6 @@
 "use client";
 // 운영진 영역 왼쪽 메뉴: Contents · Recruiting · Tools · Settings 네 묶음. 지금 화면은 aria-current로 표시.
-// 맨 위는 홈페이지 로고 대신 '관리자 모드'임을 바로 알 수 있는 표시(공개 사이트와 헷갈리지 않게).
+// 맨 위는 작은 ADMIN 뱃지 하나(BL-75, 예전의 큰 '관리자 모드 · 운영진만 볼 수 있어요' 상자는 줄였다).
 // 설정에서 공지사항 게시판을 끄면(notices_on) 공지사항 메뉴도 숨긴다(BL-69). 메뉴마다 같은 굵기의 단색 선 아이콘(BL-54, currentColor로 그려 글자색을 따른다). 휴대폰 가로 메뉴에서는 아이콘을 뺀다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -123,7 +123,7 @@ export function AdminNav({ logout, noticesOn = true }: { logout: () => Promise<v
   }, [path]);
   return (
     <aside className={styles.sidebar}>
-      <Link href="/admin/activities" className={styles.mode} aria-label="관리자 모드 첫 화면">
+      <Link href="/admin/activities" className={styles.mode} aria-label="운영진 화면 첫 화면">
         <span className={styles.badge}>
           <svg viewBox="0 0 20 20" aria-hidden>
             <rect x="4" y="9" width="12" height="8" rx="2" />
@@ -131,8 +131,6 @@ export function AdminNav({ logout, noticesOn = true }: { logout: () => Promise<v
           </svg>
           ADMIN
         </span>
-        <b>관리자 모드</b>
-        <small>운영진만 볼 수 있어요</small>
       </Link>
       <nav ref={navRef} aria-label="운영진 메뉴" className={styles.nav}>
         {GROUPS.map((g) => (
