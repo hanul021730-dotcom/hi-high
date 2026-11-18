@@ -1,7 +1,7 @@
 "use client";
 // 운영진 영역 왼쪽 메뉴: Contents · Recruiting · Tools · Settings 네 묶음. 지금 화면은 aria-current로 표시.
-// 맨 위는 홈페이지 로고 대신 '관리자 모드'임을 바로 알 수 있는 표시(공개 사이트와 헷갈리지 않게).
-// 메뉴마다 같은 굵기의 단색 선 아이콘(BL-54, currentColor로 그려 글자색을 따른다). 휴대폰 가로 메뉴에서는 아이콘을 뺀다.
+// 맨 위는 작은 ADMIN 뱃지 하나(BL-75, 예전의 큰 '관리자 모드 · 운영진만 볼 수 있어요' 상자는 줄였다).
+// 설정에서 공지사항 게시판을 끄면(notices_on) 공지사항 메뉴도 숨긴다(BL-69). 메뉴마다 같은 굵기의 단색 선 아이콘(BL-54, currentColor로 그려 글자색을 따른다). 휴대폰 가로 메뉴에서는 아이콘을 뺀다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -16,7 +16,6 @@ const GROUPS: { title: string; links: [href: string, label: string, icon: IconNa
       ["/admin/activities", "활동 검수", "check"],
       ["/admin/notices", "공지사항", "megaphone"],
       ["/admin/voice", "한마디", "bubble"],
-      ["/admin/reviews", "후기 관리", "pen"],
       ["/admin/faq", "FAQ 관리", "question"],
       ["/admin/staff", "임원진 관리", "people"],
     ],
@@ -112,7 +111,7 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
-export function AdminNav({ logout }: { logout: () => Promise<void> }) {
+export function AdminNav({ logout, noticesOn = true }: { logout: () => Promise<void>; noticesOn?: boolean }) {
   const path = usePathname();
   const navRef = useRef<HTMLElement>(null);
   // 좁은 화면(가로 스크롤 메뉴): 지금 화면 메뉴가 보이게 옆으로 맞춘다
@@ -124,7 +123,7 @@ export function AdminNav({ logout }: { logout: () => Promise<void> }) {
   }, [path]);
   return (
     <aside className={styles.sidebar}>
-      <Link href="/admin/activities" className={styles.mode} aria-label="관리자 모드 첫 화면">
+      <Link href="/admin/activities" className={styles.mode} aria-label="운영진 화면 첫 화면">
         <span className={styles.badge}>
           <svg viewBox="0 0 20 20" aria-hidden>
             <rect x="4" y="9" width="12" height="8" rx="2" />
@@ -132,15 +131,13 @@ export function AdminNav({ logout }: { logout: () => Promise<void> }) {
           </svg>
           ADMIN
         </span>
-        <b>관리자 모드</b>
-        <small>운영진만 볼 수 있어요</small>
       </Link>
       <nav ref={navRef} aria-label="운영진 메뉴" className={styles.nav}>
         {GROUPS.map((g) => (
           <section key={g.title} className={styles.group} aria-labelledby={`nav-${g.title}`}>
             <h2 id={`nav-${g.title}`}>{g.title}</h2>
             <ul>
-              {g.links.map(([href, label, icon]) => {
+              {g.links.filter(([href]) => noticesOn || href !== "/admin/notices").map(([href, label, icon]) => {
                 const on = path === href || path.startsWith(`${href}/`);
                 return (
                   <li key={href}>

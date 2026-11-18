@@ -434,3 +434,67 @@
 .settings-recruit-note{font-size:17px;font-weight:700;margin:0 0 22px}
 .settings-recruit-note a{margin-left:8px;color:var(--brand-deep);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.settings-split{grid-template-columns:1fr}}
+
+/* BL-69 정산 장부 안내 3단계 · 새 창 버튼 강조 */
+.admin-shell .ledger-steps{list-style:none;display:grid;gap:14px;margin:0 0 12px}
+.admin-shell .ledger-steps li{display:flex;gap:14px;align-items:flex-start}
+.admin-shell .ledger-steps li>b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:16px}
+.admin-shell .ledger-steps p{margin:0;font-size:17px;line-height:1.65;color:var(--ink);word-break:keep-all}
+.admin-shell .ledger-steps small{display:block;font-size:14px;color:var(--muted)}
+.admin-shell .ledger-steps strong{background:color-mix(in srgb,var(--brand) 14%,transparent);padding:0 4px;border-radius:4px}
+.admin-shell .ledger-save-note{font-size:14px;color:var(--muted);margin:0 0 16px;word-break:keep-all}
+.ledger-bar .ledger-popout{background:var(--brand);color:#fff;padding:12px 20px;font-size:16px;font-weight:800;box-shadow:0 4px 14px color-mix(in srgb,var(--brand) 40%,transparent)}
+@media(max-width:640px){.admin-shell .ledger-steps p{font-size:16px}}
+/* BL-70 지원자 관리: 상태 안내 · 메모 줄 · 맨 아래 보관 기한 */
+.applicant-legend{margin:0 0 14px;font-size:14px;word-break:keep-all}
+.tag.tag-warn{background:#fdeceb;color:#a1352f}
+.applicant-note{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:15px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--brand) 8%,transparent);word-break:keep-all}
+.applicant-note b{margin-right:6px;color:var(--brand-deep)}
+.applicants-retention{margin:26px 0 8px;padding-top:14px;border-top:1px dashed var(--line)}
+.applicants-retention p{margin:0;font-size:13px;word-break:keep-all}
+.applicants-retention.is-due{border-top-color:#f3d6ad}
+.applicants-purge-details{margin-top:10px}
+.applicants-purge-details summary{cursor:pointer;font-size:14px;font-weight:700;color:#a1352f}
+.applicants-purge-details form{margin-top:10px}
+
+/* BL-70 모집 설정: 두 칸 나란히 · 모집 열기 스위치 크게 */
+.settings-split.recruit-split>.admin-panel{margin-bottom:0;min-width:0}
+.settings-split.recruit-split .admin-fold-body>:last-child{margin-bottom:12px}
+.admin-shell .recruit-open-toggle{font-size:20px;font-weight:800;color:var(--ink);align-items:center;gap:12px;margin:0 0 10px;padding:14px 16px;border:2px solid var(--brand);border-radius:12px;background:color-mix(in srgb,var(--brand) 8%,transparent)}
+.admin-shell .recruit-open-toggle input{width:24px;height:24px;margin:0}
+.applicant-note p{margin:0;min-width:0;overflow-wrap:anywhere}
+.applicant-note-delete{flex:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;color:#a1352f;white-space:nowrap}
+.applicant-note-delete:hover{border-color:#a1352f}
+/* 모집 설정: 나란한 두 칸 높이 맞춤(둘 다 펼쳤을 때만), 제목과 모집 열기 사이 간격 */
+.settings-split.recruit-split{align-items:stretch}
+.settings-split.recruit-split:has(>details:not([open])){align-items:start}
+.admin-shell .admin-fold-body>.recruit-open-toggle:first-child{margin-top:8px}
+/* BL-72 한마디 관리: 카드 세 개씩 · 메모 칸 작게 */
+.voice-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.voice-admin-grid>.voice-row{margin:0;padding:16px 16px 14px;display:flex;flex-direction:column;min-width:0}
+.voice-admin-grid .voice-card-meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px}
+.voice-admin-grid .voice-row-body{flex:1;font-size:14px;line-height:1.6;margin:0 0 10px;word-break:keep-all;overflow-wrap:anywhere}
+.voice-admin-grid .voice-note-form{gap:6px}
+.voice-admin-grid .voice-note-form input{padding:6px 9px;font-size:13px;border-radius:7px;height:32px}
+.voice-admin-grid .voice-note-save{flex:none;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:12px;font-weight:700}
+.voice-admin-grid .voice-row-actions{margin-top:10px;font-size:12px}
+.voice-admin-grid .voice-row-actions .button{padding:7px 12px;font-size:12px}
+@media(max-width:1100px){.voice-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.voice-admin-grid{grid-template-columns:1fr}}
+/* BL-73: 본문(.admin-content) 안에 놓인 알림은 바깥 여백(42px)을 두 번 먹지 않게 */
+.admin-content>.admin-message,.admin-content>.admin-alert{margin:0 0 18px}
+/* BL-74 사이트 설정 › 후기 칸(왼쪽) · 링크 칸(오른쪽) */
+.settings-split-links>.admin-panel{margin-bottom:0;min-width:0}
+.admin-shell .review-add-form{display:grid;gap:8px;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.admin-shell .review-add-row{display:grid;grid-template-columns:auto minmax(0,1fr) 72px;gap:8px}
+.admin-shell .review-add-form select,.admin-shell .review-add-form input,.admin-shell .review-add-form textarea{width:100%;border:1px solid #e2e3e7;border-radius:8px;background:#fff;padding:8px 10px;font-size:14px}
+.admin-shell .review-add-form .button{justify-self:end;padding:9px 16px;font-size:13px}
+.review-dept{margin-top:14px}
+.review-dept h3{margin:0 0 6px;font-size:15px}
+.review-dept h3 .muted{font-size:12px;font-weight:600}
+.review-dept ul{list-style:none;margin:0;padding:0}
+.review-dept li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.review-dept li.is-hidden{opacity:.55}
+.review-dept li p{margin:0;font-size:13px;line-height:1.55;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.review-dept li p .muted{font-size:12px}
+.review-toggle{flex:none;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:700;white-space:nowrap}

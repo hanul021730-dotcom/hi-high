@@ -5,14 +5,14 @@ import { useState } from "react";
 import { RecruitIntroView } from "@/components/recruit/recruit-intro";
 import styles from "./recruit-intro-editor.module.css";
 
-export function RecruitIntroEditor({ title: title0, body: body0 }: { title: string; body: string }) {
+export function RecruitIntroEditor({ title: title0, body: body0, legend = true }: { title: string; body: string; legend?: boolean }) {
   const [title, setTitle] = useState(title0);
   const [body, setBody] = useState(body0);
   const empty = !title.trim() && !body.trim();
 
   return (
     <fieldset className={styles.editor}>
-      <legend>모집 안내문</legend>
+      {legend && <legend>모집 안내문</legend>}
       <p className="muted">
         모집 페이지의 사진 아래, 모집 일정 위에 보여요. 기수마다 바꿔 주세요. 줄바꿈은 그대로 보이고, 본문은 한 줄을 비우면 문단이 나뉘어요. 비워 둔 칸은
         화면에서 빠져요.

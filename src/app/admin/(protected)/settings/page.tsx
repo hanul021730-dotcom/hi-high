@@ -1,12 +1,18 @@
 // SCR-A03 사이트 설정 (FN-A06, FN-A07)
 // BL-54: 자주 안 바꾸는 2칸(소개 문구 · 홈 지표)은 좌우 반씩 나란히, 눌러서 여는 칸(<details>, 접힌 채로도 지금 값 한 줄),
 // 맨 위 구간 바로 가기 칩(SettingsChips) · 바뀐 칸이 있을 때 화면 아래에 붙는 저장 줄(SettingsSaveBar). 접힌 칸의 값도 그대로 함께 저장된다.
+// BL-74: 후기 관리(옛 SCR-A09 /admin/reviews)를 이 화면의 접는 칸으로 옮김 — 후기(왼쪽) · 링크 · 기능 on/off(오른쪽). 후기 칸의 추가 · 내리기는 자기 폼이라
+//   설정 <form>을 그 앞에서 닫고, 링크 칸 입력은 form 속성으로 설정 폼에 묶는다(폼 안에 폼을 둘 수 없어서).
 // BL-68: 공지 띠 삭제 · 링크 · 기능 on/off 라벨만 · 모집 안내는 한 줄.
 // 2026-11-16 병합: 모집 칸은 모집 설정(SCR-A14)으로 옮김 · 이달의 활동왕 삭제(친구 레포 v4.46 · v4.58).
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFold as Fold } from "@/components/admin/admin-fold";
 import { SettingsChips, SettingsSaveBar } from "@/components/admin/settings-guide";
 import { getSiteConfig } from "@/lib/repo/config";
+import { listReviewsForAdmin } from "@/lib/repo/reviews";
+import { REVIEW_DEPTS } from "@/lib/schemas/review";
+import { addReviewFormAction, setReviewHiddenFormAction } from "../reviews/actions";
 import { revalidateAllAction } from "../activities/actions";
 import { saveSettingsFormAction } from "./actions";
 
@@ -16,28 +22,22 @@ const FORM_ID = "settings-form";
 const SECTIONS = [
   { id: "set-intro", label: "소개 문구" },
   { id: "set-stats", label: "홈 지표" },
+  { id: "set-reviews", label: "후기" },
   { id: "set-links", label: "링크 · 기능 on/off" },
 ];
 const short = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
-/** 접힌 칸 제목 옆 요약 */
-function Fold({ id, title, summary, children }: { id: string; title: string; summary: string; children: React.ReactNode }) {
-  return (
-    <details id={id} className="admin-panel admin-fold">
-      <summary>
-        <span className="admin-fold-head">
-          <h2>{title}</h2>
-          <small>{summary}</small>
-        </span>
-        <span className="admin-fold-toggle" aria-hidden />
-      </summary>
-      <div className="admin-fold-body">{children}</div>
-    </details>
-  );
-}
-
-export default async function AdminSettings({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
-  const [c, sp] = await Promise.all([getSiteConfig(), searchParams]);
+export default async function AdminSettings({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; from?: string }> }) {
+  const [c, sp, reviews] = await Promise.all([
+    getSiteConfig(),
+    searchParams,
+    listReviewsForAdmin().catch((error: unknown) => {
+      console.warn("[admin:settings] reviews list failed", error);
+      return null;
+    }),
+  ]);
+  const reviewItems = reviews?.items ?? [];
+  const reviewShown = reviewItems.filter((r) => !r.hidden).length;
   return (
     <>
       <header className="admin-top">
@@ -63,8 +63,9 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
           {sp.error}
         </div>
       )}
-      <form id={FORM_ID} action={saveSettingsFormAction} className="admin-content">
+      <div className="admin-content">
         <SettingsChips sections={SECTIONS} />
+        <form id={FORM_ID} action={saveSettingsFormAction}>
         <div className="settings-split">
           <Fold id="set-intro" title="About HI-HIGH 소개 문구" summary={c.about_text ? short(c.about_text.replace(/\s+/g, " ")) : "비어 있음"}>
             <p className="muted">홈에 뜨는 소개 문구. 첫 문단만 반영되며, 작성 후 하단에 [사이트에 바로 반영]을 눌러주세요.</p>
@@ -99,47 +100,101 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
             </label>
           </Fold>
         </div>
+        </form>
+
+        <div className="settings-split settings-split-links">
+          <Fold id="set-reviews" title="후기" summary={reviews ? `홈에 ${reviewShown}개 공개${reviewItems.length > reviewShown ? ` · 내림 ${reviewItems.length - reviewShown}개` : ""}` : "시트를 읽지 못했어요"} open={sp.from === "reviews"}>
+            <p className="muted">홈 맨 아래 후기 띠에 부서별로 흘러가요. 추가 · 내리기는 누르면 바로 반영돼요(아래 [변경사항 저장]과 따로). 이름은 가려서 적어 주세요(예: 민**).</p>
+            <form action={addReviewFormAction} className="review-add-form">
+              <div className="review-add-row">
+                <select name="dept" defaultValue="봉사부" aria-label="부서">
+                  {REVIEW_DEPTS.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+                <input name="name" required maxLength={7} placeholder="이름 (민**)" aria-label="이름 (가려서)" />
+                <input name="term" type="number" required min={1} max={99} placeholder="기수" aria-label="기수" />
+              </div>
+              <textarea name="body" required minLength={10} maxLength={300} rows={2} placeholder="후기 (10~300자)" aria-label="후기" />
+              <button className="button button-dark" type="submit">
+                후기 추가
+              </button>
+            </form>
+            {REVIEW_DEPTS.map((dept) => {
+              const list = reviewItems.filter((r) => r.dept === dept);
+              return (
+                <div key={dept} className="review-dept">
+                  <h3>
+                    {dept} <span className="muted">{list.filter((r) => !r.hidden).length}개 공개</span>
+                  </h3>
+                  {list.length === 0 ? (
+                    <p className="muted">아직 없어요.</p>
+                  ) : (
+                    <ul>
+                      {list.map((r) => (
+                        <li key={r.id} className={r.hidden ? "is-hidden" : undefined}>
+                          <p>
+                            <b>{r.name}</b> <span className="muted">{r.term}기{r.hidden ? " · 내림" : ""}</span> {r.body}
+                          </p>
+                          <form action={setReviewHiddenFormAction}>
+                            <input type="hidden" name="id" value={r.id} />
+                            <input type="hidden" name="hidden" value={r.hidden ? "false" : "true"} />
+                            <button className="review-toggle" type="submit" aria-label={`${r.name} 후기 ${r.hidden ? "되살리기" : "내리기"}`}>
+                              {r.hidden ? "되살리기" : "내리기"}
+                            </button>
+                          </form>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </Fold>
 
         <section id="set-links" className="admin-panel">
           <h2 tabIndex={-1}>링크 · 기능 on/off</h2>
           <div className="field-grid">
             <label>
               활동 신청 사이트 주소
-              <input name="apply_url" defaultValue={c.apply_url} required />
+              <input form={FORM_ID} name="apply_url" defaultValue={c.apply_url} required />
             </label>
             <label>
               인스타그램 주소
-              <input name="instagram_url" defaultValue={c.instagram_url} placeholder="https://instagram.com/…" />
+              <input form={FORM_ID} name="instagram_url" defaultValue={c.instagram_url} placeholder="https://instagram.com/…" />
             </label>
             <label>
               네이버 카페 주소 (모든 화면 아래 CONTACT 칸, 비우면 문의 이메일이 나와요)
-              <input name="cafe_url" defaultValue={c.cafe_url} placeholder="https://cafe.naver.com/…" />
+              <input form={FORM_ID} name="cafe_url" defaultValue={c.cafe_url} placeholder="https://cafe.naver.com/…" />
             </label>
           </div>
           <div className="settings-toggles">
             <label className="checkbox-label">
-              <input type="checkbox" name="finance_on" defaultChecked={c.finance_on} /> 월별 회비 내역 공개
+              <input form={FORM_ID} type="checkbox" name="finance_on" defaultChecked={c.finance_on} /> 월별 회비 내역 공개
             </label>
             <label className="checkbox-label">
-              <input type="checkbox" name="voice_on" defaultChecked={c.voice_on} /> 한마디(대나무숲) 받기
+              <input form={FORM_ID} type="checkbox" name="voice_on" defaultChecked={c.voice_on} /> 한마디(대나무숲) 받기
             </label>
             <label className="checkbox-label">
-              <input type="checkbox" name="notices_on" defaultChecked={c.notices_on} /> 공지사항 게시판 열기
+              <input form={FORM_ID} type="checkbox" name="notices_on" defaultChecked={c.notices_on} /> 공지사항 게시판 열기
             </label>
           </div>
         </section>
+        </div>
 
         <p className="settings-recruit-note">
           모집 설정은 Recruiting 메뉴에서 설정하세요. <Link href="/admin/recruit-settings">모집 설정 바로가기</Link>
         </p>
 
         <div className="admin-top-actions">
-          <button className="button button-dark" type="submit">
+          <button className="button button-dark" type="submit" form={FORM_ID}>
             변경사항 저장
           </button>
         </div>
         <SettingsSaveBar formId={FORM_ID} />
-      </form>
+      </div>
     </>
   );
 }

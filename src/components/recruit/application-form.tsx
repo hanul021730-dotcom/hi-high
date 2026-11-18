@@ -196,7 +196,7 @@ export function ApplicationForm({ prepare, complete, contactEmail }: Props) {
       <label className={styles.agree}>
         <input type="checkbox" name="agree" required disabled={busy} />
         <span>
-          개인정보 수집 · 이용에 동의해요. 이름 · 연락처 · 지원서 파일은 HI-HIGH 운영진이 선발 목적으로만 보관하고, 모집 종료 후 30일 안에 삭제해요(합격자는 입부 처리 후). 제3자에게 주지 않아요.{" "}
+          개인정보 수집 · 이용에 동의해요. 이름 · 연락처 · 지원서 파일은 HI-HIGH 운영진이 선발 목적으로만 보관하고, 모집 종료 후 6개월 동안 보관한 뒤 삭제해요. 제3자에게 주지 않아요.{" "}
           <Link href="/privacy">개인정보 · 사진 안내</Link>
           {errors.agree && <em className={styles.error}> {errors.agree}</em>}
         </span>

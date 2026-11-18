@@ -162,10 +162,10 @@ export async function getApplicantFileUrl(id: string): Promise<string | null> {
 /** 운영진 목록(캐시 없음): 기수 · 상태 필터, 기수 목록(내림차순), 선택 기수의 상태별 건수. */
 export async function listApplicantsForAdmin(params: { term: string; status: ApplicantStatus | "all" }): Promise<{ items: Applicant[]; counts: Record<ApplicantStatus, number>; terms: string[]; purged: number; error?: string }> {
   const sheet = await readAll();
-  if ("ok" in sheet) return { items: [], counts: { received: 0, reviewed: 0, done: 0 }, terms: [], purged: 0, error: sheet.message };
+  if ("ok" in sheet) return { items: [], counts: { received: 0, issue: 0, ok: 0 }, terms: [], purged: 0, error: sheet.message };
   const terms = [...new Set(sheet.items.map((a) => a.term))].sort((a, b) => Number(b) - Number(a) || b.localeCompare(a));
   const inTerm = sheet.items.filter((a) => a.term === params.term);
-  const counts = { received: inTerm.filter((a) => a.status === "received").length, reviewed: inTerm.filter((a) => a.status === "reviewed").length, done: inTerm.filter((a) => a.status === "done").length };
+  const counts = { received: inTerm.filter((a) => a.status === "received").length, issue: inTerm.filter((a) => a.status === "issue").length, ok: inTerm.filter((a) => a.status === "ok").length };
   const items = inTerm.filter((a) => params.status === "all" || a.status === params.status).sort(byNewest);
   return { items, counts, terms, purged: inTerm.filter((a) => a.purged).length };
 }
@@ -196,7 +196,7 @@ export function saveApplicantNote(id: string, note: string): Promise<WriteResult
 }
 
 /**
- * 30일 삭제(FN-A11): 해당 기수 행의 저장소(S3) 파일 삭제 → name · contact · file_url · file_id 비움. 행은 통계용으로 남긴다.
+ * 지원서 삭제(FN-A11, 보관 6개월 뒤 운영진이 직접 누른다): 해당 기수 행의 저장소(S3) 파일 삭제 → name · contact · file_url · file_id 비움. 행은 통계용으로 남긴다.
  * 파일 삭제에 실패한 행은 건너뛰고 세어 돌려준다(다시 실행하면 이어서 처리).
  * 드라이브로 복사해 둔 것이 있으면 지원서 폴더의 "{기수}기/"를 휴지통으로 보낸다(drive: 보낸 파일 수 · "failed" · 복사를 안 쓰면 null).
  */
