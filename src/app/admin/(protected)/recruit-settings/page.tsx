@@ -81,7 +81,7 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
           </label>
         </AdminFold>
 
-        <AdminFold title="모집 안내문" summary={c.recruit_title ? c.recruit_title.replace(/s+/g, " ").slice(0, 24) : "비어 있음"} open>
+        <AdminFold title="모집 안내문" summary={c.recruit_title ? c.recruit_title.replace(/\s+/g, " ").slice(0, 24) : "비어 있음"} open>
           <RecruitIntroEditor title={c.recruit_title} body={c.recruit_text} legend={false} />
         </AdminFold>
         </div>
