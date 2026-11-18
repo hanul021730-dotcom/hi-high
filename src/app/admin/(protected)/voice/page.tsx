@@ -1,4 +1,5 @@
 // SCR-A05 한마디 관리 (FN-A09): 범위 탭 · 월 선택 · 숨기기/되살리기 · 메모 · 에이전트용 복사
+// BL-72: 글을 가로 세 개씩 카드로(좁은 화면은 두 개 · 한 개), 메모 칸은 한 줄 작게.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyButton } from "@/components/voice/copy-button";
@@ -76,7 +77,8 @@ export default async function AdminVoice({ searchParams }: { searchParams: Promi
             <p className="muted">이달엔 아직 없어요.</p>
           </div>
         ) : (
-          items.map((v) => (
+          <div className="voice-admin-grid">
+          {items.map((v) => (
             <article key={v.id} className={`admin-panel voice-row${v.hidden ? " is-hidden" : ""}`}>
               <div className="voice-card-meta">
                 <VoiceKindChip kind={v.kind} />
@@ -89,8 +91,8 @@ export default async function AdminVoice({ searchParams }: { searchParams: Promi
                 <input type="hidden" name="id" value={v.id} />
                 <input type="hidden" name="scope" value={scope} />
                 <input type="hidden" name="month" value={month} />
-                <input name="note" defaultValue={v.note} maxLength={200} placeholder="메모 (예: 10/15 회의 논의) — 공개되지 않아요" aria-label="운영진 메모" />
-                <button className="button button-white" type="submit">
+                <input name="note" defaultValue={v.note} maxLength={200} placeholder="메모 (공개 안 됨)" aria-label="운영진 메모" />
+                <button className="voice-note-save" type="submit">
                   저장
                 </button>
               </form>
@@ -107,7 +109,8 @@ export default async function AdminVoice({ searchParams }: { searchParams: Promi
                 </form>
               </div>
             </article>
-          ))
+          ))}
+          </div>
         )}
       </div>
     </>
