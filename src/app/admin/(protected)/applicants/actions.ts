@@ -88,7 +88,7 @@ export async function setApplicantStatusFormAction(formData: FormData): Promise<
 export async function saveApplicantNoteFormAction(formData: FormData): Promise<void> {
   const result = await saveApplicantNoteAction({ id: String(formData.get("id") ?? ""), note: String(formData.get("note") ?? "") });
   const q = new URLSearchParams();
-  if (result.ok) q.set("msg", "메모를 저장했어요.");
+  if (result.ok) q.set("msg", String(formData.get("note") ?? "").trim() ? "메모를 저장했어요." : "메모를 지웠어요.");
   else q.set("error", result.message);
   backTo(formData, q);
 }

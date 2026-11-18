@@ -141,9 +141,20 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                 <DeleteApplicantButton action={deleteApplicantFormAction} id={a.id} name={a.purged ? "" : a.name} term={term} statusFilter={status} hasDriveCopy={isDriveLink(a.driveUrl)} />
               </div>
               {a.note && (
-                <p className="applicant-note">
-                  <b>메모</b> {a.note}
-                </p>
+                <div className="applicant-note">
+                  <p>
+                    <b>메모</b> {a.note}
+                  </p>
+                  <form action={saveApplicantNoteFormAction}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <input type="hidden" name="term" value={term} />
+                    <input type="hidden" name="status_filter" value={status} />
+                    <input type="hidden" name="note" value="" />
+                    <button className="applicant-note-delete" type="submit" aria-label={`${a.purged ? "" : a.name} 메모 삭제`}>
+                      메모 삭제 ✕
+                    </button>
+                  </form>
+                </div>
               )}
               <div className="applicant-forms">
                 <form action={setApplicantStatusFormAction} className="applicant-status-form">
