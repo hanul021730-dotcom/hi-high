@@ -483,3 +483,18 @@
 @media(max-width:640px){.voice-admin-grid{grid-template-columns:1fr}}
 /* BL-73: 본문(.admin-content) 안에 놓인 알림은 바깥 여백(42px)을 두 번 먹지 않게 */
 .admin-content>.admin-message,.admin-content>.admin-alert{margin:0 0 18px}
+/* BL-74 사이트 설정 › 후기 칸(왼쪽) · 링크 칸(오른쪽) */
+.settings-split-links>.admin-panel{margin-bottom:0;min-width:0}
+.admin-shell .review-add-form{display:grid;gap:8px;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.admin-shell .review-add-row{display:grid;grid-template-columns:auto minmax(0,1fr) 72px;gap:8px}
+.admin-shell .review-add-form select,.admin-shell .review-add-form input,.admin-shell .review-add-form textarea{width:100%;border:1px solid #e2e3e7;border-radius:8px;background:#fff;padding:8px 10px;font-size:14px}
+.admin-shell .review-add-form .button{justify-self:end;padding:9px 16px;font-size:13px}
+.review-dept{margin-top:14px}
+.review-dept h3{margin:0 0 6px;font-size:15px}
+.review-dept h3 .muted{font-size:12px;font-weight:600}
+.review-dept ul{list-style:none;margin:0;padding:0}
+.review-dept li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.review-dept li.is-hidden{opacity:.55}
+.review-dept li p{margin:0;font-size:13px;line-height:1.55;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.review-dept li p .muted{font-size:12px}
+.review-toggle{flex:none;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:700;white-space:nowrap}

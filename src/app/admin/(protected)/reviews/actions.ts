@@ -1,5 +1,5 @@
 "use server";
-// FN-A13 후기 관리(SCR-A09): 추가 · 내리기 · 되살리기. 저장은 Reviews 시트 탭(지우지 않고 hidden).
+// FN-A13 후기 관리(2026-11-18부터 사이트 설정 SCR-A03의 '후기' 칸, BL-74): 추가 · 내리기 · 되살리기. 저장은 Reviews 시트 탭(지우지 않고 hidden).
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
@@ -40,7 +40,8 @@ function back(result: ActionResult<unknown>, okMessage: string): never {
   const q = new URLSearchParams();
   if (result.ok) q.set("msg", okMessage);
   else q.set("error", result.message);
-  redirect(`/admin/reviews?${q.toString()}`);
+  q.set("from", "reviews");
+  redirect(`/admin/settings?${q.toString()}#set-reviews`);
 }
 
 export async function addReviewFormAction(formData: FormData): Promise<void> {

@@ -16,7 +16,6 @@ const GROUPS: { title: string; links: [href: string, label: string, icon: IconNa
       ["/admin/activities", "활동 검수", "check"],
       ["/admin/notices", "공지사항", "megaphone"],
       ["/admin/voice", "한마디", "bubble"],
-      ["/admin/reviews", "후기 관리", "pen"],
       ["/admin/faq", "FAQ 관리", "question"],
       ["/admin/staff", "임원진 관리", "people"],
     ],
