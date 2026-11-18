@@ -4,7 +4,7 @@
 // - 데스크톱 맨 위: 전체 상단 바(로고 / 메뉴 5개 / 운영진 로그인 / 활동 신청). 일정 · 커뮤니티는 눌러서 작은 드롭다운.
 // - 일정 거리 아래로 내리면 화면 위쪽 가운데 짧은 캡슐(손 로고 / 지금 구간 · 페이지 이름 / 메뉴 버튼)로 모이고,
 //   위로 조금(약 16px)만 올려도 페이지 중간에서 전체 바로 돌아오고 다시 내리면(약 50px) 캡슐로. 맨 위에서는 항상 전체 바.
-// - 캡슐 메뉴 버튼: 캡슐이 아래로 늘어나 전체 메뉴(하위 항목은 아코디언) · 활동 신청 · 운영진 로그인 · 공지를 보여 준다.
+// - 캡슐 메뉴 버튼: 캡슐이 아래로 늘어나 전체 메뉴(하위 항목은 아코디언) · 활동 신청 · 운영진 로그인를 보여 준다.
 // - 모바일: 처음부터 캡슐. 메뉴가 열려 있거나 안에 키보드 포커스가 있으면 스크롤에 따른 변형을 멈춘다.
 // 상단 바 자리는 높이가 고정된 빈 자리(.gnav)가 지켜 본문이 튀지 않는다. 홈에서는 첫 화면 로고(HeroLogo)가 붙은 뒤 나타난다.
 import Image from "next/image";
@@ -15,7 +15,6 @@ import { dropCurtain, liftCurtain, NAV_POP_KEY } from "@/lib/cinema-curtain";
 
 export type NavLeaf = { label: string; href: string };
 export type NavLink = NavLeaf | { label: string; children: NavLeaf[] };
-export type NavNotice = { text: string; url?: string };
 
 const CAPSULE_BAR = 52; // 캡슐 한 줄 높이(px)
 const RESTORE_AFTER = 16; // 위로 이만큼(px) 쌓이면 전체 바로
@@ -49,7 +48,7 @@ function Chevron() {
   return <i className="gnav-chev" aria-hidden />;
 }
 
-export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; applyUrl: string; notice?: NavNotice }) {
+export function TopNavigation({ links, applyUrl }: { links: NavLink[]; applyUrl: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const header = useRef<HTMLElement>(null);
@@ -187,7 +186,7 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
     if (!el || !list) return;
     const max = window.innerHeight - 28;
     el.style.setProperty("--open-h", `${Math.min(max, CAPSULE_BAR + list.scrollHeight)}px`);
-  }, [panelOpen, accordion, notice, links]);
+  }, [panelOpen, accordion, links]);
 
   /* ── 닫기: 주소가 바뀌면 · 바깥을 누르면 · Escape ── */
   const [shownPath, setShownPath] = useState(pathname);
@@ -246,20 +245,10 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
     window.setTimeout(() => router.push(href), wait);
   };
 
-  const noticeNode =
-    notice?.text &&
-    (notice.url ? (
-      <a href={notice.url} target="_blank" rel="noopener noreferrer">
-        {notice.text}
-      </a>
-    ) : (
-      <span>{notice.text}</span>
-    ));
-
   return (
     <header
       ref={header}
-      className={`gnav${isLanding ? " is-landing" : ""}${notice?.text ? " has-notice" : ""}`}
+      className={`gnav${isLanding ? " is-landing" : ""}`}
       data-state={capsule ? "capsule" : "full"}
       data-open={(capsule && panelOpen) || undefined}
     >
@@ -354,7 +343,6 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
 
         {/* 캡슐 펼침: 전체 메뉴(하위는 아코디언) · 활동 신청 · 운영진 로그인 · 공지 */}
         <div ref={panel} id="gnav-panel" className="gnav-panel" inert={!(capsule && panelOpen)}>
-          {noticeNode && <p className="gnav-panel-notice">{noticeNode}</p>}
           <ul className="gnav-rows" aria-label="주 메뉴">
             {links.map((item, i) =>
               isGroup(item) ? (
@@ -405,11 +393,6 @@ export function TopNavigation({ links, applyUrl, notice }: { links: NavLink[]; a
           </div>
         </div>
       </div>
-      {noticeNode && (
-        <div className="gnav-notice" inert={capsule}>
-          {noticeNode}
-        </div>
-      )}
     </header>
   );
 }

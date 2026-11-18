@@ -44,7 +44,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     // 커뮤니티 = 공지사항(notices_on일 때만) · 한마디(voice_on일 때만) · FAQ (BL-47)
     { label: "커뮤니티", children: [...(config.notices_on ? [{ label: "공지사항", href: "/notices" }] : []), ...(config.voice_on ? [{ label: "한마디", href: "/voice" }] : []), { label: "FAQ", href: "/faq" }] },
   ];
-  const notice = config.notice_on && config.notice_text ? { text: config.notice_text, url: config.notice_url } : undefined;
 
   return (
     <html lang="ko">
@@ -61,7 +60,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <div className="site-shell">
           <SmoothWheel />
           <SeedBanner show={!isSheetsConfigured()} />
-          <TopNavigation links={links} applyUrl={config.apply_url} notice={notice} />
+          <TopNavigation links={links} applyUrl={config.apply_url} />
           <div className="site-main">
             {children}
             <SiteFooter clubName={config.club_name} cafeUrl={config.cafe_url} instagramUrl={config.instagram_url} email={config.contact_email} year={todayKST().slice(0, 4)} />

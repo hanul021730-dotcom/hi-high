@@ -111,7 +111,7 @@ export default async function Home() {
               currentYear={thisYear}
               term={config.current_term || counts.length}
               members={config.member_count}
-              total={config.total_member_count || counts.reduce((a, b) => a + b, 0)}
+              total={config.total_member_count || String(counts.reduce((a, b) => a + b, 0))}
               termCounts={counts}
             />
             <ShowcaseTeams teams={teams} />

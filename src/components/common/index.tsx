@@ -1,9 +1,7 @@
-// 공통 조각: 페이지 머리 · 빈 상태 · 오류 안내 · 부서 뱃지 · 예시 데이터 띠 · 공지 띠
-import Link from "next/link";
+// 공통 조각: 페이지 머리 · 빈 상태 · 오류 안내 · 부서 뱃지 · 예시 데이터 띠
 import type { ReactNode } from "react";
 import { COPY } from "@/lib/copy";
 import { deptLabel, type Dept } from "@/lib/schemas/common";
-import type { SiteConfig } from "@/lib/schemas/config";
 
 /**
  * 안쪽 화면 공통 머리(2026-11-13): 첫 화면 '부서 소개'와 같은 짙은 초록 띠.
@@ -68,17 +66,3 @@ export function SeedBanner({ show }: { show: boolean }) {
   );
 }
 
-/** FN-P06 공지 띠: notice_on일 때만. */
-export function NoticeBar({ config }: { config: SiteConfig }) {
-  if (!config.notice_on || !config.notice_text) return null;
-  const inner = (
-    <>
-      {config.notice_text} {config.notice_url && <span aria-hidden>→</span>}
-    </>
-  );
-  return (
-    <div className="notice-bar">
-      <div className="container">{config.notice_url ? <Link href={config.notice_url}>{inner}</Link> : inner}</div>
-    </div>
-  );
-}

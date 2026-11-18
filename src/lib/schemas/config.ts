@@ -26,12 +26,9 @@ export const SiteConfigSchema = z.object({
   banner_subtitle: text(120, "서로 하이파이브하는 봉사 동아리"),
   banner_file_id: text(80),
   member_count: int(0),
-  total_member_count: int(0),
+  total_member_count: text(20), // 글자도 가능(예: 1,300+). 비면 기수별 인원 합계
   term_member_counts: text(400),
   founded_year: int(0),
-  notice_on: bool,
-  notice_text: text(80),
-  notice_url: url(""),
   apply_url: url("https://d1uxffzku5enxk.cloudfront.net/"),
   instagram_url: url(""),
   contact_email: text(120),
@@ -63,7 +60,7 @@ export const SiteConfigSchema = z.object({
   recruit_hero_folder_id: text(80), // 그 사진을 올리는 드라이브 폴더(공통 부서 폴더 아래, 첫 업로드 때 사이트가 만든다)
   recruit_folder_id: text(80), // 드라이브 지원서 폴더 ID(공용 계정 소유). 접수된 지원서를 {기수}기/ 로 복사한다. 비면 복사하지 않는다
   voice_on: bool,
-  notices_on: bool, // 공지사항 게시판(BL-47). 한 줄 공지 띠 notice_on과는 다른 설정이다
+  notices_on: bool, // 공지사항 게시판(BL-47).
 });
 
 export type SiteConfig = z.infer<typeof SiteConfigSchema>;
@@ -72,7 +69,7 @@ export type SiteConfig = z.infer<typeof SiteConfigSchema>;
 export const SettingsInputSchema = z.object({
   about_text: z.string().trim().max(4000),
   member_count: z.coerce.number().int().min(0).max(999),
-  total_member_count: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(99999)),
+  total_member_count: z.string().trim().max(20, "누적 활동 회원은 20자까지예요"),
   term_member_counts: z
     .string()
     .trim()
@@ -80,9 +77,6 @@ export const SettingsInputSchema = z.object({
     .refine((v) => v === "" || /^\d{1,4}(\s*,\s*\d{1,4})*$/.test(v), "기수별 인원은 1기부터 숫자를 쉼표로 이어 적어 주세요 (예: 38, 57, 97)"),
   founded_year: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().refine((n) => n === 0 || (n >= 1900 && n <= 2100), "연도를 4자리로 적어 주세요")),
   current_term: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().int().min(0).max(999)),
-  notice_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
-  notice_text: z.string().trim().max(60),
-  notice_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   apply_url: z.string().trim().url().startsWith("https://"),
   instagram_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   cafe_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
