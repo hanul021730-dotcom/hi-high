@@ -32,12 +32,17 @@ export function SettingsSaveBar({ formId }: { formId: string }) {
     if (!(form instanceof HTMLFormElement)) return;
     const update = () => setChanges(countChanges(form));
     const afterReset = () => window.setTimeout(update, 0); // reset 이벤트 뒤에 값이 돌아간다
-    form.addEventListener("input", update);
-    form.addEventListener("change", update);
+    // form 속성으로 폼 바깥에 둔 칸(BL-74 링크 칸)도 세려고 문서 전체에서 듣고, 이 폼에 묶인 칸만 반응한다
+    const onField = (event: Event) => {
+      const t = event.target as { form?: HTMLFormElement | null } | null;
+      if (t?.form === form) update();
+    };
+    document.addEventListener("input", onField);
+    document.addEventListener("change", onField);
     form.addEventListener("reset", afterReset);
     return () => {
-      form.removeEventListener("input", update);
-      form.removeEventListener("change", update);
+      document.removeEventListener("input", onField);
+      document.removeEventListener("change", onField);
       form.removeEventListener("reset", afterReset);
     };
   }, [formId]);
