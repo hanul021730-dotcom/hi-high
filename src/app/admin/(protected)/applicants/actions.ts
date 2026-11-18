@@ -1,12 +1,12 @@
 "use server";
-// FN-A11 지원자 관리: 상태 · 메모 · 30일 삭제 · 한 명 삭제(BL-55) (DSGN-03 §2.9). 첫 줄 requireAdmin → zod → repo.
+// FN-A11 지원자 관리: 상태 · 메모 · 6개월 뒤 수동 삭제 · 한 명 삭제(BL-55) (DSGN-03 §2.9). 첫 줄 requireAdmin → zod → repo.
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
 import { todayKST } from "@/lib/format";
 import { copyApplicantToDrive, deleteApplicant, purgeApplicants, saveApplicantNote, setApplicantStatus } from "@/lib/repo/applicants";
 import { getSiteConfig, setConfigValue } from "@/lib/repo/config";
-import { addDays, APPLICANT_ID_RE, DeleteApplicantInputSchema, parseSchedule, PurgeApplicantsInputSchema, SaveApplicantNoteInputSchema, scheduleEndDate, SetApplicantStatusInputSchema } from "@/lib/schemas/applicant";
+import { addMonths, APPLICANT_ID_RE, DeleteApplicantInputSchema, parseSchedule, PurgeApplicantsInputSchema, RETENTION_MONTHS, SaveApplicantNoteInputSchema, scheduleEndDate, SetApplicantStatusInputSchema } from "@/lib/schemas/applicant";
 import type { ActionResult } from "@/lib/types";
 
 export async function setApplicantStatusAction(input: unknown): Promise<ActionResult<{ id: string }>> {
@@ -34,7 +34,7 @@ export async function deleteApplicantAction(input: unknown): Promise<ActionResul
   return deleteApplicant(parsed.data.id);
 }
 
-/** 모집 종료 + 30일이 지나야 가능. 현재 모집 중인 기수는 거절. 끝나면 Config recruit_purged_{기수}=TRUE. */
+/** 모집 종료 + 6개월이 지나야 가능(운영진이 직접 누를 때만, 자동 삭제 없음). 현재 모집 중인 기수는 거절. 끝나면 Config recruit_purged_{기수}=TRUE. */
 export async function purgeApplicantsAction(input: unknown): Promise<ActionResult<{ purged: number; failed: number; drive: number | "failed" | null }>> {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
@@ -44,9 +44,9 @@ export async function purgeApplicantsAction(input: unknown): Promise<ActionResul
   const config = await getSiteConfig();
   const today = todayKST();
   if (term === config.recruit_term) {
-    if (config.recruit_on) return { ok: false, code: "VALIDATION", message: "지금 모집 중인 기수예요. 모집을 닫고 30일 뒤에 삭제할 수 있어요." };
+    if (config.recruit_on) return { ok: false, code: "VALIDATION", message: "지금 모집 중인 기수예요. 모집을 닫고 6개월 뒤에 삭제할 수 있어요." };
     const end = scheduleEndDate(parseSchedule(config.recruit_schedule, today));
-    if (end && addDays(end, 30) > today) return { ok: false, code: "VALIDATION", message: `모집 종료 + 30일(${addDays(end, 30)}) 뒤에 삭제할 수 있어요.` };
+    if (end && addMonths(end, RETENTION_MONTHS) > today) return { ok: false, code: "VALIDATION", message: `모집 종료 + ${RETENTION_MONTHS}개월(${addMonths(end, RETENTION_MONTHS)}) 뒤에 삭제할 수 있어요.` };
   }
   const result = await purgeApplicants(term);
   if (!result.ok) return result;

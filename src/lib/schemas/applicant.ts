@@ -5,9 +5,10 @@ import { sheetText } from "./common";
 
 export const APPLICANT_TAB = "Applicants";
 export const APPLICANT_ID_RE = /^P-\d{8}-[0-9a-f]{4}$/;
-export const APPLICANT_STATUSES = ["received", "reviewed", "done"] as const;
+// 2026-11-18(BL-70): 접수·검토·완료 → 확인 필요(방금 들어옴) · 문제 있음(검수했는데 문제) · 이상 없음(검수 끝, 멀쩡). 시트에 남은 옛 값은 reviewed→확인 필요, done→이상 없음으로 읽는다.
+export const APPLICANT_STATUSES = ["received", "issue", "ok"] as const;
 export type ApplicantStatus = (typeof APPLICANT_STATUSES)[number];
-export const APPLICANT_STATUS_LABEL: Record<ApplicantStatus, string> = { received: "접수", reviewed: "검토", done: "완료" };
+export const APPLICANT_STATUS_LABEL: Record<ApplicantStatus, string> = { received: "확인 필요", issue: "문제 있음", ok: "이상 없음" };
 
 /** 파일은 브라우저가 저장소(S3)로 직접 올리므로 서버 요청 한도와 무관하다. 사진이 든 지원서를 넉넉히 받는 크기. */
 export const MAX_FILE_MB = 20;
@@ -151,6 +152,17 @@ export function scheduleEndDate(stages: ScheduleStage[]): string | null {
 }
 
 /** YYYY-MM-DD 에 n일을 더한다(UTC 정오 기준이라 시간대 영향 없음). */
+/** YYYY-MM-DD에 달 수를 더한다(말일이 없으면 그 달 말일). */
+export function addMonths(date: string, months: number): string {
+  const p = parseDate(date);
+  if (!p) return date;
+  const last = new Date(Date.UTC(p.y, p.m - 1 + months + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(p.y, p.m - 1 + months, Math.min(p.d, last), 12)).toISOString().slice(0, 10);
+}
+
+/** 지원서 보관 기한(개월). 이 기간이 지난 뒤 운영진이 직접 삭제한다 — 자동 삭제는 하지 않는다. */
+export const RETENTION_MONTHS = 6;
+
 export function addDays(date: string, days: number): string {
   const p = parseDate(date);
   if (!p) return date;
@@ -168,7 +180,7 @@ export const ApplicantRowSchema = z.object({
   file_id: sheetText,
   file_url: sheetText,
   drive_url: sheetText, // 선택 열: 드라이브로 복사된 파일 주소(없으면 복사 여부를 알 수 없음)
-  status: z.enum(APPLICANT_STATUSES).catch("received"),
+  status: z.preprocess((v) => (v === "done" ? "ok" : v === "reviewed" ? "received" : v), z.enum(APPLICANT_STATUSES)).catch("received"),
   note: sheetText,
 });
 export type ApplicantRow = z.infer<typeof ApplicantRowSchema>;

@@ -8,7 +8,6 @@ import { toParagraphs } from "@/lib/format";
 import { getNotes } from "@/lib/repo/notes";
 import { getTemplateBoard } from "@/lib/repo/templates";
 import { RESOURCE_TAB_CATEGORIES, TEMPLATE_KINDS } from "@/lib/schemas/common";
-import { FAQ_TAB } from "@/lib/schemas/faq";
 import { groupNotes, type NoteItem } from "@/lib/schemas/note";
 import type { TemplateItem } from "@/lib/schemas/others";
 import { archiveNoteFormAction, archiveTemplateFormAction, saveNoteFormAction, saveTemplateFormAction } from "./actions";
@@ -290,7 +289,6 @@ export default async function AdminResources({ searchParams }: { searchParams: P
   const isResourceFolder = (name: string) => (RESOURCE_TAB_CATEGORIES as readonly string[]).includes(name);
   const configured = isSheetsConfigured();
   const sheetLink = configured ? sheetUrl(await getSheetGid("Templates").catch(() => null)) : null;
-  const faqSheetLink = configured ? sheetUrl(await getSheetGid(FAQ_TAB).catch(() => null)) : null; // FN-P19: FAQ는 시트에서 편집
   // 파일이 없어도 메모가 있는 폴더는 보인다(자료 분류가 아닌 폴더만)
   const folderViews = [
     ...board.folders.map((f) => ({ name: f.name, items: f.items })),
@@ -317,11 +315,6 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           <Link href="/admin/resources?tab=note" className={`resource-add-btn ${tab === "note" ? "is-on" : ""}`}>
             ＋ 메모 쓰기
           </Link>
-          {faqSheetLink && (
-            <a className="status-pill" href={faqSheetLink} target="_blank" rel="noopener noreferrer">
-              FAQ 시트에서 열기
-            </a>
-          )}
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
               시트에서 열기

@@ -1,5 +1,6 @@
 // SCR-A14 모집 설정 (FN-A18, 2026-11-11): 사이트 설정(SCR-A03)의 '모집 · 지원'을 Recruiting 메뉴로 옮긴 화면.
 // 모집 열기 · 기수 · 기간 · 일정 → 모집 안내문(제목 · 본문 + 미리보기) → 지원서 접수 → 다음 모집 소식(카카오톡 채널) → 첫 화면 사진 바로가기.
+// BL-70: 모집 상태 · 일정(왼쪽)과 모집 안내문(오른쪽)을 반씩 나란히, [모집 페이지 열기] 글씨를 크게.
 // 저장은 모집 키만(recruit_* · kakao_channel_url). '모집 페이지 열기'가 켜져 있어도 오늘이 '서류 접수' 기간 밖이면 공개 화면은 모집 중이 아니다.
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -40,9 +41,10 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
         </div>
       )}
       <form action={saveRecruitSettingsFormAction} className="admin-content">
+        <div className="settings-split recruit-split">
         <section className="admin-panel">
           <h2>모집 상태 · 일정</h2>
-          <label className="checkbox-label">
+          <label className="checkbox-label recruit-open-toggle">
             <input type="checkbox" name="recruit_on" defaultChecked={c.recruit_on} /> 모집 페이지 열기 (지원서 접수)
           </label>
           <p className="muted">
@@ -82,6 +84,7 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
         <section className="admin-panel">
           <RecruitIntroEditor title={c.recruit_title} body={c.recruit_text} />
         </section>
+        </div>
 
         <section className="admin-panel">
           <h2>지원서 접수</h2>

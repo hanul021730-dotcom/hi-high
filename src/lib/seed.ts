@@ -326,8 +326,8 @@ export const legacyFaq: FaqItem[] = [
 /** 예시 데이터 모드의 지원자(운영진 화면 미리보기용). 실제 제출은 시트 연결 후에만 된다. */
 export const seedApplicants: Applicant[] = [
   { id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "19", name: "홍길동", contact: "010-1234-5678", fileId: "", fileUrl: "", driveUrl: "", status: "received", note: "", purged: false },
-  { id: "P-20270303-1b2c", submittedAt: "2027-03-03 09:40", term: "19", name: "김하이", contact: "010-2345-6789", fileId: "", fileUrl: "", driveUrl: "", status: "reviewed", note: "면접 3/18 14:00", purged: false },
-  { id: "P-20260305-9e0d", submittedAt: "2026-03-05 18:02", term: "18", name: "", contact: "", fileId: "", fileUrl: "", driveUrl: "", status: "done", note: "", purged: true },
+  { id: "P-20270303-1b2c", submittedAt: "2027-03-03 09:40", term: "19", name: "김하이", contact: "010-2345-6789", fileId: "", fileUrl: "", driveUrl: "", status: "issue", note: "면접 3/18 14:00", purged: false },
+  { id: "P-20260305-9e0d", submittedAt: "2026-03-05 18:02", term: "18", name: "", contact: "", fileId: "", fileUrl: "", driveUrl: "", status: "ok", note: "", purged: true },
 ];
 
 export const seedSchedule: ScheduleItem[] = [
