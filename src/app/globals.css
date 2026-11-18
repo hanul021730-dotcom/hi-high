@@ -445,3 +445,27 @@
 .admin-shell .ledger-save-note{font-size:14px;color:var(--muted);margin:0 0 16px;word-break:keep-all}
 .ledger-bar .ledger-popout{background:var(--brand);color:#fff;padding:12px 20px;font-size:16px;font-weight:800;box-shadow:0 4px 14px color-mix(in srgb,var(--brand) 40%,transparent)}
 @media(max-width:640px){.admin-shell .ledger-steps p{font-size:16px}}
+/* BL-70 지원자 관리: 상태 안내 · 메모 줄 · 맨 아래 보관 기한 */
+.applicant-legend{margin:0 0 14px;font-size:14px;word-break:keep-all}
+.tag.tag-warn{background:#fdeceb;color:#a1352f}
+.applicant-note{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:8px 0 0;font-size:15px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--brand) 8%,transparent);word-break:keep-all}
+.applicant-note b{margin-right:6px;color:var(--brand-deep)}
+.applicants-retention{margin:26px 0 8px;padding-top:14px;border-top:1px dashed var(--line)}
+.applicants-retention p{margin:0;font-size:13px;word-break:keep-all}
+.applicants-retention.is-due{border-top-color:#f3d6ad}
+.applicants-purge-details{margin-top:10px}
+.applicants-purge-details summary{cursor:pointer;font-size:14px;font-weight:700;color:#a1352f}
+.applicants-purge-details form{margin-top:10px}
+
+/* BL-70 모집 설정: 두 칸 나란히 · 모집 열기 스위치 크게 */
+.settings-split.recruit-split>.admin-panel{margin-bottom:0;min-width:0}
+.settings-split.recruit-split .admin-fold-body>:last-child{margin-bottom:12px}
+.admin-shell .recruit-open-toggle{font-size:20px;font-weight:800;color:var(--ink);align-items:center;gap:12px;margin:0 0 10px;padding:14px 16px;border:2px solid var(--brand);border-radius:12px;background:color-mix(in srgb,var(--brand) 8%,transparent)}
+.admin-shell .recruit-open-toggle input{width:24px;height:24px;margin:0}
+.applicant-note p{margin:0;min-width:0;overflow-wrap:anywhere}
+.applicant-note-delete{flex:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700;color:#a1352f;white-space:nowrap}
+.applicant-note-delete:hover{border-color:#a1352f}
+/* 모집 설정: 나란한 두 칸 높이 맞춤(둘 다 펼쳤을 때만), 제목과 모집 열기 사이 간격 */
+.settings-split.recruit-split{align-items:stretch}
+.settings-split.recruit-split:has(>details:not([open])){align-items:start}
+.admin-shell .admin-fold-body>.recruit-open-toggle:first-child{margin-top:8px}

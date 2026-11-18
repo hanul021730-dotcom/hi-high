@@ -1,8 +1,10 @@
 // SCR-A14 모집 설정 (FN-A18, 2026-11-11): 사이트 설정(SCR-A03)의 '모집 · 지원'을 Recruiting 메뉴로 옮긴 화면.
 // 모집 열기 · 기수 · 기간 · 일정 → 모집 안내문(제목 · 본문 + 미리보기) → 지원서 접수 → 다음 모집 소식(카카오톡 채널) → 첫 화면 사진 바로가기.
+// BL-70: 네 칸 모두 접고 펼 수 있게(처음엔 펼침), 상태 · 일정 | 안내문, 지원서 접수 | 다음 모집 소식을 반씩 나란히, [모집 페이지 열기] 글씨를 크게.
 // 저장은 모집 키만(recruit_* · kakao_channel_url). '모집 페이지 열기'가 켜져 있어도 오늘이 '서류 접수' 기간 밖이면 공개 화면은 모집 중이 아니다.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFold } from "@/components/admin/admin-fold";
 import { RecruitIntroEditor } from "@/components/admin/recruit-intro-editor";
 import { todayKST } from "@/lib/format";
 import { RECRUIT_STATUS_LABEL, recruitStatus } from "@/lib/recruit-status";
@@ -40,9 +42,9 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
         </div>
       )}
       <form action={saveRecruitSettingsFormAction} className="admin-content">
-        <section className="admin-panel">
-          <h2>모집 상태 · 일정</h2>
-          <label className="checkbox-label">
+        <div className="settings-split recruit-split">
+        <AdminFold title="모집 상태 · 일정" summary={`${c.recruit_on ? "모집 페이지 열림" : "모집 페이지 닫힘"}${c.recruit_term ? ` · ${c.recruit_term}기` : ""}`} open>
+          <label className="checkbox-label recruit-open-toggle">
             <input type="checkbox" name="recruit_on" defaultChecked={c.recruit_on} /> 모집 페이지 열기 (지원서 접수)
           </label>
           <p className="muted">
@@ -77,14 +79,15 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
               placeholder={"서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)"}
             />
           </label>
-        </section>
+        </AdminFold>
 
-        <section className="admin-panel">
-          <RecruitIntroEditor title={c.recruit_title} body={c.recruit_text} />
-        </section>
+        <AdminFold title="모집 안내문" summary={c.recruit_title ? c.recruit_title.replace(/\s+/g, " ").slice(0, 24) : "비어 있음"} open>
+          <RecruitIntroEditor title={c.recruit_title} body={c.recruit_text} legend={false} />
+        </AdminFold>
+        </div>
 
-        <section className="admin-panel">
-          <h2>지원서 접수</h2>
+        <div className="settings-split recruit-split">
+        <AdminFold title="지원서 접수" summary={c.recruit_form_url ? "구글폼으로 받는 중" : "사이트에서 바로 받기"} open>
           <div className="field-grid">
             <label>
               지원서 양식 파일 링크
@@ -107,16 +110,16 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
             지원서는 사이트 안에서 바로 받아요(파일은 비공개 저장소 S3 + 시트 Applicants + 알림 메일). 파일은 <Link href="/admin/applicants">지원자 관리</Link>에서 내려받을 수 있고, 드라이브 지원서 폴더를
             넣어 두면 접수될 때마다 그 폴더의 “○○기” 폴더로 자동 복사돼요(1~2분 걸릴 수 있어요). 구글폼 링크를 넣으면 그동안은 폼으로만 받아요(업로드 장애 때 폴백).
           </p>
-        </section>
+        </AdminFold>
 
-        <section className="admin-panel">
-          <h2>다음 모집 소식</h2>
+        <AdminFold title="다음 모집 소식" summary={c.kakao_channel_url ? "카카오톡 채널 연결됨" : "카카오톡 채널 없음"} open>
           <label>
             카카오톡 채널 친구 추가 링크 (메인 하단 · 모집 페이지의 ‘카카오톡 채널 추가하기’ 버튼, 비우면 모집 상태 안내만 보여요)
             <input name="kakao_channel_url" type="url" defaultValue={c.kakao_channel_url} placeholder="http://pf.kakao.com/_xxxxxx" maxLength={300} />
           </label>
           <p className="muted">모집 시작 공지는 카카오톡 채널 관리자센터에서 친구들에게 직접 보내 주세요. 사이트는 채널로 연결만 해요.</p>
-        </section>
+        </AdminFold>
+        </div>
 
         <div className="admin-top-actions admin-savebar">
           <button className="button button-dark" type="submit">

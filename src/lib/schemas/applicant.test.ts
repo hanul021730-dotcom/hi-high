@@ -76,7 +76,7 @@ describe("applicantsToCsv", () => {
   it("따옴표를 이스케이프하고 BOM으로 시작", () => {
     const csv = applicantsToCsv([{ id: "P-20270302-7f3a", submittedAt: "2027-03-02 21:14", term: "12", name: '홍"길동', contact: "010-1234-5678", fileId: "x", fileUrl: "", driveUrl: "", status: "received", note: "", purged: false }]);
     expect(csv.startsWith("﻿")).toBe(true);
-    expect(csv).toContain('"홍""길동","010-1234-5678","접수"');
+    expect(csv).toContain('"홍""길동","010-1234-5678","확인 필요"');
   });
 });
 
