@@ -1,4 +1,5 @@
 // SCR-A10 공지사항 관리 (FN-A14): 공지 글쓰기 · 수정 · 내리기. 저장은 Notices 시트 탭(지우지 않고 hidden).
+// BL-73: 게시판 꺼짐 안내를 본문 맨 위 한 줄 띠로(제목 · 설명 · 켜러 가기 버튼), 다른 알림과 같은 여백.
 // BL-55: [목록 · 수정] · [글쓰기] 탭(?view=new). 게시판이 꺼져 있으면 글쓰기 탭 없이 보관 목록만
 // 설정 notices_on이 꺼져 있으면 글쓰기를 숨기고 지금까지의 글만 보여 준다(보관). 클라이언트 JS 없이 <form action>.
 import type { Metadata } from "next";
@@ -80,9 +81,12 @@ export default async function AdminNotices({ searchParams }: { searchParams: Pro
       )}
       <div className="admin-content">
         {!on && (
-          <div className="admin-message" role="note">
-            공지사항이 꺼져 있어요. 메뉴와 공개 화면에는 보이지 않고, 지금까지 쓴 글은 아래에 그대로 보관돼 있어요. 다시 쓰려면{" "}
-            <Link href="/admin/settings">사이트 설정</Link>에서 ‘공지사항 게시판 열기’를 켜 주세요.
+          <div className="admin-off-note" role="note">
+            <strong>공지사항 게시판이 꺼져 있어요</strong>
+            <span>메뉴와 공개 화면에는 보이지 않고, 지금까지 쓴 글은 아래에 그대로 보관돼 있어요.</span>
+            <Link href="/admin/settings#set-links" className="button button-white">
+              사이트 설정에서 켜기 →
+            </Link>
           </div>
         )}
         {!sheets && (

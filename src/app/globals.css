@@ -434,3 +434,11 @@
 .settings-recruit-note{font-size:17px;font-weight:700;margin:0 0 22px}
 .settings-recruit-note a{margin-left:8px;color:var(--brand-deep);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:900px){.settings-split{grid-template-columns:1fr}}
+
+/* BL-73: 본문(.admin-content) 안에 놓인 알림은 바깥 여백(42px)을 두 번 먹지 않게 */
+.admin-content>.admin-message,.admin-content>.admin-alert{margin:0 0 18px}
+.admin-off-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 18px;padding:14px 16px 14px 20px;border:1px solid #f3d6ad;border-left:4px solid #d99a4e;border-radius:12px;background:#fff8ee;color:#6d4a1f;font-size:14px;word-break:keep-all}
+.admin-off-note strong{font-size:15px}
+.admin-off-note span{flex:1;min-width:200px}
+.admin-off-note .button{padding:9px 14px;font-size:13px;margin-left:auto}
+@media(max-width:640px){.admin-off-note .button{margin-left:0;width:100%}}
