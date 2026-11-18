@@ -424,3 +424,13 @@
   .staff-bulk-role{grid-column:1/-1}
   .staff-bulk-row input[name$="_name"]{grid-column:1/-1}
 }
+
+/* BL-68 사이트 설정: 소개 문구 · 홈 지표를 좌우 반씩, 기능 on/off 글씨 크게 */
+.settings-split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin-bottom:18px}
+.settings-split>.admin-fold{margin-bottom:0;min-width:0}
+.admin-shell .settings-toggles{display:grid;gap:14px;margin-top:6px}
+.admin-shell .settings-toggles .checkbox-label{font-size:17px;font-weight:700;color:var(--ink);align-items:center;gap:10px;margin:0}
+.admin-shell .settings-toggles .checkbox-label input{width:20px;height:20px;margin:0}
+.settings-recruit-note{font-size:17px;font-weight:700;margin:0 0 22px}
+.settings-recruit-note a{margin-left:8px;color:var(--brand-deep);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.settings-split{grid-template-columns:1fr}}

@@ -30,7 +30,7 @@ export function ShowcaseAbout({
   currentYear: number;
   term: number;
   members: number;
-  total: number;
+  total: string;
   termCounts: number[];
 }) {
   // D-01(2026-11-16): 작은따옴표로 감싼 영문('Hi' · 'High')은 따옴표를 빼고 이탤릭으로 강조한다. 나머지 글자는 그대로.

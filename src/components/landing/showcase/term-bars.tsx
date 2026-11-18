@@ -7,7 +7,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./term-bars.module.css";
 
-type Props = { foundedYear: number; currentYear: number; termCounts: number[]; total: number; members: number; term: number };
+type Props = { foundedYear: number; currentYear: number; termCounts: number[]; total: string; members: number; term: number };
 
 const fmt = (n: number) => n.toLocaleString("ko-KR");
 
@@ -42,10 +42,10 @@ export function TermBars({ foundedYear, currentYear, termCounts, total, members,
       <div className={styles.copy}>
         <p className={styles.kicker}>{foundedYear > 0 ? `Since ${foundedYear}` : "Members"}</p>
         <h3 className={styles.title}>
-          {total > 0 ? (
+          {total && total !== "0" ? (
             <>
               {term > 0 ? `${term}기 동안 ` : ""}
-              <em>{fmt(total)}명</em>이 함께했어요
+              <em>{/^\d+$/.test(total) ? `${fmt(Number(total))}명` : total}</em>이 함께했어요
             </>
           ) : (
             "함께한 사람들을 집계하고 있어요"
