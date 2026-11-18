@@ -5,6 +5,7 @@
 // 2026-11-16 병합: 모집 칸은 모집 설정(SCR-A14)으로 옮김 · 이달의 활동왕 삭제(친구 레포 v4.46 · v4.58).
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdminFold as Fold } from "@/components/admin/admin-fold";
 import { SettingsChips, SettingsSaveBar } from "@/components/admin/settings-guide";
 import { getSiteConfig } from "@/lib/repo/config";
 import { revalidateAllAction } from "../activities/actions";
@@ -19,22 +20,6 @@ const SECTIONS = [
   { id: "set-links", label: "링크 · 기능 on/off" },
 ];
 const short = (s: string, n = 28) => (s.length > n ? `${s.slice(0, n)}…` : s);
-
-/** 접힌 칸 제목 옆 요약 */
-function Fold({ id, title, summary, children }: { id: string; title: string; summary: string; children: React.ReactNode }) {
-  return (
-    <details id={id} className="admin-panel admin-fold">
-      <summary>
-        <span className="admin-fold-head">
-          <h2>{title}</h2>
-          <small>{summary}</small>
-        </span>
-        <span className="admin-fold-toggle" aria-hidden />
-      </summary>
-      <div className="admin-fold-body">{children}</div>
-    </details>
-  );
-}
 
 export default async function AdminSettings({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
   const [c, sp] = await Promise.all([getSiteConfig(), searchParams]);
