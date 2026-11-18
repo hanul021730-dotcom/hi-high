@@ -26,7 +26,7 @@ export function LedgerFrame({ src, title }: { src: string; title: string }) {
       <div className="ledger-bar">
         <span>{title}</span>
         <span className="ledger-bar-actions">
-          <a className="button button-white" href={src} target="_blank" rel="noopener noreferrer">
+          <a className="button ledger-popout" href={src} target="_blank" rel="noopener noreferrer">
             새 창에서 열기 ↗
           </a>
           <button type="button" className="button button-dark" onClick={() => setFull((v) => !v)} aria-pressed={full}>

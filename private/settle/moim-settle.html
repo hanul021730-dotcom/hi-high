@@ -707,8 +707,12 @@ const list=document.getElementById('list');let drag=null;
 list.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(e.target.closest('[data-stop],button,input,select'))return;const row=e.target.closest('.row');if(!row)return;
   const id=row.dataset.id;if(e.shiftKey&&UI.anchor){const vis=visibleRows().map(r=>r.id);const a=vis.indexOf(UI.anchor),b=vis.indexOf(id);if(a>=0&&b>=0){for(let i=Math.min(a,b);i<=Math.max(a,b);i++)UI.sel.add(vis[i])}}else{toggleSel(id)}
   UI.anchor=id;const mode=UI.sel.has(id);row.classList.toggle('sel',mode);if(e.pointerType!=='touch')drag={mode,last:id};renderSelbar();e.preventDefault()});
-list.addEventListener('pointermove',e=>{if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.row');if(!el||el.dataset.id===drag.last)return;drag.last=el.dataset.id;toggleSel(el.dataset.id,drag.mode);el.classList.toggle('sel',drag.mode);renderSelbar()});
-window.addEventListener('pointerup',()=>{drag=null});
+/* 드래그 중 목록이 스크롤돼도 끊기지 않게: 포인터를 창 전체에서 따라가고, 목록 가장자리(또는 바깥)에서는 자동 스크롤, 휠 스크롤 때도 다시 계산 */
+function dragApply(){if(!drag||drag.x==null)return;const el=document.elementFromPoint(drag.x,drag.y)?.closest('.row');if(!el||!list.contains(el)||el.dataset.id===drag.last)return;drag.last=el.dataset.id;toggleSel(el.dataset.id,drag.mode);el.classList.toggle('sel',drag.mode);renderSelbar()}
+function dragTick(){if(!drag){return}const r=list.getBoundingClientRect(),edge=48;let v=0;if(drag.y>r.bottom-edge)v=Math.min(26,(drag.y-(r.bottom-edge))/3+4);else if(drag.y<r.top+edge)v=-Math.min(26,((r.top+edge)-drag.y)/3+4);if(v){list.scrollTop+=v;dragApply()}requestAnimationFrame(dragTick)}
+window.addEventListener('pointermove',e=>{if(!drag)return;const first=drag.x==null;drag.x=e.clientX;drag.y=e.clientY;dragApply();if(first)requestAnimationFrame(dragTick)});
+list.addEventListener('scroll',dragApply,{passive:true});
+window.addEventListener('pointerup',()=>{drag=null});window.addEventListener('pointercancel',()=>{drag=null});
 list.addEventListener('dblclick',e=>{if(e.target.closest('[data-stop],button,input'))return;const row=e.target.closest('.row');if(!row)return;UI.sel.delete(row.dataset.id);UI.edit=row.dataset.id;renderTx();renderSelbar()});
 list.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();UI.edit=ed.dataset.edit;renderTx();return}
   const more=e.target.closest('[data-more]');if(more){UI.extra.add(more.dataset.more);renderTx();return}
