@@ -79,3 +79,30 @@ export function shortNumber(n: number): string {
   if (n >= 10000) return `${(Math.round(n / 1000) / 10).toLocaleString("ko-KR")}만`;
   return n.toLocaleString("ko-KR");
 }
+
+/** 고를 수 있는 해: 기록(게시물 · 하루 기록)이 있는 해 + 올해, 최근 해가 앞. */
+export function availableYears(posts: InsightPost[], days: InsightDay[], thisYear: string): string[] {
+  const years = new Set<string>([thisYear]);
+  for (const p of posts) if (/^\d{4}-/.test(p.postedAt)) years.add(p.postedAt.slice(0, 4));
+  for (const d of days) if (/^\d{4}-/.test(d.date)) years.add(d.date.slice(0, 4));
+  return [...years].sort((a, b) => b.localeCompare(a));
+}
+
+/** 그 해 1~12월. */
+export function monthsOfYear(year: string): string[] {
+  return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+}
+
+/** 고른 기간 합계(연도 보기 요약 줄): 게시물 · 좋아요 · 게시물 조회수, 팔로워는 기간 첫 기록 → 마지막 기록. */
+export function periodSummary(stats: MonthStat[], days: InsightDay[]): { posts: number; likes: number; postViews: number | null; followersFrom: number | null; followersTo: number | null } {
+  const months = new Set(stats.map((s) => s.month));
+  const inPeriod = days.filter((d) => months.has(d.date.slice(0, 7)) && d.followers !== null).sort((a, b) => a.date.localeCompare(b.date));
+  const views = stats.map((s) => s.postViews).filter((v): v is number => v !== null);
+  return {
+    posts: stats.reduce((s, m) => s + m.posts, 0),
+    likes: stats.reduce((s, m) => s + m.likes, 0),
+    postViews: views.length ? views.reduce((s, v) => s + v, 0) : null,
+    followersFrom: inPeriod[0]?.followers ?? null,
+    followersTo: inPeriod.at(-1)?.followers ?? null,
+  };
+}

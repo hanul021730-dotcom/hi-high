@@ -32,6 +32,51 @@
   line-height: 1.5;
   word-break: keep-all;
 }
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 6px;
+}
+.panelHead h2 {
+  margin: 0 !important;
+}
+.periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.periods a {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.periods a:hover {
+  color: var(--ink);
+}
+.periods a[aria-current="page"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--paper);
+}
+.summary {
+  font-size: 14px !important;
+  color: var(--ink) !important;
+  background: var(--brand-soft);
+  border-radius: 10px;
+  padding: 10px 14px;
+  word-break: keep-all;
+}
+.summary b {
+  margin-right: 6px;
+}
 .charts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
