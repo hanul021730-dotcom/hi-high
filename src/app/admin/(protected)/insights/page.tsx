@@ -68,6 +68,14 @@ export default async function AdminInsights({ searchParams }: { searchParams: Pr
           {w}
         </div>
       ))}
+      {data.warnings.length > 0 && data.sheetLink && (
+        <div className="admin-alert" role="note">
+          <a href={data.sheetLink} target="_blank" rel="noopener noreferrer">
+            사이트가 읽는 시트 열기
+          </a>{" "}
+          — Apps Script가 기록한 시트와 같은 파일인지 확인해 주세요.
+        </div>
+      )}
 
       <div className="admin-content">
         <section className={styles.tiles} aria-label="한눈에 보기">
