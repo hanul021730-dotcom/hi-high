@@ -29,6 +29,9 @@ const INS_TEXT_COLS = ['date', 'collected_at', 'id', 'posted_at', 'type', 'perma
  * 인스타 · 구글 쪽 호출 한도(urlfetch rateMax)에 걸리지 않게 5개씩, 묶음 사이 1초 쉰다.
  */
 const INS_RECENT_DAYS = 60;
+/** 비즈니스(프로페셔널) 계정으로 바꾸기 전에 올린 게시물: 인스타가 인사이트를 주지 않는다(오류 100/2108006). 다시 묻지 않게 updated_at에 이 표시. */
+const INS_NA = '없음(프로 계정 전환 전 게시물)';
+const INS_NA_SUBCODE = 2108006;
 const INS_MAX_PER_RUN = 150;
 const INS_BATCH = 5;
 const INS_TIME_BUDGET_MS = 4 * 60 * 1000;
@@ -148,6 +151,7 @@ function insCollectPosts_(t, ss) {
   list.forEach((m) => {
     const prev = old[m.id];
     const at = prev ? String(prev.updated_at || '') : '';
+    if (at === INS_NA) return; // 인사이트가 없는 게시물 — 다시 묻지 않는다
     if (!at) never.push(m.id);
     else if (postedAt(m) >= cutoff) recent.push(m.id);
     else stale.push({ id: m.id, at: at });
@@ -155,9 +159,14 @@ function insCollectPosts_(t, ss) {
   stale.sort((a, b) => a.at.localeCompare(b.at));
   const refresh = never.concat(recent, stale.map((x) => x.id)).slice(0, INS_MAX_PER_RUN);
   const insights = insMediaInsights_(t, refresh);
-  const done = Object.keys(insights).length;
+  const ids = Object.keys(insights);
+  const na = ids.filter((id) => insights[id].na).length;
   const left = never.filter((id) => !insights[id]).length;
-  console.log('게시물 ' + list.length + '개 중 ' + done + '개 인사이트 읽음' + (left ? ' · 아직 못 읽은 게시물 ' + left + '개(다음 실행에 이어서)' : ''));
+  console.log(
+    '게시물 ' + list.length + '개 중 ' + (ids.length - na) + '개 인사이트 읽음' +
+      (na ? ' · 프로 계정 전환 전 게시물 ' + na + '개는 인사이트 없음(좋아요 · 댓글만, 다시 묻지 않음)' : '') +
+      (left ? ' · 아직 못 읽은 게시물 ' + left + '개(다음 실행에 이어서)' : ''),
+  );
 
   const now = insNow_();
   return list.map((m) => {
@@ -175,7 +184,7 @@ function insCollectPosts_(t, ss) {
       reach: pick('reach'),
       saves: pick('saves'),
       shares: pick('shares'),
-      updated_at: ins ? now : prev.updated_at || '', // 빈칸 = 아직 못 읽음(다음 실행에서 먼저 읽는다)
+      updated_at: ins ? (ins.na ? INS_NA : now) : prev.updated_at || '', // 빈칸 = 아직 못 읽음(다음 실행에서 먼저 읽는다)
     };
   });
 }
@@ -233,9 +242,11 @@ function insMediaInsights_(t, ids) {
       console.warn('게시물 인사이트를 더 읽지 못하고 멈춰요(' + i + '개까지 읽음): ' + (err && err.message ? err.message : err));
       break;
     }
-    const retry = batch.filter((id, k) => first[k].error);
+    const isNa = (data) => data.error && Number(data.error.error_subcode) === INS_NA_SUBCODE;
+    const retry = batch.filter((id, k) => first[k].error && !isNa(first[k]));
     first.forEach((data, k) => {
       if (!data.error) out[batch[k]] = read(data);
+      else if (isNa(data)) out[batch[k]] = { na: true };
     });
     if (retry.length) {
       let second;
@@ -246,7 +257,8 @@ function insMediaInsights_(t, ids) {
         break;
       }
       second.forEach((data, k) => {
-        if (data.error) console.warn('게시물 ' + retry[k] + ' 인사이트 실패: ' + siteIgErrText_(data.error));
+        if (isNa(data)) out[retry[k]] = { na: true };
+        else if (data.error) console.warn('게시물 ' + retry[k] + ' 인사이트 실패: ' + siteIgErrText_(data.error));
         else out[retry[k]] = read(data);
       });
     }
