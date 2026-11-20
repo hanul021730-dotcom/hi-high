@@ -5,7 +5,7 @@ import { CafeIcon, CameraIcon, MadeBy } from "@/components/site-footer";
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
-import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
+import { KAKAO_CHANNEL_COPY, WELCOME } from "@/lib/copy";
 import type { RecruitStatus } from "@/lib/recruit-status";
 import type { Review, ReviewDept } from "@/lib/schemas/review";
 import { TermBars } from "./term-bars";
@@ -61,6 +61,36 @@ export function ShowcaseAbout({
       </div>
 
       <TermBars foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
+      <ShowcaseWelcome />
+    </section>
+  );
+}
+
+/** 이런 분들을 환영해요(BL-77): About 구간 끝, 부서 소개 바로 앞. 왼쪽 이름표 + 오른쪽 제목 · 번호 목록(About 소개와 같은 틀). 문구는 copy.ts WELCOME. */
+export function ShowcaseWelcome() {
+  return (
+    <section className={styles.welcome} aria-labelledby="welcome-title">
+      <p className={styles.eyebrow} {...up(0)}>
+        {WELCOME.eyebrow}
+      </p>
+      <div>
+        <h2 id="welcome-title" className={styles.welcomeTitle} {...up(1)}>
+          {WELCOME.title}
+        </h2>
+        <ol className={styles.welcomeList}>
+          {WELCOME.items.map((item, i) => (
+            <li key={item.title} {...up(2 + i)}>
+              <span className={styles.welcomeNo} aria-hidden>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
