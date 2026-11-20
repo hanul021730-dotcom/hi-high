@@ -300,7 +300,7 @@ type ScheduleItem = {
 - 인스타 사진 찾기 순서: ① 공식 Instagram API(통합 로그인 시스템 사용자 토큰: `graph.facebook.com/v25.0/{IG_USER_ID}/media`, 만료 없음 / Instagram 로그인 토큰: `graph.instagram.com/me/media`, 매주 자동 갱신 → 같은 shortcode → `children`. 속성 `IG_ACCESS_TOKEN` · `IG_USER_ID`) ② 공개 임베드 페이지 ③ og:image. 사진 주소 목록은 10분 캐시(묶음마다 다시 찾지 않음). 구글 서버의 공개 페이지 요청은 로그인 필요로 막히는 경우가 많아 ①을 권장.
 - 스크립트는 비밀값(`SITE_UPLOAD_SECRET`)이 다르면 아무것도 하지 않고, 부서 폴더(`FOLDER_*`) 바로 아래 활동 폴더 안에서만 쓴다.
 
-### 4.6 Apps Script 인사이트 기록 (시간 트리거) — FN-A19 · ADR-19
+### 4.6 Apps Script 인사이트 기록 (시간 트리거) — FN-A19 · ADR-27
 
 `apps-script/Insights.gs` — 웹 앱 요청이 아니라 **매일 5시 시간 트리거**로 실행된다(`installInsightsTrigger`, 운영 프로젝트에만). 사이트는 이 스크립트를 부르지 않고 결과 탭만 읽는다.
 
@@ -372,4 +372,4 @@ type ScheduleItem = {
 | v2.18 | 2026-11-10 | 4.4 신청 사이트 일정: 운영진 목록(숨김 활동 포함)을 읽기 토큰으로 먼저 읽고 실패하면 공개 목록, `unlisted`(BL-53) | 유승연 · Claude |
 | v2.19 | 2026-11-10 | 2.10에 `deleteApplicantAction({ id })` 추가 — requireAdmin → zod(APPLICANT_ID_RE) → `deleteApplicant`(S3 → 시트 행 deleteRow, 쓰기 직전 id로 행 재조회)(BL-55) | 유승연 · Claude |
 | v2.20 | 2026-11-10 | `saveStaffBulkAction({ term, rows[] })`(FN-A16a): requireAdmin → zod(StaffBulkInputSchema, 줄 최대 12, 이름 있는데 직책 없으면 거절) → `saveStaffBulk`(탭 한 번 읽기, updateCells · appendRows) → invalidate(staff) | 유승연 · Claude |
-| v2.21 | 2026-11-20 | 2.13 인사이트(`getInsights` · `saveApplicantCountsFormAction`) · 4.6 Apps Script 인사이트 기록(`Insights.gs`, 매일 트리거) 추가 (FN-A19, ADR-19) | 김성현 · Claude |
+| v2.21 | 2026-11-20 | 2.13 인사이트(`getInsights` · `saveApplicantCountsFormAction`) · 4.6 Apps Script 인사이트 기록(`Insights.gs`, 매일 트리거) 추가 (FN-A19, ADR-27) | 김성현 · Claude |

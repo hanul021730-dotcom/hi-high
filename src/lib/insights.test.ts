@@ -1,4 +1,4 @@
-// TC-29 인사이트 묶음 계산 (FN-A19)
+// TC-37 인사이트 묶음 계산 (FN-A19)
 import { describe, expect, it } from "vitest";
 import { compareText, delta, lastMonths, mergeTermCounts, monthlyStats, shortNumber } from "./insights";
 import { formatApplicantCounts, InsightDayRowSchema, InsightPostRowSchema, parseApplicantCounts } from "./schemas/insights";

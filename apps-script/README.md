@@ -67,7 +67,7 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
    - 로그에 "인스타 계정 ID 후보"가 나오면 그 숫자를 `IG_USER_ID` 속성에 넣고 다시 실행 → `연결된 계정(통합 로그인 · 만료 없음): @…`이면 성공.
    - 예전 Instagram 로그인 토큰(60일)이면 `IG_USER_ID` 없이 바로 성공하고, `siteInstallTokenRefresh`를 1회 실행해 매주 자동 갱신.
 
-### 인스타 인사이트 매일 기록 (`Insights.gs`, FN-A19 · ADR-19)
+### 인스타 인사이트 매일 기록 (`Insights.gs`, FN-A19 · ADR-27)
 
 운영진 화면 **인사이트**(`/admin/insights`)가 읽는 `Insights`(하루 한 줄) · `InsightsPosts`(게시물 한 줄) 탭을 채운다. 위 인스타 공식 API 연결이 먼저 돼 있어야 한다(같은 토큰 · `SiteUpload.gs` 함수를 같이 쓴다).
 
