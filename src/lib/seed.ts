@@ -6,6 +6,7 @@ import type { AdminActivity } from "./schemas/activity";
 import type { FaqItem } from "./schemas/faq";
 import { RECRUIT_BODY_DEFAULT, RECRUIT_TITLE_DEFAULT, type SiteConfig } from "./schemas/config";
 import type { Notice } from "./schemas/notice";
+import type { InsightDay, InsightPost } from "./schemas/insights";
 import type { HistoryItem, LedgerEntry, Staff, TemplateItem } from "./schemas/others";
 import type { ScheduleItem } from "./schemas/schedule";
 import type { Review } from "./schemas/review";
@@ -363,3 +364,20 @@ export const seedNotices: Notice[] = [
   { id: "NT-20261103-a002", date: "2026-11-03", title: "11월 정기 모임 안내", body: "11월 정기 모임 장소와 시간은 단체 카톡방 공지를 확인해 주세요.\n\n처음 오는 부원도 편하게 오세요. 궁금한 점은 /faq 에 정리해 두었어요.", pinned: false, hidden: false, seq: 3 },
   { id: "NT-20261020-a003", date: "2026-10-20", title: "중간고사 기간 활동 쉬어 가요", body: "시험 기간 2주 동안은 봉사와 버킷이 열리지 않아요. 시험이 끝나면 다시 만나요.", pinned: false, hidden: false, seq: 4 },
 ];
+
+/**
+ * 인사이트 예시(SCR-A15, 시트가 없을 때만). 오늘 기준 지난 12개월 게시물 · 최근 45일 하루 기록을 규칙으로 만든다(무작위 아님 — 화면이 매번 같게).
+ * 실제 숫자는 Apps Script(Insights.gs)가 Insights · InsightsPosts 탭에 쌓는다.
+ */
+export function seedInsights(today: string): { days: InsightDay[]; posts: InsightPost[]; applicantCounts: Record<string, number> } {
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const day = (offset: number) => new Date(Date.UTC(y, m - 1, d - offset, 12)).toISOString().slice(0, 10);
+  const posts: InsightPost[] = [];
+  for (let i = 0; i < 48; i += 1) {
+    const wave = 1 + ((i * 7) % 5) / 10;
+    posts.push({ id: `seed-${i}`, postedAt: day(4 + i * 7), permalink: "", likes: Math.round((90 - i) * wave), comments: (i * 3) % 9, views: Math.round((1600 - i * 18) * wave), reach: Math.round((1100 - i * 12) * wave), saves: i % 6, shares: i % 4 });
+  }
+  const days: InsightDay[] = [];
+  for (let i = 45; i >= 1; i -= 1) days.push({ date: day(i), followers: 1180 + (45 - i) * 2, views: 380 + ((i * 37) % 160), reach: 240 + ((i * 23) % 90), interactions: 20 + (i % 15) });
+  return { days, posts, applicantCounts: { "10": 148, "11": 152, "12": 137 } };
+}
