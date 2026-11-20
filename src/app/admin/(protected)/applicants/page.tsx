@@ -151,7 +151,7 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                     <input type="hidden" name="status_filter" value={status} />
                     <input type="hidden" name="note" value="" />
                     <button className="applicant-note-delete" type="submit" aria-label={`${a.purged ? "" : a.name} 메모 삭제`}>
-                      메모 삭제 ✕
+                      메모 삭제
                     </button>
                   </form>
                 </div>
