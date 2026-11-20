@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import styles from "./admin-nav.module.css";
 
-type IconName = "check" | "pen" | "megaphone" | "question" | "bubble" | "doc" | "people" | "folder" | "wallet" | "sliders" | "calendar" | "image";
+type IconName = "check" | "pen" | "megaphone" | "question" | "bubble" | "doc" | "people" | "folder" | "wallet" | "sliders" | "calendar" | "image" | "chart";
 
 const GROUPS: { title: string; links: [href: string, label: string, icon: IconName][] }[] = [
   {
@@ -31,6 +31,7 @@ const GROUPS: { title: string; links: [href: string, label: string, icon: IconNa
   {
     title: "Tools",
     links: [
+      ["/admin/insights", "인사이트", "chart"],
       ["/admin/resources", "자료함", "folder"],
       ["/admin/ledger", "정산 장부", "wallet"],
     ],
@@ -94,6 +95,7 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
     </>
   ),
+  chart: <path d="M4 19.5h16M7 16.5v-5M12 16.5V7M17 16.5v-8" />,
   image: (
     <>
       <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
