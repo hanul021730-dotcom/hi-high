@@ -22,9 +22,16 @@ const INS_POST_TAB = 'InsightsPosts';
 const INS_DAY_HEADER = ['date', 'followers', 'views', 'reach', 'interactions', 'collected_at'];
 const INS_POST_HEADER = ['id', 'posted_at', 'type', 'permalink', 'likes', 'comments', 'views', 'reach', 'saves', 'shares', 'updated_at'];
 const INS_TEXT_COLS = ['date', 'collected_at', 'id', 'posted_at', 'type', 'permalink', 'updated_at'];
-/** 게시물 인사이트를 다시 읽는 범위: 새 게시물 + 최근 60일 + 오래 안 읽은 게시물 40개(하루 실행 시간 · 호출 수를 줄이려고). */
+/**
+ * 게시물 인사이트를 다시 읽는 순서 · 양(호출 한도 · 실행 6분 한도 때문에):
+ *   ① 아직 한 번도 못 읽은 게시물 → ② 최근 60일 → ③ 오래 안 읽은 게시물. 한 번에 최대 INS_MAX_PER_RUN개, 4분이 넘으면 멈춘다.
+ *   못 읽은 게시물은 다음 실행(다음 날, 또는 손으로 다시 실행)에 이어서 읽는다.
+ * 인스타 · 구글 쪽 호출 한도(urlfetch rateMax)에 걸리지 않게 5개씩, 묶음 사이 1초 쉰다.
+ */
 const INS_RECENT_DAYS = 60;
-const INS_STALE_PER_RUN = 40;
+const INS_MAX_PER_RUN = 150;
+const INS_BATCH = 5;
+const INS_TIME_BUDGET_MS = 4 * 60 * 1000;
 
 /** 매일 실행: 어제 계정 숫자 1줄 + 게시물 숫자 갱신. 같은 날 다시 돌려도 그 날 줄을 덮어쓴다. */
 function collectInsightsDaily() {
@@ -135,15 +142,22 @@ function insCollectPosts_(t, ss) {
   const old = insReadById_(ss, INS_POST_TAB, 'id');
   const cutoff = Utilities.formatDate(new Date(Date.now() - INS_RECENT_DAYS * 86400000), 'Asia/Seoul', 'yyyy-MM-dd');
   const postedAt = (m) => Utilities.formatDate(new Date(String(m.timestamp).replace(/\+0000$/, 'Z')), 'Asia/Seoul', 'yyyy-MM-dd');
-  const refresh = [];
+  const never = [];
+  const recent = [];
   const stale = [];
   list.forEach((m) => {
     const prev = old[m.id];
-    if (!prev || postedAt(m) >= cutoff) refresh.push(m.id);
-    else stale.push({ id: m.id, at: String(prev.updated_at || '') });
+    const at = prev ? String(prev.updated_at || '') : '';
+    if (!at) never.push(m.id);
+    else if (postedAt(m) >= cutoff) recent.push(m.id);
+    else stale.push({ id: m.id, at: at });
   });
-  stale.sort((a, b) => a.at.localeCompare(b.at)).slice(0, INS_STALE_PER_RUN).forEach((s) => refresh.push(s.id));
+  stale.sort((a, b) => a.at.localeCompare(b.at));
+  const refresh = never.concat(recent, stale.map((x) => x.id)).slice(0, INS_MAX_PER_RUN);
   const insights = insMediaInsights_(t, refresh);
+  const done = Object.keys(insights).length;
+  const left = never.filter((id) => !insights[id]).length;
+  console.log('게시물 ' + list.length + '개 중 ' + done + '개 인사이트 읽음' + (left ? ' · 아직 못 읽은 게시물 ' + left + '개(다음 실행에 이어서)' : ''));
 
   const now = insNow_();
   return list.map((m) => {
@@ -161,16 +175,33 @@ function insCollectPosts_(t, ss) {
       reach: pick('reach'),
       saves: pick('saves'),
       shares: pick('shares'),
-      updated_at: ins ? now : prev.updated_at || now,
+      updated_at: ins ? now : prev.updated_at || '', // 빈칸 = 아직 못 읽음(다음 실행에서 먼저 읽는다)
     };
   });
 }
 
-/** 게시물 인사이트를 25개씩 한꺼번에. 지원하지 않는 지표가 있어 실패하면 도달 · 저장만 다시 시도. { id: {views, reach, saves, shares} } */
+/**
+ * 게시물 인사이트를 INS_BATCH개씩, 묶음 사이 1초 쉬며 읽는다. 지원하지 않는 지표가 있어 실패하면 도달 · 저장만 다시 시도.
+ * 호출 한도(rateMax)에 걸리면 10초 · 20초 · 30초 쉬고 다시, 그래도 안 되거나 시간이 4분을 넘으면 거기까지 읽은 것만 돌려준다.
+ * { id: {views, reach, saves, shares} }
+ */
 function insMediaInsights_(t, ids) {
   const out = {};
+  const started = Date.now();
+  const fetchAll = (requests) => {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return UrlFetchApp.fetchAll(requests);
+      } catch (err) {
+        const limited = /rateMax|너무 많이|too many/i.test(String(err && err.message));
+        if (!limited || attempt >= 3) throw err;
+        console.warn('호출 한도에 걸려 ' + (attempt + 1) * 10 + '초 쉬어요.');
+        Utilities.sleep((attempt + 1) * 10000);
+      }
+    }
+  };
   const call = (metrics, batch) =>
-    UrlFetchApp.fetchAll(batch.map((id) => ({ url: t.host + '/' + id + '/insights?metric=' + metrics + '&access_token=' + encodeURIComponent(t.token), muteHttpExceptions: true }))).map((res) => {
+    fetchAll(batch.map((id) => ({ url: t.host + '/' + id + '/insights?metric=' + metrics + '&access_token=' + encodeURIComponent(t.token), muteHttpExceptions: true }))).map((res) => {
       try {
         return JSON.parse(res.getContentText());
       } catch (err) {
@@ -188,15 +219,33 @@ function insMediaInsights_(t, ids) {
     });
     return r;
   };
-  for (let i = 0; i < ids.length; i += 25) {
-    const batch = ids.slice(i, i + 25);
-    const first = call('views,reach,saved,shares', batch);
+  for (let i = 0; i < ids.length; i += INS_BATCH) {
+    if (Date.now() - started > INS_TIME_BUDGET_MS) {
+      console.log('시간이 길어져 ' + i + '개까지만 읽었어요. 나머지는 다음 실행에서 이어서 읽어요.');
+      break;
+    }
+    if (i) Utilities.sleep(1000);
+    const batch = ids.slice(i, i + INS_BATCH);
+    let first;
+    try {
+      first = call('views,reach,saved,shares', batch);
+    } catch (err) {
+      console.warn('게시물 인사이트를 더 읽지 못하고 멈춰요(' + i + '개까지 읽음): ' + (err && err.message ? err.message : err));
+      break;
+    }
     const retry = batch.filter((id, k) => first[k].error);
     first.forEach((data, k) => {
       if (!data.error) out[batch[k]] = read(data);
     });
     if (retry.length) {
-      call('reach,saved', retry).forEach((data, k) => {
+      let second;
+      try {
+        second = call('reach,saved', retry);
+      } catch (err) {
+        console.warn('게시물 인사이트를 더 읽지 못하고 멈춰요: ' + (err && err.message ? err.message : err));
+        break;
+      }
+      second.forEach((data, k) => {
         if (data.error) console.warn('게시물 ' + retry[k] + ' 인사이트 실패: ' + siteIgErrText_(data.error));
         else out[retry[k]] = read(data);
       });

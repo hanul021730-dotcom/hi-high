@@ -306,7 +306,7 @@ type ScheduleItem = {
 
 - 토큰 · 주소: `SiteUpload.gs`의 `siteIgTarget_()`(속성 `IG_ACCESS_TOKEN` · `IG_USER_ID`) — 통합 로그인 `graph.facebook.com/v25.0/{IG_USER_ID}`, Instagram 로그인 `graph.instagram.com/me`. 권한 `instagram_manage_insights` / `instagram_business_manage_insights`.
 - 계정: `GET {account}?fields=followers_count` · `GET {account}/insights?metric=views,reach,total_interactions&period=day&metric_type=total_value&since={어제 0시}&until={오늘 0시}` → `Insights` 한 줄(같은 날 덮어씀).
-- 게시물: `GET {account}/media?fields=id,timestamp,permalink,media_type,media_product_type,like_count,comments_count&limit=100`(페이지 넘김) → 고른 게시물만 `GET {host}/{media-id}/insights?metric=views,reach,saved,shares`(25개씩 `fetchAll`, 실패하면 `reach,saved`로 한 번 더) → `InsightsPosts`(id로 덮어씀).
+- 게시물: `GET {account}/media?fields=id,timestamp,permalink,media_type,media_product_type,like_count,comments_count&limit=100`(페이지 넘김) → 고른 게시물만 `GET {host}/{media-id}/insights?metric=views,reach,saved,shares`(5개씩 `fetchAll`, 묶음 사이 1초, 호출 한도에 걸리면 10 · 20 · 30초 쉬고 다시, 지표가 안 맞으면 `reach,saved`로 한 번 더, 최대 150개 · 4분) → `InsightsPosts`(id로 덮어씀).
 - 쓰기 시트: 스크립트 속성 `SHEET_ID`. 헤더 이름으로 열을 찾고 없는 열은 오른쪽에 추가, 날짜 · 글자 열은 텍스트 형식. `LockService`로 동시에 한 번만.
 - 확인용: `siteCheckInsights()` — 팔로워 · 어제 조회수 · 최근 게시물 1개 인사이트를 로그에(토큰은 찍지 않음). 권한이 없으면 무엇을 다시 만들지 안내.
 
