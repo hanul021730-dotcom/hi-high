@@ -61,8 +61,26 @@ export async function getInsights(): Promise<InsightsData> {
     const seed = seedInsights(todayKST());
     return { days: seed.days, posts: seed.posts, terms: mergeTermCounts(seed.applicantCounts, {}), applicantCountsText: formatApplicantCounts(seed.applicantCounts), lastRecorded: seed.days.at(-1)?.date ?? "", warnings: [], sample: true };
   }
-  const [tabs, raw, sheet] = await Promise.all([readTabs([INSIGHTS_TAB, INSIGHT_POSTS_TAB]), getConfigValueFresh(APPLICANT_COUNTS_KEY), countApplicantsByTerm()]);
+  // 세 가지를 따로 읽는다: 탭 하나가 없거나(시트 API는 없는 탭을 부르면 400) 실패해도 나머지는 보여 준다.
   const warnings: string[] = [];
+  const failed = (what: string, error: unknown) => {
+    console.warn(`[repo:insights] ${what} 읽기 실패`, error instanceof Error ? error.message : error);
+    warnings.push(`${what}을(를) 읽지 못했어요.`);
+  };
+  const [tabs, raw, sheet] = await Promise.all([
+    readTabs([INSIGHTS_TAB, INSIGHT_POSTS_TAB]).catch((error: unknown) => {
+      failed("Insights · InsightsPosts 탭", error);
+      return {} as Record<string, SheetTab>;
+    }),
+    getConfigValueFresh(APPLICANT_COUNTS_KEY).catch((error: unknown) => {
+      failed("지난 기수 지원자 수(Config)", error);
+      return "";
+    }),
+    countApplicantsByTerm().catch((error: unknown) => {
+      failed("Applicants 탭", error);
+      return { counts: {} as Record<string, number>, error: undefined };
+    }),
+  ]);
   if (!tabs[INSIGHTS_TAB]?.header.length) warnings.push("Insights 탭이 아직 없어요. Apps Script에서 collectInsightsDaily를 한 번 실행하면 만들어져요.");
   if (sheet.error) warnings.push(`지원자 수를 세지 못했어요: ${sheet.error}`);
   const days = readDays(tabs[INSIGHTS_TAB]);
