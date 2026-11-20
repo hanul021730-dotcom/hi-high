@@ -11,8 +11,8 @@ import { AdminFold as Fold } from "@/components/admin/admin-fold";
 import { SettingsChips, SettingsSaveBar } from "@/components/admin/settings-guide";
 import { getSiteConfig } from "@/lib/repo/config";
 import { listReviewsForAdmin } from "@/lib/repo/reviews";
-import { REVIEW_DEPTS } from "@/lib/schemas/review";
-import { addReviewFormAction, setReviewHiddenFormAction } from "../reviews/actions";
+import { REVIEW_KINDS, reviewCaption } from "@/lib/schemas/review";
+import { addReviewFormAction, deleteReviewFormAction } from "../reviews/actions";
 import { revalidateAllAction } from "../activities/actions";
 import { saveSettingsFormAction } from "./actions";
 
@@ -37,7 +37,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
     }),
   ]);
   const reviewItems = reviews?.items ?? [];
-  const reviewShown = reviewItems.filter((r) => !r.hidden).length;
+  const reviewShown = reviewItems.filter((r) => !r.hidden && r.kind).length;
   return (
     <>
       <header className="admin-top">
@@ -103,55 +103,64 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         </form>
 
         <div className="settings-split settings-split-links">
-          <Fold id="set-reviews" title="후기" summary={reviews ? `홈에 ${reviewShown}개 공개${reviewItems.length > reviewShown ? ` · 내림 ${reviewItems.length - reviewShown}개` : ""}` : "시트를 읽지 못했어요"} open={sp.from === "reviews"}>
-            <p className="muted">홈 맨 아래 후기 띠에 부서별로 흘러가요. 추가 · 내리기는 누르면 바로 반영돼요(아래 [변경사항 저장]과 따로). 이름은 가려서 적어 주세요(예: 민**).</p>
+          <Fold id="set-reviews" title="후기" summary={reviews ? `홈에 ${reviewShown}개 공개${reviewItems.length > reviewShown ? ` · 안 보임 ${reviewItems.length - reviewShown}개` : ""}` : "시트를 읽지 못했어요"} open={sp.from === "reviews"}>
+            <p className="muted">홈 ‘함께한 사람들의 이야기’ 띠에 봉사 · 버킷 두 줄로 흘러가요. 활동에 참여한 사람의 후기를 적어 주세요(단톡방 · 설문에서 받은 것). 추가 · 삭제는 누르면 바로 반영돼요(아래 [변경사항 저장]과 따로). 삭제는 시트에서 지워져 되돌릴 수 없어요. 이름은 가려서 적어 주세요(예: 민**).</p>
             <form action={addReviewFormAction} className="review-add-form">
-              <div className="review-add-row">
-                <select name="dept" defaultValue="봉사부" aria-label="부서">
-                  {REVIEW_DEPTS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
+              <div className="review-add-row kind-row">
+                <select name="kind" defaultValue="봉사" aria-label="활동 종류">
+                  {REVIEW_KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {k}
                     </option>
                   ))}
                 </select>
+                <input name="activity" maxLength={40} placeholder="활동 이름 (예: 연탄 나눔, 선택)" aria-label="활동 이름 (선택)" />
+              </div>
+              <div className="review-add-row name-row">
                 <input name="name" required maxLength={7} placeholder="이름 (민**)" aria-label="이름 (가려서)" />
-                <input name="term" type="number" required min={1} max={99} placeholder="기수" aria-label="기수" />
+                <input name="term" type="number" min={1} max={99} placeholder="기수 (선택)" aria-label="기수 (선택)" />
               </div>
               <textarea name="body" required minLength={10} maxLength={300} rows={2} placeholder="후기 (10~300자)" aria-label="후기" />
               <button className="button button-dark" type="submit">
                 후기 추가
               </button>
             </form>
-            {REVIEW_DEPTS.map((dept) => {
-              const list = reviewItems.filter((r) => r.dept === dept);
-              return (
-                <div key={dept} className="review-dept">
+            {[...REVIEW_KINDS.map((k) => ({ key: k, title: `${k} 활동`, list: reviewItems.filter((r) => r.kind === k), legacy: false })), { key: "legacy", title: "예전 부서 후기", list: reviewItems.filter((r) => !r.kind), legacy: true }]
+              .filter((g) => !g.legacy || g.list.length > 0)
+              .map((g) => (
+                <div key={g.key} className="review-dept">
                   <h3>
-                    {dept} <span className="muted">{list.filter((r) => !r.hidden).length}개 공개</span>
+                    {g.title} <span className="muted">{g.legacy ? "홈에 안 나와요" : `${g.list.filter((r) => !r.hidden).length}개 공개`}</span>
                   </h3>
-                  {list.length === 0 ? (
+                  {g.list.length === 0 ? (
                     <p className="muted">아직 없어요.</p>
                   ) : (
                     <ul>
-                      {list.map((r) => (
+                      {g.list.map((r) => (
                         <li key={r.id} className={r.hidden ? "is-hidden" : undefined}>
                           <p>
-                            <b>{r.name}</b> <span className="muted">{r.term}기{r.hidden ? " · 내림" : ""}</span> {r.body}
+                            <b>{r.name}</b>{" "}
+                            <span className="muted">
+                              {g.legacy ? `${r.term}기 ${r.dept ?? ""}` : reviewCaption(r)}
+                              {r.hidden ? " · 내림" : ""}
+                            </span>{" "}
+                            {r.body}
                           </p>
-                          <form action={setReviewHiddenFormAction}>
-                            <input type="hidden" name="id" value={r.id} />
-                            <input type="hidden" name="hidden" value={r.hidden ? "false" : "true"} />
-                            <button className="review-toggle" type="submit" aria-label={`${r.name} 후기 ${r.hidden ? "되살리기" : "내리기"}`}>
-                              {r.hidden ? "되살리기" : "내리기"}
-                            </button>
-                          </form>
+                          <details className="review-delete">
+                            <summary className="review-toggle">삭제</summary>
+                            <form action={deleteReviewFormAction}>
+                              <input type="hidden" name="id" value={r.id} />
+                              <button className="review-toggle danger" type="submit" aria-label={`${r.name} 후기 완전히 삭제`}>
+                                완전히 삭제
+                              </button>
+                            </form>
+                          </details>
                         </li>
                       ))}
                     </ul>
                   )}
                 </div>
-              );
-            })}
+              ))}
           </Fold>
 
         <section id="set-links" className="admin-panel">
