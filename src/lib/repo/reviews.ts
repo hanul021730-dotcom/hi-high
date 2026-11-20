@@ -6,7 +6,7 @@ import { cache } from "react";
 import { TAGS } from "@/lib/cache";
 import { isSheetsConfigured } from "@/lib/env";
 import { nowKST, todayKST } from "@/lib/format";
-import { addHeaderColumns, addTab, appendRow, hasTab, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
+import { addHeaderColumns, addTab, appendRow, deleteRow, hasTab, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
 import { REVIEW_TAB, ReviewRowSchema, type Review, type ReviewInput } from "@/lib/schemas/review";
 import { seedReviews } from "@/lib/seed";
 
@@ -74,5 +74,15 @@ export async function setReviewHidden(id: string, hidden: boolean): Promise<Writ
   const rowNumber = rowById.get(id);
   if (!rowNumber) return { ok: false, code: "NOT_FOUND", message: "시트가 바뀌었어요. 새로고침 후 다시 시도해 주세요." };
   await updateCells({ [REVIEW_TAB]: header }, [{ tab: REVIEW_TAB, rowNumber, column: "hidden", value: hidden ? "TRUE" : "FALSE" }]);
+  return { ok: true, data: { id } };
+}
+
+/** 완전히 삭제(2026-11-20, 성현 요청 "되살리기 말고 그냥 삭제"): 쓰기 직전에 id로 행을 다시 찾아 시트 행을 지운다. 되돌릴 수 없다. */
+export async function deleteReview(id: string): Promise<WriteResult<{ id: string }>> {
+  if (!isSheetsConfigured()) return { ok: false, code: "UPSTREAM", message: "시트가 연결되지 않아 지울 수 없어요." };
+  const { rowById } = await readAll({ cached: false });
+  const rowNumber = rowById.get(id);
+  if (!rowNumber) return { ok: false, code: "NOT_FOUND", message: "시트가 바뀌었어요. 새로고침 후 다시 시도해 주세요." };
+  await deleteRow(REVIEW_TAB, rowNumber);
   return { ok: true, data: { id } };
 }

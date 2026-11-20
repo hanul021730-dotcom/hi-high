@@ -501,3 +501,5 @@
 .review-dept li p{margin:0;font-size:13px;line-height:1.55;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .review-dept li p .muted{font-size:12px}
 .review-toggle{flex:none;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+/* 후기 삭제(2026-11-20): [삭제]를 펼치면 [완전히 삭제] 한 번 더 */
+.review-delete{flex:none;display:grid;justify-items:end;gap:6px}.review-delete summary{list-style:none;cursor:pointer}.review-delete summary::-webkit-details-marker{display:none}.review-delete[open] summary{opacity:.6}.review-toggle.danger{color:var(--dept-culture);border-color:currentColor}

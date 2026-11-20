@@ -12,7 +12,7 @@ import { SettingsChips, SettingsSaveBar } from "@/components/admin/settings-guid
 import { getSiteConfig } from "@/lib/repo/config";
 import { listReviewsForAdmin } from "@/lib/repo/reviews";
 import { REVIEW_KINDS, reviewCaption } from "@/lib/schemas/review";
-import { addReviewFormAction, setReviewHiddenFormAction } from "../reviews/actions";
+import { addReviewFormAction, deleteReviewFormAction } from "../reviews/actions";
 import { revalidateAllAction } from "../activities/actions";
 import { saveSettingsFormAction } from "./actions";
 
@@ -37,7 +37,7 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
     }),
   ]);
   const reviewItems = reviews?.items ?? [];
-  const reviewShown = reviewItems.filter((r) => !r.hidden).length;
+  const reviewShown = reviewItems.filter((r) => !r.hidden && r.kind).length;
   return (
     <>
       <header className="admin-top">
@@ -103,8 +103,8 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         </form>
 
         <div className="settings-split settings-split-links">
-          <Fold id="set-reviews" title="후기" summary={reviews ? `홈에 ${reviewShown}개 공개${reviewItems.length > reviewShown ? ` · 내림 ${reviewItems.length - reviewShown}개` : ""}` : "시트를 읽지 못했어요"} open={sp.from === "reviews"}>
-            <p className="muted">홈 ‘함께한 사람들의 이야기’ 띠에 봉사 · 버킷 두 줄로 흘러가요. 활동에 참여한 사람의 후기를 적어 주세요(단톡방 · 설문에서 받은 것). 추가 · 내리기는 누르면 바로 반영돼요(아래 [변경사항 저장]과 따로). 이름은 가려서 적어 주세요(예: 민**).</p>
+          <Fold id="set-reviews" title="후기" summary={reviews ? `홈에 ${reviewShown}개 공개${reviewItems.length > reviewShown ? ` · 안 보임 ${reviewItems.length - reviewShown}개` : ""}` : "시트를 읽지 못했어요"} open={sp.from === "reviews"}>
+            <p className="muted">홈 ‘함께한 사람들의 이야기’ 띠에 봉사 · 버킷 두 줄로 흘러가요. 활동에 참여한 사람의 후기를 적어 주세요(단톡방 · 설문에서 받은 것). 추가 · 삭제는 누르면 바로 반영돼요(아래 [변경사항 저장]과 따로). 삭제는 시트에서 지워져 되돌릴 수 없어요. 이름은 가려서 적어 주세요(예: 민**).</p>
             <form action={addReviewFormAction} className="review-add-form">
               <div className="review-add-row kind-row">
                 <select name="kind" defaultValue="봉사" aria-label="활동 종류">
@@ -146,13 +146,15 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
                             </span>{" "}
                             {r.body}
                           </p>
-                          <form action={setReviewHiddenFormAction}>
-                            <input type="hidden" name="id" value={r.id} />
-                            <input type="hidden" name="hidden" value={r.hidden ? "false" : "true"} />
-                            <button className="review-toggle" type="submit" aria-label={`${r.name} 후기 ${r.hidden ? "되살리기" : "내리기"}`}>
-                              {r.hidden ? "되살리기" : "내리기"}
-                            </button>
-                          </form>
+                          <details className="review-delete">
+                            <summary className="review-toggle">삭제</summary>
+                            <form action={deleteReviewFormAction}>
+                              <input type="hidden" name="id" value={r.id} />
+                              <button className="review-toggle danger" type="submit" aria-label={`${r.name} 후기 완전히 삭제`}>
+                                완전히 삭제
+                              </button>
+                            </form>
+                          </details>
                         </li>
                       ))}
                     </ul>

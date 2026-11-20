@@ -47,3 +47,4 @@ export function reviewCaption(r: Pick<Review, "kind" | "activity" | "term">): st
 }
 
 export const SetReviewHiddenInputSchema = z.object({ id: z.string().regex(REVIEW_ID_RE), hidden: z.boolean() });
+export const DeleteReviewInputSchema = z.object({ id: z.string().regex(REVIEW_ID_RE) });
