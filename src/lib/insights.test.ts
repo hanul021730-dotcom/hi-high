@@ -1,6 +1,6 @@
 // TC-37 인사이트 묶음 계산 (FN-A19)
 import { describe, expect, it } from "vitest";
-import { compareText, delta, lastMonths, mergeTermCounts, monthlyStats, shortNumber } from "./insights";
+import { availableYears, compareText, delta, lastMonths, mergeTermCounts, monthlyStats, monthsOfYear, periodSummary, shortNumber } from "./insights";
 import { formatApplicantCounts, InsightDayRowSchema, InsightPostRowSchema, parseApplicantCounts } from "./schemas/insights";
 import type { InsightPost } from "./schemas/insights";
 
@@ -74,5 +74,25 @@ describe("시트 행 스키마", () => {
   });
   it("날짜가 이상하면 실패", () => {
     expect(InsightPostRowSchema.safeParse({ id: "1", posted_at: "11/01" }).success).toBe(false);
+  });
+});
+
+describe("연도 보기", () => {
+  const posts = [post("a", "2025-12-30", 5, 100), post("b", "2026-03-01", 7, null), post("c", "2026-11-02", 3, 50)];
+  const days = [
+    { date: "2026-11-20", followers: 190, views: 1, reach: null, interactions: null },
+    { date: "2026-11-19", followers: 188, views: 2, reach: null, interactions: null },
+  ];
+  it("기록이 있는 해 + 올해, 최근 해가 앞", () => {
+    expect(availableYears(posts, days, "2027")).toEqual(["2027", "2026", "2025"]);
+  });
+  it("1~12월", () => {
+    expect(monthsOfYear("2026")).toHaveLength(12);
+    expect(monthsOfYear("2026")[0]).toBe("2026-01");
+    expect(monthsOfYear("2026")[11]).toBe("2026-12");
+  });
+  it("기간 합계와 팔로워 처음 → 마지막", () => {
+    const stats = monthlyStats(posts, days, monthsOfYear("2026"));
+    expect(periodSummary(stats, days)).toEqual({ posts: 2, likes: 10, postViews: 50, followersFrom: 188, followersTo: 190 });
   });
 });

@@ -2,10 +2,12 @@
 // 인스타 숫자는 Apps Script(Insights.gs)가 매일 새벽 Insights · InsightsPosts 탭에 쌓은 값을 읽기만 한다(사이트는 인스타 API를 부르지 않는다).
 // 노출 수(impressions)는 2025-04 인스타 API에서 없어져 '조회수(views)'로 보여 준다.
 // 그래프는 서버에서 그리는 막대(InsightBars) — 클라이언트 JS 없음. 같은 숫자를 '표로 보기'에서도 볼 수 있다.
+// 기간: [최근 12개월](기본) 또는 연도 칩(?year=2026 → 그 해 1~12월 + 합계 줄). 한눈에 보기 4칸은 기간과 상관없이 지금 기준.
 import type { Metadata } from "next";
+import Link from "next/link";
 import { InsightBars, type Bar } from "@/components/admin/insight-bars";
 import { formatKoreanDate, thisMonthKST, todayKST } from "@/lib/format";
-import { compareText, delta, lastMonths, monthlyStats, type MonthStat } from "@/lib/insights";
+import { availableYears, compareText, delta, lastMonths, monthlyStats, monthsOfYear, periodSummary, type MonthStat } from "@/lib/insights";
 import { getInsights } from "@/lib/repo/insights";
 import { saveApplicantCountsFormAction } from "./actions";
 import styles from "./insights.module.css";
@@ -30,12 +32,17 @@ function bars(stats: MonthStat[], pick: (s: MonthStat) => number | null, unit: s
   });
 }
 
-export default async function AdminInsights({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string }> }) {
+export default async function AdminInsights({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; year?: string }> }) {
   const [data, sp] = await Promise.all([getInsights(), searchParams]);
-  const months = lastMonths(thisMonthKST(), MONTHS);
-  const stats = monthlyStats(data.posts, data.days, months);
-  const cur = stats.at(-1)!;
-  const prev = stats.at(-2)!;
+  const thisMonth = thisMonthKST();
+  const years = availableYears(data.posts, data.days, thisMonth.slice(0, 4));
+  const year = sp.year && years.includes(sp.year) ? sp.year : null; // null = 최근 12개월
+  const recent = monthlyStats(data.posts, data.days, lastMonths(thisMonth, MONTHS));
+  const stats = year ? monthlyStats(data.posts, data.days, monthsOfYear(year)) : recent;
+  const shown = stats.filter((s) => s.month <= thisMonth); // 올해의 아직 안 온 달은 표에서 뺀다(그래프는 빈 칸)
+  const summary = year ? periodSummary(shown, data.days) : null;
+  const cur = recent.at(-1)!;
+  const prev = recent.at(-2)!;
   const latestFollowers = data.days.findLast((d) => d.followers !== null)?.followers ?? null;
   const monthAgo = data.days.findLast((d) => d.followers !== null && d.date <= shiftDays(todayKST(), -30))?.followers ?? null;
   const lastTerm = data.terms.at(-1);
@@ -104,9 +111,27 @@ export default async function AdminInsights({ searchParams }: { searchParams: Pr
         </section>
 
         <section className="admin-panel" aria-labelledby="ig-title">
-          <h2 id="ig-title">월별 인스타그램</h2>
+          <div className={styles.panelHead}>
+            <h2 id="ig-title">월별 인스타그램</h2>
+            <nav className={styles.periods} aria-label="기간">
+              <Link href="/admin/insights" aria-current={year ? undefined : "page"} scroll={false}>
+                최근 12개월
+              </Link>
+              {years.map((y) => (
+                <Link key={y} href={`/admin/insights?year=${y}`} aria-current={year === y ? "page" : undefined} scroll={false}>
+                  {y}년
+                </Link>
+              ))}
+            </nav>
+          </div>
+          {summary && (
+            <p className={styles.summary}>
+              <b>{year}년 합계</b> 게시물 {summary.posts.toLocaleString("ko-KR")}개 · 좋아요 {summary.likes.toLocaleString("ko-KR")} · 게시물 조회수 {n(summary.postViews)}
+              {summary.followersFrom !== null && summary.followersTo !== null && ` · 팔로워 ${n(summary.followersFrom)} → ${n(summary.followersTo)}명`}
+            </p>
+          )}
           <p>
-            최근 {MONTHS}개월. 좋아요 · 조회수는 <b>그 달에 올린 게시물</b>의 지금까지 누적 숫자예요(지난 달도 바로 나와요). 팔로워는 매일 기록한 값 중 그 달 마지막 날 값이라 기록을 시작한 달부터
+            {year ? `${year}년 1~12월` : `최근 ${MONTHS}개월`}. 좋아요 · 조회수는 <b>그 달에 올린 게시물</b>의 지금까지 누적 숫자예요(지난 달도 바로 나와요). 팔로워는 매일 기록한 값 중 그 달 마지막 날 값이라 기록을 시작한 달부터
             보여요. 인스타가 2025년 4월에 ‘노출 수’를 없애서 ‘조회수’로 봐요.
           </p>
           <div className={styles.charts}>
@@ -130,7 +155,7 @@ export default async function AdminInsights({ searchParams }: { searchParams: Pr
                   </tr>
                 </thead>
                 <tbody>
-                  {[...stats].reverse().map((s) => (
+                  {[...shown].reverse().map((s) => (
                     <tr key={s.month}>
                       <th scope="row">{monthLong(s.month)}</th>
                       <td>{s.posts}</td>
