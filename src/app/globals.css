@@ -487,6 +487,9 @@
 .settings-split-links>.admin-panel{margin-bottom:0;min-width:0}
 .admin-shell .review-add-form{display:grid;gap:8px;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .admin-shell .review-add-row{display:grid;grid-template-columns:auto minmax(0,1fr) 72px;gap:8px}
+/* BL-78 활동 후기: 1줄 종류 + 활동 이름, 2줄 이름 + 기수 */
+.admin-shell .review-add-row.kind-row{grid-template-columns:auto minmax(0,1fr)}
+.admin-shell .review-add-row.name-row{grid-template-columns:minmax(0,1fr) 110px}
 .admin-shell .review-add-form select,.admin-shell .review-add-form input,.admin-shell .review-add-form textarea{width:100%;border:1px solid #e2e3e7;border-radius:8px;background:#fff;padding:8px 10px;font-size:14px}
 .admin-shell .review-add-form .button{justify-self:end;padding:9px 16px;font-size:13px}
 .review-dept{margin-top:14px}

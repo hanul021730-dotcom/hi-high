@@ -1,5 +1,6 @@
 "use server";
 // FN-A13 후기 관리(2026-11-18부터 사이트 설정 SCR-A03의 '후기' 칸, BL-74): 추가 · 내리기 · 되살리기. 저장은 Reviews 시트 탭(지우지 않고 hidden).
+// 2026-11-20(BL-78): 활동 후기 — 봉사 · 버킷 + 활동 이름(선택) + 가린 이름 + 기수(선택).
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
@@ -46,7 +47,7 @@ function back(result: ActionResult<unknown>, okMessage: string): never {
 
 export async function addReviewFormAction(formData: FormData): Promise<void> {
   back(
-    await addReviewAction({ dept: formData.get("dept"), name: formData.get("name"), term: formData.get("term"), body: formData.get("body") }),
+    await addReviewAction({ kind: formData.get("kind"), activity: formData.get("activity") ?? "", name: formData.get("name"), term: formData.get("term"), body: formData.get("body") }),
     "후기를 추가했어요. 홈 후기 띠에 바로 나와요.",
   );
 }
