@@ -150,8 +150,9 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
         </section>
         )}
 
-        {view === "list" && groups.map((g) => (
-          <details key={g.category} className="admin-panel resource-folder" open>
+        {/* BL-79: 첫 분류만 펼쳐 두고 나머지는 접는다(질문이 많아 화면이 너무 길어서) */}
+        {view === "list" && groups.map((g, gi) => (
+          <details key={g.category} className="admin-panel resource-folder" open={gi === 0}>
             <summary>
               {g.category} <span className="muted">{g.items.length}개</span>
             </summary>
@@ -179,6 +180,9 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
                           </div>
                         </form>
                       </details>
+                      <details className="resource-edit admin-more-actions">
+                        <summary className="resource-pill resource-pill-quiet">관리</summary>
+                        <div className="admin-more-row">
                       <form action={setFaqPublishedFormAction}>
                         <input type="hidden" name="id" value={f.id} />
                         <input type="hidden" name="published" value={f.published ? "false" : "true"} />
@@ -197,6 +201,8 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
                             </button>
                           </div>
                         </form>
+                      </details>
+                        </div>
                       </details>
                     </div>
                   </li>

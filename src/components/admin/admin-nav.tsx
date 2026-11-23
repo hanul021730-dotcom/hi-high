@@ -1,10 +1,12 @@
 "use client";
 // 운영진 영역 왼쪽 메뉴: Contents · Recruiting · Tools · Settings 네 묶음. 지금 화면은 aria-current로 표시.
 // 맨 위는 작은 ADMIN 뱃지 하나(BL-75, 예전의 큰 '관리자 모드 · 운영진만 볼 수 있어요' 상자는 줄였다).
+// BL-79(2026-11-20): 넓은 화면은 왼쪽 메뉴만(사이트 보기 · 로그아웃은 오른쪽 위 계정 줄 — 레이아웃). 휴대폰은 맨 위 한 줄
+// (ADMIN · 지금 화면 이름 · [사이트 보기] · [메뉴]) + [메뉴]를 누르면 묶음별 큰 줄이 화면을 덮는 판, 판 맨 아래에 사이트 보기 · 로그아웃.
 // 설정에서 공지사항 게시판을 끄면(notices_on) 공지사항 메뉴도 숨긴다(BL-69). 메뉴마다 같은 굵기의 단색 선 아이콘(BL-54, currentColor로 그려 글자색을 따른다). 휴대폰 가로 메뉴에서는 아이콘을 뺀다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./admin-nav.module.css";
 
 type IconName = "check" | "pen" | "megaphone" | "question" | "bubble" | "doc" | "people" | "folder" | "wallet" | "sliders" | "calendar" | "image" | "chart";
@@ -116,15 +118,39 @@ function Icon({ name }: { name: IconName }) {
 export function AdminNav({ logout, noticesOn = true }: { logout: () => Promise<void>; noticesOn?: boolean }) {
   const path = usePathname();
   const navRef = useRef<HTMLElement>(null);
-  // 좁은 화면(가로 스크롤 메뉴): 지금 화면 메뉴가 보이게 옆으로 맞춘다
+  // 메뉴 판은 '연 화면'을 기억한다 — 다른 화면으로 가면 저절로 닫힌다
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === path;
+  const setOpen = (next: boolean | ((v: boolean) => boolean)) => setOpenAt((typeof next === "function" ? next(open) : next) ? path : null);
+  const current = GROUPS.flatMap((g) => g.links).find(([href]) => path === href || path.startsWith(`${href}/`))?.[1] ?? "운영진";
+  // 휴대폰 메뉴 판: 열려 있는 동안은 뒤 화면이 스크롤되지 않게, Esc로 닫기
   useEffect(() => {
-    const nav = navRef.current;
-    const cur = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!nav || !cur || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
-  }, [path]);
+    if (!open) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
   return (
-    <aside className={styles.sidebar}>
+    <aside className={styles.sidebar} data-open={open ? "" : undefined}>
+      <div className={styles.mobileBar}>
+        <Link href="/admin/activities" className={styles.mobileBadge} aria-label="운영진 화면 첫 화면">
+          ADMIN
+        </Link>
+        <span className={styles.where}>{open ? "메뉴" : current}</span>
+        {!open && (
+          <a className={styles.view} href="/" target="_blank" rel="noopener noreferrer">
+            사이트 보기
+          </a>
+        )}
+        <button type="button" className={styles.menuButton} aria-expanded={open} aria-controls="admin-menu" onClick={() => setOpen((v) => !v)}>
+          {open ? "닫기" : "메뉴"}
+        </button>
+      </div>
       <Link href="/admin/activities" className={styles.mode} aria-label="운영진 화면 첫 화면">
         <span className={styles.badge}>
           <svg viewBox="0 0 20 20" aria-hidden>
@@ -134,7 +160,7 @@ export function AdminNav({ logout, noticesOn = true }: { logout: () => Promise<v
           ADMIN
         </span>
       </Link>
-      <nav ref={navRef} aria-label="운영진 메뉴" className={styles.nav}>
+      <nav ref={navRef} id="admin-menu" aria-label="운영진 메뉴" className={styles.nav}>
         {GROUPS.map((g) => (
           <section key={g.title} className={styles.group} aria-labelledby={`nav-${g.title}`}>
             <h2 id={`nav-${g.title}`}>{g.title}</h2>
@@ -156,7 +182,7 @@ export function AdminNav({ logout, noticesOn = true }: { logout: () => Promise<v
       </nav>
       <div className={styles.bottom}>
         <a href="/" target="_blank" rel="noopener noreferrer">
-          공개 사이트 보기
+          사이트 보기
         </a>
         <form action={logout}>
           <button type="submit">로그아웃</button>

@@ -1,0 +1,137 @@
+/* BL-79(2026-11-20) 운영진 화면 정리
+   - 넓은 화면: 오른쪽 위 계정 줄([사이트 보기] · [로그아웃]) — 왼쪽 메뉴 아래에서 옮김
+   - 휴대폰: 맨 위 한 줄 메뉴(admin-nav), 화면 머리 줄이기, 필터 한 줄, [관리]로 접기
+   색은 토큰만(--forest · --lime · --paper · --ink · --line). */
+
+/* 오른쪽 위 계정 줄 (넓은 화면) */
+.admin-shell .admin-account {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 42px 0;
+}
+.admin-shell .admin-account form {
+  margin: 0;
+}
+.admin-shell .admin-account-view,
+.admin-shell .admin-account-out {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.admin-shell .admin-account-view {
+  border: 1.5px solid var(--forest);
+  background: var(--paper);
+  color: var(--forest);
+}
+.admin-shell .admin-account-view:hover {
+  background: var(--lime);
+}
+.admin-shell .admin-account-out {
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.admin-shell .admin-account-out:hover {
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .admin-shell .admin-account {
+    padding-inline: 25px;
+  }
+}
+
+/* [관리] 접기: 목록 항목의 덜 쓰는 링크 · 버튼 */
+.admin-shell .admin-more {
+  margin-top: 8px;
+}
+.admin-shell .admin-more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 800;
+  list-style: none;
+  cursor: pointer;
+}
+.admin-shell .admin-more > summary::-webkit-details-marker {
+  display: none;
+}
+.admin-shell .admin-more[open] > summary {
+  background: var(--lime);
+  border-color: var(--lime);
+  margin-bottom: 10px;
+}
+.admin-shell .admin-more-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.admin-shell .admin-more-row form {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .admin-shell .admin-account {
+    display: none;
+  }
+  /* 화면 머리: 'HIHIGH ADMIN' 글씨를 빼고 제목 · 버튼을 한 줄에 */
+  .admin-shell .admin-top {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    padding: 14px 16px 12px;
+  }
+  .admin-shell .admin-top .eyebrow {
+    display: none;
+  }
+  .admin-shell .admin-top h1 {
+    font-size: 22px;
+  }
+  .admin-shell .admin-top-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  /* 필터: 한 줄 가로로 밀기(줄바꿈 없이) */
+  .admin-shell .filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding: 2px 16px 4px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .admin-shell .filter-row::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-shell .filter-row > *,
+  .admin-shell .filter-years > * {
+    flex: none;
+    white-space: nowrap;
+  }
+  .admin-shell .filter-years {
+    flex-wrap: nowrap;
+    margin-left: 4px;
+    padding-left: 10px;
+    border-left: 1px solid var(--line);
+  }
+  .admin-shell .admin-content {
+    padding-top: 14px;
+  }
+}

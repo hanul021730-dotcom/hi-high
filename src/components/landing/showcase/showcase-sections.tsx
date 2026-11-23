@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
 import { KAKAO_CHANNEL_COPY, STRENGTHS, WELCOME } from "@/lib/copy";
 import type { RecruitStatus } from "@/lib/recruit-status";
-import type { Review, ReviewDept } from "@/lib/schemas/review";
+import { reviewCaption, type Review, type ReviewKind } from "@/lib/schemas/review";
 import { TermBars } from "./term-bars";
 import styles from "./showcase.module.css";
 import { MarqueeTrack } from "./marquee-track";
@@ -153,13 +153,12 @@ export function ShowcaseTeams({ teams }: { teams: Team[] }) {
   );
 }
 
-const ROWS: { dept: ReviewDept; word: string; dir: "right" | "left" }[] = [
-  { dept: "봉사부", word: "VOLUNTEER", dir: "right" },
-  { dept: "문화부", word: "CULTURE", dir: "left" },
-  { dept: "홍보부", word: "PROMOTION", dir: "right" },
+const ROWS: { kind: ReviewKind; word: string; dir: "right" | "left" }[] = [
+  { kind: "봉사", word: "VOLUNTEER", dir: "right" },
+  { kind: "버킷", word: "BUCKET LIST", dir: "left" },
 ];
 
-/** 후기 띠: 수평 띠 세 줄이 번갈아 반대로 흐른다. 부서마다 한 줄, 사이사이 큰 영문 부서명. 마우스를 올린 줄만 느려진다(MarqueeTrack). */
+/** 후기 띠: 활동에 참여한 사람들의 후기(BL-78). 봉사 · 버킷 두 줄이 서로 반대로 흐르고, 사이사이 큰 영문 이름. 카드에는 가린 이름 + 활동 이름 · 기수. 마우스를 올린 줄만 느려진다(MarqueeTrack). */
 export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
   if (reviews.length === 0) return null;
   return (
@@ -174,7 +173,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
       </header>
       <div className={styles.band}>
         {ROWS.map((row) => {
-          const own = reviews.filter((r) => r.dept === row.dept);
+          const own = reviews.filter((r) => r.kind === row.kind);
           const list = own.length ? own : reviews;
           const loop = Array.from({ length: Math.max(1, Math.ceil(4 / list.length)) }, () => list).flat();
           const half = loop.flatMap((r, i) => [i % 2 === 0 ? { word: row.word, key: `w${i}` } : null, { review: r, key: `${r.id}-${i}` }]).filter(Boolean) as (
@@ -182,7 +181,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
             | { review: Review; key: string }
           )[];
           return (
-            <div key={row.dept} className={styles.bandRow} data-dir={row.dir}>
+            <div key={row.kind} className={styles.bandRow} data-dir={row.dir}>
               <MarqueeTrack dir={row.dir} className={styles.bandTrack}>
                 {[0, 1].map((copy) =>
                   half.map((item) =>
@@ -194,9 +193,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
                       <figure key={`${copy}-${item.key}`} className={styles.reviewCard} aria-hidden={copy === 1 ? true : undefined}>
                         <figcaption>
                           <b>{item.review.name}</b>
-                          <span>
-                            {item.review.term}기 {item.review.dept}
-                          </span>
+                          <span>{reviewCaption(item.review)}</span>
                         </figcaption>
                         <blockquote>{item.review.body}</blockquote>
                       </figure>
