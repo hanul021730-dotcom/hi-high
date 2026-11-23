@@ -45,7 +45,7 @@ export const WELCOME = {
 } as const;
 
 /** SCR-P01 '하이하이만의 차별점'(환영 목록 다음, 부서 소개 바로 앞, BL-80). 제목은 성현 요청, 설명은 초안 — 운영진이 고친다.
- *  그림은 신청 사이트 시험용 화면(예시 데이터, 실제 부원 정보 없음)을 캡처한 것: public/images/apply-system-*.webp */
+ *  그림은 신청 사이트 시험용 화면(예시 데이터, 실제 부원 정보 없음)을 캡처한 것: public/images/apply-system-apply.webp(활동 신청) · apply-system-calendar.webp(캘린더) */
 export const STRENGTHS = {
   eyebrow: "Why HI-HIGH",
   title: "하이하이만의 차별점",
@@ -53,7 +53,7 @@ export const STRENGTHS = {
     {
       title: "체계적인 활동 신청 관리 시스템",
       body: "하이하이 전용 신청 사이트에서 봉사 · 버킷을 골라 바로 신청해요. 남은 자리와 내 활동 기록까지 한곳에서 확인할 수 있어요.",
-      image: { src: "/images/apply-system-home.webp", width: 2000, height: 1680, alt: "하이하이 활동 신청 사이트 첫 화면: 나의 활동, 랭킹, 이번 달 달력, 모집 중인 활동 목록" },
+      image: { src: "/images/apply-system-apply.webp", width: 1980, height: 1430, alt: "하이하이 활동 신청 화면: 봉사 · 버킷 활동 카드마다 날짜 · 장소 · 남은 자리와 [활동 신청하기] 버튼" },
     },
     {
       title: "매주 열리는 봉사 · 버킷 활동",
