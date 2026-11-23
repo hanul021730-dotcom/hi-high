@@ -1,0 +1,49 @@
+/* SCR-P07 이런 분들을 환영해요(BL-81). 모집 안내(.info)와 같은 너비 · 왼쪽 기준선, 제목은 '모집 일정'과 같은 크기. 색은 토큰만. */
+.welcome {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 40px) 0 clamp(40px, 6vw, 64px);
+}
+.title {
+  margin: 0 0 20px;
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--forest);
+  word-break: keep-all;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 56px);
+}
+.list li {
+  padding: 22px 0;
+  border-top: 1px solid color-mix(in srgb, var(--forest) 18%, transparent);
+}
+.list h3 {
+  margin: 0 0 6px;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.list p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+  word-break: keep-all;
+}
+@media (max-width: 760px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .list li {
+    padding: 18px 0;
+  }
+}

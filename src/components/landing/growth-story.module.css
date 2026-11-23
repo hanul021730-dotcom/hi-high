@@ -248,7 +248,7 @@
 }
 .tile dd.sub {
   margin-top: -8px;
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: var(--font-body);
   font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.02em;

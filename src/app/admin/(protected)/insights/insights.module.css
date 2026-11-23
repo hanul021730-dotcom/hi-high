@@ -1,0 +1,192 @@
+/* SCR-A15 인사이트. 색은 토큰만. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.tile {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tile span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.tile strong {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  margin: 6px 0 4px;
+  color: var(--ink);
+}
+.tile small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 6px;
+}
+.panelHead h2 {
+  margin: 0 !important;
+}
+.periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.periods a {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.periods a:hover {
+  color: var(--ink);
+}
+.periods a[aria-current="page"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--paper);
+}
+.summary {
+  font-size: 14px !important;
+  color: var(--ink) !important;
+  background: var(--brand-soft);
+  border-radius: 10px;
+  padding: 10px 14px;
+  word-break: keep-all;
+}
+.summary b {
+  margin-right: 6px;
+}
+.charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.table {
+  margin-top: 18px;
+}
+.table summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brand-deep);
+}
+.scroll {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.scroll th,
+.scroll td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.scroll th[scope="row"],
+.scroll thead th:first-child {
+  text-align: left;
+}
+.scroll thead th {
+  color: var(--muted);
+  font-weight: 700;
+}
+.termGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: end;
+}
+.compare {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.compare li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  word-break: keep-all;
+}
+.compare small {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brand-deep);
+  background: var(--brand-soft);
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.countsForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.countsForm label {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0 !important;
+  word-break: keep-all;
+}
+@media (max-width: 1000px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .charts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .tiles {
+    gap: 10px;
+  }
+  .tile {
+    padding: 14px;
+  }
+  .tile strong {
+    font-size: 24px;
+  }
+  .termGrid {
+    grid-template-columns: 1fr;
+  }
+  .countsForm {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

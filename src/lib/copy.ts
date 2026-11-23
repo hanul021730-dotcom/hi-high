@@ -32,6 +32,37 @@ export const COPY = {
 } as const;
 
 // 홈 부서 소개 책(SCR-P01)의 부서별 역할. 운영진이 정리한 부서 소개 글을 해요체로 옮김.
+/** SCR-P07 모집 페이지 '이런 분들을 환영해요'(안내 · 일정 아래, BL-77 → BL-81에서 홈에서 옮김). 1 · 2번은 성현 요청 문구, 3 · 4번은 초안 — 운영진이 고친다. */
+export const WELCOME = {
+  eyebrow: "Who We Welcome",
+  title: "이런 분들을 환영해요",
+  items: [
+    { title: "봉사도, 문화 활동도 함께 즐기고 싶은 분", body: "봉사 활동과 함께 버킷 · 문화 활동도 즐기며 같이 웃는 시간을 만들어요." },
+    { title: "다른 학교 대학생들과 교류하고 싶은 분", body: "서울 · 수도권 여러 대학의 친구들과 한 팀이 되어 활동해요." },
+    { title: "꾸준히 의미 있는 시간을 쌓고 싶은 분", body: "작은 실천이라도 기수 내내 함께 이어 가요. 봉사 시간도 1365로 차곡차곡 남아요." },
+    { title: "기획 · 콘텐츠 만들기에 관심 있는 분", body: "활동을 직접 기획하고, 카드뉴스와 기록으로 우리의 이야기를 알려요." },
+  ],
+} as const;
+
+/** SCR-P01 '하이하이만의 차별점'(환영 목록 다음, 부서 소개 바로 앞, BL-80). 제목은 성현 요청, 설명은 초안 — 운영진이 고친다.
+ *  그림은 신청 사이트 시험용 화면(예시 데이터, 실제 부원 정보 없음)을 캡처한 것: public/images/apply-system-apply.webp(활동 신청) · apply-system-calendar.webp(캘린더) */
+export const STRENGTHS = {
+  eyebrow: "Why HI-HIGH",
+  title: "하이하이만의 차별점",
+  items: [
+    {
+      title: "체계적인 활동 신청 관리 시스템",
+      body: "하이하이 전용 신청 사이트에서 봉사 · 버킷을 골라 바로 신청해요. 남은 자리와 내 활동 기록까지 한곳에서 확인할 수 있어요.",
+      image: { src: "/images/apply-system-apply.webp", width: 1980, height: 1430, alt: "하이하이 활동 신청 화면: 봉사 · 버킷 활동 카드마다 날짜 · 장소 · 남은 자리와 [활동 신청하기] 버튼" },
+    },
+    {
+      title: "매주 열리는 봉사 · 버킷 활동",
+      body: "매주 새로운 봉사와 버킷이 열려요. 달력에서 일정을 보고 시간이 맞는 활동에 편하게 참여하면 돼요.",
+      image: { src: "/images/apply-system-calendar.webp", width: 2000, height: 1300, alt: "한 달 달력에 매주 봉사 · 버킷 활동이 잡혀 있는 하이하이 일정 화면" },
+    },
+  ],
+} as const;
+
 export const DEPT_STORY = {
   봉사부: {
     english: "Volunteer Team",
@@ -54,6 +85,13 @@ export const DEPT_STORY = {
 } as const;
 
 /** 다음 모집 소식: 카카오톡 채널 친구 추가 안내(SCR-P01 마지막 화면 · SCR-P07 비모집 화면이 같이 쓴다). 공지 발송은 운영진이 채널 관리자센터에서. */
+/** SCR-P10 FAQ 맨 아래 문의 안내(2026-11-23). 링크는 설정값 kakao_channel_url(모집 화면 · 홈과 같은 채널). */
+export const FAQ_CONTACT_COPY = {
+  title: "더 궁금한 점이 있나요?",
+  description: "여기서 답을 찾지 못했다면 하이하이 카카오톡 채널로 편하게 문의해 주세요.",
+  button: "카카오톡 채널 바로가기",
+} as const;
+
 export const KAKAO_CHANNEL_COPY = {
   title: "다음 모집 소식, 카카오톡으로 받아보세요",
   description: "하이하이 채널을 친구 추가해 두시면 모집이 시작될 때 카톡으로 알려드려요.",

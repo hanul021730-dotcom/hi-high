@@ -188,6 +188,15 @@ type ActionResult<T = undefined> =
 
 읽기: `listNoticesForAdmin()`(캐시 없음, 내린 글 포함, `missing` = 탭 없음).
 
+### 2.13 인사이트 — FN-A19
+
+| 함수 · 액션 | 입력 | 동작 |
+| --- | --- | --- |
+| `getInsights()` (repo, 읽기) | — | `Insights` · `InsightsPosts` 탭(캐시 없음) + Config `applicant_counts` + `countApplicantsByTerm()`(Applicants 기수별 행 수, 숫자만) → `{ days, posts, terms, applicantCountsText, lastRecorded, warnings }`. 시트가 없으면 `seedInsights(오늘)` |
+| `saveApplicantCountsFormAction(formData)` | `applicant_counts` (≤400자, “10:148, 11:152”) | `requireAdmin()` → zod → `parseApplicantCounts`(못 읽으면 저장 안 하고 `?error=`) → `setConfigValue('applicant_counts', 정리된 값)` → `invalidate(TAGS.config)` → `/admin/insights?msg=…#applicants` |
+
+월별 묶음 · 비교 문구는 순수 함수 `src/lib/insights.ts`(`monthlyStats` · `mergeTermCounts` · `compareText`).
+
 ## 3. Route Handler
 
 ### 3.1 `GET /api/img/[fileId]` — FN-P14
@@ -291,6 +300,16 @@ type ScheduleItem = {
 - 인스타 사진 찾기 순서: ① 공식 Instagram API(통합 로그인 시스템 사용자 토큰: `graph.facebook.com/v25.0/{IG_USER_ID}/media`, 만료 없음 / Instagram 로그인 토큰: `graph.instagram.com/me/media`, 매주 자동 갱신 → 같은 shortcode → `children`. 속성 `IG_ACCESS_TOKEN` · `IG_USER_ID`) ② 공개 임베드 페이지 ③ og:image. 사진 주소 목록은 10분 캐시(묶음마다 다시 찾지 않음). 구글 서버의 공개 페이지 요청은 로그인 필요로 막히는 경우가 많아 ①을 권장.
 - 스크립트는 비밀값(`SITE_UPLOAD_SECRET`)이 다르면 아무것도 하지 않고, 부서 폴더(`FOLDER_*`) 바로 아래 활동 폴더 안에서만 쓴다.
 
+### 4.6 Apps Script 인사이트 기록 (시간 트리거) — FN-A19 · ADR-27
+
+`apps-script/Insights.gs` — 웹 앱 요청이 아니라 **매일 5시 시간 트리거**로 실행된다(`installInsightsTrigger`, 운영 프로젝트에만). 사이트는 이 스크립트를 부르지 않고 결과 탭만 읽는다.
+
+- 토큰 · 주소: `SiteUpload.gs`의 `siteIgTarget_()`(속성 `IG_ACCESS_TOKEN` · `IG_USER_ID`) — 통합 로그인 `graph.facebook.com/v25.0/{IG_USER_ID}`, Instagram 로그인 `graph.instagram.com/me`. 권한 `instagram_manage_insights` / `instagram_business_manage_insights`.
+- 계정: `GET {account}?fields=followers_count` · `GET {account}/insights?metric=views,reach,total_interactions&period=day&metric_type=total_value&since={어제 0시}&until={오늘 0시}` → `Insights` 한 줄(같은 날 덮어씀).
+- 게시물: `GET {account}/media?fields=id,timestamp,permalink,media_type,media_product_type,like_count,comments_count&limit=100`(페이지 넘김) → 고른 게시물만 `GET {host}/{media-id}/insights?metric=views,reach,saved,shares`(5개씩 `fetchAll`, 묶음 사이 1초, 호출 한도에 걸리면 10 · 20 · 30초 쉬고 다시, 지표가 안 맞으면 `reach,saved`로 한 번 더, 최대 150개 · 4분) → `InsightsPosts`(id로 덮어씀).
+- 쓰기 시트: 스크립트 속성 `SHEET_ID`. 헤더 이름으로 열을 찾고 없는 열은 오른쪽에 추가, 날짜 · 글자 열은 텍스트 형식. `LockService`로 동시에 한 번만.
+- 확인용: `siteCheckInsights()` — 팔로워 · 어제 조회수 · 최근 게시물 1개 인사이트를 로그에(토큰은 찍지 않음). 권한이 없으면 무엇을 다시 만들지 안내.
+
 ## 5. 에러 코드 규약
 
 | 코드 | 의미 | Route Handler | 사용자 문구 |
@@ -353,3 +372,4 @@ type ScheduleItem = {
 | v2.18 | 2026-11-10 | 4.4 신청 사이트 일정: 운영진 목록(숨김 활동 포함)을 읽기 토큰으로 먼저 읽고 실패하면 공개 목록, `unlisted`(BL-53) | 유승연 · Claude |
 | v2.19 | 2026-11-10 | 2.10에 `deleteApplicantAction({ id })` 추가 — requireAdmin → zod(APPLICANT_ID_RE) → `deleteApplicant`(S3 → 시트 행 deleteRow, 쓰기 직전 id로 행 재조회)(BL-55) | 유승연 · Claude |
 | v2.20 | 2026-11-10 | `saveStaffBulkAction({ term, rows[] })`(FN-A16a): requireAdmin → zod(StaffBulkInputSchema, 줄 최대 12, 이름 있는데 직책 없으면 거절) → `saveStaffBulk`(탭 한 번 읽기, updateCells · appendRows) → invalidate(staff) | 유승연 · Claude |
+| v2.21 | 2026-11-20 | 2.13 인사이트(`getInsights` · `saveApplicantCountsFormAction`) · 4.6 Apps Script 인사이트 기록(`Insights.gs`, 매일 트리거) 추가 (FN-A19, ADR-27) | 김성현 · Claude |

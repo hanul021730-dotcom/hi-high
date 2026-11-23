@@ -16,6 +16,7 @@ import "./planning-redesign.css";
 import "./header.css";
 import "./mobile.css";
 import "./admin-polish.css";
+import "./admin-mobile.css";
 
 // 밝은 화면만 쓴다고 알린다: 삼성 인터넷 · 크롬의 "강제 어둡게"가 바탕만 어둡게 바꿔
 // 그라데이션 글자(첫 화면 HI-HIGH)가 어두운 바탕에 묻혀 안 보이던 문제(2026-11-06).
@@ -48,13 +49,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="ko">
       <head>
-        {/* 웹 글꼴: 첫 화면 HI-HIGH(Fredoka) · 부서 소개 선택 부서명(Playfair Display 이탤릭) · 안쪽 화면 머리 띠 영문(Lora 이탤릭) · 부서 카드(Pretendard).
+        {/* 웹 글꼴(BL-81에서 두 가지로 정리): 본문 Pretendard(--font-body) · 로고와 큰 제목 Fredoka(--font-display). 토큰은 globals.css.
             globals.css의 @import는 빌드에서 묶이며 빠지므로 여기서 직접 불러온다. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font -- 앱 라우터 루트 레이아웃이라 모든 페이지에 한 번 적용된다 */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Playfair+Display:ital,wght@1,500;1,600&family=Lora:ital,wght@1,500;1,600&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" />
       </head>
       <body>
         <div className="site-shell">

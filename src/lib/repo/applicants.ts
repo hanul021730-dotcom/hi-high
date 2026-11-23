@@ -170,6 +170,15 @@ export async function listApplicantsForAdmin(params: { term: string; status: App
   return { items, counts, terms, purged: inTerm.filter((a) => a.purged).length };
 }
 
+/** 인사이트(FN-A19): 기수별 접수 건수. 30일 정리로 이름이 지워진 행도 센다(사람 수는 그대로라서). 숫자만, 개인정보는 내보내지 않는다. */
+export async function countApplicantsByTerm(): Promise<{ counts: Record<string, number>; error?: string }> {
+  const sheet = await readAll();
+  if ("ok" in sheet) return { counts: {}, error: sheet.message };
+  const counts: Record<string, number> = {};
+  for (const a of sheet.items) counts[a.term] = (counts[a.term] ?? 0) + 1;
+  return { counts };
+}
+
 /** CSV 내보내기용: 기수 전체(비워진 행 제외), 접수 순. */
 export async function listApplicantsForExport(term: string): Promise<Applicant[]> {
   const sheet = await readAll();

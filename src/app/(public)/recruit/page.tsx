@@ -1,7 +1,7 @@
 // SCR-P07 모집 · 지원 (FN-P15 · P15a, 2026-11-11 리디자인).
 // ① 첫 화면: 실제 활동 사진(운영진이 SCR-A13에서 관리, 6초 크로스페이드) + 왼쪽 짙은 초록 그라데이션 위에 기수 · 접수 기간 · '지원하기'.
 //    '지원하기'는 신입 부원 지원서 접수(같은 페이지 아래로 이동). 상단 메뉴의 외부 '활동 신청'과는 다른 버튼이다.
-// ② 아이보리 바탕: 안내문 · 모집 일정(데스크톱 한 줄, 휴대폰 세로).
+// ② 아이보리 바탕: 안내문 · 모집 일정(데스크톱 한 줄, 휴대폰 세로). ②-1 이런 분들을 환영해요(BL-81, 홈에서 옮김).
 // ③ 지원 단계(components/recruit/recruit-steps.tsx): '지원하기'를 누르면 일정 아래에 STEP 1 양식 내려받기가 열리고,
 //    내려받기를 시작하면 같은 자리에서 STEP 2 제출(로그인 없이 S3 직접 업로드, 운영진 알림 그대로)로 바뀐다. 한 번에 한 단계만.
 // 모집이 닫혀 있으면 첫 화면이 '다음 모집 소식, 카카오톡으로 받아보세요' + 채널 추가 버튼이 된다(작은 상태 표시 '모집 예정' · '모집 마감')
@@ -9,6 +9,7 @@
 import type { Metadata } from "next";
 import { HeroSlides } from "@/components/recruit/recruit-hero";
 import { RecruitIntro } from "@/components/recruit/recruit-intro";
+import { RecruitWelcome } from "@/components/recruit/recruit-welcome";
 import { ApplyStartButton, RecruitSteps } from "@/components/recruit/recruit-steps";
 import { toDownloadUrl } from "@/lib/download-url";
 import { todayKST } from "@/lib/format";
@@ -137,6 +138,9 @@ export default async function Recruit() {
           )}
         </section>
       )}
+
+      {/* ②-1 이런 분들을 환영해요(BL-81, 홈에서 옮김) — 모집 중이든 아니든 항상 */}
+      <RecruitWelcome />
 
       {/* ③ 지원 단계(모집 중) — '지원하기'를 누르면 열린다 */}
       {open && (

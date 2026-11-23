@@ -1,8 +1,8 @@
 /* SCR-P01 홈 쇼케이스. 레퍼런스: BOAZ(About · Our Tracks · 후기 띠 · 진행 바), grail-app.com(마지막 화면), mandl.design(배경색 전환).
    색은 토큰만. 숨김 상태는 [data-ready]일 때만 써서, 스크립트 실패 · 모션 줄이기에서도 최종 상태가 보인다. */
 .showcase {
-  --mono: "Space Mono", ui-monospace, monospace;
-  --display: Manrope, "Noto Sans KR", sans-serif;
+  --mono: var(--font-body);
+  --display: var(--font-body);
   --hair: color-mix(in srgb, var(--ink) 16%, transparent);
 }
 .srOnly {
@@ -222,14 +222,14 @@
   text-wrap: pretty;
 }
 .fillEm {
-  font-family: "Playfair Display", Lora, Georgia, serif;
-  font-style: italic;
+  /* BL-81: 세리프 이탤릭 대신 로고 글꼴(Fredoka) + 브랜드 초록으로 이름 뜻(Hi · High)을 강조 */
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 600;
-  font-size: 1.14em;
+  font-size: 1.06em;
   letter-spacing: -0.01em;
-  color: var(--deep);
-  /* D-01 2차: 기울어진 글자가 뒤에 붙는 한글(조사)에 닿아 보여 뒤를 조금 띄운다 */
-  margin-inline-end: 0.14em;
+  color: var(--brand);
+  margin-inline-end: 0.06em;
 }
 @media (max-width: 760px) {
   .aboutIntro {
@@ -239,6 +239,112 @@
   }
   .aboutIntro .eyebrow {
     padding-top: 0;
+  }
+}
+/* 환영 · 차별점이 함께 쓰던 제목(BL-81: 환영 목록은 모집 페이지로 옮김) */
+.welcomeTitle {
+  margin: 0 0 clamp(28px, 4vw, 48px);
+  font-size: clamp(30px, 4vw, 56px);
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+  word-break: keep-all;
+}
+/* 하이하이만의 차별점(BL-80): 환영 목록과 같은 왼쪽 이름표 틀. 항목은 제목 → 그림 → 설명 */
+.strengths {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 4fr);
+  gap: 24px clamp(24px, 4vw, 56px);
+  align-items: start;
+  padding: 0 0 clamp(96px, 14vh, 160px);
+  text-align: left;
+}
+.strengths > .eyebrow {
+  margin: 0;
+  padding-top: 0.5em;
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.strengthList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px clamp(24px, 4vw, 56px);
+}
+.strengthList li {
+  position: relative;
+  min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.strengthList h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 18px;
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.strengthShot {
+  margin: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.strengthShot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.strengthList p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+  word-break: keep-all;
+}
+@media (max-width: 760px) {
+  .strengths {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 24px 0 80px;
+  }
+  .strengths > .eyebrow {
+    padding-top: 0;
+  }
+  .strengthList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .strengthList li {
+    padding-top: 20px;
+  }
+  .strengthList h3 {
+    margin-bottom: 14px;
+  }
+  .strengthShot {
+    border-radius: 12px;
+  }
+}
+/* 2026-11-23 차별점은 한 화면을 차지하고 가운데에 놓는다 — 스크롤하면 멈춤 자리에 붙어 한 주제씩 본다 */
+.strengths {
+  min-height: 100svh;
+  align-content: center;
+  padding-block: clamp(96px, 12vh, 140px);
+}
+@media (max-width: 760px) {
+  .strengths {
+    min-height: 0;
+    padding-block: 96px 80px;
   }
 }
 .fillText span {
@@ -532,17 +638,20 @@
   align-items: center;
   gap: 8px;
   line-height: 1;
-  font-family: Fredoka, var(--display);
+  font-family: var(--font-display);
   font-size: 22px;
   color: var(--paper);
 }
 
+/* BL-81: 라벨이 본문(달력 그림 · 부서 카드)을 가리던 문제. 본문 옆에 여백이 충분한 넓은 화면에서만 라벨을 보인다 */
+@media (max-width: 1279px) {
+  .progressLabel {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .progress {
     right: 6px;
-  }
-  .progressLabel {
-    display: none;
   }
   .progressSeg {
     height: 34px;

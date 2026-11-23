@@ -1,7 +1,7 @@
 /* SCR-P07 모집 · 지원 (2026-11-11): 사진 첫 화면 + 왼쪽 짙은 초록 그라데이션 → 아이보리 일정 → 두 단계 접수 영역. 색은 토큰만 */
 .page {
   color: var(--ink);
-  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-body);
 }
 
 /* ── ① 첫 화면 ── */

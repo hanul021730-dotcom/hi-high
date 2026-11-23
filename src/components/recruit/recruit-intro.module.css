@@ -4,7 +4,7 @@
 }
 .view {
   color: var(--forest);
-  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-body);
   text-align: left;
   word-break: keep-all; /* 단어 중간에서 끊지 않는다 */
   overflow-wrap: break-word;

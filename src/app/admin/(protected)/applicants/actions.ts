@@ -77,11 +77,24 @@ function backTo(formData: FormData, q: URLSearchParams): never {
 }
 
 /** <form> 어댑터 — 결과를 쿼리로 돌려준다(클라이언트 JS 없이 동작). */
-export async function setApplicantStatusFormAction(formData: FormData): Promise<void> {
-  const result = await setApplicantStatusAction({ id: String(formData.get("id") ?? ""), status: String(formData.get("status") ?? "") });
+/** 상태 + 메모 한 번에 저장(BL-81: [상태 저장] · [메모 저장] 두 버튼을 [저장] 하나로). 바뀐 값만 시트에 쓴다. */
+export async function saveApplicantFormAction(formData: FormData): Promise<void> {
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  const note = String(formData.get("note") ?? "");
   const q = new URLSearchParams();
-  if (result.ok) q.set("msg", "상태를 바꿨어요.");
-  else q.set("error", result.message);
+  const statusChanged = status !== String(formData.get("prev_status") ?? "");
+  const noteChanged = note.trim() !== String(formData.get("prev_note") ?? "").trim();
+  if (!statusChanged && !noteChanged) {
+    q.set("msg", "바뀐 내용이 없어요.");
+    backTo(formData, q);
+  }
+  // 각 액션이 첫 줄에서 requireAdmin → zod 검증을 한다
+  const result = statusChanged ? await setApplicantStatusAction({ id, status }) : null;
+  const noteResult = result && !result.ok ? result : noteChanged ? await saveApplicantNoteAction({ id, note }) : null;
+  const failed = [result, noteResult].find((r) => r && !r.ok);
+  if (failed && !failed.ok) q.set("error", failed.message);
+  else q.set("msg", "저장했어요.");
   backTo(formData, q);
 }
 

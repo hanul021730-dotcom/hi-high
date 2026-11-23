@@ -9,7 +9,7 @@
   z-index: 60;
   /* 본문 자리: 상태가 바뀌어도 이 높이는 그대로라 본문이 튀지 않는다 */
   height: var(--gnav-bar);
-  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-body);
 }
 .gnav.has-notice {
   height: calc(var(--gnav-bar) + var(--gnav-notice));
@@ -105,7 +105,7 @@ body:has(.landing-hero--solo) .gnav {
   object-fit: contain;
 }
 .gnav-wordmark {
-  font-family: Fredoka, Manrope, sans-serif;
+  font-family: var(--font-display);
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
