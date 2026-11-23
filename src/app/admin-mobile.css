@@ -135,3 +135,22 @@
     padding-top: 14px;
   }
 }
+
+/* BL-81 휴대폰 누르는 자리 44px: 운영진 목록의 작은 버튼(수정 · 숨기기 · 삭제 알약, 필터 칩, 후기 삭제, 지원서 내려받기, 저장 버튼).
+   넓은 화면은 마우스라 그대로 둔다. */
+@media (max-width: 900px) {
+  .admin-shell .resource-pill,
+  .admin-shell .chip,
+  .admin-shell .review-toggle,
+  .admin-shell .button,
+  .admin-shell .resource-actions .button,
+  .admin-shell .applicant-row .text-link {
+    min-height: 44px;
+  }
+  .admin-shell .resource-pill,
+  .admin-shell .review-toggle,
+  .admin-shell .applicant-row .text-link {
+    display: inline-flex;
+    align-items: center;
+  }
+}

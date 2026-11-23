@@ -195,9 +195,8 @@ figcaption {
 }
 .page-band-en {
   margin: 0 0 6px;
-  font-family: Lora, Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: clamp(16px, 1.4vw, 19px);
-  font-style: italic;
   font-weight: 500;
   line-height: 1.2;
   color: var(--purple);

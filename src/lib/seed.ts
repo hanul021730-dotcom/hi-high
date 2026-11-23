@@ -76,7 +76,7 @@ export const seedActivities: AdminActivity[] = [
   {
     id: "A-20261024-1a2b",
     dept: "홍보부",
-    type: "카드뉴스",
+    type: "행사",
     title: "10월 카드뉴스",
     date: "2026-10-24",
     author: "김OO",
@@ -120,7 +120,7 @@ export const seedActivities: AdminActivity[] = [
   {
     id: "A-20260927-b4c1",
     dept: "홍보부",
-    type: "카드뉴스",
+    type: "행사",
     title: "9월 카드뉴스",
     date: "2026-09-27",
     author: "윤OO",
@@ -186,7 +186,7 @@ export const seedActivities: AdminActivity[] = [
   {
     id: "A-20260822-a9f0",
     dept: "문화부",
-    type: "기획",
+    type: "행사",
     title: "하반기 총회 준비",
     date: "2026-08-22",
     author: "한OO",

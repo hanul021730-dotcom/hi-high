@@ -36,7 +36,8 @@ const DEPT_FOLDER_PROP = {
   공통: 'FOLDER_COMMON',
 };
 
-const TYPES = ['카드뉴스', '기획', '봉사', '버킷', '기타'];
+// BL-81(2026-11-24): 봉사 · 버킷 · 행사. 구글폼 '활동 유형' 선택지도 같이 바꾼다.
+const TYPES = ['봉사', '버킷', '행사'];
 
 const REQUIRED_COLUMNS = [
   'id', 'created_at', 'updated_at', 'source', 'form_response_id', 'dept', 'type',
@@ -147,7 +148,7 @@ function parse_(response) {
   const photos = get('photos');
   return {
     dept: DEPT_FOLDER_PROP[deptRaw] ? deptRaw : '공통',
-    type: TYPES.indexOf(typeRaw) >= 0 ? typeRaw : '기타',
+    type: TYPES.indexOf(typeRaw) >= 0 ? typeRaw : '행사',
     title: title,
     date: date,
     participants: Number.isFinite(participantsNum) && participantsNum > 0 ? Math.floor(participantsNum) : '',

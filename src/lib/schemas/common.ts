@@ -15,7 +15,8 @@ export function deptLabel(dept: Dept): string {
   return dept === "공통" ? "소속 없음" : dept;
 }
 
-export const ACTIVITY_TYPES = ["카드뉴스", "기획", "봉사", "버킷", "기타"] as const;
+// BL-81(2026-11-24): 봉사 · 버킷 · 행사 세 가지로 줄였다. 시트에 남은 예전 값(카드뉴스 · 기획 · 기타)은 읽을 때 "행사"로 보인다(activity.ts).
+export const ACTIVITY_TYPES = ["봉사", "버킷", "행사"] as const;
 export const ActivityType = z.enum(ACTIVITY_TYPES);
 export type ActivityType = z.infer<typeof ActivityType>;
 

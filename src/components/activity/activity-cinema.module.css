@@ -3,7 +3,7 @@
   --night: color-mix(in srgb, var(--ink) 16%, black);
   --light: color-mix(in srgb, var(--paper) 92%, transparent);
   --dim-text: color-mix(in srgb, var(--paper) 55%, transparent);
-  --mono: "Space Mono", ui-monospace, monospace;
+  --mono: var(--font-body);
   position: fixed;
   inset: 0;
   z-index: 900;
@@ -57,7 +57,7 @@
   border-radius: 999px;
   background: none;
   color: color-mix(in srgb, var(--archive-ivory) 65%, transparent);
-  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
+  font-family: var(--font-body);
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -210,7 +210,7 @@
 /* ── 구석 글씨 · 카운터: 영화 아카이브처럼 단정하고 밀도 있게. 주요 글자 아이보리, 보조 세이지 그레이(투명도로 흐리게 하지 않는다) ── */
 .cinema {
   --edge: 30px;
-  --sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --sans: var(--font-body);
 }
 .exit,
 .brand,

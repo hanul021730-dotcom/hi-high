@@ -78,7 +78,7 @@ body { background: var(--paper); color: var(--ink); }
 .landing-secondary-link { color: #315640; border-bottom: 1px solid #91b685; padding-bottom: 5px; }
 .landing-secondary-link:hover { color: #1d3d2a; }
 .landing-scroll-cue { color: #50724e; }
-.landing-hero-note { position: absolute; right: 0; bottom: 74px; display: flex; align-items: end; gap: 18px; color: #426845; font-family: Manrope, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .1em; line-height: 1.45; }
+.landing-hero-note { position: absolute; right: 0; bottom: 74px; display: flex; align-items: end; gap: 18px; color: #426845; font-family: var(--font-body); font-size: 12px; font-weight: 800; letter-spacing: .1em; line-height: 1.45; }
 .landing-hero-note i { font-size: 32px; font-style: normal; font-weight: 400; line-height: 1; }
 
 .landing-about { padding-top: 190px; background: linear-gradient(to bottom, #e8f3d2 0, #f2f8e7 90px, #fafbf7 220px); }
@@ -93,7 +93,7 @@ body { background: var(--paper); color: var(--ink); }
 .landing-team-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 285px; height: 100%; padding: 31px; border: 1px solid #dce9cd; border-radius: 25px; background: #eaf3d9; box-shadow: none; }
 .landing-team-card:nth-child(2) { margin-top: 0; border-color: #e6e4c9; border-top-color: #e6e4c9; background: #f2f1de; }
 .landing-team-card:nth-child(3) { margin-top: 0; border-color: #d5e9de; border-top-color: #d5e9de; background: #e4f1e9; }
-.landing-team-label { align-self: flex-start; color: #60814e; font-family: Manrope, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+.landing-team-label { align-self: flex-start; color: #60814e; font-family: var(--font-body); font-size: 10px; font-weight: 800; letter-spacing: .14em; }
 .landing-team-card:nth-child(2) .landing-team-label { color: #8b8a59; }
 .landing-team-card:nth-child(3) .landing-team-label { color: #538b73; }
 .landing-team-card > div { min-height: 100px; }
@@ -134,7 +134,7 @@ body { background: var(--paper); color: var(--ink); }
 .footer-brand strong { gap: 10px; font-size: clamp(34px, 3.8vw, 48px); line-height: 1.1; letter-spacing: -.045em; }
 .footer-brand strong img { width: 52px; height: 52px; object-fit: contain; transform: none; }
 .footer-brand p { font-size: 15px; }
-.footer-copyright { margin: 42px 0 0; color: #6b806d; font-family: Manrope, sans-serif; font-size: 12px; text-align: center; letter-spacing: .025em; }
+.footer-copyright { margin: 42px 0 0; color: #6b806d; font-family: var(--font-body); font-size: 12px; text-align: center; letter-spacing: .025em; }
 .footer-contact > div > span { color: #6e8d5d; }
 .footer-contact a, .footer-contact .footer-email { color: #33563b; }
 
@@ -198,9 +198,9 @@ body:has(.landing-page .landing-showcase) .site-footer { display: none; }
 :root[data-logomark="corner"] .hero-logo { transform: var(--corner, none); opacity: 0; transition: transform .6s cubic-bezier(.22,1,.36,1), opacity .25s ease .5s; }
 .hero-logo-mark { flex: none; display: block; width: .92em; height: .92em; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both; }
 .hero-logo-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.hero-logo-name { margin: 0; font-family: Fredoka, "Trebuchet MS", sans-serif; font-size: 1em; font-weight: 600; letter-spacing: -.025em; line-height: 1; color: var(--deep); white-space: nowrap; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both, hihighTitleBreath 3.8s ease-in-out 2s infinite; }
+.hero-logo-name { margin: 0; font-family: var(--font-display); font-size: 1em; font-weight: 600; letter-spacing: -.025em; line-height: 1; color: var(--deep); white-space: nowrap; animation: heroAppear .6s .1s cubic-bezier(.22,1,.36,1) both, hihighTitleBreath 3.8s ease-in-out 2s infinite; }
 /* 부제: 타이틀 아래, 타이핑이 끝날 즈음 떠오르고 타이틀이 작아지기 시작하면 사라진다 */
-.hero-sub { margin: clamp(18px, 2.4vw, 32px) 0 0; font-family: "Noto Sans KR", Manrope, sans-serif; font-size: clamp(16px, 1.65vw, 24px); font-weight: 600; letter-spacing: -.02em; line-height: 1.5; text-align: center; color: color-mix(in srgb, var(--deep) 78%, transparent); animation: heroAppear .7s 1.75s cubic-bezier(.22,1,.36,1) both; transition: opacity .3s ease, transform .4s cubic-bezier(.22,1,.36,1); }
+.hero-sub { margin: clamp(18px, 2.4vw, 32px) 0 0; font-family: var(--font-body); font-size: clamp(16px, 1.65vw, 24px); font-weight: 600; letter-spacing: -.02em; line-height: 1.5; text-align: center; color: color-mix(in srgb, var(--deep) 78%, transparent); animation: heroAppear .7s 1.75s cubic-bezier(.22,1,.36,1) both; transition: opacity .3s ease, transform .4s cubic-bezier(.22,1,.36,1); }
 :root[data-logomark="corner"] .hero-sub { opacity: 0; transform: translateY(-10px); }
 @media (max-width: 700px) { .hero-sub-line { display: block; } }
 .hero-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -229,7 +229,7 @@ body:has(.landing-page .landing-showcase) .site-footer { display: none; }
 .topbar[data-morph][data-docked] .topbar-brand { transition-delay: .45s; }
 
 /* 스크롤 안내: 아래 가운데 작은 흰색 */
-.hero-scroll { position: absolute; z-index: 41; left: 0; right: 0; bottom: 28px; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 7px; padding: 10px 12px 9px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 62%, transparent); box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 25%, transparent); backdrop-filter: blur(6px); color: var(--paper); font-family: Manrope, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .22em; text-indent: .22em; transition: opacity .3s ease; animation: heroAppear .6s 2.2s cubic-bezier(.22,1,.36,1) both; }
+.hero-scroll { position: absolute; z-index: 41; left: 0; right: 0; bottom: 28px; width: fit-content; margin: 0 auto; display: grid; justify-items: center; gap: 7px; padding: 10px 12px 9px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 62%, transparent); box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 25%, transparent); backdrop-filter: blur(6px); color: var(--paper); font-family: var(--font-body); font-size: 10px; font-weight: 700; letter-spacing: .22em; text-indent: .22em; transition: opacity .3s ease; animation: heroAppear .6s 2.2s cubic-bezier(.22,1,.36,1) both; }
 .hero-scroll i { position: relative; display: block; width: 22px; height: 34px; border: 1.5px solid var(--paper); border-radius: 12px; }
 .hero-scroll i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--paper); animation: heroScroll 1.6s cubic-bezier(.22,1,.36,1) infinite; }
 @keyframes heroScroll { 0% { opacity: 0; transform: translateY(-3px); } 30% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(11px); } }
@@ -256,13 +256,13 @@ html[data-intro-lock] { overflow: hidden; }
 .archive-curtain { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 16%, black); pointer-events: none; }
 .archive-mark { display: grid; justify-items: center; gap: 14px; opacity: 0; will-change: transform, opacity, filter; }
 .archive-word {
-  font-family: "Fredoka", "Pretendard Variable", Pretendard, sans-serif; font-weight: 600; font-size: clamp(56px, 13vw, 136px); line-height: 1; letter-spacing: -0.01em;
+  font-family: var(--font-display); font-weight: 600; font-size: clamp(56px, 13vw, 136px); line-height: 1; letter-spacing: -0.01em;
   color: transparent; -webkit-background-clip: text; background-clip: text;
   background-image: linear-gradient(100deg, var(--archive-ivory) 0 40%, var(--lime) 50%, var(--archive-ivory) 60% 100%);
   background-size: 300% 100%; background-position: 100% 0;
 }
-.archive-sub { font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.32em; padding-left: 0.32em; color: var(--archive-sage); }
-.archive-wait { margin-top: 18px; font-family: "Pretendard Variable", Pretendard, sans-serif; font-size: 13px; font-weight: 500; color: var(--archive-sage); opacity: 0; transition: opacity 0.5s ease; }
+.archive-sub { font-family: var(--font-body); font-size: 13px; font-weight: 600; letter-spacing: 0.32em; padding-left: 0.32em; color: var(--archive-sage); }
+.archive-wait { margin-top: 18px; font-family: var(--font-body); font-size: 13px; font-weight: 500; color: var(--archive-sage); opacity: 0; transition: opacity 0.5s ease; }
 .archive-curtain.is-waiting .archive-wait { opacity: 1; }
 
 /* SCR-P05 일정: 로드맵 · 캘린더 탭(서로 다른 주소). 로드맵은 앞으로 6개월, 달별 흐름. */

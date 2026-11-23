@@ -3,7 +3,7 @@
   display: grid;
   gap: 18px;
   color: var(--ink);
-  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: var(--font-body);
 }
 .head {
   display: flex;

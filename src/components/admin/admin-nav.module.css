@@ -182,6 +182,7 @@
   }
   .view,
   .menuButton {
+    position: relative;
     flex: none;
     padding: 6px 12px;
     border-radius: 999px;
@@ -201,6 +202,13 @@
     border: 0;
     background: var(--lime);
     color: var(--forest);
+  }
+  /* BL-81: 맨 위 줄은 얇게 두고, 누르는 자리만 보이지 않게 44px 이상으로 넓힌다 */
+  .view::after,
+  .menuButton::after {
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
   }
   /* 메뉴 판: 닫혀 있으면 숨김, 열면 맨 위 줄 아래를 꽉 채운다 */
   .nav,

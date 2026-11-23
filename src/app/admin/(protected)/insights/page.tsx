@@ -44,6 +44,8 @@ export default async function AdminInsights({ searchParams }: { searchParams: Pr
   const cur = recent.at(-1)!;
   const prev = recent.at(-2)!;
   const latestFollowers = data.days.findLast((d) => d.followers !== null)?.followers ?? null;
+  // BL-81: 팔로워는 기록을 시작한 달부터만 막대가 있어 빈 막대가 오류처럼 보이지 않게 시작 달을 알려 준다
+  const followersFrom = data.days.find((d) => d.followers !== null)?.date.slice(0, 7) ?? null;
   const monthAgo = data.days.findLast((d) => d.followers !== null && d.date <= shiftDays(todayKST(), -30))?.followers ?? null;
   const lastTerm = data.terms.at(-1);
   const prevTerm = data.terms.at(-2);
@@ -137,7 +139,7 @@ export default async function AdminInsights({ searchParams }: { searchParams: Pr
           <div className={styles.charts}>
             <InsightBars caption="게시물 좋아요 · 월" unit="개" bars={bars(stats, (s) => (s.posts ? s.likes : null), "개")} />
             <InsightBars caption="게시물 조회수 · 월" unit="회" bars={bars(stats, (s) => s.postViews, "회")} />
-            <InsightBars caption="팔로워 (월말) · 월" unit="명" bars={bars(stats, (s) => s.followers, "명")} />
+            <InsightBars caption="팔로워 (월말) · 월" unit="명" bars={bars(stats, (s) => s.followers, "명")} note={followersFrom ? `${monthLong(followersFrom)}부터 기록` : undefined} />
           </div>
           <details className={styles.table}>
             <summary>표로 보기</summary>

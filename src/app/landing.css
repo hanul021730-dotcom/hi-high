@@ -27,7 +27,7 @@
 .landing-hero-inner { position: relative; z-index: 1; padding: 36px 0 72px; }
 .landing-hero-eyebrow { margin: 0 0 23px 5px; color: #b7e3c3; font-size: 12px; font-weight: 800; letter-spacing: .21em; opacity: 0; animation: landingRise .7s ease .2s forwards; }
 .landing-title-wrap { position: relative; width: fit-content; max-width: 100%; }
-.landing-title { display: flex; align-items: baseline; white-space: nowrap; margin: 0; font-family: Manrope, 'Noto Sans KR', sans-serif; font-size: clamp(88px, 15vw, 202px); font-weight: 800; letter-spacing: -.105em; line-height: .98; }
+.landing-title { display: flex; align-items: baseline; white-space: nowrap; margin: 0; font-family: var(--font-body); font-size: clamp(88px, 15vw, 202px); font-weight: 800; letter-spacing: -.105em; line-height: .98; }
 .landing-title span { display: inline-block; opacity: 0; transform: translateY(35px); animation: landingRise .72s cubic-bezier(.2,.74,.25,1) forwards; }
 .landing-title span:nth-child(1) { animation-delay: .34s; }
 .landing-title span:nth-child(2) { animation-delay: .47s; }
