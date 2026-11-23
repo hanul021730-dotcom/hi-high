@@ -67,6 +67,18 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
    - 로그에 "인스타 계정 ID 후보"가 나오면 그 숫자를 `IG_USER_ID` 속성에 넣고 다시 실행 → `연결된 계정(통합 로그인 · 만료 없음): @…`이면 성공.
    - 예전 Instagram 로그인 토큰(60일)이면 `IG_USER_ID` 없이 바로 성공하고, `siteInstallTokenRefresh`를 1회 실행해 매주 자동 갱신.
 
+### 인스타 인사이트 매일 기록 (`Insights.gs`, FN-A19 · ADR-27)
+
+운영진 화면 **인사이트**(`/admin/insights`)가 읽는 `Insights`(하루 한 줄) · `InsightsPosts`(게시물 한 줄) 탭을 채운다. 위 인스타 공식 API 연결이 먼저 돼 있어야 한다(같은 토큰 · `SiteUpload.gs` 함수를 같이 쓴다).
+
+1. 토큰에 인사이트 권한 추가: 앱 구성 → 권한에 `instagram_manage_insights`(통합 로그인) / `instagram_business_manage_insights`(Instagram 로그인) 체크 → **토큰을 새로 생성**해 `IG_ACCESS_TOKEN`에 덮어쓰기. 스크립트 속성 `SHEET_ID`가 있어야 한다(dev = `club-data-dev`, 운영 = `club-data`).
+2. 코드 올리기: `clasp push`(`.claspignore`에 `Insights.gs` 포함) 또는 편집기 ＋ → 스크립트 → 이름 `Insights` → 붙여넣기. **테스트 프로젝트(`hihigh-form-dev`) 먼저.**
+3. 편집기에서 `siteCheckInsights` 실행 → 로그에 `계정 @… · 팔로워 …`, 어제 조회수, 최근 게시물 숫자가 나오면 권한 OK. “계정 인사이트 실패”면 1을 다시.
+4. `collectInsightsDaily` 한 번 실행 → 시트에 두 탭이 생기고 지난 게시물까지 채워진다. 게시물 인사이트는 호출 한도 때문에 한 번에 최대 150개(약 1분)씩 읽으므로, 로그에 `아직 못 읽은 게시물 N개`가 나오면 한 번 더 실행한다(자동 실행이면 다음 날 이어서).
+5. **운영 프로젝트(`hihigh-form`)에서만** `installInsightsTrigger` 1회 실행 → 매일 5시 자동 기록. dev는 트리거 없이 필요할 때만 실행.
+
+팔로워 · 계정 조회수는 기록을 시작한 날부터 쌓인다(인스타가 지난 기록을 주지 않음). ‘노출 수’는 2025-04에 없어져 ‘조회수’로 기록한다. 웹 앱이 아니므로 다시 배포할 필요는 없다.
+
 공식 API는 **연결된 동아리 계정의 게시물만** 찾는다. 토큰이 없거나 못 찾으면 아래 공개 페이지 방식으로 한 번 더 시도한다.
 
 인스타그램 게시물 사진은 공개 임베드 페이지의 게시물 데이터(`contextJSON`)에서 **모두** 찾고(없으면 임베드 이미지 1장 → og:image), `000_instagram.jpg`부터 장수 제한 없이 저장한다(사이트가 5장씩 나눠 요청). 비공개 · 로그인 필요 게시물이거나 인스타그램이 요청을 막으면 실패하고, 운영진 화면에서 사진을 직접 올리면 된다.

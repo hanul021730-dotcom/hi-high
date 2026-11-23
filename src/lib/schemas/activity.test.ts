@@ -35,6 +35,15 @@ describe("normalizeInstagramUrl", () => {
   });
 });
 
+describe("ActivityRowSchema.type (BL-81)", () => {
+  it("예전 유형(카드뉴스 · 기획 · 기타)은 행을 버리지 않고 '행사'로 읽는다", () => {
+    for (const type of ["카드뉴스", "기획", "기타", ""]) expect(ActivityRowSchema.parse({ ...row, type }).type).toBe("행사");
+  });
+  it("봉사 · 버킷 · 행사는 그대로", () => {
+    for (const type of ["봉사", "버킷", "행사"]) expect(ActivityRowSchema.parse({ ...row, type }).type).toBe(type);
+  });
+});
+
 describe("ActivityRowSchema.instagram_url", () => {
   it("열이 없거나 비어 있으면 빈 문자열", () => {
     expect(ActivityRowSchema.parse(row).instagram_url).toBe("");

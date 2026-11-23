@@ -19,7 +19,7 @@ export const ActivityRowSchema = z.object({
   source: z.enum(["form", "migration", "manual"]).catch("manual"),
   form_response_id: sheetText,
   dept: Dept,
-  type: ActivityType.catch("기타"),
+  type: ActivityType.catch("행사"), // 예전 유형(카드뉴스 · 기획 · 기타)도 여기서 "행사"로 (BL-81)
   title: z.string().trim().min(1).max(60),
   date: sheetDate,
   participants: sheetInt,

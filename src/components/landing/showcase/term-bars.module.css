@@ -7,7 +7,7 @@
   position: relative;
   --pb: clamp(96px, 14vh, 160px);
   padding: 0 0 var(--pb);
-  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: var(--font-body);
   color: var(--ink);
   word-break: keep-all;
 }

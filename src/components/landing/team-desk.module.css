@@ -1,7 +1,7 @@
 /* SCR-P01 부서 소개: 하이하이 컴퓨터 + 펼쳐지는 메일 창. 색은 globals.css 토큰만 쓴다. */
 .wrap {
-  --display: "Black Han Sans", "Noto Sans KR", sans-serif;
-  --mono: "Space Mono", ui-monospace, monospace;
+  --display: var(--font-body);
+  --mono: var(--font-body);
   /* 갱지 같은 크림색: 복숭아 + 연두 */
   --sheet: color-mix(in srgb, color-mix(in srgb, var(--peach) 38%, var(--brand-soft)) 62%, var(--paper));
   --green: color-mix(in srgb, var(--dept-volunteer) 78%, var(--ink));
@@ -466,7 +466,7 @@
   transform-origin: 0 0;
   border-radius: 14px;
   background: var(--win);
-  font-family: "Noto Sans KR", "DM Sans", sans-serif;
+  font-family: var(--font-body);
   /* 비스듬히 깔린 판 그림자 + 부드러운 그림자 */
   box-shadow:
     -22px 22px 0 color-mix(in srgb, var(--ink) 9%, transparent),

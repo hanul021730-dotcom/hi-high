@@ -4,7 +4,7 @@ footer.footer {
   border-top: 0; /* 예전 .site-footer 윗선 끄기: 바탕색만으로 구분 */
   background: color-mix(in srgb, var(--lavender) 65%, var(--paper));
   color: var(--deep);
-  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  font-family: var(--font-body);
 }
 .wrap {
   width: min(1180px, calc(100% - 48px));

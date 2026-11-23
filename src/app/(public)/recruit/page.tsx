@@ -1,19 +1,19 @@
 // SCR-P07 모집 · 지원 (FN-P15 · P15a, 2026-11-11 리디자인).
 // ① 첫 화면: 실제 활동 사진(운영진이 SCR-A13에서 관리, 6초 크로스페이드) + 왼쪽 짙은 초록 그라데이션 위에 기수 · 접수 기간 · '지원하기'.
 //    '지원하기'는 신입 부원 지원서 접수(같은 페이지 아래로 이동). 상단 메뉴의 외부 '활동 신청'과는 다른 버튼이다.
-// ② 아이보리 바탕: 안내문 · 모집 일정(데스크톱 한 줄, 휴대폰 세로).
+// ② 아이보리 바탕: 모집 일정(데스크톱 한 줄, 휴대폰 세로). ②-1 이런 분들을 환영해요(BL-81, 홈에서 옮김).
+//    BL-81: 안내문(recruit_title · recruit_text)은 환영 목록과 겹쳐 페이지 · 모집 설정에서 뺐다(시트 값은 그대로 남아 있지만 쓰지 않는다).
 // ③ 지원 단계(components/recruit/recruit-steps.tsx): '지원하기'를 누르면 일정 아래에 STEP 1 양식 내려받기가 열리고,
 //    내려받기를 시작하면 같은 자리에서 STEP 2 제출(로그인 없이 S3 직접 업로드, 운영진 알림 그대로)로 바뀐다. 한 번에 한 단계만.
 // 모집이 닫혀 있으면 첫 화면이 '다음 모집 소식, 카카오톡으로 받아보세요' + 채널 추가 버튼이 된다(작은 상태 표시 '모집 예정' · '모집 마감')
 // (2026-11-11 이메일 알림 신청 대체). recruit_form_url이 있으면 제출 폼 대신 구글폼 버튼(폴백). 정적 페이지(ISR + config · templates 태그).
 import type { Metadata } from "next";
 import { HeroSlides } from "@/components/recruit/recruit-hero";
-import { RecruitIntro } from "@/components/recruit/recruit-intro";
+import { RecruitWelcome } from "@/components/recruit/recruit-welcome";
 import { ApplyStartButton, RecruitSteps } from "@/components/recruit/recruit-steps";
 import { toDownloadUrl } from "@/lib/download-url";
 import { todayKST } from "@/lib/format";
 import { KAKAO_CHANNEL_COPY } from "@/lib/copy";
-import { bodyParagraphs, titleLines } from "@/lib/recruit-intro";
 import { isRecruitOpen, RECRUIT_STATUS_LABEL, recruitStatus } from "@/lib/recruit-status";
 import { getSiteConfig } from "@/lib/repo/config";
 import { getRecruitHeroSlides } from "@/lib/repo/recruit-hero";
@@ -44,8 +44,6 @@ export default async function Recruit() {
   const [config, slides] = await Promise.all([getSiteConfig(), getRecruitHeroSlides().catch(() => [])]);
   // 모집 중 = 스위치 + 서류 접수 기간 안(기간이 지나면 저절로 닫힌다)
   const open = isRecruitOpen(config, todayKST());
-  // 안내문(제목 · 본문): 둘 다 비면 영역을 접는다
-  const hasIntro = titleLines(config.recruit_title).length > 0 || bodyParagraphs(config.recruit_text).length > 0;
   const fileUrl = open ? await resolveFormFileUrl(config.recruit_file_url) : "";
   const term = config.recruit_term;
   const nextNotice = config.recruit_next_notice;
@@ -114,14 +112,11 @@ export default async function Recruit() {
         </div>
       </section>
 
-      {/* ② 안내 · 일정 */}
-      {(hasIntro || stages.length > 0) && (
-        <section className={styles.info} aria-label="모집 안내와 일정">
-          {hasIntro && (
-            <RecruitIntro title={config.recruit_title} body={config.recruit_text} />
-          )}
-          {stages.length > 0 && (
-            <div className={styles.schedule}>
+      {/* ② 일정 */}
+      {/* BL-81: 안내문('이번 주말, 하이하이랑 뭐 해요?')은 아래 '이런 분들을 환영해요'와 겹쳐 뺐다 */}
+      {stages.length > 0 && (
+        <section className={styles.info} aria-label="모집 일정">
+          <div className={styles.schedule}>
               <h2 id="recruit-schedule-title" className={styles.sectionLabel}>
                 {open ? "모집 일정" : "다음 모집 일정"}
               </h2>
@@ -133,10 +128,12 @@ export default async function Recruit() {
                   </li>
                 ))}
               </ol>
-            </div>
-          )}
+          </div>
         </section>
       )}
+
+      {/* ②-1 이런 분들을 환영해요(BL-81, 홈에서 옮김) — 모집 중이든 아니든 항상 */}
+      <RecruitWelcome />
 
       {/* ③ 지원 단계(모집 중) — '지원하기'를 누르면 열린다 */}
       {open && (

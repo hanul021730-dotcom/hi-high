@@ -8,7 +8,7 @@ import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { isDriveCopyEnabled, listApplicantsForAdmin } from "@/lib/repo/applicants";
 import { getRawConfig, getSiteConfig } from "@/lib/repo/config";
 import { addMonths, APPLICANT_STATUS_LABEL, APPLICANT_STATUSES, APPLICANT_TAB, parseSchedule, RETENTION_MONTHS, scheduleEndDate, type ApplicantStatus } from "@/lib/schemas/applicant";
-import { copyApplicantToDriveFormAction, purgeApplicantsFormAction, saveApplicantNoteFormAction, setApplicantStatusFormAction, deleteApplicantFormAction } from "./actions";
+import { copyApplicantToDriveFormAction, purgeApplicantsFormAction, saveApplicantFormAction, saveApplicantNoteFormAction, deleteApplicantFormAction } from "./actions";
 import { DeleteApplicantButton } from "@/components/admin/delete-applicant-button";
 
 /** 시트에서 온 값이라 드라이브 주소일 때만 링크로 쓴다. */
@@ -151,37 +151,30 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                     <input type="hidden" name="status_filter" value={status} />
                     <input type="hidden" name="note" value="" />
                     <button className="applicant-note-delete" type="submit" aria-label={`${a.purged ? "" : a.name} 메모 삭제`}>
-                      메모 삭제 ✕
+                      메모 삭제
                     </button>
                   </form>
                 </div>
               )}
-              <div className="applicant-forms">
-                <form action={setApplicantStatusFormAction} className="applicant-status-form">
-                  <input type="hidden" name="id" value={a.id} />
-                  <input type="hidden" name="term" value={term} />
-                  <input type="hidden" name="status_filter" value={status} />
-                  <select name="status" defaultValue={a.status} aria-label="상태">
-                    {APPLICANT_STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {APPLICANT_STATUS_LABEL[s]}
-                      </option>
-                    ))}
-                  </select>
-                  <button className="button button-white" type="submit">
-                    상태 저장
-                  </button>
-                </form>
-                <form action={saveApplicantNoteFormAction} className="voice-note-form">
-                  <input type="hidden" name="id" value={a.id} />
-                  <input type="hidden" name="term" value={term} />
-                  <input type="hidden" name="status_filter" value={status} />
-                  <input name="note" defaultValue={a.note} maxLength={200} placeholder="메모 (예: 면접 3/18 14:00) — 저장하면 위 카드에 보여요" aria-label="운영진 메모" />
-                  <button className="button button-white" type="submit">
-                    메모 저장
-                  </button>
-                </form>
-              </div>
+              {/* BL-81: 상태 · 메모를 한 폼으로 묶고 [저장] 하나 */}
+              <form action={saveApplicantFormAction} className="applicant-forms">
+                <input type="hidden" name="id" value={a.id} />
+                <input type="hidden" name="term" value={term} />
+                <input type="hidden" name="status_filter" value={status} />
+                <input type="hidden" name="prev_status" value={a.status} />
+                <input type="hidden" name="prev_note" value={a.note} />
+                <select name="status" defaultValue={a.status} aria-label="상태">
+                  {APPLICANT_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {APPLICANT_STATUS_LABEL[s]}
+                    </option>
+                  ))}
+                </select>
+                <input name="note" defaultValue={a.note} maxLength={200} placeholder="메모 (예: 면접 3/18 14:00) — 저장하면 위 카드에 보여요" aria-label="운영진 메모" />
+                <button className="button button-white" type="submit">
+                  저장
+                </button>
+              </form>
             </article>
           ))
         )}
