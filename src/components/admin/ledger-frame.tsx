@@ -27,10 +27,10 @@ export function LedgerFrame({ src, title }: { src: string; title: string }) {
         <span>{title}</span>
         <span className="ledger-bar-actions">
           <a className="button ledger-popout" href={src} target="_blank" rel="noopener noreferrer">
-            새 창에서 열기 ↗
+            새 창에서 열기
           </a>
           <button type="button" className="button button-dark" onClick={() => setFull((v) => !v)} aria-pressed={full}>
-            {full ? "작게 보기 ✕" : "크게 보기 ⤢"}
+            {full ? "작게 보기" : "크게 보기"}
           </button>
         </span>
       </div>

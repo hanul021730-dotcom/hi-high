@@ -128,71 +128,135 @@
   background: color-mix(in srgb, var(--paper) 8%, transparent);
 }
 
-/* 좁은 화면: 위쪽 가로 띠(관리자 모드 표시 + 한 줄 가로 스크롤 메뉴) */
+/* 휴대폰 맨 위 한 줄은 넓은 화면에서 숨김. 넓은 화면의 사이트 보기 · 로그아웃은 오른쪽 위 계정 줄(레이아웃)이 맡는다 */
+.mobileBar {
+  display: none;
+}
+@media (min-width: 701px) {
+  .bottom {
+    display: none;
+  }
+}
+
+/* 휴대폰(BL-79): 맨 위 한 줄 + [메뉴] 판 */
 @media (max-width: 700px) {
   .sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 30;
     width: 100%;
     height: auto;
     overflow: visible;
-    padding: 12px 12px 10px;
+    padding: 0;
   }
   .mode {
-    padding: 4px 6px;
-  }
-  .nav {
-    position: relative;
-    display: flex;
-    gap: 14px;
-    margin-top: 10px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    /* 옆으로 더 있다는 표시: 양 끝을 흐리게 */
-    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
-    padding-inline: 14px 28px;
-  }
-  .nav::-webkit-scrollbar {
     display: none;
   }
-  .group {
+  .mobileBar {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    height: 52px;
+    padding: 0 12px;
+  }
+  .mobileBadge {
     flex: none;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--forest);
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-decoration: none;
   }
-  /* 휴대폰: 묶음 이름(CONTENTS 등)은 빼고 묶음 사이에 얇은 선만 */
-  .group h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
+  .where {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
-    clip-path: inset(50%);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--paper);
   }
-  .group + .group {
-    padding-left: 10px;
-    border-left: 1px solid color-mix(in srgb, var(--paper) 22%, transparent);
+  .view,
+  .menuButton {
+    flex: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
   }
-  .group ul {
+  .view {
+    border: 1.5px solid var(--lime);
+    background: var(--paper);
+    color: var(--forest);
+  }
+  .menuButton {
+    border: 0;
+    background: var(--lime);
+    color: var(--forest);
+  }
+  /* 메뉴 판: 닫혀 있으면 숨김, 열면 맨 위 줄 아래를 꽉 채운다 */
+  .nav,
+  .bottom {
+    display: none;
+  }
+  .sidebar[data-open] .nav {
+    position: fixed;
+    inset: 52px 0 auto;
+    bottom: 64px;
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    margin: 0;
+    padding: 14px 16px 20px;
+    overflow-y: auto;
+    background: var(--forest);
+  }
+  .sidebar[data-open] .bottom {
+    position: fixed;
+    inset: auto 0 0;
     display: flex;
-    gap: 2px;
+    gap: 8px;
+    height: 64px;
+    margin: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--forest);
+  }
+  .group h2 {
+    margin-bottom: 4px;
+    font-size: 11px;
   }
   .nav a {
-    padding: 9px 12px;
-    font-size: 15px;
-    white-space: nowrap;
+    padding: 11px 12px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
   }
   .icon {
     display: none;
   }
-  .bottom {
-    display: flex;
-    margin-top: 8px;
-    padding-top: 8px;
-  }
   .bottom a,
   .bottom button {
     width: auto;
-    padding: 6px 10px;
+    padding: 8px 14px;
+    border-radius: 999px;
     font-size: 13px;
+    font-weight: 800;
+  }
+  .bottom a {
+    border: 1.5px solid var(--lime);
+    background: var(--paper);
+    color: var(--forest);
+  }
+  .bottom a:hover {
+    background: var(--paper);
+    color: var(--forest);
   }
 }
