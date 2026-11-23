@@ -5,9 +5,9 @@ import { CafeIcon, CameraIcon, MadeBy } from "@/components/site-footer";
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
-import { KAKAO_CHANNEL_COPY, WELCOME } from "@/lib/copy";
+import { KAKAO_CHANNEL_COPY, STRENGTHS, WELCOME } from "@/lib/copy";
 import type { RecruitStatus } from "@/lib/recruit-status";
-import type { Review, ReviewDept } from "@/lib/schemas/review";
+import { reviewCaption, type Review, type ReviewKind } from "@/lib/schemas/review";
 import { TermBars } from "./term-bars";
 import styles from "./showcase.module.css";
 import { MarqueeTrack } from "./marquee-track";
@@ -62,6 +62,7 @@ export function ShowcaseAbout({
 
       <TermBars foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
       <ShowcaseWelcome />
+      <ShowcaseStrengths />
     </section>
   );
 }
@@ -70,6 +71,9 @@ export function ShowcaseAbout({
 export function ShowcaseWelcome() {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-title">
+      {/* 멈추는 자리(2026-11-23): 없으면 휴대폰(한 장씩 넘기는 스냅)에서 기수 막대 → 부서 소개로 바로 넘어가 이 구간을 건너뛴다.
+          묶음 "focus"(환영 · 차별점): 노트북 휠 한 번에 다음 구간으로 촥 넘어가 한 주제씩 본다 */}
+      <span className="snap-point" data-snap="focus" style={{ top: 0 }} aria-hidden />
       <p className={styles.eyebrow} {...up(0)}>
         {WELCOME.eyebrow}
       </p>
@@ -87,6 +91,42 @@ export function ShowcaseWelcome() {
                 <h3>{item.title}</h3>
                 <p>{item.body}</p>
               </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/** 하이하이만의 차별점(BL-80): 환영 목록 다음, 부서 소개 바로 앞. 항목마다 제목 → 그림 → 설명 한두 줄(버튼 없음). 문구 · 그림은 copy.ts STRENGTHS. */
+export function ShowcaseStrengths() {
+  return (
+    <section className={styles.strengths} aria-labelledby="strengths-title">
+      {/* 멈추는 자리: 휴대폰 스냅 · 노트북 휠 자석이 이 구간을 건너뛰지 않게(구간이 한 화면, 내용은 가운데) */}
+      <span className="snap-point" data-snap="focus" style={{ top: 0 }} aria-hidden />
+      <p className={styles.eyebrow} {...up(0)}>
+        {STRENGTHS.eyebrow}
+      </p>
+      <div>
+        <h2 id="strengths-title" className={styles.welcomeTitle} {...up(1)}>
+          {STRENGTHS.title}
+        </h2>
+        <ol className={styles.strengthList}>
+          {STRENGTHS.items.map((item, i) => (
+            <li key={item.title} {...up(2 + i)}>
+              {/* 휴대폰에서 두 번째 항목에도 한 번 멈춘다(CSS 스냅만 — data-snap이 없어 노트북 휠 자석은 그대로) */}
+              {i > 0 && <span className="snap-point" style={{ top: "-96px" }} aria-hidden />}
+              <h3>
+                <span className={styles.welcomeNo} aria-hidden>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {item.title}
+              </h3>
+              <figure className={styles.strengthShot}>
+                <Image src={item.image.src} width={item.image.width} height={item.image.height} alt={item.image.alt} sizes="(max-width: 760px) 92vw, 560px" />
+              </figure>
+              <p>{item.body}</p>
             </li>
           ))}
         </ol>
@@ -113,13 +153,12 @@ export function ShowcaseTeams({ teams }: { teams: Team[] }) {
   );
 }
 
-const ROWS: { dept: ReviewDept; word: string; dir: "right" | "left" }[] = [
-  { dept: "봉사부", word: "VOLUNTEER", dir: "right" },
-  { dept: "문화부", word: "CULTURE", dir: "left" },
-  { dept: "홍보부", word: "PROMOTION", dir: "right" },
+const ROWS: { kind: ReviewKind; word: string; dir: "right" | "left" }[] = [
+  { kind: "봉사", word: "VOLUNTEER", dir: "right" },
+  { kind: "버킷", word: "BUCKET LIST", dir: "left" },
 ];
 
-/** 후기 띠: 수평 띠 세 줄이 번갈아 반대로 흐른다. 부서마다 한 줄, 사이사이 큰 영문 부서명. 마우스를 올린 줄만 느려진다(MarqueeTrack). */
+/** 후기 띠: 활동에 참여한 사람들의 후기(BL-78). 봉사 · 버킷 두 줄이 서로 반대로 흐르고, 사이사이 큰 영문 이름. 카드에는 가린 이름 + 활동 이름 · 기수. 마우스를 올린 줄만 느려진다(MarqueeTrack). */
 export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
   if (reviews.length === 0) return null;
   return (
@@ -134,7 +173,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
       </header>
       <div className={styles.band}>
         {ROWS.map((row) => {
-          const own = reviews.filter((r) => r.dept === row.dept);
+          const own = reviews.filter((r) => r.kind === row.kind);
           const list = own.length ? own : reviews;
           const loop = Array.from({ length: Math.max(1, Math.ceil(4 / list.length)) }, () => list).flat();
           const half = loop.flatMap((r, i) => [i % 2 === 0 ? { word: row.word, key: `w${i}` } : null, { review: r, key: `${r.id}-${i}` }]).filter(Boolean) as (
@@ -142,7 +181,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
             | { review: Review; key: string }
           )[];
           return (
-            <div key={row.dept} className={styles.bandRow} data-dir={row.dir}>
+            <div key={row.kind} className={styles.bandRow} data-dir={row.dir}>
               <MarqueeTrack dir={row.dir} className={styles.bandTrack}>
                 {[0, 1].map((copy) =>
                   half.map((item) =>
@@ -154,9 +193,7 @@ export function ShowcaseReviews({ reviews }: { reviews: Review[] }) {
                       <figure key={`${copy}-${item.key}`} className={styles.reviewCard} aria-hidden={copy === 1 ? true : undefined}>
                         <figcaption>
                           <b>{item.review.name}</b>
-                          <span>
-                            {item.review.term}기 {item.review.dept}
-                          </span>
+                          <span>{reviewCaption(item.review)}</span>
                         </figcaption>
                         <blockquote>{item.review.body}</blockquote>
                       </figure>

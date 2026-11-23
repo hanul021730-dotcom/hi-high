@@ -133,7 +133,7 @@ function FolderAdd({ folder, folders, tab }: { folder?: string; folders: readonl
   return (
     <div className="folder-add">
       <details className="resource-edit">
-        <summary className="resource-pill">＋ {folder ? "이 폴더에 " : ""}메모 쓰기</summary>
+        <summary className="resource-pill">{folder ? "이 폴더에 " : ""}메모 쓰기</summary>
         <form action={saveNoteFormAction} className="resource-form">
           <input type="hidden" name="tab" value={tab} />
           <NoteFields folder={folder} folders={folders} allowNew={false} />
@@ -145,7 +145,7 @@ function FolderAdd({ folder, folders, tab }: { folder?: string; folders: readonl
         </form>
       </details>
       <details className="resource-edit">
-        <summary className="resource-pill">＋ {folder ? "이 폴더에 " : ""}양식 추가</summary>
+        <summary className="resource-pill">{folder ? "이 폴더에 " : ""}양식 추가</summary>
         <form action={saveTemplateFormAction} className="resource-form">
           <input type="hidden" name="tab" value={tab} />
           <SaveFields folder={folder} folders={folders} allowNew={false} />
@@ -310,10 +310,10 @@ export default async function AdminResources({ searchParams }: { searchParams: P
         </div>
         <div className="admin-top-actions">
           <Link href="/admin/resources?tab=add" className={`resource-add-btn ${tab === "add" ? "is-on" : ""}`}>
-            ＋ 양식 추가
+            양식 추가
           </Link>
           <Link href="/admin/resources?tab=note" className={`resource-add-btn ${tab === "note" ? "is-on" : ""}`}>
-            ＋ 메모 쓰기
+            메모 쓰기
           </Link>
           {sheetLink && (
             <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
@@ -377,7 +377,7 @@ export default async function AdminResources({ searchParams }: { searchParams: P
         {tab === "add" || tab === "note" ? null : tab === "forms" ? (
           folderViews.length === 0 ? (
             <section className="admin-panel">
-              <p className="muted">아직 양식이 없어요. ‘＋ 양식 추가’나 ‘＋ 메모 쓰기’에서 첫 항목을 넣어 보세요.</p>
+              <p className="muted">아직 양식이 없어요. ‘양식 추가’나 ‘메모 쓰기’에서 첫 항목을 넣어 보세요.</p>
             </section>
           ) : (
             folderViews.map((f, i) => (

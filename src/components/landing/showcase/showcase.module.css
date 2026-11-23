@@ -320,6 +320,109 @@
     padding: 20px 0;
   }
 }
+/* 하이하이만의 차별점(BL-80): 환영 목록과 같은 왼쪽 이름표 틀. 항목은 제목 → 그림 → 설명 */
+.strengths {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(0, 4fr);
+  gap: 24px clamp(24px, 4vw, 56px);
+  align-items: start;
+  padding: 0 0 clamp(96px, 14vh, 160px);
+  text-align: left;
+}
+.strengths > .eyebrow {
+  margin: 0;
+  padding-top: 0.5em;
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.strengthList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px clamp(24px, 4vw, 56px);
+}
+.strengthList li {
+  position: relative;
+  min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.strengthList h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 18px;
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  word-break: keep-all;
+}
+.strengthShot {
+  margin: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.strengthShot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.strengthList p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 66%, transparent);
+  word-break: keep-all;
+}
+@media (max-width: 760px) {
+  .strengths {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 24px 0 80px;
+  }
+  .strengths > .eyebrow {
+    padding-top: 0;
+  }
+  .strengthList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .strengthList li {
+    padding-top: 20px;
+  }
+  .strengthList h3 {
+    margin-bottom: 14px;
+  }
+  .strengthShot {
+    border-radius: 12px;
+  }
+}
+/* 2026-11-23 환영 · 차별점은 각각 한 화면을 차지하고 가운데에 놓는다 — 스크롤하면 멈춤 자리에 붙어 한 주제씩 본다 */
+.welcome,
+.strengths {
+  min-height: 100svh;
+  align-content: center;
+  padding-block: clamp(96px, 12vh, 140px);
+}
+@media (max-width: 760px) {
+  .welcome {
+    min-height: 100svh;
+    align-content: start;
+    padding-block: 80px 64px;
+  }
+  .strengths {
+    min-height: 0;
+    padding-block: 96px 80px;
+  }
+}
 .fillText span {
   opacity: clamp(0.16, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1);
   transition: opacity 0.15s linear;

@@ -91,6 +91,9 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                 </p>
                 {a.body && <p className="review-body">{a.body.length > 160 ? `${a.body.slice(0, 160)}…` : a.body}</p>}
                 {a.note && !AUTO_NOTE_RE.test(a.note) && <p className="muted">메모: {a.note}</p>}
+                {/* BL-79: 드라이브 · 공개 화면 링크와 인스타 링크 칸은 [관리]를 눌러야 펼쳐진다(목록을 짧게) */}
+                <details className="admin-more">
+                  <summary>관리</summary>
                 <div className="review-links">
                   {a.folderUrl && (
                     <a href={a.folderUrl} target="_blank" rel="noopener noreferrer" className="review-btn">
@@ -118,6 +121,7 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
                     </label>
                   </form>
                 )}
+                </details>
               </div>
               {!a.deleted && (
                 <form action={setPublishedFormAction} className="review-actions">
