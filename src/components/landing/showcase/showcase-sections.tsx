@@ -70,6 +70,8 @@ export function ShowcaseAbout({
 export function ShowcaseWelcome() {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-title">
+      {/* 멈추는 자리(2026-11-23): 없으면 휴대폰(한 장씩 넘기는 스냅)에서 기수 막대 → 부서 소개로 바로 넘어가 이 구간을 건너뛴다 */}
+      <span className="snap-point" data-snap="" style={{ top: 0 }} aria-hidden />
       <p className={styles.eyebrow} {...up(0)}>
         {WELCOME.eyebrow}
       </p>
