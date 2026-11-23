@@ -405,6 +405,24 @@
     border-radius: 12px;
   }
 }
+/* 2026-11-23 환영 · 차별점은 각각 한 화면을 차지하고 가운데에 놓는다 — 스크롤하면 멈춤 자리에 붙어 한 주제씩 본다 */
+.welcome,
+.strengths {
+  min-height: 100svh;
+  align-content: center;
+  padding-block: clamp(96px, 12vh, 140px);
+}
+@media (max-width: 760px) {
+  .welcome {
+    min-height: 100svh;
+    align-content: start;
+    padding-block: 80px 64px;
+  }
+  .strengths {
+    min-height: 0;
+    padding-block: 96px 80px;
+  }
+}
 .fillText span {
   opacity: clamp(0.16, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1);
   transition: opacity 0.15s linear;

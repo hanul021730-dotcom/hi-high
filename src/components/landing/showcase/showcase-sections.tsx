@@ -71,8 +71,9 @@ export function ShowcaseAbout({
 export function ShowcaseWelcome() {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-title">
-      {/* 멈추는 자리(2026-11-23): 없으면 휴대폰(한 장씩 넘기는 스냅)에서 기수 막대 → 부서 소개로 바로 넘어가 이 구간을 건너뛴다 */}
-      <span className="snap-point" data-snap="" style={{ top: 0 }} aria-hidden />
+      {/* 멈추는 자리(2026-11-23): 없으면 휴대폰(한 장씩 넘기는 스냅)에서 기수 막대 → 부서 소개로 바로 넘어가 이 구간을 건너뛴다.
+          묶음 "focus"(환영 · 차별점): 노트북 휠 한 번에 다음 구간으로 촥 넘어가 한 주제씩 본다 */}
+      <span className="snap-point" data-snap="focus" style={{ top: 0 }} aria-hidden />
       <p className={styles.eyebrow} {...up(0)}>
         {WELCOME.eyebrow}
       </p>
@@ -102,8 +103,8 @@ export function ShowcaseWelcome() {
 export function ShowcaseStrengths() {
   return (
     <section className={styles.strengths} aria-labelledby="strengths-title">
-      {/* 멈추는 자리: 휴대폰 스냅에서 이 구간을 건너뛰지 않게. 위 메뉴 막대에 이름표가 가리지 않게 조금 위에서 멈춘다 */}
-      <span className="snap-point" data-snap="" style={{ top: "-80px" }} aria-hidden />
+      {/* 멈추는 자리: 휴대폰 스냅 · 노트북 휠 자석이 이 구간을 건너뛰지 않게(구간이 한 화면, 내용은 가운데) */}
+      <span className="snap-point" data-snap="focus" style={{ top: 0 }} aria-hidden />
       <p className={styles.eyebrow} {...up(0)}>
         {STRENGTHS.eyebrow}
       </p>
