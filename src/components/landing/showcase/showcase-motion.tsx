@@ -4,6 +4,7 @@
 // 2) [data-up]: 화면에 들어오면 한 번 올라온다. 이미 지나친 것은 바로 보인다.
 // 3) [data-tone]: 화면 가운데 구간의 색을 바깥 구역(.landing-showcase)에 붙여 배경이 부드럽게 바뀐다. 레퍼런스: mandl.design.
 // 4) [data-chapter]: 오른쪽 진행 바(구간마다 한 칸, 지금 구간 이름 표시).
+//    BL-81: 이름은 한글(KOREAN). 구간 안의 [data-sublabel](환영 · 차별점)이 가운데에 오면 그 이름을 보여 준다.
 // 아래는 스크롤 위치를 목표로 삼아 진행도를 부드럽게 따라간다(보간 — 휠 단위로 끊기지 않고, 스크롤이 멈춰도 끝까지 이어서 움직임).
 // 5) [data-reveal-stage]: 마지막 화면이 셔터처럼 아래에서 올라온다(--r). 레퍼런스: grail-app.com.
 // 6) 건너뛰기(BL-49): 긴 스크롤 구간(Teams의 부서 카드) 동안 오른쪽 아래에 "후기로 ↓" 버튼(About은 D-02부터 짧아져 뺌).
@@ -54,6 +55,7 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
     for (const seg of allSegs) seg.hidden = !names.has(seg.dataset.seg);
     const segs = chapters.map((el) => allSegs.find((seg) => seg.dataset.seg === el.dataset.chapter));
     const label = rail?.querySelector<HTMLElement>("[data-label]") ?? null;
+    const subs = Array.from(wrap.querySelectorAll<HTMLElement>("[data-sublabel]"));
     const skip = skipRef.current;
     const skipText = skip?.querySelector<HTMLElement>("[data-skip-text]") ?? null;
     let skipFrom = -1;
@@ -151,7 +153,14 @@ export function ShowcaseMotion({ children }: { children: React.ReactNode }) {
         // 첫 구간에 들어서면 보이고, 마지막 화면이 올라오면 숨는다
         rail.toggleAttribute("data-on", !!first && first.top < vh * 0.6 && reveal < 0.5);
         if (label && current >= 0) {
-          const name = chapters[current]!.dataset.chapter ?? "";
+          const chapter = chapters[current]!;
+          // 구간 안의 작은 구간(환영 · 차별점)이 가운데에 있으면 그 이름, 아니면 구간의 한글 이름
+          const sub = subs.filter((el) => chapter.contains(el)).find((el) => {
+            const r = el.getBoundingClientRect();
+            return r.top <= mid && r.bottom > mid;
+          });
+          const key = chapter.dataset.chapter ?? "";
+          const name = sub?.dataset.sublabel ?? KOREAN[key] ?? key;
           if (label.textContent !== name) label.textContent = name;
           label.style.setProperty("--at", String(current));
         }

@@ -15,6 +15,10 @@ export const ICON_COLORS = {
   paper: "#fafbf7",
   /** --cap-bg (상단 캡슐 메뉴 바탕, 웹앱 상태 표시줄 색) */
   capBg: "#e8eedf",
+  /** --brand-soft (공유 미리보기 바탕 그라데이션 끝, BL-81) */
+  soft: "#e8f2d6",
+  /** --deep (공유 미리보기 HI-HIGH 글자, BL-81) */
+  deep: "#326a48",
 } as const;
 
 const LOGO = { width: 1293, height: 1216 };
@@ -52,5 +56,51 @@ export async function renderAppIcon(size: number, { logo: ratio = 0.7, rounded =
       </div>
     ),
     { width: size, height: size },
+  );
+}
+
+/** 공유 미리보기(OG)의 HI-HIGH 글꼴 Fredoka. 빌드 때 구글 글꼴에서 필요한 글자만 받는다. 못 받으면 기본 글꼴로 그린다(빌드는 계속). */
+async function loadFredoka(text: string): Promise<ArrayBuffer | null> {
+  try {
+    const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Fredoka:wght@600&text=${encodeURIComponent(text)}`)).text();
+    const url = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)?.[1];
+    if (!url) return null;
+    const res = await fetch(url);
+    return res.ok ? await res.arrayBuffer() : null;
+  } catch (error) {
+    console.warn("og font load failed", error);
+    return null;
+  }
+}
+
+/**
+ * 카카오톡 · SNS 공유 미리보기 한 장(1200×630, BL-81). 연두 바탕 + 손 로고 + HI-HIGH.
+ * 한글 문구는 넣지 않는다: 카톡 카드가 제목 · 설명(layout.tsx metadata)을 글자로 따로 보여 주고, 그림 안 한글은 글꼴 파일이 없으면 깨진다.
+ * 카톡은 가운데를 잘라 보여 줄 때가 있어 내용은 가운데에 모은다.
+ */
+export async function renderOgImage(size: { width: number; height: number }) {
+  const word = "HI-HIGH";
+  const [src, fredoka] = await Promise.all([logoDataUrl(), loadFredoka(word)]);
+  const logoW = 200;
+  const logoH = Math.round((logoW * LOGO.height) / LOGO.width);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 28,
+          background: `linear-gradient(135deg, ${ICON_COLORS.paper} 0%, ${ICON_COLORS.soft} 100%)`,
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse 안에서는 next/image를 쓸 수 없다 */}
+        <img src={src} alt="" width={logoW} height={logoH} />
+        <div style={{ display: "flex", ...(fredoka ? { fontFamily: "Fredoka" } : {}), fontSize: 150, fontWeight: 600, letterSpacing: -3, color: ICON_COLORS.deep }}>{word}</div>
+      </div>
+    ),
+    fredoka ? { ...size, fonts: [{ name: "Fredoka", data: fredoka, style: "normal", weight: 600 }] } : size,
   );
 }

@@ -1,8 +1,8 @@
 /* SCR-P01 홈 쇼케이스. 레퍼런스: BOAZ(About · Our Tracks · 후기 띠 · 진행 바), grail-app.com(마지막 화면), mandl.design(배경색 전환).
    색은 토큰만. 숨김 상태는 [data-ready]일 때만 써서, 스크립트 실패 · 모션 줄이기에서도 최종 상태가 보인다. */
 .showcase {
-  --mono: "Space Mono", ui-monospace, monospace;
-  --display: Manrope, "Noto Sans KR", sans-serif;
+  --mono: var(--font-body);
+  --display: var(--font-body);
   --hair: color-mix(in srgb, var(--ink) 16%, transparent);
 }
 .srOnly {
@@ -222,14 +222,14 @@
   text-wrap: pretty;
 }
 .fillEm {
-  font-family: "Playfair Display", Lora, Georgia, serif;
-  font-style: italic;
+  /* BL-81: 세리프 이탤릭 대신 로고 글꼴(Fredoka) + 브랜드 초록으로 이름 뜻(Hi · High)을 강조 */
+  font-family: var(--font-display);
+  font-style: normal;
   font-weight: 600;
-  font-size: 1.14em;
+  font-size: 1.06em;
   letter-spacing: -0.01em;
-  color: var(--deep);
-  /* D-01 2차: 기울어진 글자가 뒤에 붙는 한글(조사)에 닿아 보여 뒤를 조금 띄운다 */
-  margin-inline-end: 0.14em;
+  color: var(--brand);
+  margin-inline-end: 0.06em;
 }
 @media (max-width: 760px) {
   .aboutIntro {
@@ -275,19 +275,8 @@
   gap: 0 clamp(24px, 4vw, 56px);
 }
 .welcomeList li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
   padding: 24px 0;
   border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-}
-.welcomeNo {
-  min-width: 1.6em;
-  font-family: "Playfair Display", Lora, Georgia, serif;
-  font-style: italic;
-  font-size: clamp(22px, 2vw, 30px);
-  line-height: 1.1;
-  color: var(--brand);
 }
 .welcomeList h3 {
   margin: 0 0 6px;
@@ -714,17 +703,20 @@
   align-items: center;
   gap: 8px;
   line-height: 1;
-  font-family: Fredoka, var(--display);
+  font-family: var(--font-display);
   font-size: 22px;
   color: var(--paper);
 }
 
+/* BL-81: 라벨이 본문(달력 그림 · 부서 카드)을 가리던 문제. 본문 옆에 여백이 충분한 넓은 화면에서만 라벨을 보인다 */
+@media (max-width: 1279px) {
+  .progressLabel {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .progress {
     right: 6px;
-  }
-  .progressLabel {
-    display: none;
   }
   .progressSeg {
     height: 34px;
