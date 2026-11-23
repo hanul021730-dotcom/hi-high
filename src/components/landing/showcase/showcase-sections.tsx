@@ -5,7 +5,7 @@ import { CafeIcon, CameraIcon, MadeBy } from "@/components/site-footer";
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
-import { KAKAO_CHANNEL_COPY, WELCOME } from "@/lib/copy";
+import { KAKAO_CHANNEL_COPY, STRENGTHS, WELCOME } from "@/lib/copy";
 import type { RecruitStatus } from "@/lib/recruit-status";
 import type { Review, ReviewDept } from "@/lib/schemas/review";
 import { TermBars } from "./term-bars";
@@ -62,6 +62,7 @@ export function ShowcaseAbout({
 
       <TermBars foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
       <ShowcaseWelcome />
+      <ShowcaseStrengths />
     </section>
   );
 }
@@ -89,6 +90,42 @@ export function ShowcaseWelcome() {
                 <h3>{item.title}</h3>
                 <p>{item.body}</p>
               </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/** 하이하이만의 차별점(BL-80): 환영 목록 다음, 부서 소개 바로 앞. 항목마다 제목 → 그림 → 설명 한두 줄(버튼 없음). 문구 · 그림은 copy.ts STRENGTHS. */
+export function ShowcaseStrengths() {
+  return (
+    <section className={styles.strengths} aria-labelledby="strengths-title">
+      {/* 멈추는 자리: 휴대폰 스냅에서 이 구간을 건너뛰지 않게. 위 메뉴 막대에 이름표가 가리지 않게 조금 위에서 멈춘다 */}
+      <span className="snap-point" data-snap="" style={{ top: "-80px" }} aria-hidden />
+      <p className={styles.eyebrow} {...up(0)}>
+        {STRENGTHS.eyebrow}
+      </p>
+      <div>
+        <h2 id="strengths-title" className={styles.welcomeTitle} {...up(1)}>
+          {STRENGTHS.title}
+        </h2>
+        <ol className={styles.strengthList}>
+          {STRENGTHS.items.map((item, i) => (
+            <li key={item.title} {...up(2 + i)}>
+              {/* 휴대폰에서 두 번째 항목에도 한 번 멈춘다(CSS 스냅만 — data-snap이 없어 노트북 휠 자석은 그대로) */}
+              {i > 0 && <span className="snap-point" style={{ top: "-96px" }} aria-hidden />}
+              <h3>
+                <span className={styles.welcomeNo} aria-hidden>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {item.title}
+              </h3>
+              <figure className={styles.strengthShot}>
+                <Image src={item.image.src} width={item.image.width} height={item.image.height} alt={item.image.alt} sizes="(max-width: 760px) 92vw, 560px" />
+              </figure>
+              <p>{item.body}</p>
             </li>
           ))}
         </ol>
