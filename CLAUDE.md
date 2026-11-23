@@ -4,7 +4,7 @@
 HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사이트. **공개 8화면 + 운영진 5화면 + 구글폼 자동화 1개**가 전부다(범위: `docs/01_기획/01_서비스기획서.md` 4장). 동아리 소개 화면(`/about`)은 2026-11-13에 없앴고 첫 화면으로 보낸다(지금 화면 목록: `docs/01_기획/04_화면설계서.md` 2장). 활동 **신청**은 이 레포가 아니라 기존 HI-HIGH 신청 사이트(AWS)가 맡는다.
 
 - 데이터: 구글 스프레드시트 `club-data`(Sheets API v4) · 구글 드라이브(활동 사진) · AWS S3 비공개 버킷(지원서 파일, 브라우저 직접 업로드 — ADR-17) · HI-HIGH 신청 사이트 `GET /activities`(일정, 읽기만. 2026-11-10부터 복제본 `d1uxffzku5enxk.cloudfront.net`, 임원진 로그인은 하이하이 웹 운영진 비밀번호를 `/api/apply-login`이 확인 — ADR-18)
-- 스택: Next.js **16.4.3** App Router · React 19 · TypeScript strict · 일반 CSS + `globals.css` 토큰(Tailwind · shadcn 없음, ADR-14) · zod · google-auth-library + fetch · bcryptjs · jose · Vitest · **npm**
+- 스택: Next.js **16.4.6** App Router · React 19 · TypeScript strict · 일반 CSS + `globals.css` 토큰(Tailwind · shadcn 없음, ADR-14) · zod · google-auth-library + fetch · bcryptjs · jose · Vitest · **npm**
 - 배포: Vercel Hobby (PR = Preview, `main` = Production, 지금 주소 hihigh-99qa.vercel.app — Vercel 프로젝트 `hihigh-99qa`. `hihigh.vercel.app`은 친구 프로젝트라 미리보기에 Vercel 로그인 벽이 있다)
 - 환경변수가 없으면 `src/lib/seed.ts`의 예시 데이터로 동작한다(CI · 첫 배포용). 운영 값은 시트에만 있다.
 
@@ -57,6 +57,7 @@ HI-HIGH(대학생 봉사 동아리, 부원 약 170명)의 기록 · 운영 사�
 | 함수 · 액션 · 외부 API · 환경변수 | `docs/02_설계/03_API_인터페이스명세서.md` |
 | 폼 자동화 | `docs/02_설계/04_자동화설계서_활동제출폼.md` · `apps-script/` |
 | 보안 체크리스트 | `docs/02_설계/05_보안_개인정보정책서.md` 4장 |
+| 보안 작업 기록(취약점 진단 · 조치 보고서, 블로그 초안, 실습 기록 양식) | `docs/06_보안기록/README.md` |
 | 코드 규칙 · 폴더 구조 | `docs/03_개발/01_코드규칙서.md` |
 | 기존 레포에서 무엇을 바꿨나 | `docs/03_개발/06_기존레포_분석_병합계획.md` |
 | 테스트 케이스(TC-*) | `docs/03_개발/04_테스트_QA계획.md` |
