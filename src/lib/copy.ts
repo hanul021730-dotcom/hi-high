@@ -85,6 +85,13 @@ export const DEPT_STORY = {
 } as const;
 
 /** 다음 모집 소식: 카카오톡 채널 친구 추가 안내(SCR-P01 마지막 화면 · SCR-P07 비모집 화면이 같이 쓴다). 공지 발송은 운영진이 채널 관리자센터에서. */
+/** SCR-P10 FAQ 맨 아래 문의 안내(2026-11-23). 링크는 설정값 kakao_channel_url(모집 화면 · 홈과 같은 채널). */
+export const FAQ_CONTACT_COPY = {
+  title: "더 궁금한 점이 있나요?",
+  description: "여기서 답을 찾지 못했다면 하이하이 카카오톡 채널로 편하게 문의해 주세요.",
+  button: "카카오톡 채널 바로가기",
+} as const;
+
 export const KAKAO_CHANNEL_COPY = {
   title: "다음 모집 소식, 카카오톡으로 받아보세요",
   description: "하이하이 채널을 친구 추가해 두시면 모집이 시작될 때 카톡으로 알려드려요.",

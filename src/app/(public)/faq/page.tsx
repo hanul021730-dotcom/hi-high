@@ -1,11 +1,13 @@
 // SCR-P10 자주 묻는 질문 (FN-P19): 문항은 시트 Faq 탭에서 읽는다(published · order · category).
 // 2026-11-10 리디자인: 상단 제목 + 작은 일러스트, 검색(질문 · 답변), 카테고리 탭(실제 개수), 얇은 구분선 아코디언(faq-browser.tsx).
+// 2026-11-23 맨 아래 문의 안내: 카카오톡 채널 바로가기(설정값 kakao_channel_url, 비어 있으면 숨김).
 // 답변은 일반 텍스트 — 빈 줄은 문단, https 주소 · 사이트 경로(/apply 등)만 링크로 바꾼다. HTML은 렌더링하지 않는다.
 import type { Metadata } from "next";
 import { EmptyState, PageHeader } from "@/components/common";
 import { FaqBrowser, type FaqEntry } from "@/components/faq/faq-browser";
 import styles from "@/components/faq/faq.module.css";
-import { COPY } from "@/lib/copy";
+import { COPY, FAQ_CONTACT_COPY } from "@/lib/copy";
+import { getSiteConfig } from "@/lib/repo/config";
 import { getFaq } from "@/lib/repo/faq";
 import { groupFaq, isPlaceholderAnswer, parseAnswer } from "@/lib/schemas/faq";
 
@@ -34,7 +36,8 @@ function FaqArt() {
 }
 
 export default async function FaqPage() {
-  const questions = await getFaq();
+  const [questions, config] = await Promise.all([getFaq(), getSiteConfig()]);
+  const kakaoUrl = config.kakao_channel_url;
   const groups = groupFaq(questions);
   const entries: FaqEntry[] = groups.flatMap((g) =>
     g.items.map(({ id, category, question, answer }) => {
@@ -52,6 +55,17 @@ export default async function FaqPage() {
         <FaqBrowser entries={entries} categories={groups.map((g) => g.category)} />
       ) : (
         <EmptyState title="준비 중이에요" description="자주 묻는 질문을 정리하고 있어요. 궁금한 점은 문의 이메일로 알려 주세요." />
+      )}
+      {kakaoUrl && (
+        <section className={styles.contact} aria-labelledby="faq-contact-title">
+          <div>
+            <h2 id="faq-contact-title">{FAQ_CONTACT_COPY.title}</h2>
+            <p>{FAQ_CONTACT_COPY.description}</p>
+          </div>
+          <a className={styles.contactButton} href={kakaoUrl} target="_blank" rel="noopener noreferrer">
+            {FAQ_CONTACT_COPY.button}
+          </a>
+        </section>
       )}
       </div>
     </main>
