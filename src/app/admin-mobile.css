@@ -143,6 +143,7 @@
   .admin-shell .chip,
   .admin-shell .review-toggle,
   .admin-shell .button,
+  .admin-shell .resource-actions .button,
   .admin-shell .applicant-row .text-link {
     min-height: 44px;
   }
