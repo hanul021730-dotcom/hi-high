@@ -241,23 +241,7 @@
     padding-top: 0;
   }
 }
-/* 이런 분들을 환영해요(BL-77): About 소개와 같은 왼쪽 이름표 + 오른쪽 내용 틀 */
-.welcome {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(140px, 1fr) minmax(0, 4fr);
-  gap: 24px clamp(24px, 4vw, 56px);
-  align-items: start;
-  padding: clamp(96px, 14vh, 160px) 0;
-  text-align: left;
-}
-.welcome > .eyebrow {
-  margin: 0;
-  padding-top: 0.5em;
-  font-size: clamp(15px, 1.2vw, 18px);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
+/* 환영 · 차별점이 함께 쓰던 제목(BL-81: 환영 목록은 모집 페이지로 옮김) */
 .welcomeTitle {
   margin: 0 0 clamp(28px, 4vw, 48px);
   font-size: clamp(30px, 4vw, 56px);
@@ -265,49 +249,6 @@
   letter-spacing: -0.05em;
   color: var(--ink);
   word-break: keep-all;
-}
-.welcomeList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 clamp(24px, 4vw, 56px);
-}
-.welcomeList li {
-  padding: 24px 0;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-}
-.welcomeList h3 {
-  margin: 0 0 6px;
-  font-size: clamp(18px, 1.6vw, 22px);
-  line-height: 1.4;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  word-break: keep-all;
-}
-.welcomeList p {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.7;
-  color: color-mix(in srgb, var(--ink) 66%, transparent);
-  word-break: keep-all;
-}
-@media (max-width: 760px) {
-  .welcome {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    padding: 80px 0;
-  }
-  .welcome > .eyebrow {
-    padding-top: 0;
-  }
-  .welcomeList {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .welcomeList li {
-    padding: 20px 0;
-  }
 }
 /* 하이하이만의 차별점(BL-80): 환영 목록과 같은 왼쪽 이름표 틀. 항목은 제목 → 그림 → 설명 */
 .strengths {
@@ -394,19 +335,13 @@
     border-radius: 12px;
   }
 }
-/* 2026-11-23 환영 · 차별점은 각각 한 화면을 차지하고 가운데에 놓는다 — 스크롤하면 멈춤 자리에 붙어 한 주제씩 본다 */
-.welcome,
+/* 2026-11-23 차별점은 한 화면을 차지하고 가운데에 놓는다 — 스크롤하면 멈춤 자리에 붙어 한 주제씩 본다 */
 .strengths {
   min-height: 100svh;
   align-content: center;
   padding-block: clamp(96px, 12vh, 140px);
 }
 @media (max-width: 760px) {
-  .welcome {
-    min-height: 100svh;
-    align-content: start;
-    padding-block: 80px 64px;
-  }
   .strengths {
     min-height: 0;
     padding-block: 96px 80px;

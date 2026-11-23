@@ -5,7 +5,7 @@ import { CafeIcon, CameraIcon, MadeBy } from "@/components/site-footer";
 import Image from "next/image";
 import Link from "next/link";
 import type { Team } from "@/components/landing/team-desk";
-import { KAKAO_CHANNEL_COPY, STRENGTHS, WELCOME } from "@/lib/copy";
+import { KAKAO_CHANNEL_COPY, STRENGTHS } from "@/lib/copy";
 import type { RecruitStatus } from "@/lib/recruit-status";
 import { reviewCaption, type Review, type ReviewKind } from "@/lib/schemas/review";
 import { TermBars } from "./term-bars";
@@ -61,41 +61,12 @@ export function ShowcaseAbout({
       </div>
 
       <TermBars foundedYear={foundedYear} currentYear={currentYear} termCounts={termCounts} total={total} members={members} term={term} />
-      <ShowcaseWelcome />
       <ShowcaseStrengths />
     </section>
   );
 }
 
-/** 이런 분들을 환영해요(BL-77): About 구간 끝, 부서 소개 바로 앞. 왼쪽 이름표 + 오른쪽 제목 · 목록(About 소개와 같은 틀). 문구는 copy.ts WELCOME. */
-export function ShowcaseWelcome() {
-  return (
-    <section className={styles.welcome} data-sublabel="환영" aria-labelledby="welcome-title">
-      {/* 멈추는 자리(2026-11-23): 없으면 휴대폰(한 장씩 넘기는 스냅)에서 기수 막대 → 부서 소개로 바로 넘어가 이 구간을 건너뛴다.
-          묶음 "focus"(환영 · 차별점): 노트북 휠 한 번에 다음 구간으로 촥 넘어가 한 주제씩 본다 */}
-      <span className="snap-point" data-snap="focus" style={{ top: 0 }} aria-hidden />
-      <p className={styles.eyebrow} {...up(0)}>
-        {WELCOME.eyebrow}
-      </p>
-      <div>
-        <h2 id="welcome-title" className={styles.welcomeTitle} {...up(1)}>
-          {WELCOME.title}
-        </h2>
-        {/* BL-81: 순서가 있는 내용이 아니라 01 · 02 번호를 빼고 ul로 */}
-        <ul className={styles.welcomeList}>
-          {WELCOME.items.map((item, i) => (
-            <li key={item.title} {...up(2 + i)}>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/** 하이하이만의 차별점(BL-80): 환영 목록 다음, 부서 소개 바로 앞. 항목마다 제목 → 그림 → 설명 한두 줄(버튼 없음). 문구 · 그림은 copy.ts STRENGTHS. */
+/** 하이하이만의 차별점(BL-80): 기수 막대 다음, 부서 소개 바로 앞(BL-81: 환영 목록은 모집 페이지로 옮김). 항목마다 제목 → 그림 → 설명 한두 줄(버튼 없음). 문구 · 그림은 copy.ts STRENGTHS. */
 export function ShowcaseStrengths() {
   return (
     <section className={styles.strengths} data-sublabel="차별점" aria-labelledby="strengths-title">

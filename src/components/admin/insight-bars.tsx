@@ -6,7 +6,7 @@ import styles from "./insight-bars.module.css";
 
 export type Bar = { key: string; label: string; value: number | null; detail: string };
 
-export function InsightBars({ bars, caption, unit }: { bars: Bar[]; caption: string; unit: string }) {
+export function InsightBars({ bars, caption, unit, note }: { bars: Bar[]; caption: string; unit: string; /** 그래프 아래 한 줄 안내(예: 기록 시작 달) */ note?: string }) {
   const values = bars.map((b) => b.value).filter((v): v is number => v !== null);
   const max = Math.max(1, ...values);
   const lastWithValue = [...bars].reverse().find((b) => b.value !== null)?.key;
@@ -33,6 +33,7 @@ export function InsightBars({ bars, caption, unit }: { bars: Bar[]; caption: str
           );
         })}
       </div>
+      {note && <p className={styles.note}>{note}</p>}
     </figure>
   );
 }
