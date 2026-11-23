@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminFold } from "@/components/admin/admin-fold";
+import { RecruitIntroEditor } from "@/components/admin/recruit-intro-editor";
 import { todayKST } from "@/lib/format";
 import { RECRUIT_STATUS_LABEL, recruitStatus } from "@/lib/recruit-status";
 import { getSiteConfig } from "@/lib/repo/config";
@@ -78,6 +79,10 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
               placeholder={"서류 접수|3/2(월)~3/13(금)\n서류 발표|3/16(월)\n면접|3/18(수)~3/20(금)\n최종 발표|3/23(월)"}
             />
           </label>
+        </AdminFold>
+
+        <AdminFold title="모집 안내문" summary={c.recruit_title ? c.recruit_title.replace(/\s+/g, " ").slice(0, 24) : "비어 있음"} open>
+          <RecruitIntroEditor title={c.recruit_title} body={c.recruit_text} legend={false} />
         </AdminFold>
         </div>
 

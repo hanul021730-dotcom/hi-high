@@ -84,7 +84,8 @@ export const SettingsInputSchema = z.object({
   recruit_on: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
   recruit_term: z.string().trim().max(10),
   recruit_period: z.string().trim().max(60),
-  // BL-81: recruit_title · recruit_text(모집 안내문)는 모집 페이지에서 빼서 더 저장하지 않는다
+  recruit_title: z.string().trim().max(200, "안내문 제목은 200자까지예요"),
+  recruit_text: z.string().trim().max(1000, "안내문 본문은 1000자까지예요"),
   recruit_form_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_file_url: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "https 주소만 넣을 수 있어요"),
   recruit_next_notice: z.string().trim().max(80),
