@@ -1,0 +1,21 @@
+# Dependabot (SEC-01 후속)
+# 보안 권고가 걸린 패키지만 고치는 PR을 받는다. 일반 버전 올리기 PR은 받지 않는다(open-pull-requests-limit: 0) —
+# 이 프로젝트는 의존성 변경을 사람이 정하기로 했다(CLAUDE.md "하지 말 것").
+# 보안 PR은 저장소 설정의 "Dependabot security updates"가 켜져 있어야 온다(2026-11-24 켬).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: "chore(deps)"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0

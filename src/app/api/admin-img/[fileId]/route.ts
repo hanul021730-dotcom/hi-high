@@ -5,6 +5,7 @@ import { fetchImageBytes, getFileMeta } from "@/lib/google/drive";
 import { getParents } from "@/lib/repo/images";
 import { isActivityFolderFile } from "@/lib/repo/uploads";
 import { isSheetsConfigured } from "@/lib/env";
+import { isSafeImageType, SAFE_IMAGE_HEADERS } from "@/lib/image-safety";
 
 const FILE_ID_RE = /^[A-Za-z0-9_-]{20,80}$/;
 const PRIVATE = { "Cache-Control": "private, no-store" };
@@ -15,11 +16,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
   if (!FILE_ID_RE.test(fileId) || !isSheetsConfigured()) return new Response(null, { status: 404, headers: PRIVATE });
   if (!(await isActivityFolderFile(await getParents(fileId)))) return new Response(null, { status: 404, headers: PRIVATE });
   const meta = await getFileMeta(fileId);
-  if (!meta || !meta.mimeType.startsWith("image/")) return new Response(null, { status: 404, headers: PRIVATE });
+  // SEC-02: 스크립트를 담을 수 있는 형식(SVG)은 내보내지 않는다 — 운영진이 로그인한 채로 여는 주소라 더 조심한다
+  if (!meta || !isSafeImageType(meta.mimeType)) return new Response(null, { status: 404, headers: PRIVATE });
   try {
     const image = await fetchImageBytes(meta, 400);
     if (!image) return new Response(null, { status: 413, headers: PRIVATE });
-    return new Response(image.bytes, { status: 200, headers: { ...PRIVATE, "Content-Type": image.contentType } });
+    if (!isSafeImageType(image.contentType)) return new Response(null, { status: 404, headers: PRIVATE });
+    return new Response(image.bytes, { status: 200, headers: { ...PRIVATE, ...SAFE_IMAGE_HEADERS, "Content-Type": image.contentType } });
   } catch (error) {
     console.warn("[api:admin-img] drive failed", { fileId, error: error instanceof Error ? error.message : error });
     return new Response(null, { status: 502, headers: PRIVATE });
