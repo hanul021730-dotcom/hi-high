@@ -1,5 +1,6 @@
 // SCR-A08 활동 수정 (FN-A12): 글 · 부서 · 인스타 주소 · 사진 · 대표 사진.
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActivityEditor } from "@/components/admin/activity-editor";
 import { isSheetsConfigured, isUploadConfigured } from "@/lib/env";
@@ -22,9 +23,15 @@ export default async function EditActivity({ params, searchParams }: { params: P
   return (
     <>
       <header className="admin-top">
-        <div>
-          <p className="eyebrow">HIHIGH ADMIN</p>
-          <h1>활동 수정</h1>
+        {/* BL-83: 제목 옆 [×] — 활동 검수 목록으로 돌아간다 */}
+        <div className="admin-top-title">
+          <div>
+            <p className="eyebrow">HIHIGH ADMIN</p>
+            <h1>활동 수정</h1>
+          </div>
+          <Link className="admin-close" href="/admin/activities" aria-label="닫고 활동 검수로 돌아가기">
+            ×
+          </Link>
         </div>
       </header>
       {sp.msg && (

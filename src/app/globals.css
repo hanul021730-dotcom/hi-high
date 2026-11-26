@@ -502,3 +502,26 @@
 .review-toggle{flex:none;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:700;white-space:nowrap}
 /* 후기 삭제(2026-11-20): [삭제]를 펼치면 [완전히 삭제] 한 번 더 */
 .review-delete{flex:none;display:grid;justify-items:end;gap:6px}.review-delete summary{list-style:none;cursor:pointer}.review-delete summary::-webkit-details-marker{display:none}.review-delete[open] summary{opacity:.6}.review-toggle.danger{color:var(--dept-culture);border-color:currentColor}
+
+/* BL-83: 폰 운영진 화면 정리 — 폰에서는 맨 위 한 줄(메뉴 막대)에 화면 이름이 이미 있어서,
+   버튼을 숨긴 화면은 아래 흰 제목 줄(.admin-top-desk)을 통째로 없앤다. 컴퓨터는 그대로. */
+.only-phone{display:none!important}
+@media(max-width:700px){
+  .only-desk,.admin-top.admin-top-desk{display:none!important}
+  .only-phone{display:revert!important}
+  form.only-phone{display:flex!important}
+}
+/* 활동 쓰기 · 수정: 제목 옆 [×]로 활동 검수 목록에 돌아간다 */
+.admin-top-title{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.admin-close{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:22px;line-height:1;text-decoration:none}
+.admin-close:hover,.admin-close:focus-visible{border-color:var(--brand);color:var(--brand-deep)}
+/* 한마디 관리(폰): 연 · 월 고르기 */
+.month-pick{align-items:center;gap:8px;margin:0 0 18px}
+.month-pick input[type="month"]{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font:inherit;color:var(--ink)}
+.month-pick .button{flex:none;padding:10px 16px}
+.admin-foot-note{margin-top:22px}
+/* FAQ 관리: [수정]을 열면 그 문항의 수정 칸만 보인다(요약 칸은 접힘). 숨기기 · 삭제는 수정 칸 맨 아래 */
+.resource-list li.faq-admin-li:has(.faq-edit[open]) .faq-admin-item{display:none}
+.faq-edit-more{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
+.faq-edit-more form{display:inline}
+.faq-edit-more .faq-delete[open]{flex:1 1 100%}

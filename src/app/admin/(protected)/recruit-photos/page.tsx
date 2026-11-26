@@ -22,7 +22,8 @@ export default async function AdminRecruitPhotos({ searchParams }: { searchParam
 
   return (
     <>
-      <header className="admin-top">
+      {/* BL-83: 폰에서는 이 제목 줄(사이트 설정으로 · 모집 페이지 보기)을 숨긴다 */}
+      <header className="admin-top admin-top-desk">
         <div>
           <p className="eyebrow">HIHIGH ADMIN</p>
           <h1>모집 첫 화면 사진</h1>

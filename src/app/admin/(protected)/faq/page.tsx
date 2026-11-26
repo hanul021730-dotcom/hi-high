@@ -11,6 +11,7 @@ import { deleteFaqFormAction, importDefaultFaqFormAction, saveFaqFormAction, set
 
 export const metadata: Metadata = { title: "FAQ 관리", robots: { index: false, follow: false } };
 
+// BL-83: 수정 칸에는 "공개 화면에 보이기" 체크를 두지 않는다 — 숨기기 · 다시 공개는 수정 칸 맨 아래 버튼 하나로만 한다(지금 값은 그대로 저장).
 function Fields({ item, category }: { item?: FaqAdminItem; category?: FaqCategory }) {
   return (
     <>
@@ -38,9 +39,13 @@ function Fields({ item, category }: { item?: FaqAdminItem; category?: FaqCategor
         답변 (2000자 · 빈 줄로 문단 구분 · https 주소와 /recruit 같은 사이트 경로는 링크가 돼요)
         <textarea name="answer" rows={item ? 6 : 4} maxLength={2000} defaultValue={item && !isPlaceholderAnswer(item.answer) ? item.answer : ""} placeholder="아직 답이 없으면 비워 두세요. ‘.’으로 저장되고 공개 화면에는 ‘답변을 준비하고 있어요’로 보여요." />
       </label>
-      <label className="checkbox-label">
-        <input type="checkbox" name="published" defaultChecked={item ? item.published : true} /> 공개 화면(/faq)에 보이기
-      </label>
+      {item ? (
+        item.published && <input type="hidden" name="published" value="on" />
+      ) : (
+        <label className="checkbox-label">
+          <input type="checkbox" name="published" defaultChecked /> 공개 화면(/faq)에 보이기
+        </label>
+      )}
     </>
   );
 }
@@ -63,7 +68,8 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <header className="admin-top">
+      {/* BL-83: 폰에서는 이 제목 줄(공개 화면 보기 · 시트에서 열기)을 숨긴다 */}
+      <header className="admin-top admin-top-desk">
         <div>
           <p className="eyebrow">HIHIGH ADMIN</p>
           <h1>FAQ 관리</h1>
@@ -160,7 +166,7 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
               {g.items.map((f) => {
                 const placeholder = isPlaceholderAnswer(f.answer);
                 return (
-                  <li key={f.id}>
+                  <li key={f.id} className="faq-admin-li">
                     <div className="resource-item faq-admin-item">
                       <strong>{f.question}</strong>
                       {placeholder && <span className="tag">답변 필요</span>}
@@ -168,7 +174,8 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
                       <p className="muted">{placeholder ? "아직 답변이 없어요. [수정]에서 채워 주세요." : f.answer.length > 90 ? `${f.answer.slice(0, 90)}…` : f.answer}</p>
                     </div>
                     <div className="resource-actions">
-                      <details className="resource-edit">
+                      {/* BL-83: [수정]을 열면 이 문항의 수정 칸만 보인다. 숨기기 · 삭제는 수정 칸 맨 아래([관리] 버튼은 없앰) */}
+                      <details className="resource-edit faq-edit">
                         <summary className="resource-pill">수정</summary>
                         <form action={saveFaqFormAction} className="resource-form">
                           <input type="hidden" name="id" value={f.id} />
@@ -179,29 +186,26 @@ export default async function AdminFaq({ searchParams }: { searchParams: Promise
                             </button>
                           </div>
                         </form>
-                      </details>
-                      <details className="resource-edit admin-more-actions">
-                        <summary className="resource-pill resource-pill-quiet">관리</summary>
-                        <div className="admin-more-row">
-                      <form action={setFaqPublishedFormAction}>
-                        <input type="hidden" name="id" value={f.id} />
-                        <input type="hidden" name="published" value={f.published ? "false" : "true"} />
-                        <button className="resource-pill resource-pill-quiet" type="submit" aria-label={`${f.question} ${f.published ? "숨기기" : "다시 공개"}`}>
-                          {f.published ? "숨기기" : "다시 공개"}
-                        </button>
-                      </form>
-                      <details className="resource-edit faq-delete">
-                        <summary className="resource-pill resource-pill-quiet">삭제</summary>
-                        <form action={deleteFaqFormAction} className="resource-form">
-                          <input type="hidden" name="id" value={f.id} />
-                          <p className="muted">이 질문을 시트에서 완전히 지워요. 되돌릴 수 없어요. 잠깐 내리려면 [숨기기]를 쓰세요.</p>
-                          <div className="resource-form-actions">
-                            <button className="button button-white danger-link" type="submit" aria-label={`${f.question} 완전히 삭제`}>
-                              완전히 삭제
+                        <div className="faq-edit-more">
+                          <form action={setFaqPublishedFormAction}>
+                            <input type="hidden" name="id" value={f.id} />
+                            <input type="hidden" name="published" value={f.published ? "false" : "true"} />
+                            <button className="resource-pill resource-pill-quiet" type="submit" aria-label={`${f.question} ${f.published ? "숨기기" : "다시 공개"}`}>
+                              {f.published ? "숨기기" : "다시 공개"}
                             </button>
-                          </div>
-                        </form>
-                      </details>
+                          </form>
+                          <details className="resource-edit faq-delete">
+                            <summary className="resource-pill resource-pill-quiet">삭제</summary>
+                            <form action={deleteFaqFormAction} className="resource-form">
+                              <input type="hidden" name="id" value={f.id} />
+                              <p className="muted">이 질문을 시트에서 완전히 지워요. 되돌릴 수 없어요. 잠깐 내리려면 [숨기기]를 쓰세요.</p>
+                              <div className="resource-form-actions">
+                                <button className="button button-white danger-link" type="submit" aria-label={`${f.question} 완전히 삭제`}>
+                                  완전히 삭제
+                                </button>
+                              </div>
+                            </form>
+                          </details>
                         </div>
                       </details>
                     </div>
