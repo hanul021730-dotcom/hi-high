@@ -59,6 +59,7 @@ export async function importInstagramPhotos(folderId: string, instagramUrl: stri
 }
 
 export { isInstagramPhotoName } from "@/lib/activity-folder";
+import type { ActivityFolderTarget } from "@/lib/activity-folder";
 
 /** 사진을 드라이브 휴지통으로(30일 안에 복구 가능). */
 export function trashActivityPhoto(folderId: string, fileId: string): Promise<Result<{ fileId: string }>> {
@@ -66,7 +67,7 @@ export function trashActivityPhoto(folderId: string, fileId: string): Promise<Re
 }
 
 /** 부서를 바꾸면 폴더도 새 부서 폴더 아래로 옮긴다(정리용, 실패해도 사이트 표시는 그대로). */
-export function moveActivityFolder(folderId: string, dept: Dept): Promise<Result<{ folderId: string }>> {
+export function moveActivityFolder(folderId: string, dept: ActivityFolderTarget): Promise<Result<{ folderId: string }>> {
   return run(() => callAppsScript<{ folderId: string }>("moveFolder", { folderId, dept }), { action: "moveFolder", folderId, dept });
 }
 

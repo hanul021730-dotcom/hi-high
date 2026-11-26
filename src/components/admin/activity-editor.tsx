@@ -265,7 +265,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
     setBusy(null);
     if (r.count) {
       setPendingCover(null);
-      setMessage(`인스타 사진 ${r.count}장을 가져왔어요. 첫 장이 대표 사진이에요. ${r.note ?? "사진은 드라이브 홍보부 폴더에 저장했어요."}`);
+      setMessage(`인스타 사진 ${r.count}장을 가져왔어요. 첫 장이 대표 사진이에요. ${r.note ?? "사진은 홍보부 드라이브 폴더에 저장했어요."}`);
       router.refresh();
     }
     if (r.error) setError(r.error);
