@@ -60,7 +60,7 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
             </a>
           )}
           {sheetLink && (
-            <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
+            <a className="status-pill only-desk" href={sheetLink} target="_blank" rel="noopener noreferrer">
               시트에서 열기
             </a>
           )}
@@ -102,7 +102,7 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
         </div>
 
         <p className="applicant-legend muted">
-          <b>확인 필요</b> 방금 들어와 아직 안 본 지원서 · <b>문제 있음</b> 확인했는데 문제가 있는 지원서 · <b>이상 없음</b> 확인 끝, 문제 없는 지원서
+          <b>확인 필요</b> 방금 들어와 아직 안 본 지원서 · <b>문제 있음</b> 확인했는데 문제가 있는 지원서 · <b>검토 완료</b> 확인 끝, 문제 없는 지원서
         </p>
 
         {data.items.length === 0 ? (
@@ -112,18 +112,19 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
         ) : (
           data.items.map((a) => (
             <article key={a.id} className={`admin-panel applicant-row${a.purged ? " is-purged" : ""}`}>
+              {/* BL-83(폰): 상태 · [지원서 내려받기]를 맨 위 줄로, 접수 번호 · 드라이브에서 열기 · 삭제는 숨김(컴퓨터는 그대로) */}
               <div className="applicant-head">
                 <span className="muted">{a.submittedAt}</span>
                 <strong>{a.purged ? "(삭제됨)" : a.name}</strong>
                 <span>{a.contact}</span>
-                <span className={`tag ${a.status === "ok" ? "tag-green" : a.status === "issue" ? "tag-warn" : "tag-gray"}`}>{APPLICANT_STATUS_LABEL[a.status]}</span>
+                <span className={`tag applicant-status ${a.status === "ok" ? "tag-green" : a.status === "issue" ? "tag-warn" : "tag-gray"}`}>{APPLICANT_STATUS_LABEL[a.status]}</span>
                 {a.fileId && (
-                  <a className="text-link" href={`/admin/applicants/file/${a.id}`}>
+                  <a className="text-link applicant-file" href={`/admin/applicants/file/${a.id}`}>
                     지원서 내려받기 ↓
                   </a>
                 )}
                 {a.fileId && isDriveLink(a.driveUrl) && (
-                  <a className="text-link" href={a.driveUrl} target="_blank" rel="noopener noreferrer">
+                  <a className="text-link only-desk" href={a.driveUrl} target="_blank" rel="noopener noreferrer">
                     드라이브에서 열기
                   </a>
                 )}
@@ -137,25 +138,18 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                     </button>
                   </form>
                 )}
-                <span className="muted applicant-id">{a.id}</span>
-                <DeleteApplicantButton action={deleteApplicantFormAction} id={a.id} name={a.purged ? "" : a.name} term={term} statusFilter={status} hasDriveCopy={isDriveLink(a.driveUrl)} />
+                <span className="muted applicant-id only-desk">{a.id}</span>
+                <span className="only-desk">
+                  <DeleteApplicantButton action={deleteApplicantFormAction} id={a.id} name={a.purged ? "" : a.name} term={term} statusFilter={status} hasDriveCopy={isDriveLink(a.driveUrl)} />
+                </span>
               </div>
-              {a.note && (
-                <div className="applicant-note">
-                  <p>
-                    <b>메모</b> {a.note}
-                  </p>
-                  <form action={saveApplicantNoteFormAction}>
-                    <input type="hidden" name="id" value={a.id} />
-                    <input type="hidden" name="term" value={term} />
-                    <input type="hidden" name="status_filter" value={status} />
-                    <input type="hidden" name="note" value="" />
-                    <button className="applicant-note-delete" type="submit" aria-label={`${a.purged ? "" : a.name} 메모 삭제`}>
-                      메모 삭제
-                    </button>
-                  </form>
-                </div>
-              )}
+              {/* BL-83: 메모는 [메모] 버튼을 눌러야 펼쳐진다(카드가 길어지지 않게). 메모 삭제는 따로 둔 빈 폼(form 속성)으로 보낸다 — 폼 안에 폼을 둘 수 없어서 */}
+              <form id={`memo-del-${a.id}`} action={saveApplicantNoteFormAction} hidden>
+                <input type="hidden" name="id" value={a.id} />
+                <input type="hidden" name="term" value={term} />
+                <input type="hidden" name="status_filter" value={status} />
+                <input type="hidden" name="note" value="" />
+              </form>
               {/* BL-81: 상태 · 메모를 한 폼으로 묶고 [저장] 하나 */}
               <form action={saveApplicantFormAction} className="applicant-forms">
                 <input type="hidden" name="id" value={a.id} />
@@ -170,7 +164,22 @@ export default async function AdminApplicants({ searchParams }: { searchParams: 
                     </option>
                   ))}
                 </select>
-                <input name="note" defaultValue={a.note} maxLength={200} placeholder="메모 (예: 면접 3/18 14:00) — 저장하면 위 카드에 보여요" aria-label="운영진 메모" />
+                <details className="applicant-memo">
+                  <summary className={`resource-pill${a.note ? "" : " resource-pill-quiet"}`}>{a.note ? "메모 있음" : "메모"}</summary>
+                  <div className="applicant-memo-body">
+                    {a.note && (
+                      <div className="applicant-note">
+                        <p>
+                          <b>메모</b> {a.note}
+                        </p>
+                        <button className="applicant-note-delete" type="submit" form={`memo-del-${a.id}`} aria-label={`${a.purged ? "" : a.name} 메모 삭제`}>
+                          메모 삭제
+                        </button>
+                      </div>
+                    )}
+                    <input name="note" defaultValue={a.note} maxLength={200} placeholder="메모 (예: 면접 3/18 14:00)" aria-label="운영진 메모" />
+                  </div>
+                </details>
                 <button className="button button-white" type="submit">
                   저장
                 </button>

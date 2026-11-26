@@ -9,7 +9,8 @@ export const metadata: Metadata = { title: "정산 장부", robots: { index: fal
 export default function AdminLedger() {
   return (
     <>
-      <header className="admin-top">
+      {/* BL-83: 폰에서는 이 제목 줄을 숨긴다(화면 이름은 맨 위 메뉴 막대에 있다) */}
+      <header className="admin-top admin-top-desk">
         <div>
           <p className="eyebrow">HIHIGH ADMIN</p>
           <h1>정산 장부</h1>

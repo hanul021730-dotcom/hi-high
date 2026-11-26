@@ -6,9 +6,10 @@ import { sheetText } from "./common";
 export const APPLICANT_TAB = "Applicants";
 export const APPLICANT_ID_RE = /^P-\d{8}-[0-9a-f]{4}$/;
 // 2026-11-18(BL-70): 접수·검토·완료 → 확인 필요(방금 들어옴) · 문제 있음(검수했는데 문제) · 이상 없음(검수 끝, 멀쩡). 시트에 남은 옛 값은 reviewed→확인 필요, done→이상 없음으로 읽는다.
+// 2026-11-26(BL-83): 화면 표시만 이상 없음 → 검토 완료(시트 값 ok는 그대로).
 export const APPLICANT_STATUSES = ["received", "issue", "ok"] as const;
 export type ApplicantStatus = (typeof APPLICANT_STATUSES)[number];
-export const APPLICANT_STATUS_LABEL: Record<ApplicantStatus, string> = { received: "확인 필요", issue: "문제 있음", ok: "이상 없음" };
+export const APPLICANT_STATUS_LABEL: Record<ApplicantStatus, string> = { received: "확인 필요", issue: "문제 있음", ok: "검토 완료" };
 
 /** 파일은 브라우저가 저장소(S3)로 직접 올리므로 서버 요청 한도와 무관하다. 사진이 든 지원서를 넉넉히 받는 크기. */
 export const MAX_FILE_MB = 20;

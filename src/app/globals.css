@@ -525,3 +525,31 @@
 .faq-edit-more{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
 .faq-edit-more form{display:inline}
 .faq-edit-more .faq-delete[open]{flex:1 1 100%}
+
+/* BL-83: 지원자 관리 — 메모는 [메모] 버튼을 눌러야 펼쳐진다 */
+.applicant-forms{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.applicant-forms>.button{margin-left:auto}
+.applicant-memo>summary{list-style:none;cursor:pointer;user-select:none}
+.applicant-memo>summary::-webkit-details-marker{display:none}
+.applicant-memo[open]{flex:1 1 100%;order:9}
+.applicant-memo[open]>summary{margin-bottom:8px}
+.applicant-memo-body{display:grid;gap:8px}
+.applicant-memo-body .applicant-note{margin:0}
+.applicant-memo-body input[name=note]{width:100%;min-width:0}
+@media(max-width:700px){
+  /* 폰: 상태 · [지원서 내려받기]를 접수 시각 · 이름 · 연락처보다 위 줄에 */
+  .applicant-head .applicant-status,.applicant-head .applicant-file{order:-2}
+  .applicant-head::before{content:"";order:-1;flex-basis:100%;height:0}
+  .applicant-forms select{flex:1;min-width:0}
+  /* 자료함: 제목을 숨긴 뒤 남는 [양식 추가]는 왼쪽에, 탭 · 폴더 제목도 왼쪽 정렬 */
+  .admin-top.admin-top-slim{padding-top:12px;padding-bottom:12px}
+  .admin-top-slim .admin-top-actions{justify-content:flex-start;width:100%}
+  .resource-tabs{justify-content:flex-start}
+  .resource-folder>summary{justify-content:flex-start;text-align:left}
+}
+/* 자료함 · FAQ: [수정] · [이 폴더에 메모 쓰기] · [이 폴더에 양식 추가]를 열면 네모 버튼 대신 오른쪽에 작은 [×](닫기)만 남긴다 */
+.resource-edit[open]>summary.resource-pill{font-size:0;padding:0;background:transparent;border:0;color:var(--muted);display:flex;justify-content:flex-end}
+.resource-edit[open]>summary.resource-pill::after{content:"×";display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:18px;font-weight:700;line-height:1}
+.resource-edit[open]>summary.resource-pill:hover{background:transparent;color:var(--brand-deep)}
+/* BL-83(폰): 목록 항목(FAQ 질문 · 자료함 양식)이 가운데로 몰리지 않게 왼쪽 정렬 */
+@media(max-width:700px){.resource-folder .resource-list li{align-items:flex-start}.resource-folder .resource-item{width:100%;min-width:0;text-align:left}}
