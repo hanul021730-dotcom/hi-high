@@ -58,8 +58,7 @@ export async function importInstagramPhotos(folderId: string, instagramUrl: stri
   return { ok: true, data: { files: [{ fileId: result.data.fileId, name: result.data.name }], total: 1 } };
 }
 
-/** 인스타에서 가져온 사진인가(다시 가져오면 스크립트가 지우고 새로 받는다). */
-export const isInstagramPhotoName = (name: string) => /^\d{3}_instagram\.jpg$/.test(name);
+export { isInstagramPhotoName } from "@/lib/activity-folder";
 
 /** 사진을 드라이브 휴지통으로(30일 안에 복구 가능). */
 export function trashActivityPhoto(folderId: string, fileId: string): Promise<Result<{ fileId: string }>> {
