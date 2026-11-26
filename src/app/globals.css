@@ -553,3 +553,12 @@
 .resource-edit[open]>summary.resource-pill:hover{background:transparent;color:var(--brand-deep)}
 /* BL-83(폰): 목록 항목(FAQ 질문 · 자료함 양식)이 가운데로 몰리지 않게 왼쪽 정렬 */
 @media(max-width:700px){.resource-folder .resource-list li{align-items:flex-start}.resource-folder .resource-item{width:100%;min-width:0;text-align:left}}
+/* BL-83(폰): 정산 장부 — 틀 안에 작게 넣지 않고 [프로그램 열기]로 화면 전체에 띄운다 */
+@media(max-width:700px){
+  .ledger-frame:not([data-full]) iframe{display:none}
+  .ledger-frame:not([data-full]) .ledger-bar{border-bottom:0}
+  .ledger-frame:not([data-full]) .ledger-bar .button-dark{padding:14px;font-size:16px}
+  .ledger-frame[data-full] .ledger-bar{flex-direction:row;align-items:center;padding:6px 10px 6px 14px}
+  .ledger-frame[data-full] .ledger-popout{display:none}
+  .ledger-frame[data-full] .ledger-bar-actions .button{flex:none;padding:8px 16px}
+}
