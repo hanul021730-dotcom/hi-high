@@ -233,14 +233,6 @@ h1,h2,h3{margin:0;text-wrap:balance}
 #toast.show{opacity:1}
 .mobile-only{display:none}
 
-/* BL-83(2026-11-26): 폰에서는 목록만 안에서 스크롤하지 않고 화면 전체가 스크롤된다 — 내리면 맨 위 계좌 칸(연두색)도 같이 올라간다 */
-@media (max-width:700px){
-  html,body{height:auto}
-  #app{height:auto;min-height:100vh;min-height:100dvh}
-  .body{flex:none}
-  .pane.tx{overflow:visible}
-  .list,.sbody{flex:none;overflow:visible}
-}
 @media (max-width:900px){
   .body{grid-template-columns:1fr}
   .side{display:none}
@@ -248,6 +240,81 @@ h1,h2,h3{margin:0;text-wrap:balance}
   #app.show-side .tx{display:none}
   .mobile-only{display:inline-flex}
   .row{grid-template-columns:70px 1fr auto}
+}
+/* ===== BL-85(2026-11-26): 폰(700px 이하) 화면 — 아래 탭(내역 · 정산 그룹 · 공지문 · 검산), 목록을 가리지 않는 선택 막대,
+   왼쪽 체크 줄을 끌어 여러 줄 고르기, [이 날 전체], 공지문 탭의 큰 [공지문 복사], 묶은 뒤 [되돌리기]. 컴퓨터 화면은 그대로. ===== */
+.p-only{display:none}
+.row .ck{display:none}
+#mtoast{display:none}
+.mcopy{display:none}
+@media (max-width:700px){
+  .p-only{display:flex}
+  #app{padding:0;gap:0}
+  .top{border-radius:0;box-shadow:none;padding:8px 12px;gap:6px 8px}
+  .top .logo{display:none}
+  .brand{flex:1}
+  .brand h1{font-size:15px}
+  .months{order:3;flex:none;width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .months .mtab{flex:none}
+  .hact{display:none}
+  #btnSide{display:none!important}
+  #btnMenu{flex:none;justify-content:center;width:38px;height:38px;padding:0;font-size:18px;background:rgba(0,0,0,.08)}
+  #app.show-menu .hact{display:flex;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45);flex-direction:column;flex-wrap:nowrap;justify-content:flex-end;gap:8px;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  #app.show-menu .hact .hbtn{background:var(--card);color:var(--fg);padding:14px 16px;font-size:15px;border-radius:14px;text-align:left}
+  .body{display:block;gap:0}
+  .pane{border-radius:0;box-shadow:none;height:100%}
+  .side,#app.show-side .side{display:none}
+  #app.show-side .tx{display:flex}
+  #app[data-mtab="groups"] .tx,#app[data-mtab="report"] .tx,#app[data-mtab="check"] .tx{display:none}
+  #app[data-mtab="groups"] .side,#app[data-mtab="report"] .side,#app[data-mtab="check"] .side{display:flex}
+  .side .tabs{display:none}
+  .toolbar{padding:8px 10px 6px}
+  .trow,.chips{flex-wrap:nowrap;overflow-x:auto}
+  .trow>*,.chips>*{flex:none}
+  .search{min-width:150px}
+  .stats{display:none} /* 합계 · 잔액은 [검산] 탭에서 본다 — 목록 자리를 넓힌다 */
+  .trow,.chips,.months{scrollbar-width:none}
+  .trow::-webkit-scrollbar,.chips::-webkit-scrollbar,.months::-webkit-scrollbar{display:none}
+  .mprog{align-items:center;gap:8px;padding:6px 12px 2px;font-size:12px;color:var(--sub)}
+  .mprog .bar{flex:1;height:6px;border-radius:99px;background:var(--chip);overflow:hidden}
+  .mprog .bar i{display:block;height:100%;border-radius:99px;background:var(--in)}
+  .list{padding:2px 0 12px}
+  .sbody{padding-bottom:16px}
+  .row{grid-template-columns:44px 1fr auto;padding:8px 12px 8px 0;border-radius:0;min-height:52px}
+  .row .dt{display:none}
+  .row.sel::before{display:none}
+  .row .ck{display:grid;place-items:center;align-self:stretch;touch-action:none}
+  .row .ck i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;line-height:1;color:transparent}
+  .row.sel .ck i{background:var(--yellow);border-color:var(--yellow);color:#191919}
+  .daysep{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 2px}
+  .daybtn{background:transparent;color:var(--in);font-size:12px;font-weight:500;padding:4px 0 4px 12px}
+  /* 선택 막대: 목록 위에 뜨지 않고 목록 아래 자리를 차지한다 */
+  .selbar{position:static;transform:none;max-width:none;width:100%;border-radius:0;box-shadow:none;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px;padding:8px 12px 10px}
+  .selbar .sb-sum{display:flex;align-items:center;gap:6px}
+  .selbar .sb-sum .info{flex:1;min-width:0;white-space:normal;margin:0}
+  .selbar .sb-link{background:transparent;color:#cfcfcf;font-size:13px;padding:6px 4px}
+  .selbar .sb-acts{display:grid;grid-template-columns:1fr 1fr 48px;gap:8px}
+  .selbar .sb-acts .btn{min-height:46px;font-size:15px;font-weight:700;border-radius:12px;padding:0}
+  .selbar .sb-acts .btn.y{background:var(--yellow);color:#191919}
+  .selbar .sb-picked{max-height:136px;overflow:auto;display:grid;gap:4px;border-top:1px dashed #444;padding-top:6px}
+  .selbar .sb-picked div{display:flex;align-items:center;gap:8px;font-size:13px}
+  .selbar .sb-picked span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .selbar .sb-picked em{font-style:normal;color:#bdbdbd}
+  .selbar .sb-picked button{background:#2C2C2C;color:#fff;border-radius:8px;width:32px;height:32px;font-size:15px}
+  .selbar .sb-more{display:flex;flex-wrap:wrap;gap:6px;border-top:1px dashed #444;padding-top:8px}
+  .selbar .sb-more .btn{padding:9px 12px;font-size:13px}
+  .selbar .sb-more select{max-width:none;flex:1 1 100%;padding:10px;font-size:13px}
+  /* 공지문 탭: 엄지 닿는 곳에 큰 복사 버튼 */
+  .mcopy{display:none}
+  #app[data-mtab="report"] .mcopy{display:block;padding:8px 12px 10px;background:var(--card);border-top:1px solid var(--line)}
+  .mcopy .btn{width:100%;min-height:48px;font-size:15px;font-weight:700;border-radius:12px}
+  .mtabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .mtabs button{background:transparent;color:var(--sub);font-size:12px;font-weight:500;padding:9px 2px 10px;border-radius:0}
+  .mtabs button.on{color:var(--fg);font-weight:700;box-shadow:inset 0 2px 0 var(--fg)}
+  .mtabs button i{font-style:normal;display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:99px;background:var(--yellow);color:#191919;font-size:11px}
+  #mtoast.show{display:flex;position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:66;background:#191919;color:#fff;border-radius:14px;padding:10px 12px;align-items:center;gap:8px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  #mtoast span{flex:1;min-width:0}
+  #mtoast button{background:transparent;color:#D5EDA6;font-weight:700;font-size:13px;padding:6px}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -261,6 +328,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
         <div class="acct" id="acct">거래내역을 불러오세요</div>
       </div>
     </div>
+    <button class="hbtn p-only" id="btnMenu" aria-label="불러오기 · 저장 · 계산기 메뉴">⋯</button>
     <nav class="months" id="months" aria-label="월 선택"></nav>
     <div class="hact">
       <button class="hbtn mobile-only" id="btnSide">정산 보기</button>
@@ -287,6 +355,7 @@ h1,h2,h3{margin:0;text-wrap:balance}
         <div class="chips" id="chips"></div>
       </div>
       <div class="stats" id="stats"></div>
+      <div class="mprog p-only" id="mprog"></div>
       <div class="list" id="list"></div>
     </section>
 
@@ -301,6 +370,9 @@ h1,h2,h3{margin:0;text-wrap:balance}
   </div>
 
   <div class="selbar" id="selbar" hidden></div>
+  <div class="mcopy" id="mcopy"><button class="btn y" id="mcopyBtn">공지문 복사</button></div>
+  <nav class="mtabs p-only" id="mtabs" aria-label="화면 이동"></nav>
+  <div id="mtoast" role="status"></div>
 
   <div class="calc" id="calc" aria-label="계산기">
     <div class="ch"><span>계산기</span><button id="calcClose" aria-label="닫기">×</button></div>
@@ -464,13 +536,14 @@ function renderTx(){
   if(!rows.length)html+=`<div class="empty"><b>표시할 내역이 없어요</b>필터나 검색어를 바꿔 보세요.</div>`;
   for(const r of rows){
     const other=r.tx.ym!==UI.ym;
-    if(r.tx.date!==lastDay){lastDay=r.tx.date;const d=new Date(r.tx.date+'T00:00:00');html+=`<div class="daysep ${other?'other':''}">${+r.tx.date.slice(5,7)}월 ${+r.tx.date.slice(8,10)}일 ${'일월화수목금토'[d.getDay()]}요일${other?' · 다른 달':''}</div>`}
+    if(r.tx.date!==lastDay){lastDay=r.tx.date;const d=new Date(r.tx.date+'T00:00:00');html+=`<div class="daysep ${other?'other':''}"><span>${+r.tx.date.slice(5,7)}월 ${+r.tx.date.slice(8,10)}일 ${'일월화수목금토'[d.getDay()]}요일${other?' · 다른 달':''}</span><button class="daybtn p-only" data-dayall="${r.tx.date}">이 날 전체</button></div>`}
     const g=gm[r.id];const changed=r.label!==r.tx.name;
     const editing=UI.edit===r.id;
     const metaBits=[];if(changed)metaBits.push(`<span class="orig">${esc(r.tx.name)}</span>`);if(r.tx.memo)metaBits.push(`<span>메모: ${esc(r.tx.memo)}</span>`);if(r.tx.kind&&r.tx.kind!=='일반입금'&&r.tx.kind!=='일반이체')metaBits.push(`<span>${esc(r.tx.kind)}</span>`);
     if(r.part)metaBits.push(`<span class="tag part">분할 ${r.part}/${r.of} · 원금 ${fmt(r.tx.amount)}</span>`);
     if(g)metaBits.push(`<span class="tag g">${g.ym!==UI.ym?`${+g.ym.slice(5,7)}월 정산 · `:''}${esc(g.title)}${g.type!=='net'&&r.type!==g.type?' (환불)':''}</span>`);
     html+=`<div class="row ${UI.sel.has(r.id)?'sel':''} ${other?'other':''}" data-id="${r.id}" tabindex="0">
+      <div class="ck" data-ck="1"><i>✓</i></div>
       <div class="dt num">${r.tx.time.slice(0,5)||'&nbsp;'}<span>${r.tx.balance!=null?'잔액 '+fmt(r.tx.balance):''}</span></div>
       <div class="main">${editing?renderEdit(r):`<div class="lbl ${changed?'changed':''}"><span class="t" title="더블클릭하면 이름 수정">${esc(r.label)||'(이름 없음)'}</span><button class="pen" data-edit="${r.id}" title="이름 수정" aria-label="이름 수정">✎</button></div>`}
         ${metaBits.length?`<div class="meta">${metaBits.join('')}</div>`:''}</div>
@@ -478,6 +551,7 @@ function renderTx(){
   }
   html+=lessBtn+moreBtn(nextYm,'down');
   list.innerHTML=html;
+  {const all=rowsOf(UI.ym).length,left=c.unInN+c.unOutN;document.getElementById('mprog').innerHTML=all?`<span>${left?`미분류 ${left}건 남음`:'이번 달 내역을 모두 분류했어요 ✓'}</span><div class="bar"><i style="width:${Math.round((all-left)/all*100)}%"></i></div>`:''}
   if(UI.edit){const inp=list.querySelector('.inline-edit input');if(inp){inp.focus();inp.select()}}
 }
 function renderEdit(r){
@@ -497,10 +571,22 @@ function helpModal(){openModal(`<h2>묶기 버튼 안내</h2><div style="display
   <div class="hint">내역을 고르면 더 맞는 버튼이 노란색으로 표시돼요. 회비는 입금을 2건 이상 골랐을 때만 쓸 수 있어요.</div></div><div class="act"><button class="btn y" data-close="1">확인</button></div>`)}
 function renderSelbar(){
   const bar=document.getElementById('selbar');const ids=[...UI.sel].map(rowById).filter(Boolean);
-  if(!ids.length){bar.hidden=true;return}bar.hidden=false;
+  if(!ids.length||(isPhone()&&UI.mtab&&UI.mtab!=='tx')){bar.hidden=true;UI.picked=false;UI.more=false;return}bar.hidden=false;
   const gm=gmap();const ins=ids.filter(r=>r.type==='in'),outs=ids.filter(r=>r.type==='out');const sumIn=ins.reduce((a,r)=>a+r.amount,0),sumOut=outs.reduce((a,r)=>a+r.amount,0);
   const inG=ids.filter(r=>gm[r.id]).length;const gs=S.groups.filter(g=>g.ym===UI.ym);
   const one=ids.length===1?ids[0]:null;
+  if(isPhone()){
+    const sug=suggestKind(ins,outs);
+    const more=`${gs.length?`<select id="addToSel"><option value="">기존 그룹에 넣기…</option>${gs.map(g=>`<option value="${g.id}">${esc(g.title)} (${kindLabel(g)})</option>`).join('')}</select>`:''}
+      ${inG?`<button class="btn" data-act="ungroup">그룹에서 빼기</button>`:''}${one&&!one.part?`<button class="btn" data-act="split">금액 분할</button>`:''}${one&&one.part?`<button class="btn" data-act="unsplit">분할 취소</button>`:''}
+      <button class="btn" data-act="rename">이름 일괄 변경</button><button class="btn" data-act="help">묶기 버튼 안내</button>`;
+    bar.innerHTML=`<div class="sb-sum"><span class="info num"><b>${ids.length}건</b>${ins.length?` 입금 ${fmt(sumIn)}`:''}${outs.length?` 출금 ${fmt(sumOut)}`:''}${ins.length&&outs.length?` (차액 ${fmt(sumIn-sumOut)})`:''}</span>
+        <button class="sb-link" data-act="picked">${UI.picked?'접기':'고른 내역 보기'}</button><button class="sb-link" data-act="clear">해제</button></div>
+      ${UI.picked?`<div class="sb-picked">${ids.map(r=>`<div><span>${esc(r.label)||'(이름 없음)'}</span><em class="num">${r.type==='in'?'+':'-'}${fmt(r.amount)}</em><button data-act="drop" data-id="${r.id}" aria-label="빼기">×</button></div>`).join('')}</div>`:''}
+      <div class="sb-acts"><button class="btn ${sug==='fee'?'y':''}" data-act="newgroup" data-kind="fee" ${ins.length>0?'':'disabled'}>회비</button><button class="btn ${sug==='net'?'y':''}" data-act="newgroup" data-kind="net">퉁치기</button><button class="btn" data-act="more" aria-label="더 보기">⋯</button></div>
+      ${UI.more?`<div class="sb-more">${more}</div>`:''}`;
+    return;
+  }
   bar.innerHTML=`<span class="info num"><b>${ids.length}건</b>${ins.length?` 입금 ${fmt(sumIn)}`:''}${outs.length?` 출금 ${fmt(sumOut)}`:''}${ins.length&&outs.length?` (차액 ${fmt(sumIn-sumOut)})`:''}</span>
     ${(()=>{const sug=suggestKind(ins,outs);const ok={fee:ins.length>0,net:true};
       return Object.entries(KIND).map(([k,v])=>`<button class="btn ${sug===k?'y':''}" data-act="newgroup" data-kind="${k}" ${ok[k]?'':'disabled'} title="${esc(v.desc)}">${v.label}</button>`).join('')})()}
@@ -712,9 +798,12 @@ document.getElementById('chips').addEventListener('click',e=>{const b=e.target.c
 
 /* drag selection on the list */
 const list=document.getElementById('list');let drag=null;
+let touchTap=false;
 list.addEventListener('pointerdown',e=>{if(e.button!==0)return;if(e.target.closest('[data-stop],button,input,select'))return;const row=e.target.closest('.row');if(!row)return;
+  /* BL-85: 손가락으로는 줄을 누른 순간이 아니라 '톡'(click)에서 고른다 — 스크롤하려고 댄 손가락에 선택되지 않게. 왼쪽 체크 줄(data-ck)에서 시작하면 끌어서 여러 줄을 고른다 */
+  const onCk=!!e.target.closest('[data-ck]');if(e.pointerType==='touch'&&!onCk){touchTap=true;return}
   const id=row.dataset.id;if(e.shiftKey&&UI.anchor){const vis=visibleRows().map(r=>r.id);const a=vis.indexOf(UI.anchor),b=vis.indexOf(id);if(a>=0&&b>=0){for(let i=Math.min(a,b);i<=Math.max(a,b);i++)UI.sel.add(vis[i])}}else{toggleSel(id)}
-  UI.anchor=id;const mode=UI.sel.has(id);row.classList.toggle('sel',mode);if(e.pointerType!=='touch')drag={mode,last:id};renderSelbar();e.preventDefault()});
+  UI.anchor=id;const mode=UI.sel.has(id);row.classList.toggle('sel',mode);if(e.pointerType!=='touch'||onCk)drag={mode,last:id};renderSelbar();e.preventDefault()});
 /* 드래그 중 목록이 스크롤돼도 끊기지 않게: 포인터를 창 전체에서 따라가고, 목록 가장자리(또는 바깥)에서는 자동 스크롤, 휠 스크롤 때도 다시 계산 */
 function dragApply(){if(!drag||drag.x==null)return;const el=document.elementFromPoint(drag.x,drag.y)?.closest('.row');if(!el||!list.contains(el)||el.dataset.id===drag.last)return;drag.last=el.dataset.id;toggleSel(el.dataset.id,drag.mode);el.classList.toggle('sel',drag.mode);renderSelbar()}
 function dragTick(){if(!drag){return}const r=list.getBoundingClientRect(),edge=48;let v=0;if(drag.y>r.bottom-edge)v=Math.min(26,(drag.y-(r.bottom-edge))/3+4);else if(drag.y<r.top+edge)v=-Math.min(26,((r.top+edge)-drag.y)/3+4);if(v){list.scrollTop+=v;dragApply()}requestAnimationFrame(dragTick)}
@@ -723,6 +812,8 @@ list.addEventListener('scroll',dragApply,{passive:true});
 window.addEventListener('pointerup',()=>{drag=null});window.addEventListener('pointercancel',()=>{drag=null});
 list.addEventListener('dblclick',e=>{if(e.target.closest('[data-stop],button,input'))return;const row=e.target.closest('.row');if(!row)return;UI.sel.delete(row.dataset.id);UI.edit=row.dataset.id;renderTx();renderSelbar()});
 list.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();UI.edit=ed.dataset.edit;renderTx();return}
+  const dayAll=e.target.closest('[data-dayall]');if(dayAll){for(const r of visibleRows())if(r.tx.date===dayAll.dataset.dayall)UI.sel.add(r.id);renderTx();renderSelbar();return}
+  if(touchTap){touchTap=false;const row=e.target.closest('.row');if(row&&!e.target.closest('[data-stop],button,input,select,[data-ck]')){toggleSel(row.dataset.id);UI.anchor=row.dataset.id;row.classList.toggle('sel',UI.sel.has(row.dataset.id));renderSelbar();return}}
   const more=e.target.closest('[data-more]');if(more){UI.extra.add(more.dataset.more);renderTx();return}
   if(e.target.closest('[data-less]')){for(const id of [...UI.sel]){const r=rowById(id);if(r&&r.tx.ym!==UI.ym)UI.sel.delete(id)}UI.extra.clear();renderTx();renderSelbar();return}
   if(e.target.dataset.sug!=null){document.getElementById('editInput').value=e.target.dataset.sug;return}
@@ -773,12 +864,44 @@ document.getElementById('cClear').onclick=()=>{document.getElementById('cexpr').
 document.getElementById('chist').addEventListener('click',e=>{const d=e.target.closest('[data-h]');if(d){document.getElementById('cexpr').value=UI.chist[+d.dataset.h].e;calcRun()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.sel.size&&!document.querySelector('.ov')){UI.sel.clear();renderTx();renderSelbar()}if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();toggleCalc()}});
 
+/* ============ BL-85: 폰 화면 ============ */
+function isPhone(){return window.matchMedia('(max-width:700px)').matches}
+const appEl=document.getElementById('app');
+UI.mtab='tx';appEl.dataset.mtab='tx';
+function renderMTabs(){
+  const gs=UI.ym?S.groups.filter(g=>g.ym===UI.ym).length:0;
+  document.getElementById('mtabs').innerHTML=[['tx','내역'],['groups','정산 그룹'],['report','공지문'],['check','검산']]
+    .map(([k,l])=>`<button data-mtab="${k}" class="${UI.mtab===k?'on':''}" aria-current="${UI.mtab===k?'page':'false'}">${l}${k==='groups'&&gs?`<i>${gs}</i>`:''}</button>`).join('');
+}
+function setMTab(t){UI.mtab=t;appEl.dataset.mtab=t;if(t!=='tx'){UI.tab=t;renderSide()}renderMTabs();renderSelbar()}
+document.getElementById('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mtab]');if(b)setMTab(b.dataset.mtab)});
+document.getElementById('btnMenu').onclick=()=>appEl.classList.toggle('show-menu');
+document.querySelector('.hact').addEventListener('click',()=>appEl.classList.remove('show-menu'));
+document.getElementById('mcopyBtn').onclick=()=>{if(UI.ym)copyText(buildReport(UI.ym))};
+document.getElementById('selbar').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='picked'){UI.picked=!UI.picked;renderSelbar()}else if(a==='more'){UI.more=!UI.more;renderSelbar()}else if(a==='drop'){UI.sel.delete(b.dataset.id);renderTx();renderSelbar()}});
+let mToastT;
+function mToast(text,undo){const el=document.getElementById('mtoast');el.innerHTML=`<span>${esc(text)}</span>${undo?'<button data-mt="undo">되돌리기</button>':''}<button data-mt="go">그룹 보기</button>`;el.classList.add('show');
+  el.onclick=e=>{const b=e.target.closest('[data-mt]');if(!b)return;el.classList.remove('show');if(b.dataset.mt==='undo'&&undo)undo();else if(b.dataset.mt==='go')setMTab('groups')};
+  clearTimeout(mToastT);mToastT=setTimeout(()=>el.classList.remove('show'),7000)}
+/* 그룹이 새로 생기면(폰) 방금 것만 되돌릴 수 있게 직전 상태를 들고 있는다. 프로젝트를 새로 열었을 때(S가 바뀜)는 띄우지 않는다 */
+let gSnap=null,gLen=null,gS=null;
+const renderAllBase=renderAll;
+renderAll=function(){
+  renderAllBase();renderMTabs();
+  if(isPhone()&&gS===S&&gLen!==null&&S.groups.length>gLen){const snap=gSnap,g=S.groups[S.groups.length-1];
+    mToast(`‘${g.title||'그룹'}’${S.groups.length-gLen>1?` 등 ${S.groups.length-gLen}개`:''} 그룹으로 묶었어요`,()=>{S.groups=JSON.parse(snap);touch();renderAll();toast('되돌렸어요')})}
+  gSnap=JSON.stringify(S.groups);gLen=S.groups.length;gS=S;
+};
+window.addEventListener('resize',()=>{renderSelbar()});
+
 /* ============ boot ============ */
 (function boot(){
   let restored=false;
   try{const j=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(j&&j.S&&Array.isArray(j.S.txs)&&j.S.txs.length){S=j.S;S.settings=Object.assign({who:'12기 총무',intro:'혹시 사용내역 관련 세부적인 문의사항이 있으신 분들은 따로 연락주시면 감사하겠습니다☺️',showTotals:false},S.settings||{});UI.ym=j.ym;restored=true}}catch(e){}
   if(!restored&&EMBED){try{const p=parseWorkbook(XLSX.read(EMBED.b64,{type:'base64'}));S.txs=p.txs;S.meta=p.meta;for(const t of S.txs){const cn=cleanName(t);if(cn!==t.name)t.label=cn}}catch(e){console.error(e)}}
   const yms=months();if(!UI.ym||!yms.includes(UI.ym))UI.ym=yms[yms.length-1]||null;
+  if(isPhone()){UI.un=true;document.getElementById('togUn').classList.add('on')} // BL-85: 폰에서는 미분류만 보기로 시작
   renderAll();
 })();
 </script>
