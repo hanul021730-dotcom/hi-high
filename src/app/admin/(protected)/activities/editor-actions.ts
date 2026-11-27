@@ -40,7 +40,7 @@ export async function createActivityAction(input: unknown): Promise<ActionResult
   if (!parsed.success) return validation(parsed.error);
   const v = parsed.data;
 
-  const folder = await createActivityFolder(v.dept, v.date, v.title);
+  const folder = await createActivityFolder(v.date, v.title);
   if (!folder.ok) return folder;
   const row = await createActivityRow(v, folder.data);
   if (!row.ok) return row;

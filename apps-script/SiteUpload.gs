@@ -8,22 +8,15 @@
  *               FOLDER_ARCHIVE (BL-86) — 「하이하이 활동 아카이브」 폴더 id 하나. 사이트에서 만드는 활동 폴더는 모두
  *                 아카이브 / {현재 기수}기 / 홍보부 아래에 둔다(기수는 사이트가 Config current_term을 보낸다. 폴더가 없으면 만든다).
  *                 기수가 바뀌어도 속성은 그대로다. 이 웹 앱을 실행하는 공용 계정이 아카이브의 편집자여야 한다.
- *               FOLDER_PROMO · FOLDER_CULTURE · FOLDER_VOLUNTEER · FOLDER_COMMON — FOLDER_ARCHIVE가 없을 때만 쓰는 예전 방식
- *                 (부서별 폴더. 테스트 프로젝트용). Code.gs(활동 제출 폼)는 계속 이 4개를 읽는다.
- * 비밀값이 맞지 않는 요청은 아무것도 하지 않는다. 쓰기는 아카이브의 기수 · 부서 폴더(또는 예전 부서 폴더) 아래의 활동 폴더 안으로만 한다.
+ *                 테스트 프로젝트에는 테스트용 아카이브 폴더 id를 넣는다(운영 사진과 섞이지 않게).
+ *                 부서별 속성(FOLDER_PROMO · FOLDER_CULTURE · FOLDER_VOLUNTEER · FOLDER_COMMON · FOLDER_INSTAGRAM)은 BL-87부터 읽지 않는다.
+ * 비밀값이 맞지 않는 요청은 아무것도 하지 않는다. 쓰기는 아카이브의 기수 · 부서 폴더 아래의 활동 폴더 안으로만 한다.
  * 지원서(FN-P15a): 사이트가 S3에 받은 지원서를 드라이브 지원서 폴더의 `{기수}기/`로 복사한다(saveApplication). 30일 삭제 때 그 폴더를 휴지통으로(trashRecruitTerm).
  *   선택 속성 RECRUIT_FOLDER_ID: 넣으면 그 폴더로만 복사한다(사이트 설정의 폴더와 다르면 거절).
  * 이 파일은 Code.gs에 기대지 않는다(Code.gs가 예전 버전이어도 동작). 이름은 모두 site 접두로 겹치지 않게.
  */
 
 const SITE_UPLOAD_MAX_BYTES = 1000000;
-const SITE_DEPT_FOLDER_PROP = {
-  홍보부: 'FOLDER_PROMO',
-  문화부: 'FOLDER_CULTURE',
-  봉사부: 'FOLDER_VOLUNTEER',
-  공통: 'FOLDER_COMMON',
-};
-
 /** BL-86: 아카이브 폴더 하나만 알면 된다. 사이트에서 만드는 활동 폴더는 아카이브 / {기수}기 / 홍보부 아래로 간다. */
 const SITE_ARCHIVE_PROP = 'FOLDER_ARCHIVE';
 const SITE_ARCHIVE_DEPT_NAME = '홍보부';
@@ -50,7 +43,8 @@ function doPost(e) {
       case 'trashPhoto':
         return siteReply_(siteTrashPhoto_(req));
       case 'moveFolder':
-        return siteReply_(siteMoveFolder_(req));
+        // BL-87: 폴더를 옮기지 않는다(모두 홍보부 폴더). 예전 사이트 버전이 불러도 오류가 나지 않게 받기만 한다.
+        return siteReply_({ ok: true, folderId: String(req.folderId || '') });
       case 'saveApplication':
         return siteReply_(siteSaveApplication_(req));
       case 'trashRecruitTerm':
@@ -70,60 +64,13 @@ function doGet() {
   return siteReply_({ ok: true, service: 'hihigh-site-upload', instagramApi: Boolean(siteProps_().getProperty('IG_ACCESS_TOKEN')) });
 }
 
-// ───────────────────────── 1회 설치 ─────────────────────────
-
-/**
- * 1회 실행(편집기에서 함수 선택 → 실행): 공용 계정 "내 드라이브"에 사이트 사진 폴더를 만들고 FOLDER_* 속성을 채운다.
- * 아카이브가 공유 문서함이라 폴더를 만들 수 없을 때 쓴다. 예전 활동은 기존 폴더 그대로, 새 활동만 여기 저장된다.
- *
- * 선택 속성: SITE_ROOT_NAME (기본 "HI-HIGH 사이트 사진 (dev)" — 운영 프로젝트에서는 "HI-HIGH 사이트 사진"으로 바꿔서 실행)
- *           SITE_SA_EMAIL  (사이트 서비스 계정 이메일. 있으면 폴더를 뷰어로 자동 공유)
- * 이미 값이 있는 FOLDER_* 속성은 덮어쓰지 않는다(폼 처리에 쓰는 값을 지키기 위해). 바꾸려면 속성을 지우고 다시 실행.
- */
-function siteSetupFolders() {
-  const props = siteProps_();
-  const rootName = props.getProperty('SITE_ROOT_NAME') || 'HI-HIGH 사이트 사진 (dev)';
-  const myDrive = DriveApp.getRootFolder();
-  const found = myDrive.getFoldersByName(rootName);
-  const root = found.hasNext() ? found.next() : myDrive.createFolder(rootName);
-  const lines = ['루트 폴더: ' + rootName + ' (' + root.getId() + ')'];
-
-  Object.keys(SITE_DEPT_FOLDER_PROP).forEach((dept) => {
-    const key = SITE_DEPT_FOLDER_PROP[dept];
-    const existing = props.getProperty(key);
-    if (existing) {
-      lines.push(key + ' 이미 있음 → 그대로 둠 (' + existing + ')');
-      return;
-    }
-    const sub = root.getFoldersByName(dept);
-    const folder = sub.hasNext() ? sub.next() : root.createFolder(dept);
-    props.setProperty(key, folder.getId());
-    lines.push(key + ' = ' + dept + ' (' + folder.getId() + ')');
-  });
-
-  const sa = props.getProperty('SITE_SA_EMAIL');
-  if (sa) {
-    try {
-      root.addViewer(sa);
-      lines.push('서비스 계정 뷰어 공유: ' + sa);
-    } catch (err) {
-      lines.push('⚠ 서비스 계정 공유 실패 — 드라이브에서 "' + rootName + '" 폴더를 ' + sa + ' 에게 뷰어로 직접 공유해 주세요. (' + err + ')');
-    }
-  } else {
-    lines.push('⚠ SITE_SA_EMAIL 속성이 없어 공유는 건너뜀 — 드라이브에서 "' + rootName + '" 폴더를 사이트 서비스 계정에 뷰어로 공유해 주세요.');
-  }
-  console.log(lines.join('\n'));
-  return lines;
-}
-
 // ───────────────────────── 작업 ─────────────────────────
 
 function siteCreateFolder_(req) {
   const date = String(req.date || '');
   const title = String(req.title || '').trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !title) return { ok: false, code: 'BAD_REQUEST', message: '날짜 · 제목이 필요해요.' };
-  if (!SITE_DEPT_FOLDER_PROP[req.dept]) return { ok: false, code: 'BAD_REQUEST', message: '부서를 확인해 주세요.' };
-  const folder = siteGetOrCreateFolder_(req.dept, date, title.slice(0, 60), req.term);
+  const folder = siteGetOrCreateFolder_(date, title.slice(0, 60), req.term);
   return { ok: true, folderId: folder.getId(), folderUrl: folder.getUrl() };
 }
 
@@ -414,17 +361,6 @@ function siteTrashPhoto_(req) {
   return { ok: true, fileId: file.getId() };
 }
 
-/** 부서를 바꿀 때 폴더 옮기기 — 예전 방식(FOLDER_ARCHIVE 없음)에서만 옮긴다. 아카이브 방식은 모두 홍보부 폴더라 옮길 일이 없다. */
-function siteMoveFolder_(req) {
-  const folder = siteActivityFolder_(req.folderId);
-  if (siteProps_().getProperty(SITE_ARCHIVE_PROP)) return { ok: true, folderId: folder.getId() };
-  const prop = SITE_DEPT_FOLDER_PROP[req.dept];
-  if (!prop) return { ok: false, code: 'BAD_REQUEST', message: '부서를 확인해 주세요.' };
-  const target = DriveApp.getFolderById(siteProp_(prop));
-  if (!siteIsChildOf_(folder, target.getId())) folder.moveTo(target);
-  return { ok: true, folderId: folder.getId() };
-}
-
 // ───────────────────────── 지원서 (FN-P15a · A11) ─────────────────────────
 
 const SITE_RECRUIT_MAX_BYTES = 25 * 1024 * 1024;
@@ -499,22 +435,13 @@ function siteRecruitTermFolder_(folderId, term, create) {
 
 // ───────────────────────── 도우미 ─────────────────────────
 
-/**
- * 활동 폴더만 허용한다: ① 아카이브 / {기수}기 / {부서 폴더} 바로 아래(지난 기수 · 신청 사이트가 만든 부서 폴더 포함)
- * ② 예전 부서 폴더(FOLDER_*) 바로 아래.
- */
+/** 활동 폴더만 허용한다: 아카이브 / {기수}기 / {부서 폴더} 바로 아래(지난 기수 · 신청 사이트가 만든 부서 폴더 포함). */
 function siteActivityFolder_(folderId) {
   const folder = DriveApp.getFolderById(String(folderId || ''));
-  const archiveId = siteProps_().getProperty(SITE_ARCHIVE_PROP);
-  const roots = Object.keys(SITE_DEPT_FOLDER_PROP)
-    .map((dept) => siteProps_().getProperty(SITE_DEPT_FOLDER_PROP[dept]))
-    .filter(Boolean);
+  const archiveId = siteProp_(SITE_ARCHIVE_PROP);
   const parents = folder.getParents();
   while (parents.hasNext()) {
-    const deptFolder = parents.next();
-    if (roots.indexOf(deptFolder.getId()) >= 0) return folder;
-    if (!archiveId) continue;
-    const terms = deptFolder.getParents();
+    const terms = parents.next().getParents();
     while (terms.hasNext()) {
       const termFolder = terms.next();
       if (/^\d+기$/.test(termFolder.getName()) && siteIsChildOf_(termFolder, archiveId)) return folder;
@@ -539,13 +466,9 @@ function siteChildFolder_(parent, name) {
   return found.hasNext() ? found.next() : parent.createFolder(name);
 }
 
-/**
- * 활동 폴더를 둘 곳. FOLDER_ARCHIVE가 있으면 아카이브 / {기수}기 / 홍보부(부서와 상관없이, 없으면 만든다),
- * 없으면 예전 방식대로 부서 폴더(FOLDER_*).
- */
-function siteActivityParent_(dept, term) {
-  const archiveId = siteProps_().getProperty(SITE_ARCHIVE_PROP);
-  if (!archiveId) return DriveApp.getFolderById(siteProp_(SITE_DEPT_FOLDER_PROP[dept] || 'FOLDER_COMMON'));
+/** 활동 폴더를 둘 곳: 아카이브 / {기수}기 / 홍보부(부서와 상관없이). 없으면 만든다. */
+function siteActivityParent_(term) {
+  const archiveId = siteProp_(SITE_ARCHIVE_PROP);
   const n = Number(term);
   if (!(n >= 1 && n <= 999 && Math.floor(n) === n)) throw new Error('현재 기수를 알 수 없어요. 사이트 설정에서 현재 기수를 넣어 주세요.');
   const lock = LockService.getScriptLock();
@@ -557,9 +480,9 @@ function siteActivityParent_(dept, term) {
   }
 }
 
-/** "YYYY-MM-DD 활동명" 폴더. 같은 이름이 있으면 재사용(Code.gs 폼 처리와 같은 규칙) */
-function siteGetOrCreateFolder_(dept, date, title, term) {
-  const parent = siteActivityParent_(dept, term);
+/** "YYYY-MM-DD 활동명" 폴더. 같은 이름이 있으면 재사용 */
+function siteGetOrCreateFolder_(date, title, term) {
+  const parent = siteActivityParent_(term);
   const name = (date + ' ' + title).replace(/[\/\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
   const found = parent.getFoldersByName(name);
   return found.hasNext() ? found.next() : parent.createFolder(name);
