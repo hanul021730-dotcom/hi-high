@@ -1,5 +1,5 @@
 import "server-only";
-// SCR-A13 모집 첫 화면 사진 (FN-A17). 목록 · 순서 · 중심점은 Config `recruit_hero`, 파일은 드라이브(공통 부서 폴더 아래 "날짜 모집 첫 화면 사진").
+// SCR-A13 모집 첫 화면 사진 (FN-A17). 목록 · 순서 · 중심점은 Config `recruit_hero`, 파일은 드라이브(아카이브 / 현재 기수 / 홍보부 아래 "날짜 모집 첫 화면 사진").
 // 쓰기는 활동 사진과 같은 Apps Script 창구(uploadPhoto · trashPhoto · createFolder)를 쓴다. 호출자는 requireAdmin 이후여야 한다.
 import { isSheetsConfigured } from "@/lib/env";
 import { todayKST } from "@/lib/format";
@@ -42,11 +42,11 @@ async function save(photos: HeroPhoto[]): Promise<void> {
   await setConfigValue("recruit_hero", serializeHero(photos));
 }
 
-/** 사진 폴더: 설정에 있으면 그것, 없으면 공통 부서 폴더 아래에 만들고 설정에 적어 둔다. */
+/** 사진 폴더: 설정에 있으면 그것, 없으면 아카이브의 현재 기수 홍보부 폴더 아래에 만들고 설정에 적어 둔다. */
 async function ensureFolder(): Promise<Result<string>> {
   const saved = await getConfigValueFresh("recruit_hero_folder_id");
   if (saved) return { ok: true, data: saved };
-  const created = await createActivityFolder("공통", todayKST(), HERO_FOLDER_TITLE);
+  const created = await createActivityFolder(todayKST(), HERO_FOLDER_TITLE);
   if (!created.ok) return created;
   await setConfigValue("recruit_hero_folder_id", created.data.folderId);
   return { ok: true, data: created.data.folderId };

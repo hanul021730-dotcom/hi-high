@@ -3,7 +3,6 @@ import "server-only";
 // 서비스 계정은 드라이브 뷰어라서 쓰기는 공용 계정 Apps Script 웹 앱(apps-script/SiteUpload.gs)에 맡긴다.
 import { AppsScriptError, callAppsScript } from "@/lib/google/apps-script";
 import { listFolderImages, type DrivePhoto } from "@/lib/google/drive";
-import type { Dept } from "@/lib/schemas/common";
 import { getAllActivityFolderIds } from "./activities";
 import { parseTermCounts } from "@/lib/schemas/config";
 import { getConfigValueFresh } from "./config";
@@ -33,13 +32,12 @@ async function currentTermFresh(): Promise<number> {
 
 /**
  * "YYYY-MM-DD 제목" 폴더(같은 이름이 있으면 재사용).
- * BL-86: 스크립트에 FOLDER_ARCHIVE가 있으면 부서와 상관없이 아카이브 / {현재 기수}기 / 홍보부 아래에 만든다(기수 = Config current_term).
- * dept는 예전 방식(부서별 폴더) 스크립트를 위해 계속 보낸다.
+ * BL-86: 부서와 상관없이 드라이브 아카이브 / {현재 기수}기 / 홍보부 아래에 만든다(기수 = Config current_term, 스크립트 속성 FOLDER_ARCHIVE).
  */
-export async function createActivityFolder(dept: Dept, date: string, title: string): Promise<Result<{ folderId: string; folderUrl: string }>> {
+export async function createActivityFolder(date: string, title: string): Promise<Result<{ folderId: string; folderUrl: string }>> {
   const term = await currentTermFresh();
   if (!term) return { ok: false, code: "UPSTREAM", message: "현재 기수를 알 수 없어요. 운영진 → 설정 → 홈 지표의 ‘운영 기수’를 넣어 주세요." };
-  return run(() => callAppsScript<{ folderId: string; folderUrl: string }>("createFolder", { dept, date, title, term }), { action: "createFolder", dept, date, term });
+  return run(() => callAppsScript<{ folderId: string; folderUrl: string }>("createFolder", { date, title, term }), { action: "createFolder", date, term });
 }
 
 /** 사진 한 장 저장. bytes는 브라우저에서 줄인 뒤 받은 것(서버 액션 1MB 한도). */

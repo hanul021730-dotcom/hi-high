@@ -76,7 +76,7 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
 
         {items.length === 0 ? (
           <div className="admin-panel">
-            <p className="muted">{tab === "pending" ? "검수 대기 중인 활동이 없어요. 위의 '활동 쓰기'로 올리거나, 부서장이 구글폼으로 제출하면 여기에 나와요." : "해당하는 활동이 없어요."}</p>
+            <p className="muted">{tab === "pending" ? "검수 대기 중인 활동이 없어요. 위의 '활동 쓰기'로 올리면 여기에 나와요." : "해당하는 활동이 없어요."}</p>
           </div>
         ) : (
           items.map((a) => (

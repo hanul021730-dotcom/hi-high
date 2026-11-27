@@ -1,6 +1,8 @@
-# apps-script — 활동 제출 폼 자동화 (FN-E01) · 모집 알림 메일 (FN-P15) · 지원서 접수 알림 (FN-P15a)
+# apps-script — 사이트 사진 저장 창구 (FN-A12) · 모집 알림 메일 (FN-P15) · 지원서 접수 알림 (FN-P15a)
 
-설계: `docs/02_설계/04_자동화설계서_활동제출폼.md`
+설계: `docs/02_설계/04_자동화설계서_활동제출폼.md` (5장 스크립트 속성 · 10장 지원서 접수 알림)
+
+> **활동 제출 구글폼 자동화(FN-E01)는 2026-11-27에 끝냈다(BL-87).** 활동 사진은 신청 사이트에서 올린다. `Code.gs`에는 지원서 접수 알림만 남았다. 편집기 “트리거”에 `onActivitySubmit`이 남아 있으면 지우고, 속성 `FORM_ID` · `FOLDER_PROMO` · `FOLDER_CULTURE` · `FOLDER_VOLUNTEER` · `FOLDER_COMMON` · `FOLDER_INSTAGRAM`도 지운다.
 
 ```powershell
 clasp login                                   # 구글 공용 계정
@@ -8,10 +10,7 @@ copy .clasp.dev.json .clasp.json; clasp push  # 테스트 프로젝트
 copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 통과 후)
 ```
 
-1. 스크립트 편집기 → 프로젝트 설정 → 스크립트 속성 입력(설계서 5장).
-2. `installTrigger` 실행 → 권한 승인.
-3. 테스트 폼으로 TC-13 · TC-14.
-4. 운영 가동 당일 기존 Claude 예약 동기화 작업 끄기.
+스크립트 편집기 → 프로젝트 설정 → 스크립트 속성 입력(설계서 5장). 테스트 프로젝트에 먼저 올려 확인한 뒤 운영 프로젝트에 올린다.
 
 ## 모집 알림 메일 (`RecruitAlerts.gs`)
 
@@ -25,7 +24,7 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 5. 모집이 끝나면 탭 내용을 비운다(개인정보 보관 최소화).
 
 
-## 지원서 접수 알림 (`Code.gs` 10장, `onApplicantChange`)
+## 지원서 접수 알림 (`Code.gs`, 설계서 10장, `onApplicantChange`)
 
 사이트가 `Applicants` 탭에 행을 추가하면(FN-P15a) 운영진 메일로 알린다. 시트 **onChange** 설치형 트리거(API 쓰기에도 반응).
 
@@ -37,10 +36,10 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 
 ## 운영진 활동 쓰기 · 사진 저장 창구 (`SiteUpload.gs`, FN-A12)
 
-사이트 운영진 화면(`/admin/activities/new`)에서 활동을 쓰고 사진을 올리면, 사이트 서버가 이 웹 앱에 요청해 공용 계정 드라이브의 부서 폴더 아래에 활동 폴더와 사진을 만든다. 서비스 계정은 계속 **뷰어**다(개인 드라이브에는 서비스 계정이 파일을 만들 수 없음).
+사이트 운영진 화면(`/admin/activities/new`)에서 활동을 쓰고 사진을 올리면, 사이트 서버가 이 웹 앱에 요청해 드라이브 **아카이브 / {현재 기수}기 / 홍보부** 아래에 활동 폴더와 사진을 만든다. 서비스 계정은 계속 **뷰어**다(개인 드라이브에는 서비스 계정이 파일을 만들 수 없음).
 
-1. `clasp push`(또는 편집기 파일 옆 ＋ → 스크립트 → 이름 `SiteUpload` → 내용 붙여넣기) — 테스트 프로젝트(`hihigh-form-dev`) 먼저. `Code.gs`가 예전 버전이어도 된다(이 파일은 혼자 동작).
-2. 사진 폴더: 아카이브가 공유 문서함이라 공용 계정이 폴더를 만들 수 없으면, 스크립트 속성 `SITE_SA_EMAIL`(사이트 서비스 계정 이메일)을 넣고 편집기에서 **`siteSetupFolders` 1회 실행** → 공용 계정 내 드라이브에 `HI-HIGH 사이트 사진 (dev)/문화부 · 봉사부 · 공통 · 홍보부`를 만들고 비어 있는 `FOLDER_*` 속성을 채운 뒤 서비스 계정에 뷰어 공유. 운영 프로젝트에서는 `SITE_ROOT_NAME`=`HI-HIGH 사이트 사진`을 먼저 넣고 실행(테스트 사진과 섞이지 않게). 이미 있는 `FOLDER_*` 값은 덮어쓰지 않는다.
+1. `clasp push`(또는 편집기 파일 옆 ＋ → 스크립트 → 이름 `SiteUpload` → 내용 붙여넣기) — 테스트 프로젝트(`hihigh-form-dev`) 먼저. 이 파일은 `Code.gs`에 기대지 않고 혼자 동작한다.
+2. 사진 폴더: 스크립트 속성 `FOLDER_ARCHIVE`에 아카이브 폴더 id를 넣는다. 운영 프로젝트는 「하이하이 활동 아카이브」, **테스트 프로젝트는 테스트용 아카이브 폴더**(운영 사진과 섞이지 않게 따로 만든 폴더)의 id. 공용 계정이 그 폴더의 편집자, 사이트 서비스 계정이 뷰어 이상이어야 한다. 아래 “사진 폴더는 아카이브 하나로” 참고.
 3. 스크립트 속성 `SITE_UPLOAD_SECRET` 추가: 24자 이상 무작위. 예) PowerShell `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
 4. 배포 → 새 배포 → 유형 **웹 앱** → 실행 계정 **나** · 액세스 **모든 사용자** → 권한 승인(외부 URL 접근 권한이 새로 붙는다).
 5. 웹 앱 URL(`https://script.google.com/macros/s/…/exec`)을 Vercel `APPS_SCRIPT_UPLOAD_URL`, 같은 비밀값을 `APPS_SCRIPT_UPLOAD_SECRET`에 넣고 재배포. Preview는 dev 프로젝트, Production은 운영 프로젝트 값.
@@ -91,7 +90,7 @@ copy .clasp.prod.json .clasp.json; clasp push # 운영 프로젝트 (테스트 �
 
 1. 스크립트 속성에 `FOLDER_ARCHIVE` = 「하이하이 활동 아카이브」 폴더 id를 넣는다. 이 웹 앱을 실행하는 공용 계정이 그 폴더의 **편집자**, 사이트 서비스 계정이 **뷰어 이상**이어야 한다(아카이브에 공유해 두면 아래 폴더에 이어진다).
 2. `FOLDER_INSTAGRAM`은 지운다(더 이상 읽지 않는다).
-3. `FOLDER_PROMO` · `FOLDER_CULTURE` · `FOLDER_VOLUNTEER` · `FOLDER_COMMON`은 활동 제출 폼(`Code.gs`)이 계속 읽으므로 폼을 쓰는 동안은 둔다. `SiteUpload.gs`는 `FOLDER_ARCHIVE`가 없을 때만 이 4개로 동작한다(테스트 프로젝트).
+3. `FOLDER_PROMO` · `FOLDER_CULTURE` · `FOLDER_VOLUNTEER` · `FOLDER_COMMON`도 지운다(BL-87: 활동 제출 폼을 끝내서 읽는 코드가 없다). `FOLDER_ARCHIVE`가 없으면 사진 저장이 되지 않으니 **먼저 `FOLDER_ARCHIVE`를 넣고 새 버전을 배포한 뒤** 지운다.
 4. `SiteUpload.gs`를 붙여 넣고 **새 버전으로 다시 배포**한다.
 
 사진 추가 · 삭제는 아카이브 / N기 / 부서 폴더 바로 아래의 활동 폴더면 된다(예전 활동 · 지난 기수 포함). 그 밖의 곳에 있는 활동 폴더는 아카이브의 부서 폴더로 옮겨야 한다(폴더 id는 그대로라 시트는 고칠 것이 없다). 사이트 설정의 현재 기수가 비어 있으면 새 활동 폴더를 만들지 못한다.

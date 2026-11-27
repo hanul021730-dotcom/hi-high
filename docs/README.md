@@ -29,7 +29,7 @@
 │   ├── 01_시스템아키텍처_ADR.md     구성도 · 데이터 흐름 · 기술 결정 기록
 │   ├── 02_데이터정의서.md          스프레드시트 탭 · 컬럼 · 드라이브 폴더 · 폼 문항 매핑
 │   ├── 03_API_인터페이스명세서.md   Server Action · Route Handler · 외부 API 계약 · 에러 규약
-│   ├── 04_자동화설계서_활동제출폼.md 구글폼 → 시트 · 폴더 자동 처리 (Apps Script)
+│   ├── 04_자동화설계서_활동제출폼.md Apps Script 속성 · 지원서 접수 알림 (활동 제출 폼 처리는 2026-11-27 종료)
 │   └── 05_보안_개인정보정책서.md
 ├── 03_개발/                        ← 개발 규칙
 │   ├── 01_코드규칙서.md
@@ -54,7 +54,7 @@
     ├── README.md · .gitignore · .gitattributes · .editorconfig · .env.example · .nvmrc
     ├── .github/                    PR · 이슈 템플릿
     ├── .claude/commands/           팀 공용 Claude Code 명령
-    └── apps-script/                구글폼 자동화 코드
+    └── apps-script/                Apps Script 코드(사진 저장 창구 · 알림 메일)
 ```
 
 ## 3. 이 폴더의 규칙 (꼭 지켜 주세요)
