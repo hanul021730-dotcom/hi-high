@@ -303,8 +303,9 @@ export default async function AdminResources({ searchParams }: { searchParams: P
 
   return (
     <>
-      <header className="admin-top">
-        <div>
+      {/* BL-83(폰): 제목(맨 위 메뉴 막대와 겹침) · [메모 쓰기] · [시트에서 열기]를 숨기고 [양식 추가]만 왼쪽에 남긴다 */}
+      <header className="admin-top admin-top-slim">
+        <div className="only-desk">
           <p className="eyebrow">HIHIGH ADMIN</p>
           <h1>자료함</h1>
         </div>
@@ -312,11 +313,11 @@ export default async function AdminResources({ searchParams }: { searchParams: P
           <Link href="/admin/resources?tab=add" className={`resource-add-btn ${tab === "add" ? "is-on" : ""}`}>
             양식 추가
           </Link>
-          <Link href="/admin/resources?tab=note" className={`resource-add-btn ${tab === "note" ? "is-on" : ""}`}>
+          <Link href="/admin/resources?tab=note" className={`resource-add-btn only-desk ${tab === "note" ? "is-on" : ""}`}>
             메모 쓰기
           </Link>
           {sheetLink && (
-            <a className="status-pill" href={sheetLink} target="_blank" rel="noopener noreferrer">
+            <a className="status-pill only-desk" href={sheetLink} target="_blank" rel="noopener noreferrer">
               시트에서 열기
             </a>
           )}

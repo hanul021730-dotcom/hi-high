@@ -29,7 +29,8 @@ export default async function AdminVoice({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <header className="admin-top">
+      {/* BL-83: 폰에서는 이 제목 줄(에이전트용 복사 · 시트에서 열기)을 숨긴다 */}
+      <header className="admin-top admin-top-desk">
         <div>
           <p className="eyebrow">HIHIGH ADMIN</p>
           <h1>한마디 관리</h1>
@@ -60,7 +61,7 @@ export default async function AdminVoice({ searchParams }: { searchParams: Promi
               {SCOPE_LABEL[s]} {counts[s]}
             </Link>
           ))}
-          <span className="filter-years">
+          <span className="filter-years only-desk">
             {monthOptions.map((m) => (
               <Link key={m} href={href({ month: m })} className={`chip ${month === m ? "active" : ""}`}>
                 {formatMonth(m)}
@@ -68,7 +69,15 @@ export default async function AdminVoice({ searchParams }: { searchParams: Promi
             ))}
           </span>
         </div>
-        <p className="muted">
+        {/* BL-83(폰): 월 칩 대신 연 · 월을 고르는 칸(휴대폰에서는 다이얼이 뜬다). JS 없이 GET 폼 */}
+        <form method="get" action="/admin/voice" className="month-pick only-phone">
+          <input type="hidden" name="scope" value={scope} />
+          <input type="month" name="month" defaultValue={month} min="2024-01" max={thisMonthKST()} aria-label="볼 달 고르기" required />
+          <button className="button button-dark" type="submit">
+            보기
+          </button>
+        </form>
+        <p className="muted only-desk">
           숨기기 기준: 실명 · 비방 · 연락처 · 광고. 숨긴 글은 벽에서만 사라지고 시트에는 남아요. [에이전트용 복사]는 {formatMonth(month)} 글(숨김 제외, 두 범위 모두)을 텍스트로 묶어요.
         </p>
 
@@ -112,6 +121,8 @@ export default async function AdminVoice({ searchParams }: { searchParams: Promi
           ))}
           </div>
         )}
+        {/* BL-83(폰): 숨기기 기준 설명은 맨 아래에 */}
+        <p className="muted admin-foot-note only-phone">숨기기 기준: 실명 · 비방 · 연락처 · 광고. 숨긴 글은 벽에서만 사라지고 시트에는 남아요.</p>
       </div>
     </>
   );

@@ -1,3 +1,4 @@
+// BL-83: 폰에서는 [삭제됨] 탭 · 부서 버튼(전체 · 부서별)을 숨긴다.
 // SCR-A02 활동 검수 (FN-A03 목록, FN-A04 공개 전환, FN-A05 시트에서 열기, FN-P18 인스타그램 링크, FN-A12 쓰기 · 수정으로 이동)
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -56,11 +57,12 @@ export default async function AdminActivities({ searchParams }: { searchParams: 
       <div className="admin-content">
         <div className="filter-row">
           {(Object.keys(TAB_LABEL) as Tab[]).map((t) => (
-            <Link key={t} href={`/admin/activities?tab=${t}${dept ? `&dept=${dept}` : ""}`} className={`chip ${tab === t ? "active" : ""}`}>
+            <Link key={t} href={`/admin/activities?tab=${t}${dept ? `&dept=${dept}` : ""}`} className={`chip ${tab === t ? "active" : ""}${t === "deleted" ? " only-desk" : ""}`}>
               {TAB_LABEL[t]} {counts[t]}
             </Link>
           ))}
-          <span className="filter-years">
+          {/* BL-83: 폰에서는 삭제됨 탭과 부서 버튼을 숨긴다(컴퓨터는 그대로) */}
+          <span className="filter-years only-desk">
             <Link href={`/admin/activities?tab=${tab}`} className={`chip ${!dept ? "active" : ""}`}>
               전체
             </Link>

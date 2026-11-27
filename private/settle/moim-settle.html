@@ -233,6 +233,14 @@ h1,h2,h3{margin:0;text-wrap:balance}
 #toast.show{opacity:1}
 .mobile-only{display:none}
 
+/* BL-83(2026-11-26): 폰에서는 목록만 안에서 스크롤하지 않고 화면 전체가 스크롤된다 — 내리면 맨 위 계좌 칸(연두색)도 같이 올라간다 */
+@media (max-width:700px){
+  html,body{height:auto}
+  #app{height:auto;min-height:100vh;min-height:100dvh}
+  .body{flex:none}
+  .pane.tx{overflow:visible}
+  .list,.sbody{flex:none;overflow:visible}
+}
 @media (max-width:900px){
   .body{grid-template-columns:1fr}
   .side{display:none}

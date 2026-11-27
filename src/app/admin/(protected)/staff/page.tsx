@@ -169,7 +169,8 @@ export default async function AdminStaff({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <header className="admin-top">
+      {/* BL-83: 폰에서는 이 제목 줄(공개 화면 보기 · 시트에서 열기)을 숨긴다 */}
+      <header className="admin-top admin-top-desk">
         <div>
           <p className="eyebrow">HIHIGH ADMIN</p>
           <h1>임원진 관리</h1>
