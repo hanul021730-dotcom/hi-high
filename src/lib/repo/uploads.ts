@@ -5,6 +5,7 @@ import { AppsScriptError, callAppsScript } from "@/lib/google/apps-script";
 import { listFolderImages, type DrivePhoto } from "@/lib/google/drive";
 import type { Dept } from "@/lib/schemas/common";
 import { getAllActivityFolderIds } from "./activities";
+import { parseTermCounts } from "@/lib/schemas/config";
 import { getConfigValueFresh } from "./config";
 
 export type UploadFail = { ok: false; code: "UPSTREAM"; message: string };
@@ -21,13 +22,23 @@ async function run<T>(fn: () => Promise<T>, context: Record<string, unknown>): P
 }
 
 /**
+ * 현재 기수 — 홈 지표와 같은 기준: 설정의 ‘운영 기수’(Config current_term), 비어 있으면 기수별 인원(term_member_counts) 줄 수.
+ * 캐시 없이 읽는다(설정에서 기수를 바꾼 직후에도 새 기수 폴더로 가게). 시트 미연결(예시 모드)이면 0.
+ */
+async function currentTermFresh(): Promise<number> {
+  const term = Number(await getConfigValueFresh("current_term"));
+  if (Number.isInteger(term) && term > 0) return term;
+  return parseTermCounts(await getConfigValueFresh("term_member_counts")).length;
+}
+
+/**
  * "YYYY-MM-DD 제목" 폴더(같은 이름이 있으면 재사용).
  * BL-86: 스크립트에 FOLDER_ARCHIVE가 있으면 부서와 상관없이 아카이브 / {현재 기수}기 / 홍보부 아래에 만든다(기수 = Config current_term).
  * dept는 예전 방식(부서별 폴더) 스크립트를 위해 계속 보낸다.
  */
 export async function createActivityFolder(dept: Dept, date: string, title: string): Promise<Result<{ folderId: string; folderUrl: string }>> {
-  // 캐시 없이 읽는다: 설정에서 현재 기수를 바꾼 직후에도 새 기수 폴더로 간다. 시트 미연결(예시 모드)이면 0
-  const term = Number(await getConfigValueFresh("current_term")) || 0;
+  const term = await currentTermFresh();
+  if (!term) return { ok: false, code: "UPSTREAM", message: "현재 기수를 알 수 없어요. 운영진 → 설정 → 홈 지표의 ‘운영 기수’를 넣어 주세요." };
   return run(() => callAppsScript<{ folderId: string; folderUrl: string }>("createFolder", { dept, date, title, term }), { action: "createFolder", dept, date, term });
 }
 
