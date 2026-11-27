@@ -309,9 +309,15 @@ h1,h2,h3{margin:0;text-wrap:balance}
   #app[data-mtab="report"] .mcopy{display:block;padding:8px 12px 10px;background:var(--card);border-top:1px solid var(--line)}
   .mcopy .btn{width:100%;min-height:48px;font-size:15px;font-weight:700;border-radius:12px}
   .mtabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-  .mtabs button{background:transparent;color:var(--sub);font-size:12px;font-weight:500;padding:9px 2px 10px;border-radius:0}
+  /* BL-88: 아래 탭 높이 1.5배(약 37px → 56px). 글자는 390px 폭에서 "정산 그룹 + 숫자"가 한 줄에 들어가는 15px */
+  .mtabs button{background:transparent;color:var(--sub);font-size:15px;font-weight:500;padding:17px 2px 18px;border-radius:0;white-space:nowrap}
   .mtabs button.on{color:var(--fg);font-weight:700;box-shadow:inset 0 2px 0 var(--fg)}
-  .mtabs button i{font-style:normal;display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:99px;background:var(--yellow);color:#191919;font-size:11px}
+  .mtabs button i{font-style:normal;display:inline-block;min-width:20px;margin-left:4px;padding:0 5px;border-radius:99px;background:var(--yellow);color:#191919;font-size:13px}
+  /* BL-88: 목록을 내리면 연두색 칸에서 제목 · 계좌 줄이 올라가 사라지고, 월 선택과 ⋯ 메뉴만 한 줄로 남는다 */
+  #app.mini .top{flex-wrap:nowrap;padding:6px 12px}
+  #app.mini .brand{display:none}
+  #app.mini .months{order:0;flex:1;width:auto}
+  #app.mini #btnMenu{order:1}
   #mtoast.show{display:flex;position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:66;background:#191919;color:#fff;border-radius:14px;padding:10px 12px;align-items:center;gap:8px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   #mtoast span{flex:1;min-width:0}
   #mtoast button{background:transparent;color:#D5EDA6;font-weight:700;font-size:13px;padding:6px}
@@ -873,7 +879,18 @@ function renderMTabs(){
   document.getElementById('mtabs').innerHTML=[['tx','내역'],['groups','정산 그룹'],['report','공지문'],['check','검산']]
     .map(([k,l])=>`<button data-mtab="${k}" class="${UI.mtab===k?'on':''}" aria-current="${UI.mtab===k?'page':'false'}">${l}${k==='groups'&&gs?`<i>${gs}</i>`:''}</button>`).join('');
 }
-function setMTab(t){UI.mtab=t;appEl.dataset.mtab=t;if(t!=='tx'){UI.tab=t;renderSide()}renderMTabs();renderSelbar()}
+function setMTab(t){UI.mtab=t;appEl.dataset.mtab=t;if(t!=='tx'){UI.tab=t;renderSide()}renderMTabs();renderSelbar();syncMini()}
+// BL-88: 폰에서 목록을 내리면 위 연두색 칸을 접는다(월 선택 · ⋯ 메뉴만 남김). 맨 위로 돌아오면 다시 편다.
+// 조금만 넘치는 목록은 접지 않는다 — 접으면 목록이 길어져 스크롤이 사라지고 곧바로 다시 펴지는 깜빡임을 막는다.
+function syncMini(el){
+  if(!isPhone()){appEl.classList.remove('mini');return}
+  el=el||document.getElementById(UI.mtab&&UI.mtab!=='tx'?'sbody':'list');
+  const mini=appEl.classList.contains('mini');
+  if(!mini&&el.scrollTop>24&&el.scrollHeight-el.clientHeight>120)appEl.classList.add('mini');
+  else if(mini&&el.scrollTop<=0)appEl.classList.remove('mini');
+}
+['list','sbody'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('scroll',()=>syncMini(el),{passive:true})});
+window.addEventListener('resize',()=>syncMini());
 document.getElementById('mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-mtab]');if(b)setMTab(b.dataset.mtab)});
 document.getElementById('btnMenu').onclick=()=>appEl.classList.toggle('show-menu');
 document.querySelector('.hact').addEventListener('click',()=>appEl.classList.remove('show-menu'));
