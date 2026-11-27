@@ -1,5 +1,6 @@
 "use server";
 // FN-A12 운영진 활동 작성 · 수정 · 사진 (SCR-A08). 순서: requireAdmin → zod → repo → invalidate (CLAUDE.md 4)
+import { activityFolderDept, INSTAGRAM_FOLDER_TARGET } from "@/lib/activity-folder";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
 import { createActivityRow, getActivityForAdmin, setActivityCover, updateActivityRow } from "@/lib/repo/activities";
@@ -59,7 +60,9 @@ export async function updateActivityAction(input: unknown): Promise<ActionResult
   if (!result.ok) return result;
   let note: string | undefined;
   if (result.data.previousDept !== parsed.data.dept) {
-    const moved = await moveActivityFolder(result.data.folderId, parsed.data.dept);
+    // BL-84: 인스타그램에서 가져온 사진이 든 폴더는 부서를 바꿔도 인스타그램 사진 폴더(홍보부 드라이브)에 둔다
+    const names = (await listPhotosForAdmin(result.data.folderId)).map((p) => p.name);
+    const moved = await moveActivityFolder(result.data.folderId, activityFolderDept(parsed.data.dept, names));
     if (!moved.ok) note = "글은 저장했어요. 드라이브 폴더는 옮기지 못했지만 사이트 표시는 문제없어요.";
   }
   invalidate(TAGS.activities, TAGS.drive);
@@ -106,8 +109,10 @@ export async function setActivityCoverAction(input: unknown): Promise<ActionResu
 /**
  * 인스타그램 게시물 사진을 나눠서 가져온다(장수 제한 없음). 화면이 offset 0부터 next가 null이 될 때까지 부른다.
  * 첫 묶음에서 예전 인스타 사진을 정리하고 첫 장을 대표 사진으로 지정. 실패하면 직접 올리도록 안내.
+ * BL-84: 가져온 사진은 홍보부가 정한 드라이브 폴더(Apps Script 속성 FOLDER_INSTAGRAM)에 모은다 — 첫 묶음을 받은 뒤 활동 폴더를 통째로 그 폴더 아래로 옮긴다
+ * (폴더 id는 그대로라 사이트 표시는 바뀌지 않는다. 옮기지 못해도 가져오기는 성공으로 두고 기록만 남긴다).
  */
-export async function importInstagramPhotosAction(input: unknown): Promise<ActionResult<{ count: number; total: number; next: number | null }>> {
+export async function importInstagramPhotosAction(input: unknown): Promise<ActionResult<{ count: number; total: number; next: number | null; note?: string }>> {
   const auth = await requireAdmin();
   if (!auth.ok) return auth;
   const parsed = z.object({ id: z.string().regex(ACTIVITY_ID_RE), offset: z.number().int().min(0).max(1000).default(0) }).safeParse(input);
@@ -119,13 +124,19 @@ export async function importInstagramPhotosAction(input: unknown): Promise<Actio
   const saved = await importInstagramPhotos(activity.folderId, activity.instagramUrl, offset);
   if (!saved.ok) return { ...saved, message: `${saved.message} 사진은 직접 올려 주세요.` };
   if (offset === 0 && !saved.data.files.length) return { ok: false, code: "UPSTREAM", message: "인스타그램에서 사진을 받지 못했어요. 사진은 직접 올려 주세요." };
+  let note: string | undefined;
   if (offset === 0) {
     const cover = await setActivityCover(activity.id, saved.data.files[0]!.name);
     if (!cover.ok) return cover;
+    const moved = await moveActivityFolder(activity.folderId, INSTAGRAM_FOLDER_TARGET);
+    if (!moved.ok) {
+      console.warn("[admin:activities] instagram folder move failed", { id: activity.id, code: moved.code });
+      note = "사진은 가져왔지만 홍보부 드라이브 폴더로 옮기지는 못했어요. 사이트 표시는 문제없어요.";
+    }
   }
   const done = offset + saved.data.files.length;
   invalidate(TAGS.activities, TAGS.drive);
-  return { ok: true, data: { count: done, total: saved.data.total, next: done < saved.data.total && saved.data.files.length > 0 ? done : null } };
+  return { ok: true, data: { count: done, total: saved.data.total, next: done < saved.data.total && saved.data.files.length > 0 ? done : null, note } };
 }
 
 /** 사진 삭제(드라이브 휴지통 → 30일 안에 복구 가능). 대표 사진이면 대표 지정을 비운다. */
