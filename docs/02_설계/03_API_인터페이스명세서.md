@@ -197,6 +197,8 @@ type ActionResult<T = undefined> =
 
 월별 묶음 · 비교 문구는 순수 함수 `src/lib/insights.ts`(`monthlyStats` · `mergeTermCounts` · `compareText`).
 
+| `getApplySeasonStats()` (repo `apply-stats.ts`, 읽기) — FN-A19a | — | `GET {APPLY_STATS_API_BASE}/stats/seasons`(저장 안 함 `NO_STORE`, 3초) → zod `SeasonStatsSchema` → `{ ok: true, stats }` · 주소 없음 `{ ok: false, reason: 'not-configured' }` · 실패 `'unavailable'`(console.warn). 막대 · 요약은 순수 함수 `src/lib/apply-stats.ts`(`seasonPoints` · `seasonSummary`) |
+
 ## 3. Route Handler
 
 ### 3.1 `GET /api/img/[fileId]` — FN-P14
@@ -310,6 +312,11 @@ type ScheduleItem = {
 - 쓰기 시트: 스크립트 속성 `SHEET_ID`. 헤더 이름으로 열을 찾고 없는 열은 오른쪽에 추가, 날짜 · 글자 열은 텍스트 형식. `LockService`로 동시에 한 번만.
 - 확인용: `siteCheckInsights()` — 팔로워 · 어제 조회수 · 최근 게시물 1개 인사이트를 로그에(토큰은 찍지 않음). 권한이 없으면 무엇을 다시 만들지 안내.
 
+### 4.7 신청 사이트(hihigh-apply) 기수별 신청 합계 — FN-A19a
+
+- `GET {APPLY_STATS_API_BASE}/stats/seasons` — 인증 없음(기수별 숫자만, 입력값 없음). 응답 `{ season, current, history: [{ season, total }] }`. 코드: hihigh-apply `hello-world/admin-season-reset.mjs`(같은 Lambda가 `/admin/season/stats`도 맡는다).
+- `APPLY_STATS_API_BASE`는 API 주소의 `/Prod`까지(예: `https://{id}.execute-api.ap-northeast-2.amazonaws.com/Prod`). Preview = 시험 스택(volunteer-club-api-test), Production = 새 신청 사이트를 운영으로 올린 뒤 그 주소.
+
 ## 5. 에러 코드 규약
 
 | 코드 | 의미 | Route Handler | 사용자 문구 |
@@ -334,6 +341,7 @@ type ScheduleItem = {
 | `ADMIN_PASSWORD_HASH_B64` | | ● | bcrypt 해시를 **base64로 인코딩한 값** | `.env` 파일의 `$` 치환 문제를 피하려고 base64로 저장 |
 | `SESSION_SECRET` | | ● | 32바이트 이상 무작위(base64) | 쿠키 서명 |
 | `REVALIDATE_SECRET` | | | 무작위 | 3.2를 쓸 때만 |
+| `APPLY_STATS_API_BASE` | | | https URL (`…/Prod`) | FN-A19a 인사이트 기수별 활동 신청 추이(4.7). 비밀값 아님. 없으면 그 칸만 ‘연결 전’ 안내 |
 | `APPLY_SSO_SECRET` | | | 32자 이상 무작위 | FN-A01a 신청 사이트 로그인 토큰 서명(ADR-18). 신청 사이트 `deploy.sh`의 `APPLY_SSO_SECRET`과 **같은 값**. 없으면 `/api/apply-login`만 503 |
 | `APPS_SCRIPT_UPLOAD_URL` | | | `https://script.google.com/macros/s/…/exec` | FN-A12 사진 저장 창구 + FN-P15a 지원서 드라이브 복사. Preview = dev 스크립트, Production = 운영 스크립트 |
 | `APPS_SCRIPT_UPLOAD_SECRET` | | | 24자 이상 무작위 | 스크립트 속성 `SITE_UPLOAD_SECRET`과 같은 값. 둘 중 하나라도 없으면 활동 쓰기 · 사진 올리기만 비활성 |
@@ -372,4 +380,5 @@ type ScheduleItem = {
 | v2.18 | 2026-11-10 | 4.4 신청 사이트 일정: 운영진 목록(숨김 활동 포함)을 읽기 토큰으로 먼저 읽고 실패하면 공개 목록, `unlisted`(BL-53) | 유승연 · Claude |
 | v2.19 | 2026-11-10 | 2.10에 `deleteApplicantAction({ id })` 추가 — requireAdmin → zod(APPLICANT_ID_RE) → `deleteApplicant`(S3 → 시트 행 deleteRow, 쓰기 직전 id로 행 재조회)(BL-55) | 유승연 · Claude |
 | v2.20 | 2026-11-10 | `saveStaffBulkAction({ term, rows[] })`(FN-A16a): requireAdmin → zod(StaffBulkInputSchema, 줄 최대 12, 이름 있는데 직책 없으면 거절) → `saveStaffBulk`(탭 한 번 읽기, updateCells · appendRows) → invalidate(staff) | 유승연 · Claude |
+| v2.22 | 2026-11-27 | 2.13 `getApplySeasonStats`, 4.7 신청 사이트 `GET /stats/seasons`, 환경변수 `APPLY_STATS_API_BASE`, `cache.ts` `NO_STORE`(FN-A19a, BL-83) | 김성현 · Claude |
 | v2.21 | 2026-11-20 | 2.13 인사이트(`getInsights` · `saveApplicantCountsFormAction`) · 4.6 Apps Script 인사이트 기록(`Insights.gs`, 매일 트리거) 추가 (FN-A19, ADR-27) | 김성현 · Claude |
