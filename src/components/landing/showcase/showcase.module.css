@@ -305,6 +305,18 @@
   width: 100%;
   height: auto;
 }
+/* 사진 준비 중 틀(BL-82): 다른 그림과 비슷한 3:2, 점선 */
+.strengthPlaceholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  border: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
+  font-size: 15px;
+  font-weight: 600;
+}
 .strengthList p {
   margin: 0;
   font-size: 15px;
