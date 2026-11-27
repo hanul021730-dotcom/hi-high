@@ -127,20 +127,18 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
   });
 
   /** 인스타 게시물 사진을 묶음으로 끝까지 가져온다(요청 하나가 시간 제한에 걸리지 않게). */
-  const importAllInstagram = async (id: string): Promise<{ count: number; error?: string; note?: string }> => {
+  const importAllInstagram = async (id: string): Promise<{ count: number; error?: string }> => {
     let offset: number | null = 0;
     let count = 0;
-    let note: string | undefined;
     while (offset !== null) {
       setBusy(count ? `인스타그램 사진을 가져오고 있어요… ${count}장 완료` : "인스타그램 게시물 사진을 가져오고 있어요…");
       const r = await importInstagramPhotosAction({ id, offset });
       if (!r.ok) return { count, error: count ? `인스타 사진 ${count}장까지 가져오고 멈췄어요. ${r.message}` : r.message };
       count = r.data?.count ?? count;
-      note = r.data?.note ?? note;
       offset = r.data?.next ?? null;
       if (r.data?.total) setBusy(`인스타그램 사진을 가져오고 있어요… ${count}/${r.data.total}장`);
     }
-    return { count, note };
+    return { count };
   };
 
   /** 기다리는 사진을 한 장씩 올린다. 대표로 고른 사진의 저장 이름을 돌려준다. */
@@ -192,7 +190,6 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
         const r = await importAllInstagram(id);
         imported = r.count;
         if (r.error) notes.push(r.error);
-        if (r.note) notes.push(r.note);
       }
       if (pending.length) {
         setBusy(`사진 ${pending.length}장을 올리고 있어요…`);
@@ -217,7 +214,6 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
       setFieldErrors(updated.fieldErrors ?? {});
       return;
     }
-    if (updated.data?.note) notes.push(updated.data.note);
     if (pending.some((p) => p.status !== "done")) {
       setBusy("사진을 올리고 있어요…");
       const { failed, coverName } = await uploadAll(id, photos.length + 1);
@@ -265,7 +261,7 @@ export function ActivityEditor({ mode, initial, photos = [], deptChoices, types,
     setBusy(null);
     if (r.count) {
       setPendingCover(null);
-      setMessage(`인스타 사진 ${r.count}장을 가져왔어요. 첫 장이 대표 사진이에요. ${r.note ?? "사진은 홍보부 드라이브 폴더에 저장했어요."}`);
+      setMessage(`인스타 사진 ${r.count}장을 가져왔어요. 첫 장이 대표 사진이에요.`);
       router.refresh();
     }
     if (r.error) setError(r.error);
