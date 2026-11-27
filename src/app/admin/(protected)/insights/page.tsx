@@ -1,4 +1,5 @@
-// SCR-A15 인사이트 (FN-A19, BL-76): 월별 인스타 반응 · 팔로워 + 기수별 지원자 비교. 운영진만, 캐시 없음.
+// SCR-A15 인사이트 (FN-A19, FN-A19a, BL-76, BL-83): 월별 인스타 반응 · 팔로워 + 기수별 지원자 비교 + 기수별 활동 신청 추이. 운영진만, 캐시 없음.
+// 활동 신청 추이는 신청 사이트(hihigh-apply) GET /stats/seasons 의 기수별 합계(숫자만)를 서버에서 읽는다. 못 읽어도 그 칸만 안내로 바뀐다.
 // 인스타 숫자는 Apps Script(Insights.gs)가 매일 새벽 Insights · InsightsPosts 탭에 쌓은 값을 읽기만 한다(사이트는 인스타 API를 부르지 않는다).
 // 노출 수(impressions)는 2025-04 인스타 API에서 없어져 '조회수(views)'로 보여 준다.
 // 그래프는 서버에서 그리는 막대(InsightBars) — 클라이언트 JS 없음. 같은 숫자를 '표로 보기'에서도 볼 수 있다.
@@ -6,8 +7,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InsightBars, type Bar } from "@/components/admin/insight-bars";
+import { seasonPoints, seasonSummary } from "@/lib/apply-stats";
 import { formatKoreanDate, thisMonthKST, todayKST } from "@/lib/format";
 import { availableYears, compareText, delta, lastMonths, monthlyStats, monthsOfYear, periodSummary, type MonthStat } from "@/lib/insights";
+import { getApplySeasonStats } from "@/lib/repo/apply-stats";
 import { getInsights } from "@/lib/repo/insights";
 import { saveApplicantCountsFormAction } from "./actions";
 import styles from "./insights.module.css";
@@ -33,7 +36,7 @@ function bars(stats: MonthStat[], pick: (s: MonthStat) => number | null, unit: s
 }
 
 export default async function AdminInsights({ searchParams }: { searchParams: Promise<{ msg?: string; error?: string; year?: string }> }) {
-  const [data, sp] = await Promise.all([getInsights(), searchParams]);
+  const [data, sp, applyStats] = await Promise.all([getInsights(), searchParams, getApplySeasonStats()]);
   const thisMonth = thisMonthKST();
   const years = availableYears(data.posts, data.days, thisMonth.slice(0, 4));
   const year = sp.year && years.includes(sp.year) ? sp.year : null; // null = 최근 12개월
@@ -208,6 +211,33 @@ export default async function AdminInsights({ searchParams }: { searchParams: Pr
               저장
             </button>
           </form>
+        </section>
+
+        <section className="admin-panel" id="apply-trend" aria-labelledby="at-title">
+          <h2 id="at-title">기수별 활동 신청</h2>
+          <p>신청 사이트에서 받은 활동 신청 건수예요(취소 · 대타 필요 빼고). 기수 리셋 때 그 기수 숫자가 저장되고, 마지막 막대는 지금 쌓이는 중인 기수예요.</p>
+          {applyStats.ok ? (
+            <div className={styles.termGrid}>
+              <InsightBars
+                caption="기수별 활동 신청 건수"
+                unit="건"
+                bars={seasonPoints(applyStats.stats).map((p) => ({
+                  key: String(p.season),
+                  label: `${p.season}기`,
+                  value: p.total,
+                  detail: `${p.season}기${p.live ? "(진행 중)" : ""} · ${p.total.toLocaleString("ko-KR")}건`,
+                }))}
+              />
+              <p className={styles.trendSummary}>{seasonSummary(applyStats.stats)}</p>
+            </div>
+          ) : (
+            <p className="muted">
+              {applyStats.reason === "not-configured"
+                ? "아직 신청 사이트와 연결되지 않았어요. 배포 설정에 신청 사이트 주소(APPLY_STATS_API_BASE)를 넣으면 보여요."
+                : "신청 사이트에서 숫자를 불러오지 못했어요. 잠시 후 새로 고쳐 주세요."}
+            </p>
+          )}
+          <p className={styles.trendNote}>지난 기수 숫자를 고치려면 신청 사이트 운영진 화면 [기수별 추이] 탭에서 바꿔요.</p>
         </section>
       </div>
     </>
