@@ -5,6 +5,7 @@ import { AppsScriptError, callAppsScript } from "@/lib/google/apps-script";
 import { listFolderImages, type DrivePhoto } from "@/lib/google/drive";
 import type { Dept } from "@/lib/schemas/common";
 import { getAllActivityFolderIds } from "./activities";
+import { getConfigValueFresh } from "./config";
 
 export type UploadFail = { ok: false; code: "UPSTREAM"; message: string };
 type Result<T> = { ok: true; data: T } | UploadFail;
@@ -19,9 +20,15 @@ async function run<T>(fn: () => Promise<T>, context: Record<string, unknown>): P
   }
 }
 
-/** 부서 폴더 아래 "YYYY-MM-DD 제목" 폴더(같은 이름이 있으면 재사용). */
-export function createActivityFolder(dept: Dept, date: string, title: string): Promise<Result<{ folderId: string; folderUrl: string }>> {
-  return run(() => callAppsScript<{ folderId: string; folderUrl: string }>("createFolder", { dept, date, title }), { action: "createFolder", dept, date });
+/**
+ * "YYYY-MM-DD 제목" 폴더(같은 이름이 있으면 재사용).
+ * BL-86: 스크립트에 FOLDER_ARCHIVE가 있으면 부서와 상관없이 아카이브 / {현재 기수}기 / 홍보부 아래에 만든다(기수 = Config current_term).
+ * dept는 예전 방식(부서별 폴더) 스크립트를 위해 계속 보낸다.
+ */
+export async function createActivityFolder(dept: Dept, date: string, title: string): Promise<Result<{ folderId: string; folderUrl: string }>> {
+  // 캐시 없이 읽는다: 설정에서 현재 기수를 바꾼 직후에도 새 기수 폴더로 간다. 시트 미연결(예시 모드)이면 0
+  const term = Number(await getConfigValueFresh("current_term")) || 0;
+  return run(() => callAppsScript<{ folderId: string; folderUrl: string }>("createFolder", { dept, date, title, term }), { action: "createFolder", dept, date, term });
 }
 
 /** 사진 한 장 저장. bytes는 브라우저에서 줄인 뒤 받은 것(서버 액션 1MB 한도). */
@@ -58,17 +65,9 @@ export async function importInstagramPhotos(folderId: string, instagramUrl: stri
   return { ok: true, data: { files: [{ fileId: result.data.fileId, name: result.data.name }], total: 1 } };
 }
 
-export { isInstagramPhotoName } from "@/lib/activity-folder";
-import type { ActivityFolderTarget } from "@/lib/activity-folder";
-
 /** 사진을 드라이브 휴지통으로(30일 안에 복구 가능). */
 export function trashActivityPhoto(folderId: string, fileId: string): Promise<Result<{ fileId: string }>> {
   return run(() => callAppsScript<{ fileId: string }>("trashPhoto", { folderId, fileId }), { action: "trashPhoto", folderId, fileId });
-}
-
-/** 부서를 바꾸면 폴더도 새 부서 폴더 아래로 옮긴다(정리용, 실패해도 사이트 표시는 그대로). */
-export function moveActivityFolder(folderId: string, dept: ActivityFolderTarget): Promise<Result<{ folderId: string }>> {
-  return run(() => callAppsScript<{ folderId: string }>("moveFolder", { folderId, dept }), { action: "moveFolder", folderId, dept });
 }
 
 /** 편집 화면용 사진 목록(캐시 없음). */

@@ -173,7 +173,7 @@ type ActionResult<T = undefined> =
 | 액션 | 입력 | 하는 일 |
 | --- | --- | --- |
 | `createActivityAction` | 글 필드 + `publish` · `faceCheckConfirmed` | Apps Script `createFolder` → `Activities` 행 추가(`source=manual`) → `{ id }` |
-| `updateActivityAction` | `id` + 글 필드 | 행 갱신(헤더 이름으로), 부서가 바뀌면 Apps Script `moveFolder` |
+| `updateActivityAction` | `id` + 글 필드 | 행 갱신(헤더 이름으로), 부서가 바뀌어도 드라이브 폴더는 그대로(BL-86) |
 | `uploadActivityPhotoAction` | FormData `id` · `order` · `file`(≤950KB, JPEG · PNG · WEBP) | 폴더를 시트에서 다시 찾아 → Apps Script `uploadPhoto`(장수 제한 없음) |
 | `setActivityCoverAction` | `id` · `fileName` | 폴더 안 파일일 때만 `cover_file_name` 갱신 |
 | `importInstagramPhotosAction` | `id` | 저장된 `instagram_url`로 `{ id, offset }` → Apps Script `importInstagramCover { offset, limit: 5 }` → 화면이 `next`가 null일 때까지 반복, 첫 묶음에서 첫 장을 대표로 |
@@ -296,7 +296,7 @@ type ScheduleItem = {
 서비스 계정은 드라이브 **뷰어**이고 개인 드라이브에 파일을 만들 수 없어서, 쓰기는 공용 계정으로 실행되는 `apps-script/SiteUpload.gs` 웹 앱이 맡는다. `src/lib/google/apps-script.ts`의 `callAppsScript(action, payload)`만 호출한다.
 
 - 요청: `POST {APPS_SCRIPT_UPLOAD_URL}` JSON `{ secret, action, ... }` (리다이렉트 따라감, 45초 제한). 응답: `{ ok: true, ... }` 또는 `{ ok: false, code, message }`.
-- action: `createFolder { dept, date, title }` · `uploadPhoto { folderId, name, mimeType, data(base64) }` · `importInstagramCover { folderId, instagramUrl, offset, limit }`(게시물 사진을 묶음으로 → `{ files[], total }`, offset 0일 때 예전 인스타 사진 정리, 예전 버전은 첫 장만) · `trashPhoto { folderId, fileId }` · `moveFolder { folderId, dept }`.
+- action: `createFolder { dept, date, title, term }`(BL-86: 스크립트에 `FOLDER_ARCHIVE`가 있으면 아카이브 / {term}기 / 홍보부 아래, 없으면 예전 부서 폴더) · `uploadPhoto { folderId, name, mimeType, data(base64) }` · `importInstagramCover { folderId, instagramUrl, offset, limit }`(게시물 사진을 묶음으로 → `{ files[], total }`, offset 0일 때 예전 인스타 사진 정리, 예전 버전은 첫 장만) · `trashPhoto { folderId, fileId }` · `moveFolder { folderId, dept }`(BL-86부터 사이트는 부르지 않는다. 예전 방식 스크립트용으로만 남김).
 - 인스타 사진 찾기 순서: ① 공식 Instagram API(통합 로그인 시스템 사용자 토큰: `graph.facebook.com/v25.0/{IG_USER_ID}/media`, 만료 없음 / Instagram 로그인 토큰: `graph.instagram.com/me/media`, 매주 자동 갱신 → 같은 shortcode → `children`. 속성 `IG_ACCESS_TOKEN` · `IG_USER_ID`) ② 공개 임베드 페이지 ③ og:image. 사진 주소 목록은 10분 캐시(묶음마다 다시 찾지 않음). 구글 서버의 공개 페이지 요청은 로그인 필요로 막히는 경우가 많아 ①을 권장.
 - 스크립트는 비밀값(`SITE_UPLOAD_SECRET`)이 다르면 아무것도 하지 않고, 부서 폴더(`FOLDER_*`) 바로 아래 활동 폴더 안에서만 쓴다.
 
@@ -373,3 +373,4 @@ type ScheduleItem = {
 | v2.19 | 2026-11-10 | 2.10에 `deleteApplicantAction({ id })` 추가 — requireAdmin → zod(APPLICANT_ID_RE) → `deleteApplicant`(S3 → 시트 행 deleteRow, 쓰기 직전 id로 행 재조회)(BL-55) | 유승연 · Claude |
 | v2.20 | 2026-11-10 | `saveStaffBulkAction({ term, rows[] })`(FN-A16a): requireAdmin → zod(StaffBulkInputSchema, 줄 최대 12, 이름 있는데 직책 없으면 거절) → `saveStaffBulk`(탭 한 번 읽기, updateCells · appendRows) → invalidate(staff) | 유승연 · Claude |
 | v2.21 | 2026-11-20 | 2.13 인사이트(`getInsights` · `saveApplicantCountsFormAction`) · 4.6 Apps Script 인사이트 기록(`Insights.gs`, 매일 트리거) 추가 (FN-A19, ADR-27) | 김성현 · Claude |
+| v2.22 | 2026-11-27 | 4.x Apps Script 창구: `createFolder`에 `term` 추가, 사이트는 `moveFolder`를 부르지 않음 — 사진 폴더 속성 `FOLDER_ARCHIVE` 하나로 (BL-86) | 유승연 · Claude |
