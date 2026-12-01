@@ -1,0 +1,246 @@
+/* SCR-A01 운영진 로그인 — 큰 둥근 카드(왼쪽 그림 · 오른쪽 입력 · 아래 띠). 색은 pastel.css 토큰만 */
+.page.page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 56px);
+  background: color-mix(in srgb, var(--deep) 42%, var(--paper));
+}
+.card {
+  width: min(1080px, 100%);
+  overflow: hidden;
+  border: 1.5px solid var(--deep);
+  border-radius: 36px;
+  background: color-mix(in srgb, var(--lavender) 55%, var(--paper));
+  box-shadow: 0 30px 60px color-mix(in srgb, var(--forest) 22%, transparent);
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 26px clamp(22px, 5vw, 56px) 0;
+}
+.brand img {
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--lime) 80%, transparent);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--deep);
+  font: 800 21px var(--font-display);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.badge {
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--deep) 25%, transparent);
+  border-radius: 999px;
+  color: var(--deep);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.body {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding: clamp(28px, 5vw, 56px) clamp(22px, 5vw, 56px) clamp(36px, 6vw, 72px);
+}
+
+/* 왼쪽 그림 */
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  text-align: center;
+}
+.blob {
+  position: absolute;
+  inset: 0 8% 46px;
+  border-radius: 46% 54% 52% 48% / 55% 45% 55% 45%;
+  background: color-mix(in srgb, var(--lime) 70%, transparent);
+}
+.art img {
+  position: relative;
+  width: min(100%, 440px);
+  height: auto;
+}
+.art p {
+  position: relative;
+  margin: 18px 0 0;
+  color: var(--deep);
+  font: 700 15px var(--font-display);
+  word-break: keep-all;
+}
+
+/* 오른쪽 입력 */
+.formSide h1 {
+  margin: 0;
+  color: var(--ink);
+  font: 800 clamp(34px, 4.2vw, 48px) / 1.1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.lead {
+  margin: 12px 0 28px;
+  color: var(--muted);
+  font-size: 15px;
+  word-break: keep-all;
+}
+.form {
+  display: grid;
+  gap: 14px;
+  max-width: 380px;
+}
+.form label {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+.form :global(.password-field) input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 84px 0 22px;
+  border: 1.5px solid color-mix(in srgb, var(--deep) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  color: var(--ink);
+  font-size: 15px;
+}
+.form :global(.password-field) input:focus {
+  outline: none;
+  border-color: var(--deep);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--deep) 15%, transparent);
+}
+.form :global(.password-toggle) {
+  right: 10px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--deep);
+  font-weight: 800;
+}
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+  word-break: keep-all;
+}
+.submit {
+  min-height: 54px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--deep);
+  color: var(--paper);
+  font: 800 16px var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.submit:hover {
+  background: var(--forest);
+}
+.submit:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--deep) 40%, transparent);
+  outline-offset: 3px;
+}
+.submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.help {
+  max-width: 380px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.help a {
+  color: var(--deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 아래 띠 */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 20px clamp(22px, 5vw, 56px);
+  background: color-mix(in srgb, var(--deep) 30%, var(--lavender));
+  color: color-mix(in srgb, var(--forest) 75%, transparent);
+  font-size: 12px;
+}
+.foot a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footBrand {
+  color: var(--deep);
+  font: 800 16px var(--font-display);
+}
+
+/* 태블릿 이하: 그림을 위로 작게 */
+@media (max-width: 820px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .art {
+    min-height: 0;
+    padding: 8px 0 18px;
+  }
+  .art img {
+    width: min(78%, 320px);
+  }
+  .form,
+  .help {
+    max-width: none;
+  }
+}
+@media (max-width: 480px) {
+  .page.page {
+    padding: 0;
+    place-items: stretch;
+  }
+  .card {
+    border: 0;
+    border-radius: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .body {
+    flex: 1;
+    align-content: start;
+    padding-top: 20px;
+  }
+  .foot {
+    justify-content: center;
+    text-align: center;
+  }
+  .foot > span:last-child {
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .submit {
+    transition: none;
+  }
+}
