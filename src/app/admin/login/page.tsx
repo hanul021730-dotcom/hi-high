@@ -28,7 +28,6 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             <Image src="/images/hihigh-original-hand.png" alt="" width={34} height={32} />
             <span>HI-HIGH</span>
           </Link>
-          <span className={styles.badge}>운영진 전용</span>
         </header>
 
         <div className={styles.body}>
@@ -44,7 +43,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
             <form action={loginAction} className={styles.form}>
               <input type="hidden" name="next" value={next} />
               <label>
-                <span className={styles.label}>운영진 비밀번호</span>
+                <span className={styles.srOnly}>운영진 비밀번호</span>
                 <PasswordInput name="password" placeholder="비밀번호 입력" />
               </label>
               {message && (
