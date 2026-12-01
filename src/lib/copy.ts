@@ -62,14 +62,14 @@ export const STRENGTHS = {
     },
     {
       title: "타 대학생과 교류하는 다양한 프로그램",
-      body: "여러 학교 학생들이 함께하는 동아리라 친목조 · 버킷 · 봉사를 하며 자연스럽게 친해져요.",
+      body: "여러 학교 학생들이 함께하는 동아리라 친목조\u00a0·\u00a0버킷\u00a0·\u00a0봉사를 하며 자연스럽게 친해져요.",
       // 사진 준비 중(BL-82): 친목조 인생네컷을 모자이크해서 넣을 자리. 넣을 때 null 대신 { src, width, height, alt }
       image: null,
     },
     {
       title: "나의 성장을 실시간으로 확인할 수 있어요",
       body: "내가 참여한 활동들을 한눈에 확인하고, 활동 횟수에 따라 성장하는 나만의 하이새를 키울 수 있답니다.",
-      image: { src: "/images/apply-system-mybird.webp", width: 1033, height: 688, alt: "신청 사이트 나의 활동 화면: 왕관과 목도리를 한 짹짹이가 청소년 단계, 어른까지 1회 남았다는 성장 표시" },
+      image: { src: "/images/apply-system-mybird.webp", width: 1040, height: 672, alt: "신청 사이트 나의 활동 화면: 왕관과 목도리를 한 꽥꽥이가 청소년 단계, 어른까지 1회 남았다는 성장 표시" },
     },
   ],
 } as const;
