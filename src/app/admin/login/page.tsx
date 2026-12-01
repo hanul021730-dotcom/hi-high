@@ -25,7 +25,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <div className={styles.card}>
         <header className={styles.top}>
           <Link href="/" className={styles.brand} aria-label="하이하이 첫 화면">
-            <Image src="/images/hihigh-hand-logo.png" alt="" width={34} height={34} />
+            <Image src="/images/hihigh-original-hand.png" alt="" width={34} height={32} />
             <span>HI-HIGH</span>
           </Link>
           <span className={styles.badge}>운영진 전용</span>

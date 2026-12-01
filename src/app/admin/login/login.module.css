@@ -22,9 +22,8 @@
   padding: 26px clamp(22px, 5vw, 56px) 0;
 }
 .brand img {
-  padding: 3px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--lime) 80%, transparent);
+  width: 34px;
+  height: auto;
 }
 .brand {
   display: inline-flex;
