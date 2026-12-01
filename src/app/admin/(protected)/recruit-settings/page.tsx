@@ -69,7 +69,10 @@ export default async function AdminRecruitSettings({ searchParams }: { searchPar
             </label>
           </div>
           <label>
-            접수 일정 (한 줄에 하나, <code>단계|기간</code> — 예: 서류 접수|3/2(월)~3/13(금))
+            {/* 라벨이 세로 줄 배치라 글자 · code를 한 덩어리로 묶는다(세 줄로 갈라지던 것) */}
+            <span>
+              접수 일정 (한 줄에 하나, <code>단계|기간</code> — 예: 서류 접수|3/2(월)~3/13(금))
+            </span>
             <textarea
               name="recruit_schedule"
               defaultValue={c.recruit_schedule}
