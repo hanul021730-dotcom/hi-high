@@ -69,7 +69,7 @@ export const STRENGTHS = {
     {
       title: "나의 성장을 실시간으로 확인할 수 있어요",
       body: "내가 참여한 활동들을 한눈에 확인하고, 활동 횟수에 따라 성장하는 나만의 하이새를 키울 수 있답니다.",
-      image: { src: "/images/apply-system-mybird.webp", width: 1033, height: 688, alt: "신청 사이트 나의 활동 화면: 왕관과 목도리를 한 짹짹이가 청소년 단계, 어른까지 1회 남았다는 성장 표시" },
+      image: { src: "/images/apply-system-mybird.webp", width: 1040, height: 672, alt: "신청 사이트 나의 활동 화면: 왕관과 목도리를 한 꽥꽥이가 청소년 단계, 어른까지 1회 남았다는 성장 표시" },
     },
   ],
 } as const;
