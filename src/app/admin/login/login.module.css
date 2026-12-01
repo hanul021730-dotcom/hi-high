@@ -34,15 +34,6 @@
   letter-spacing: -0.02em;
   text-decoration: none;
 }
-.badge {
-  padding: 6px 12px;
-  border: 1px solid color-mix(in srgb, var(--deep) 25%, transparent);
-  border-radius: 999px;
-  color: var(--deep);
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
 .body {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
@@ -101,10 +92,14 @@
   gap: 8px;
   margin: 0;
 }
-.label {
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 800;
+.srOnly {
+  /* 화면에는 안 보이고 화면 읽기 프로그램만 읽는 이름(입력칸 이름은 남겨 둔다) */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 .form :global(.password-field) input {
   width: 100%;
