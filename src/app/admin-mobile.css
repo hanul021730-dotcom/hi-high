@@ -9,7 +9,8 @@
   justify-content: flex-end;
   align-items: center;
   gap: 6px;
-  padding: 14px 42px 0;
+  /* 아래 흰 머리(admin-top)와 붙지 않게 위아래 같은 여백 */
+  padding: 14px 42px;
 }
 .admin-shell .admin-account form {
   margin: 0;
@@ -153,4 +154,9 @@
     display: inline-flex;
     align-items: center;
   }
+}
+
+/* 두 칸 묶음(settings-split)에 카드가 하나뿐이면 오른쪽을 비우지 않고 한 줄 전체를 쓴다(모집 설정 '모집 상태 · 일정' 등) */
+.admin-shell .settings-split > :only-child {
+  grid-column: 1 / -1;
 }
