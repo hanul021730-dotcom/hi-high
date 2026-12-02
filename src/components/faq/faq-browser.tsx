@@ -85,7 +85,7 @@ export function FaqBrowser({ entries, categories }: { entries: FaqEntry[]; categ
           id="faq-search"
           type="search"
           value={query}
-          placeholder="궁금한 내용을 검색해 보세요"
+          placeholder="궁금한 내용 검색"
           autoComplete="off"
           onChange={(e) => {
             setQuery(e.target.value);

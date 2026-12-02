@@ -95,7 +95,7 @@
   background: var(--deep);
 }
 .count {
-  font-size: clamp(10px, 0.95vw, 13px);
+  font-size: clamp(12px, 0.95vw, 13px);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -107,7 +107,7 @@
   font-weight: 800;
 }
 .term {
-  font-size: clamp(10px, 0.9vw, 12px);
+  font-size: 12px;
   font-weight: 700;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -201,7 +201,7 @@
     display: none;
   }
   .count {
-    font-size: 10px;
-    letter-spacing: -0.03em;
+    font-size: 12px; /* 10px은 폰에서 너무 작았다 — 칸이 좁아 자간만 줄인다 */
+    letter-spacing: -0.04em;
   }
 }

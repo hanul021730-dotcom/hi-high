@@ -38,3 +38,6 @@ export function invalidate(...tags: Tag[]): void {
 export function revalidateInBackground(...tags: Tag[]): void {
   for (const tag of tags) revalidateTag(tag, "max");
 }
+
+/** 운영진 화면에서 바깥 숫자를 매번 새로 읽을 때(저장 안 함). */
+export const NO_STORE = { cache: "no-store" } as const;

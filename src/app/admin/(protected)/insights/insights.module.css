@@ -150,6 +150,19 @@
   border-radius: 99px;
   padding: 1px 8px;
 }
+.trendSummary {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+}
+.trendNote {
+  margin: 18px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  word-break: keep-all;
+}
 .countsForm {
   display: flex;
   align-items: flex-end;
