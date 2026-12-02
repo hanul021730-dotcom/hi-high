@@ -82,11 +82,19 @@ export function ShowcaseStrengths() {
         <ul className={styles.strengthList}>
           {STRENGTHS.items.map((item, i) => (
             <li key={item.title} {...up(2 + i)}>
-              {/* 휴대폰에서 두 번째 항목에도 한 번 멈춘다(CSS 스냅만 — data-snap이 없어 노트북 휠 자석은 그대로) */}
-              {i > 0 && <span className="snap-point" style={{ top: "-96px" }} aria-hidden />}
+              {/* 휴대폰: 항목마다 한 번씩 멈춘다(CSS 스냅). 노트북(2칸): 둘째 줄(03 · 04) 시작에서도 휠 자석이 멈춰야
+                  한 화면보다 긴 이 구간을 건너뛰지 않는다 → 셋째 항목에만 data-snap(BL-82) */}
+              {i > 0 && <span className="snap-point" {...(i === 2 ? { "data-snap": "focus" } : {})} style={{ top: "-96px" }} aria-hidden />}
               <h3>{item.title}</h3>
               <figure className={styles.strengthShot}>
-                <Image src={item.image.src} width={item.image.width} height={item.image.height} alt={item.image.alt} sizes="(max-width: 760px) 92vw, 560px" />
+                {item.image ? (
+                  <Image src={item.image.src} width={item.image.width} height={item.image.height} alt={item.image.alt} sizes="(max-width: 760px) 92vw, 560px" />
+                ) : (
+                  // 사진이 아직 없는 항목: 같은 비율(3:2)의 빈 틀
+                  <div className={styles.strengthPlaceholder} role="img" aria-label="사진 준비 중">
+                    사진 준비 중
+                  </div>
+                )}
               </figure>
               <p>{item.body}</p>
             </li>
