@@ -1,6 +1,7 @@
-// 지난 기수(12기, 2026-08-01 ~ 2026-11-28) 활동 고정 사본.
+// 지난 기수(12기, 2026-08-01 ~ 2026-12-26) 활동 고정 사본.
 // 옛 복제 신청 사이트(d1uxffzku5enxk)의 활동을 2026-12-09에 한 번 내려받아 제목 · 날짜 · 시간 · 장소 · 종류만 남겼다(신청자 정보 없음).
 // 옛 사이트를 정리해도 홍보 사이트 일정(캘린더 · 로드맵)에 계속 남는다. 취소된 활동 2개와 시험용 활동 1개는 뺐다.
+// 2026-12-10 추가: 12월 활동 4개(볼링 · 유기견 보호소 · 일일산타 · 종강총회)는 옛 복제본에 없어 임원진 활동 관리 화면의 내용을 손으로 옮겼다(id 는 ARCH-날짜-번호).
 // 13기부터의 활동은 새 신청 사이트(apply.hi-high.kr)의 GET /reader/activities 에서 읽는다(src/lib/hihigh.ts).
 import type { ScheduleItem } from "@/lib/schemas/schedule";
 
@@ -30,4 +31,8 @@ export const archivedSchedule: readonly ScheduleItem[] = [
   { id: "0eceb402f89ac151", title: "🍺🍝 혜화 낙산공원 야경 보기 버킷 🌃💫", date: "2026-11-22", startTime: "17:00", place: "혜화(집결 장소는 추후 공지)", kind: "버킷", recruiting: null },
   { id: "ACT-20261122-05C26C", title: "🔥2026 사랑의 연탄 나눔 봉사자 모집🔥", date: "2026-11-22", startTime: "10:00", place: "구룡마을", kind: "봉사", recruiting: null },
   { id: "ACT-20261128-0F33DA", title: "🐟🍺 노량진 제철 대방어 버킷 🍣", date: "2026-11-28", startTime: "17:30", place: "노량진수산시장", kind: "버킷", recruiting: null },
+  { id: "ARCH-20261202-01", title: "🎳🔥 볼링 한판 승부 버킷 🎳🏆", date: "2026-12-02", startTime: "17:30", place: "동묘앞역", kind: "버킷", recruiting: null },
+  { id: "ARCH-20261221-01", title: "🐶 유기견 보호소 환경 개선 및 산책·교감 봉사 🐾", date: "2026-12-21", startTime: "13:00", place: "남양주 부근 유기견 보호소", kind: "봉사", recruiting: null },
+  { id: "ARCH-20261223-01", title: "🎅 2026 아름드리 일일산타 봉사자 모집 🎄", date: "2026-12-23", startTime: "23:49", place: "합정역", kind: "봉사", recruiting: null },
+  { id: "ARCH-20261226-01", title: "🎓 하이하이 12기 종강총회 🎉", date: "2026-12-26", startTime: "18:00", place: "신촌", kind: "버킷", recruiting: null },
 ];

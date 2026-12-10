@@ -66,11 +66,12 @@ describe("mergeSchedule — 12기까지 고정 사본 + 13기부터 새 신청 �
 });
 
 describe("12기 고정 사본", () => {
-  it("25개, 중복 id 없음, 12기 기간(2026-08 ~ 11월) 안, 공개 전 표시 · 신청 링크용 값 없음", () => {
-    expect(archivedSchedule).toHaveLength(25);
-    expect(new Set(archivedSchedule.map((s) => s.id)).size).toBe(25);
+  it("29개, 중복 id 없음, 12기 기간(2026-08 ~ 12월) 안, 날짜순, 공개 전 표시 없음", () => {
+    expect(archivedSchedule).toHaveLength(29);
+    expect(new Set(archivedSchedule.map((s) => s.id)).size).toBe(29);
+    expect(archivedSchedule.map((s) => s.date)).toEqual([...archivedSchedule.map((s) => s.date)].sort());
     for (const s of archivedSchedule) {
-      expect(s.date >= "2026-08-01" && s.date <= "2026-11-30").toBe(true);
+      expect(s.date >= "2026-08-01" && s.date <= "2026-12-31").toBe(true);
       expect("unlisted" in s).toBe(false);
       expect(s.recruiting).toBeNull();
       expect(["봉사", "버킷", "기타"]).toContain(s.kind);
