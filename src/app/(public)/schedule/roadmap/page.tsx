@@ -54,12 +54,15 @@ export default async function ScheduleRoadmap() {
     archiveHref: p.activityId && published.has(p.activityId) ? `/activities/${p.activityId}` : null,
     applyHref: null,
   }));
-  // 신청 사이트 일정: 현재 기수 시작일 이후 전부. Roadmap에 같은 날 같은 이름이 이미 있으면 하나로
-  if (fromApply && currentTerm > 0) {
+  // 신청 사이트 일정: 활동에 기수가 적혀 있으면(12기 사본 · 새 신청 사이트) 그 기수 탭에 넣는다 → 13기 활동이 생기면 13기 탭이 저절로 생긴다.
+  // 기수가 없는 활동만 예전처럼 현재 기수 시작일 이후 것을 현재 기수에 넣는다. Roadmap에 같은 날 같은 이름이 이미 있으면 하나로
+  if (fromApply && (currentTerm > 0 || fromApply.some((s) => s.term !== undefined))) {
     const termStart = past.filter((p) => p.term === currentTerm).reduce<string | null>((min, p) => (min === null || p.start < min ? p.start : min), null);
     const known = new Map(items.map((s) => [`${s.start}|${norm(s.title)}`, s]));
     for (const s of fromApply) {
-      if (termStart && s.date < termStart) continue;
+      const term = s.term ?? currentTerm;
+      if (term <= 0) continue;
+      if (s.term === undefined && termStart && s.date < termStart) continue;
       // 신청 링크는 앞으로의 공개 활동만(숨김 활동은 신청 사이트에 아직 안 보임)
       const applyHref = s.date >= today && !("unlisted" in s && s.unlisted) ? config.apply_url || null : null;
       // Roadmap 탭에 이미 적어 둔 활동이면 줄은 하나로 두고 신청 링크만 붙인다(2026-11-16: 시트에 미리 적은 활동은 링크가 안 뜨던 문제)
@@ -71,7 +74,7 @@ export default async function ScheduleRoadmap() {
       const kind: RoadmapKind = s.kind === "봉사" ? "봉사" : s.kind === "버킷" ? "버킷" : "기타";
       items.push({
         id: `S-${s.id}`,
-        term: currentTerm,
+        term,
         start: s.date,
         end: null,
         title: s.title,

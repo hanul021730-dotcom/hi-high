@@ -21,6 +21,8 @@ export const HihighActivitySchema = z
     memberRecruitmentStatus: z.string().optional(),
     memberCapacity: z.number().optional(),
     confirmedCount: z.number().optional(),
+    // 기수(2026-12-10): 새 신청 사이트 읽기 목록이 활동마다 준다(지금 활동 = 지금 기수, 보관된 활동 = 그때 기수)
+    season: z.number().int().min(1).max(999).optional(),
     isOpen: z.boolean().optional(),
     recruiting: z.boolean().optional(),
   })
@@ -38,6 +40,8 @@ export type ScheduleItem = {
   place: string | null;
   kind: ScheduleKind;
   recruiting: boolean | null;
+  /** 몇 기 활동인지. 있으면 로드맵이 그 기수 탭에 넣는다(없으면 운영 설정의 현재 기수). */
+  term?: number;
   /** 신청 사이트에서 아직 숨김(PRIVATE) — 운영진 목록으로만 알게 된 활동(BL-53). 신청 링크 대신 '공개 전' */
   unlisted?: true;
 };
@@ -73,6 +77,7 @@ export function toScheduleItem(raw: unknown, { includeUnlisted = false }: { incl
     kind,
     recruiting: unlisted ? null : recruiting,
     ...(unlisted ? { unlisted: true as const } : {}),
+    ...(a.season !== undefined ? { term: a.season } : {}),
   };
 }
 

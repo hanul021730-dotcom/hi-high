@@ -54,6 +54,17 @@ describe("toScheduleItem", () => {
 
 const item = (id: string, date: string, extra: Partial<ScheduleItem> = {}): ScheduleItem => ({ id, title: id, date, startTime: null, place: null, kind: "기타", recruiting: null, ...extra });
 
+describe("기수(term)", () => {
+  it("신청 사이트가 기수를 주면 term 으로 싣고, 없으면 넣지 않는다", () => {
+    expect(toScheduleItem({ activityId: "a", name: "13기 활동", activityDate: "2027-03-02", season: 13 })?.term).toBe(13);
+    expect("term" in toScheduleItem({ activityId: "b", name: "기수 없음", activityDate: "2027-03-02" })!).toBe(false);
+    expect(toScheduleItem({ activityId: "c", name: "이상한 값", activityDate: "2027-03-02", season: 0 })).toBeNull();
+  });
+  it("12기 사본은 모두 12기", () => {
+    expect(archivedSchedule.every((s) => s.term === 12)).toBe(true);
+  });
+});
+
 describe("mergeSchedule — 12기까지 고정 사본 + 13기부터 새 신청 사이트", () => {
   it("합쳐서 날짜 · 시간 오름차순, 같은 id 는 새 신청 사이트 쪽", () => {
     const merged = mergeSchedule([item("old", "2026-11-28"), item("dup", "2027-01-01", { title: "사본" })], [item("new", "2027-03-02", { startTime: "10:00" }), item("dup", "2027-01-01", { title: "새 쪽" }), item("new2", "2027-03-02", { startTime: "09:00" })]);
