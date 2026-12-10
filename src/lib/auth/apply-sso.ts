@@ -39,6 +39,20 @@ export async function signApplyReaderToken(secret: string, nowSeconds = Math.flo
     .sign(new TextEncoder().encode(secret));
 }
 
+/** 새 신청 사이트(apply.hi-high.kr)의 읽기 전용 목록 GET /reader/activities 에서만 통하는 토큰. 임원진 로그인 토큰과 대상 · 역할 · 키가 모두 다르다. */
+export const SCHEDULE_READER_AUDIENCE = "hihigh-apply-reader";
+export async function signScheduleReaderToken(secret: string, nowSeconds = Math.floor(Date.now() / 1000), windowSeconds = 600): Promise<string> {
+  const iat = Math.floor(nowSeconds / windowSeconds) * windowSeconds; // 10분 칸마다 같은 값 → fetch 캐시가 매번 갈리지 않는다
+  return new SignJWT({ role: "reader" })
+    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setIssuer(APPLY_SSO_ISSUER)
+    .setAudience(SCHEDULE_READER_AUDIENCE)
+    .setSubject("hihigh-web-reader")
+    .setIssuedAt(iat)
+    .setExpirationTime(iat + 60 * 60)
+    .sign(new TextEncoder().encode(secret));
+}
+
 /** 로그인 요청을 받아 줄 신청 사이트 origin. Config.apply_url의 https origin만(다른 주소의 요청은 CORS로 막는다). */
 export function applySiteOrigin(applyUrl: string): string | null {
   let url: URL;

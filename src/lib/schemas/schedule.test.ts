@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toScheduleItem } from "./schedule";
+import { archivedSchedule } from "@/lib/schedule-archive";
+import { mergeSchedule, toScheduleItem, type ScheduleItem } from "./schedule";
 
 describe("toScheduleItem", () => {
   it("확인된 필드만으로도 일정이 된다", () => {
@@ -48,5 +49,31 @@ describe("toScheduleItem", () => {
   it("공개가 아닌 활동은 일정에서 뺀다", () => {
     expect(toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "HIDDEN" })).toBeNull();
     expect(toScheduleItem({ activityId: "1", name: "x", activityDate: "2026-11-08", publicStatus: "public" })).not.toBeNull();
+  });
+});
+
+const item = (id: string, date: string, extra: Partial<ScheduleItem> = {}): ScheduleItem => ({ id, title: id, date, startTime: null, place: null, kind: "기타", recruiting: null, ...extra });
+
+describe("mergeSchedule — 12기까지 고정 사본 + 13기부터 새 신청 사이트", () => {
+  it("합쳐서 날짜 · 시간 오름차순, 같은 id 는 새 신청 사이트 쪽", () => {
+    const merged = mergeSchedule([item("old", "2026-11-28"), item("dup", "2027-01-01", { title: "사본" })], [item("new", "2027-03-02", { startTime: "10:00" }), item("dup", "2027-01-01", { title: "새 쪽" }), item("new2", "2027-03-02", { startTime: "09:00" })]);
+    expect(merged.map((s) => s.id)).toEqual(["old", "dup", "new2", "new"]);
+    expect(merged.find((s) => s.id === "dup")?.title).toBe("새 쪽");
+  });
+  it("새 신청 사이트에서 활동이 지워져도(읽은 목록에 없어도) 사본은 그대로 남는다", () => {
+    expect(mergeSchedule([item("old", "2026-10-01")], []).map((s) => s.id)).toEqual(["old"]);
+  });
+});
+
+describe("12기 고정 사본", () => {
+  it("25개, 중복 id 없음, 12기 기간(2026-08 ~ 11월) 안, 공개 전 표시 · 신청 링크용 값 없음", () => {
+    expect(archivedSchedule).toHaveLength(25);
+    expect(new Set(archivedSchedule.map((s) => s.id)).size).toBe(25);
+    for (const s of archivedSchedule) {
+      expect(s.date >= "2026-08-01" && s.date <= "2026-11-30").toBe(true);
+      expect("unlisted" in s).toBe(false);
+      expect(s.recruiting).toBeNull();
+      expect(["봉사", "버킷", "기타"]).toContain(s.kind);
+    }
   });
 });

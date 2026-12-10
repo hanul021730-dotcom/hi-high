@@ -11,7 +11,10 @@ const ServerEnvSchema = z.object({
     .min(100)
     .transform((v) => v.replace(/\\n/g, "\n"))
     .optional(),
-  HIHIGH_API_BASE: z.url().optional(),
+  // 새 신청 사이트(apply.hi-high.kr) API 주소 + 읽기 전용 일정 비밀값(32자 이상, 신청 사이트 deploy.ps1 의 apply-reader-secret.txt 와 같은 값).
+  // 13기부터의 활동을 GET {주소}/reader/activities 로 읽는다. 둘 중 하나라도 없으면 12기까지의 고정 사본만 보인다.
+  APPLY_READER_API_BASE: z.url().optional(),
+  APPLY_READER_SECRET: z.string().min(32).optional(),
   ADMIN_PASSWORD_HASH_B64: z.string().min(20).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
   REVALIDATE_SECRET: z.string().min(16).optional(),

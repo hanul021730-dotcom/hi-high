@@ -3,7 +3,7 @@ import { decodeJwt, decodeProtectedHeader, jwtVerify } from "jose";
 
 vi.mock("server-only", () => ({}));
 
-const { APPLY_SSO_AUDIENCE, APPLY_SSO_ISSUER, APPLY_SSO_TTL_SECONDS, applySiteOrigin, signApplyReaderToken, signApplySsoToken } = await import("./apply-sso");
+const { APPLY_SSO_AUDIENCE, APPLY_SSO_ISSUER, APPLY_SSO_TTL_SECONDS, applySiteOrigin, signApplyReaderToken, signApplySsoToken, signScheduleReaderToken, SCHEDULE_READER_AUDIENCE } = await import("./apply-sso");
 
 const SECRET = "a".repeat(40);
 const key = (s: string) => new TextEncoder().encode(s);
@@ -39,6 +39,20 @@ describe("apply-sso 토큰 (FN-A01a)", () => {
     expect(p.aud).toBe(APPLY_SSO_AUDIENCE);
     expect(p.exp! - p.iat!).toBe(3600);
     expect(p.iat! % 600).toBe(0);
+  });
+
+  it("새 신청 사이트 읽기 토큰은 임원진 로그인 토큰과 대상 · 역할이 달라 서로 바꿔 쓸 수 없다", async () => {
+    const a = await signScheduleReaderToken(SECRET, 1_800_000_010);
+    expect(a).toBe(await signScheduleReaderToken(SECRET, 1_800_000_590));
+    expect(a).not.toBe(await signScheduleReaderToken(SECRET, 1_800_000_610));
+    const p = decodeJwt(a);
+    expect(p.role).toBe("reader");
+    expect(p.aud).toBe(SCHEDULE_READER_AUDIENCE);
+    expect(p.aud).not.toBe(APPLY_SSO_AUDIENCE);
+    expect(p.iss).toBe(APPLY_SSO_ISSUER);
+    expect(p.exp! - p.iat!).toBe(3600);
+    await expect(jwtVerify(a, key(SECRET), { issuer: APPLY_SSO_ISSUER, audience: SCHEDULE_READER_AUDIENCE, algorithms: ["HS256"] })).resolves.toBeTruthy();
+    await expect(jwtVerify(a, key(SECRET), { audience: APPLY_SSO_AUDIENCE })).rejects.toThrow();
   });
 
   it("로그인 요청을 받을 신청 사이트 origin은 apply_url의 https origin만", () => {

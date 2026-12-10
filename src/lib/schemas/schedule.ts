@@ -75,3 +75,11 @@ export function toScheduleItem(raw: unknown, { includeUnlisted = false }: { incl
     ...(unlisted ? { unlisted: true as const } : {}),
   };
 }
+
+/** 고정 사본(지난 기수)과 새 신청 사이트에서 읽은 일정을 하나로. 같은 id 는 새 신청 사이트 쪽을 쓴다. 날짜 · 시간 오름차순. */
+export function mergeSchedule(archived: readonly ScheduleItem[], fresh: readonly ScheduleItem[]): ScheduleItem[] {
+  const freshIds = new Set(fresh.map((s) => s.id));
+  return [...archived.filter((s) => !freshIds.has(s.id)), ...fresh].sort(
+    (a, b) => a.date.localeCompare(b.date) || (a.startTime ?? "").localeCompare(b.startTime ?? ""),
+  );
+}
