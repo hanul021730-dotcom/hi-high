@@ -32,15 +32,21 @@ async function readActivities(url: string, headers?: HeadersInit): Promise<unkno
   return parsed.data.activities;
 }
 
-/** 전체 일정(날짜 오름차순) = 12기까지 고정 사본 + 새 신청 사이트(13기~). 주소 · 비밀값이 없으면 고정 사본만. */
+/** 전체 일정(날짜 오름차순) = 12기까지 고정 사본 + 새 신청 사이트(13기~). 주소 · 비밀값이 없거나 새 사이트를 못 읽으면 고정 사본만. */
 export const getSchedule = cache(async (): Promise<ScheduleItem[]> => {
   const { APPLY_READER_API_BASE: base, APPLY_READER_SECRET: secret } = env();
   if (!base || !secret) return mergeSchedule(archivedSchedule, []);
   const root = base.replace(/\/$/, "");
-  // 토큰은 10분 칸마다 같은 값이라 fetch 캐시(10분)가 그대로 동작한다
-  const raw = await readActivities(`${root}/reader/activities`, { Authorization: `Bearer ${await signScheduleReaderToken(secret)}` });
-  const fresh = raw.map((a) => toScheduleItem(a, { includeUnlisted: true })).filter((x): x is ScheduleItem => x !== null);
-  return mergeSchedule(archivedSchedule, fresh);
+  try {
+    // 토큰은 10분 칸마다 같은 값이라 fetch 캐시(10분)가 그대로 동작한다
+    const raw = await readActivities(`${root}/reader/activities`, { Authorization: `Bearer ${await signScheduleReaderToken(secret)}` });
+    const fresh = raw.map((a) => toScheduleItem(a, { includeUnlisted: true })).filter((x): x is ScheduleItem => x !== null);
+    return mergeSchedule(archivedSchedule, fresh);
+  } catch (error) {
+    // 새 신청 사이트를 못 읽어도 지난 기수 일정은 보여 준다(13기 활동만 잠시 빠진다)
+    console.warn("[schedule] reader list failed, showing archive only", { error: error instanceof Error ? error.message : error });
+    return mergeSchedule(archivedSchedule, []);
+  }
 });
 
 /** 오늘 이후 일정 n건. */
