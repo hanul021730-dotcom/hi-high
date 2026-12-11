@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { invalidate, TAGS } from "@/lib/cache";
 import { todayKST } from "@/lib/format";
-import { copyApplicantToDrive, deleteApplicant, purgeApplicants, saveApplicantNote, setApplicantStatus } from "@/lib/repo/applicants";
+import { copyApplicantToDrive, copyMissingToDrive, deleteApplicant, purgeApplicants, saveApplicantNote, setApplicantStatus } from "@/lib/repo/applicants";
 import { getSiteConfig, setConfigValue } from "@/lib/repo/config";
 import { addMonths, APPLICANT_ID_RE, DeleteApplicantInputSchema, parseSchedule, PurgeApplicantsInputSchema, RETENTION_MONTHS, SaveApplicantNoteInputSchema, scheduleEndDate, SetApplicantStatusInputSchema } from "@/lib/schemas/applicant";
 import type { ActionResult } from "@/lib/types";
@@ -70,7 +70,17 @@ export async function copyApplicantToDriveAction(input: unknown): Promise<Action
   return { ok: false, code: "VALIDATION", message: reason };
 }
 
+/** 접수 점검(FN-A11a)에서 빠진 드라이브 사본을 한 건씩 차례로 다시 복사. 시간이 모자라면 남은 건수를 돌려준다. */
+export async function copyMissingToDriveAction(input: unknown): Promise<ActionResult<{ copied: number; failed: number; left: number }>> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth;
+  const parsed = PurgeApplicantsInputSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "VALIDATION", message: "입력 값을 확인해 주세요." };
+  return copyMissingToDrive(parsed.data.term);
+}
+
 function backTo(formData: FormData, q: URLSearchParams): never {
+  if (formData.get("audit") === "1") q.set("audit", "1");
   q.set("term", String(formData.get("term") ?? ""));
   q.set("status", String(formData.get("status_filter") ?? "all"));
   redirect(`/admin/applicants?${q.toString()}`);
@@ -133,6 +143,20 @@ export async function deleteApplicantFormAction(formData: FormData): Promise<voi
     const drive = result.data.driveUrl ? " 드라이브에 복사해 둔 사본은 남아 있으니 드라이브에서 직접 지워 주세요." : "";
     q.set("msg", `${result.data.name || "지원자"}의 지원서와 기록을 삭제했어요.${drive}`);
   } else if (result.ok) q.set("msg", "삭제했어요.");
+  else q.set("error", result.message);
+  backTo(formData, q);
+}
+
+export async function copyMissingToDriveFormAction(formData: FormData): Promise<void> {
+  const result = await copyMissingToDriveAction({ term: String(formData.get("term") ?? "") });
+  const q = new URLSearchParams();
+  if (result.ok && result.data) {
+    const d = result.data;
+    const parts = [`드라이브로 ${d.copied}건을 복사했어요.`];
+    if (d.failed) parts.push(`${d.failed}건은 실패했어요.`);
+    if (d.left) parts.push(`${d.left}건이 남았어요. 잠시 뒤 [빠진 사본 모두 복사]를 한 번 더 눌러 주세요.`);
+    q.set(d.failed && !d.copied ? "error" : "msg", parts.join(" "));
+  } else if (result.ok) q.set("msg", "복사했어요.");
   else q.set("error", result.message);
   backTo(formData, q);
 }

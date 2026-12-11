@@ -2,7 +2,7 @@ import "server-only";
 // 지원서 파일 저장소: AWS S3 (FN-P15a · A11). 파일은 지원자 브라우저가 서명된 주소로 S3에 직접 올린다 — 사이트 서버를 거치지 않으므로
 // 서버 요청 크기 한도(Server Action 1MB · Vercel 4.5MB)와 무관하다. 버킷은 비공개이고, 읽기는 운영진에게만 5분짜리 주소로 준다.
 // 파일 내용 · 서명된 주소 · 키는 로그에 남기지 않는다.
-import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env, isRecruitStorageConfigured } from "@/lib/env";
 
@@ -60,4 +60,18 @@ export async function presignDownload(key: string, fileName: string): Promise<st
   const ascii = fileName.replace(/[^\x20-\x7e]+/g, "_").replace(/["\\]/g, "_") || "application";
   const disposition = `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(fileName)}`;
   return getSignedUrl(client(), new GetObjectCommand({ Bucket: bucket(), Key: key, ResponseContentDisposition: disposition, ResponseContentType: "application/octet-stream" }), { expiresIn: DOWNLOAD_URL_TTL_SECONDS });
+}
+
+/** 폴더(prefix) 아래 파일 목록: 키 · 크기 · 올라온 시각(ms). 접수 점검(FN-A11a)용 — 파일 내용은 읽지 않는다. 1,000개씩 이어서 읽는다. */
+export async function listObjects(prefix: string): Promise<{ key: string; size: number; modifiedAt: number }[]> {
+  const found: { key: string; size: number; modifiedAt: number }[] = [];
+  let token: string | undefined;
+  do {
+    const page = await client().send(new ListObjectsV2Command({ Bucket: bucket(), Prefix: prefix, ContinuationToken: token }));
+    for (const o of page.Contents ?? []) {
+      if (o.Key) found.push({ key: o.Key, size: o.Size ?? 0, modifiedAt: o.LastModified?.getTime() ?? 0 });
+    }
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  return found;
 }

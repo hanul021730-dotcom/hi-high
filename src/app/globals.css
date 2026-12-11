@@ -562,3 +562,10 @@
   .ledger-frame[data-full] .ledger-popout{display:none}
   .ledger-frame[data-full] .ledger-bar-actions .button{flex:none;padding:8px 16px}
 }
+/* ---- BL-89 접수 점검 (FN-A11a, admin/applicants) ---- */
+.applicants-audit{margin:26px 0 8px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+.applicants-audit p{margin:0 0 8px}
+.applicants-audit-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.applicants-audit-item{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.applicants-audit-item ul{margin:0;padding-left:18px}
+.applicants-audit-item form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

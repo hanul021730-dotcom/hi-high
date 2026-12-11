@@ -4,12 +4,13 @@ import "server-only";
 // 지원서 파일은 저장소(S3, lib/aws/s3.ts)에 있고 시트에는 키(file_id)만 적는다.
 // 운영진이 한꺼번에 볼 수 있게 접수 뒤 드라이브 지원서 폴더로도 복사한다(공용 계정 Apps Script 창구, 서비스 계정은 드라이브에 못 쓴다).
 import { randomBytes } from "node:crypto";
-import { deleteObject, getObjectSize, presignDownload, presignUpload } from "@/lib/aws/s3";
-import { env, isSheetsConfigured, isUploadConfigured, publicEnv } from "@/lib/env";
+import { deleteObject, getObjectSize, listObjects, presignDownload, presignUpload } from "@/lib/aws/s3";
+import { env, isRecruitStorageConfigured, isSheetsConfigured, isUploadConfigured, publicEnv } from "@/lib/env";
 import { nowKST, todayKST } from "@/lib/format";
 import { AppsScriptError, callAppsScript } from "@/lib/google/apps-script";
 import { appendRow, deleteRow, readTabs, updateCells, type SheetRow } from "@/lib/google/sheets";
-import { APPLICANT_ID_RE, APPLICANT_TAB, applicationObjectKey, ApplicantRowSchema, MAX_FILE_BYTES, objectFileName, type Applicant, type ApplicantStatus } from "@/lib/schemas/applicant";
+import { auditApplicants, type ApplicantAudit } from "@/lib/recruit-audit";
+import { APPLICANT_ID_RE, APPLICANT_TAB, applicationFolder, applicationObjectKey, ApplicantRowSchema, MAX_FILE_BYTES, objectFileName, type Applicant, type ApplicantStatus } from "@/lib/schemas/applicant";
 import { seedApplicants } from "@/lib/seed";
 import { getSiteConfig } from "./config";
 
@@ -244,4 +245,54 @@ export async function purgeApplicants(term: string): Promise<WriteResult<{ purge
     }
   }
   return { ok: true, data: { purged: targets.length - failed, failed, drive } };
+}
+
+/**
+ * 접수 점검(FN-A11a, BL-89): 이 기수의 저장소(S3) 폴더 · Applicants 행 · 드라이브 사본을 맞춰 본다. 읽기만 한다(아무것도 고치지 않는다).
+ * 삭제 절차로 비워진 행은 파일이 없는 게 정상이라 빼고 센다. 파일 이름 · 지원자 이름은 로그에 남기지 않는다.
+ */
+export async function auditApplicantFiles(term: string, now: number = Date.now()): Promise<{ ok: true; data: ApplicantAudit } | { ok: false; code: "UPSTREAM"; message: string }> {
+  if (!isSheetsConfigured() || !isRecruitStorageConfigured()) return { ok: false, code: "UPSTREAM", message: "시트와 지원서 저장소(S3)가 연결돼 있어야 점검할 수 있어요." };
+  const sheet = await readAll();
+  if ("ok" in sheet) return sheet;
+  const folder = applicationFolder(env().RECRUIT_S3_PREFIX, term);
+  try {
+    const files = await listObjects(folder);
+    const rows = sheet.items.filter((a) => a.term === term && !a.purged && a.fileId).map((a) => ({ id: a.id, name: a.name, fileId: a.fileId, driveUrl: a.driveUrl }));
+    return { ok: true, data: auditApplicants({ folder, files, rows, now }) };
+  } catch (error) {
+    console.warn("[repo:applicants] audit: list failed", { term, error: error instanceof Error ? error.name : error });
+    return { ok: false, code: "UPSTREAM", message: "저장소(S3)의 파일 목록을 읽지 못했어요. 저장소 키에 목록 권한(s3:ListBucket)이 있는지 확인해 주세요." };
+  }
+}
+
+/**
+ * 드라이브 사본이 빠진 접수를 **한 건씩 차례로** 다시 복사한다(FN-A11a). 한꺼번에 보내면 구글 쪽 한도에 걸려 또 빠진다.
+ * 서버 실행 시간 안에 끝나도록 budgetMs가 지나면 멈추고 남은 건수를 돌려준다(다시 누르면 이어서). 연달아 두 번 실패하면 멈춘다.
+ */
+export async function copyMissingToDrive(term: string, budgetMs = 40_000): Promise<WriteResult<{ copied: number; failed: number; left: number }>> {
+  const audit = await auditApplicantFiles(term);
+  if (!audit.ok) return audit;
+  const targets = audit.data.uncopied;
+  const startedAt = Date.now();
+  let copied = 0;
+  let failed = 0;
+  let streak = 0;
+  let done = 0;
+  for (const target of targets) {
+    if (Date.now() - startedAt > budgetMs || streak >= 2) break;
+    const result = await copyApplicantToDrive(target.id);
+    done += 1;
+    if (result.status === "skipped" && result.reason !== "no-file") {
+      return { ok: false, code: "UPSTREAM", message: result.reason === "no-folder" ? "사이트 설정에 드라이브 지원서 폴더를 먼저 넣어 주세요." : "드라이브 저장 창구(Apps Script)가 아직 연결되지 않았어요." };
+    }
+    if (result.status === "copied") {
+      copied += 1;
+      streak = 0;
+    } else {
+      failed += 1;
+      streak += 1;
+    }
+  }
+  return { ok: true, data: { copied, failed, left: targets.length - done } };
 }

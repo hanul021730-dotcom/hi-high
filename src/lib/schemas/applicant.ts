@@ -66,11 +66,20 @@ export function applicationFileName(term: string, name: string, contact: string,
  * 구분(prefix)은 dev · prod처럼 환경을 나누는 폴더.
  */
 export function applicationObjectKey(input: { prefix: string; term: string; name: string; contact: string; ext: string; nonce: string }): string {
-  const term = input.term.replace(/[^0-9A-Za-z가-힣-]+/g, "").slice(0, 10) || "0";
+  const term = safeTerm(input.term);
   const nonce = input.nonce.replace(/[^0-9a-z]+/g, "").slice(0, 12) || "0";
   const base = applicationFileName(term, input.name, input.contact, input.ext);
   const withNonce = base.replace(/(.[^.]+)$/, `_${nonce}$1`);
-  return `${input.prefix}/${term}기/${withNonce}`;
+  return `${applicationFolder(input.prefix, term)}${withNonce}`;
+}
+
+function safeTerm(term: string): string {
+  return term.replace(/[^0-9A-Za-z가-힣-]+/g, "").slice(0, 10) || "0";
+}
+
+/** 한 기수의 지원서가 모이는 저장소 폴더 `{구분}/{기수}기/` (끝에 `/` 포함). 접수 점검(FN-A11a)이 이 폴더를 센다. */
+export function applicationFolder(prefix: string, term: string): string {
+  return `${prefix}/${safeTerm(term)}기/`;
 }
 
 /** 저장소 키의 마지막 조각(내려받을 때 파일 이름). */
