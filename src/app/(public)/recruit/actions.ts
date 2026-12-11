@@ -17,7 +17,8 @@ import type { ActionResult } from "@/lib/types";
 // ── FN-P15a 지원서 제출: prepare → (브라우저가 저장소로 직접 업로드) → complete ──
 const UNAVAILABLE = "지금은 제출을 받을 수 없어요. 문의 이메일로 보내 주세요.";
 // 학교 와이파이 · 설명회처럼 IP를 같이 쓰는 자리에서도 막히지 않게 10건
-const applyLimiter = createRateLimiter({ windowMs: 10 * 60_000, max: 10 });
+// 임시(2026-12-11): 부하 시험 동안만 40. 시험이 끝나면 10으로 되돌린다.
+const applyLimiter = createRateLimiter({ windowMs: 10 * 60_000, max: 40 });
 
 export type PrepareApplicationResult = ActionResult<{ skip: true } | { skip: false; ticket: string; uploadUrl: string; uploadHeaders: Record<string, string> }>;
 export type CompleteApplicationResult = ActionResult<{ id: string; receipt: string; nextStep: string | null }>;
