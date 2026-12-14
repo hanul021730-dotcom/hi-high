@@ -6,6 +6,7 @@ import { isSheetsConfigured } from "@/lib/env";
 import { addHeaderColumns, addTab, appendRow, appendRows, deleteRow, hasTab, readTabs, updateCells } from "@/lib/google/sheets";
 import { HistoryRowSchema, nextStaffId, STAFF_COLUMNS, STAFF_TAB, StaffRowSchema, type HistoryItem, type Staff, type StaffAdminItem, type StaffBulkInput, type StaffSaveInput } from "@/lib/schemas/others";
 import { seedHistory, seedStaff } from "@/lib/seed";
+import { matchStaffBulkRows } from "@/lib/staff-bulk";
 import { getSiteConfig } from "./config";
 
 /** 현재 기수(current_term)와 역대 운영진. active=TRUE만. */
@@ -140,12 +141,12 @@ export async function saveStaffBulk(input: StaffBulkInput): Promise<{ ok: true; 
   const updates: Parameters<typeof updateCells>[1] = [];
   const appends: Record<string, string>[] = [];
   let updated = 0;
-  for (const row of input.rows) {
-    if (!row.name) continue;
+  // 2026-12-14: 같은 기수 · 직책 · 이름이 이미 있으면 id가 없어도 그 사람을 수정한다(여러 번 저장 눌러 3줄씩 생기던 것 막기)
+  for (const { row, id: matchedId } of matchStaffBulkRows(input.term, input.rows, sheet.items)) {
     const fields: Record<string, string> = { name: row.name, role: row.role, dept: row.dept, intro: row.intro, photo_file_id: row.photo };
-    if (row.id) {
-      const rowNumber = sheet.rowById.get(row.id);
-      const before = sheet.items.find((s) => s.id === row.id);
+    if (matchedId) {
+      const rowNumber = sheet.rowById.get(matchedId);
+      const before = sheet.items.find((s) => s.id === matchedId);
       if (!rowNumber || !before) return CHANGED;
       const prev: Record<string, string> = { name: before.name, role: before.role, dept: before.dept || "공통", intro: before.intro, photo_file_id: before.photoFileId ?? "" };
       const changed = Object.entries(fields).filter(([k, v]) => (prev[k] ?? "") !== v);

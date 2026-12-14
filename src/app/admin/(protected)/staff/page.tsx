@@ -9,6 +9,7 @@ import { isSheetsConfigured } from "@/lib/env";
 import { getSheetGid, sheetUrl } from "@/lib/google/sheets";
 import { listStaffForAdmin } from "@/lib/repo/staff";
 import { STAFF_DEPTS, STAFF_EXTRA_ROWS, STAFF_SLOTS, STAFF_TAB, type StaffAdminItem } from "@/lib/schemas/others";
+import { SubmitOnceButton } from "@/components/admin/submit-once-button";
 import { deleteStaffFormAction, saveStaffBulkFormAction, saveStaffFormAction, setStaffActiveFormAction } from "./actions";
 
 export const metadata: Metadata = { title: "임원진 관리", robots: { index: false, follow: false } };
@@ -139,9 +140,7 @@ function BulkForm({ term, own, terms }: { term: number; own: StaffAdminItem[]; t
           );
         })}
         <div className="resource-form-actions">
-          <button className="button button-dark" type="submit">
-            {term}기 임원진 한 번에 저장
-          </button>
+          <SubmitOnceButton className="button button-dark">{term}기 임원진 한 번에 저장</SubmitOnceButton>
         </div>
       </form>
     </section>

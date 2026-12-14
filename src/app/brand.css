@@ -23,6 +23,7 @@ body { background: var(--paper); }
 .header-cta:hover { background: #28684a; }
 .eyebrow { color: #337b57; }
 .button { border-radius: 11px; }
+.button:disabled { opacity: 0.6; cursor: progress; } /* 저장 중 잠긴 버튼(SubmitOnceButton) */
 .button:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #9dd480; outline-offset: 3px; }
 
 /* Home: warm green and the original HI-HIGH characters */
