@@ -4,6 +4,8 @@
 
 > **활동 제출 구글폼 자동화(FN-E01)는 2026-11-27에 끝냈다(BL-87).** 활동 사진은 신청 사이트에서 올린다. `Code.gs`에는 지원서 접수 알림만 남았다. 편집기 “트리거”에 `onActivitySubmit`이 남아 있으면 지우고, 속성 `FORM_ID` · `FOLDER_PROMO` · `FOLDER_CULTURE` · `FOLDER_VOLUNTEER` · `FOLDER_COMMON` · `FOLDER_INSTAGRAM`도 지운다.
 
+> `.clasp.dev.json` · `.clasp.prod.json`(스크립트 ID)은 저장소에 올리지 않는다. 운영진 PC에만 두고, 없으면 `.clasp.example.json`을 복사해 스크립트 편집기 → 프로젝트 설정 → **스크립트 ID**를 넣는다.
+
 ```powershell
 clasp login                                   # 구글 공용 계정
 copy .clasp.dev.json .clasp.json; clasp push  # 테스트 프로젝트

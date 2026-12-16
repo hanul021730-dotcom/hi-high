@@ -18,6 +18,9 @@ coverage/
 
 # apps script: 실제 배포 대상 파일은 복사해서 쓰므로 무시
 apps-script/.clasp.json
+# 스크립트 ID가 든 파일은 올리지 않는다 — 운영진 PC에만 두고 .clasp.example.json을 보고 만든다
+apps-script/.clasp.*.json
+!apps-script/.clasp.example.json
 .clasprc.json
 
 # 기타
@@ -32,3 +35,7 @@ apply-site/node_modules/
 apply-site/.aws-sam/
 apply-site/.site/
 apply-site/**/*.csv
+
+# 정산 도구 — 은행 거래내역(xlsx/csv)은 절대 올리지 않는다
+private/settle/*.xlsx
+private/settle/*.csv
